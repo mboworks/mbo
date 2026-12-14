@@ -15,7 +15,7 @@
 
 """LLVM 23 by default; LLVM 22 with instrumented libc++ for MemorySanitizer."""
 
-bazel_dep(name = "toolchains_llvm", version = "1.13.0")
+bazel_dep(name = "toolchains_llvm", version = "1.14.0")
 
 LLVM_VERSION_MSAN = "22.1.8"
 

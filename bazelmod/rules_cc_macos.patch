@@ -1,0 +1,63 @@
+--- a/cc/private/toolchain/unix_cc_toolchain_config.bzl
++++ b/cc/private/toolchain/unix_cc_toolchain_config.bzl
+@@ -14 +14,3 @@
+ """A Starlark cc_toolchain configuration rule"""
++
++load("@apple_support//xcode:providers.bzl", "XcodeVersionInfo")
+@@ -1893,2 +1895,52 @@
+     ] + layering_check_features(ctx.attr.compiler, ctx.attr.extra_flags_per_feature)
++    if ctx.attr.target_libc == "macosx":
++        # toolchains_llvm uses this rule with Apple's linker and LLVM libtool.
++        # Let rules_cc inject its Darwin libraries_to_link (-force_load).
++        features = [f for f in features if f.name not in (
++            "libraries_to_link",
++            "libtool",
++            "runtime_library_search_directories",
++            "set_soname",
++            "static_libgcc",
++        )]
++        xcode = ctx.attr._xcode_config[XcodeVersionInfo]
++        minimum_os = xcode.minimum_os_for_platform_type(apple_common.platform_type.macos)
++        artifact_name_patterns.append(artifact_name_pattern(
++            category_name = "dynamic_library",
++            prefix = "lib",
++            extension = ".dylib",
++        ))
++        features.extend([
++            feature(name = "libtool", enabled = True),
++            feature(
++                name = "macos_minimum_os",
++                enabled = True,
++                flag_sets = [flag_set(
++                    actions = all_compile_actions + all_link_actions,
++                    flag_groups = [flag_group(flags = ["-mmacosx-version-min={}".format(minimum_os)])],
++                )],
++            ),
++            feature(
++                name = "set_soname",
++                enabled = True,
++                flag_sets = [flag_set(
++                    actions = [ACTION_NAMES.cpp_link_dynamic_library, ACTION_NAMES.cpp_link_nodeps_dynamic_library],
++                    flag_groups = [flag_group(
++                        expand_if_available = "runtime_solib_name",
++                        flags = ["-Xlinker", "-install_name", "-Xlinker", "@rpath/%{runtime_solib_name}"],
++                    )],
++                )],
++            ),
++            feature(
++                name = "runtime_library_search_directories",
++                flag_sets = [flag_set(
++                    actions = all_link_actions + lto_index_actions,
++                    flag_groups = [flag_group(
++                        iterate_over = "runtime_library_search_directories",
++                        expand_if_available = "runtime_library_search_directories",
++                        flags = ["-Xlinker", "-rpath", "-Xlinker", "@loader_path/%{runtime_library_search_directories}"],
++                    )],
++                )],
++            ),
++        ])
+     parse_headers_action_configs, parse_headers_features = parse_headers_support(
+@@ -1978,2 +2030,3 @@
+         "unfiltered_compile_flags": attr.string_list(),
++        "_xcode_config": attr.label(default = "@apple_support//xcode:version_config"),
+     },

@@ -1,15 +1,15 @@
 [
   {
     "number": 589,
-    "state": "open",
-    "merged_at": null,
-    "merge_commit_sha": "1ea76c71956414f1c1ef9dcd4f77d3f15ac43baf"
+    "state": "closed",
+    "merged_at": "2026-12-15T12:16:41Z",
+    "merge_commit_sha": "8331313531e600a83c670ceacc3ecb192e0f22f1"
   },
   {
     "number": 588,
     "state": "open",
     "merged_at": null,
-    "merge_commit_sha": "7d59643e6541d4b01b70efbeb923c7023a3e4777"
+    "merge_commit_sha": "4dd589aef9ec8f34341d6d5470850aae51816bcc"
   },
   {
     "number": 587,

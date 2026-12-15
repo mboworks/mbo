@@ -133,6 +133,12 @@ class ReleasePreparationTest(unittest.TestCase):
         self.assertNotIn("MODULES.bazel", self.notes)
         self.assertNotIn("/blob/main/", self.notes)
         self.assertIn(f'/blob/{self.version}/bazelmod/llvm.MODULE.bazel', self.notes)
+        module = (ROOT / "bazelmod/llvm.MODULE.bazel").read_text()
+        patch = "bazelmod/rules_cc_macos.patch"
+        self.assertIn('"//bazelmod:rules_cc_macos.patch"', module)
+        self.assertTrue((ROOT / patch).is_file())
+        self.assertIn(f"/blob/{self.version}/{patch}", self.notes)
+        self.assertIn(f"`{patch}`", self.notes)
         self.assertIn('include("//:llvm.MODULE.bazel")\n'
                       'register_toolchains("@llvm_toolchain_llvm//:all")', self.notes)
         self.assertIn("--extra_toolchains=@llvm_toolchain_llvm//:all", self.notes)

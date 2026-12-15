@@ -39,7 +39,14 @@ the toolchain's bundled LLD default. Both target and host configurations use Baz
 `--macos_minimum_os=11.0` settings so Apple platform metadata and compile/link actions
 agree on the deployment target.
 
-The default compiler and formatter are LLVM 23.1.5 from the `toolchains_llvm` 1.13.0 release
+The hermetic LLVM toolchain still calls the Unix configuration rule from `rules_cc`.
+[Upstream removed its Darwin defaults](https://github.com/bazelbuild/rules_cc/pull/1010)
+in 0.2.30. The LLVM module applies [a compatibility patch](../bazelmod/rules_cc_macos.patch)
+for macOS targets to select libtool archive flags, Apple linker arguments, loader-relative
+runtime paths and the configured deployment target. The packaged module omits the LLVM
+include, so consumers using their own compiler do not inherit this override.
+
+The default compiler and formatter are LLVM 23.1.5 from the `toolchains_llvm` 1.14.0 release
 catalogue. No supplemental LLVM distribution catalogue or Git override is required. Normal
 builds fetch only that LLVM distribution; GCC and distribution Clang share its formatter.
 The pre-commit formatter invokes `tools/clang_format.sh`, which builds and resolves the public
@@ -49,7 +56,7 @@ Bazel formatter target without compiling mbo or downloading a separate formatter
 selects LLVM 22.1.8 and its matching instrumented libc++ archive, following
 [xff's LLVM module](https://github.com/mboworks/xff/blob/main/bazelmod/llvm.MODULE.bazel).
 The instrumented libc++ comes from the same checksum-pinned third-party archive as
-[toolchains_llvm's MSan test](https://github.com/bazel-contrib/toolchains_llvm/blob/v1.13.0/tests/MODULE.bazel).
+[toolchains_llvm's MSan test](https://github.com/bazel-contrib/toolchains_llvm/blob/v1.14.0/tests/MODULE.bazel).
 The toolchain replaces standard-library headers, libraries, and sanitizer flags together.
 Bazel's execution configuration keeps build tools uninstrumented on LLVM 23; formatting and
 symbolization use that same LLVM 23 distribution. Only MSan builds additionally fetch LLVM 22

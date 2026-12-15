@@ -17,6 +17,14 @@
 
 bazel_dep(name = "toolchains_llvm", version = "1.14.0")
 
+# rules_cc 0.2.30 removed Darwin support from the Unix rule still used by
+# toolchains_llvm. Remove this patch when LLVM supplies its own Darwin config.
+single_version_override(
+    module_name = "rules_cc",
+    patch_strip = 1,
+    patches = ["//bazelmod:rules_cc_macos.patch"],
+)
+
 LLVM_VERSION_MSAN = "22.1.8"
 
 MSAN_LIBCXX_URL = "https://github.com/RealtimeRoboticsGroup/toolchains/releases/download/{v}/libcxx-msan-{v}-x86_64-linux-gnu-ubuntu-22.04.tar.zst"

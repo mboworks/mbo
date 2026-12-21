@@ -1,26 +1,22 @@
 {
   "schema": 1,
-  "total_bytes": 76541563,
+  "total_bytes": 76709945,
   "sections": {
     "root": {
       "files": 30,
       "bytes": 201146
     },
-    "coverage": {
-      "files": 5170,
-      "bytes": 69190942
+    ".trunk": {
+      "files": 4,
+      "bytes": 3865
+    },
+    "bazelmod": {
+      "files": 4,
+      "bytes": 9755
     },
     "third_party": {
       "files": 3,
       "bytes": 676
-    },
-    ".bcr": {
-      "files": 4,
-      "bytes": 933
-    },
-    ".trunk": {
-      "files": 4,
-      "bytes": 3865
     },
     "tools": {
       "files": 23,
@@ -30,13 +26,17 @@
       "files": 388,
       "bytes": 2376736
     },
-    "bazelmod": {
-      "files": 4,
-      "bytes": 9755
-    },
     ".github": {
       "files": 10,
       "bytes": 47188
+    },
+    ".bcr": {
+      "files": 4,
+      "bytes": 933
+    },
+    "coverage": {
+      "files": 5183,
+      "bytes": 69359324
     },
     ".pre-commit": {
       "files": 4,

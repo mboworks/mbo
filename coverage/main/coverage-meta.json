@@ -2,12 +2,12 @@
   "schema": 1,
   "target": "main",
   "source": {
-    "created_at": "2026-12-28T10:14:44Z",
-    "started_at": "2026-12-28T10:14:44Z",
-    "completed_at": "2026-12-28T11:48:22Z",
-    "run_id": 52273743274,
+    "created_at": "2026-12-28T10:55:42Z",
+    "started_at": "2026-12-28T10:55:42Z",
+    "completed_at": "2026-12-28T13:08:42Z",
+    "run_id": 52280216223,
     "run_attempt": 1,
-    "head_sha": "9af10c17dc6e452a261dc0f8c327e8bd2d1d3b35"
+    "head_sha": "9eb7ebfbe872df7132fbbb6e8b1dda9e812367f0"
   },
   "coverage": {
     "lines": {

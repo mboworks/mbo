@@ -103,8 +103,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0x8BD8598B,
-    $.verification_BE = 0x6BED7A2A,
+    $.verification_LE = 0x21DDC79E,
+    $.verification_BE = 0xE761621E,
     $.hashfn_native = FamboHash64<false>,
     $.hashfn_bswap = FamboHash64<true>);
 

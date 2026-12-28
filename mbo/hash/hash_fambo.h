@@ -94,8 +94,10 @@ MBO_FORCE_INLINE constexpr uint64_t GetHash64(std::string_view str, uint64_t see
   // Bulk window of 4 lanes (64 bytes) to completely eliminate ILP register starvation.
   constexpr std::size_t kBulkWindow = 64;
 
-  // Bulk tier entry
-  if (len >= kBulkWindow) {
+  // A single 64-byte window needs only three tail steps and the finalizer.
+  // Starting the bulk tier there adds two unnecessary widening multiplies.
+  // Once entered, consume every complete window, including the final one.
+  if (len > kBulkWindow) {
     // Each lane is independent, so the compiler can schedule the four Mul128Fold64 operations concurrently, allowing
     // for better instruction-level parallelism and throughput. This works due to the temp vars.
     uint64_t lane0 = seed ^ len;  // kSecret[0] ^ len;  // Must use length at least once.

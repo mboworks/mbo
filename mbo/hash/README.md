@@ -6,6 +6,10 @@ algorithms, and build-dependent hash mangling.
 
 ## Algorithms
 
+Fambo uses a four-lane bulk path and an optimized single-window tail path.
+See the [macOS and Linux tuning results](measurements/fambo_tuning_20261228.md)
+for measurements, rejected candidates, and the quality checks.
+
 The in-house **mumbo/jumbo and dumbo** family is notice-free, pure Apache-2.0, and MUM-based
 (widening multiply). All three algorithms cleanly pass the quality assessment of
 [SMHasher3](https://gitlab.com/fwojcik/smhasher3) with a rating of 188/188.

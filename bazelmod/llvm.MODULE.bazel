@@ -15,7 +15,7 @@
 
 """LLVM 23 by default; LLVM 22 with instrumented libc++ for MemorySanitizer."""
 
-bazel_dep(name = "toolchains_llvm", version = "1.14.0")
+bazel_dep(name = "toolchains_llvm", version = "1.15.0")
 
 # rules_cc 0.2.30 removed Darwin support from the Unix rule still used by
 # toolchains_llvm. Remove this patch when LLVM supplies its own Darwin config.

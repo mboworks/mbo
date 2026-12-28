@@ -317,8 +317,8 @@ The two frameworks compose rather than compete - pick by contract:
 ## Performance
 
 Measured with the tooling in [`mbo/hash/measurements/`](measurements/README.md)
-(`-c opt`). Each block below is one machine and compiler, generated from a
-committed data bundle. Numbers are the mean of the 3 best of 9 runs (with
+(`-c opt`). The charts identify their machine and compiler, and derive from
+committed raw measurements or data bundles. Numbers are the mean of the 3 best of 9 runs (with
 interleaving and warmup): on a shared machine the least-contended runs are the
 truest, and averaging a few is steadier than a single extreme. Bold marks the
 winner per row. Tables use a curated set of lengths (straddling the dispatch-tier
@@ -345,6 +345,34 @@ Two views per hash width:
   virtual page). One key per bound is pinned to the bound length so the boundary
   is always represented; the unpredictable length order defeats the size-dispatch
   branch predictor, so the cost is measured, not modelled.
+
+<!-- BEGIN FAMBO TUNING CHARTS -->
+
+### Fambo: complete native size sweeps
+
+The paired comparison covers 64 exact sizes and both bounded distributions on the same M5 and Zen 5 machines.
+The full curves include unchanged and regressing observations as well as improvements.
+Reference algorithms are measured with the same compiler and binary profile at the 22 curated sizes.
+
+The marked GCC-repeat series is an independent seven-size confirmation; the 64-byte improvement repeats.
+
+![Fambo relative CPU cost across all 64 sizes](measurements/fambo_tuning_20261228/relative-cost.svg)
+
+#### macOS / M5 Pro / Clang 23.1.5
+
+![Exact-size hash CPU cost, macOS / M5 Pro / Clang 23.1.5](measurements/fambo_tuning_20261228/macos-cpu.svg)
+
+#### Linux / 9950X / Clang 23.1.7
+
+![Exact-size hash CPU cost, Linux / 9950X / Clang 23.1.7](measurements/fambo_tuning_20261228/linux-clang-cpu.svg)
+
+#### Linux / 9950X / GCC 15.2.0
+
+![Exact-size hash CPU cost, Linux / 9950X / GCC 15.2.0](measurements/fambo_tuning_20261228/linux-gcc-cpu.svg)
+
+[All size tables, small-key zooms, and Short/Web throughput charts](measurements/fambo_tuning_20261228.md#full-size-and-distribution-results).
+
+<!-- END FAMBO TUNING CHARTS -->
 
 <!-- IMPORTANT: Everything between the markers is generated per machine by `publish` from the committed bundles - regenerate it, don't hand-edit! -->
 

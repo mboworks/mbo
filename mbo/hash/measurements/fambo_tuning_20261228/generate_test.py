@@ -1,12 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import copy
-import json
-import lzma
+import contextlib
+import io
 import math
 import unittest
+import tempfile
+import xml.etree.ElementTree as ET
+from pathlib import Path
 
-from generate import BEGIN, END, PLATFORMS, ROOT, summarize, table
+from generate import (
+    BEGIN, END, CHARTS_BEGIN, CHARTS_END, DETAILS_BEGIN, DETAILS_END,
+    PLATFORMS, ROOT, chart_specs, full_report, load_platform, platform_results,
+    readme_charts, render_charts, renderer, summarize, table,
+)
 
 
 def artifact():
@@ -47,17 +54,31 @@ class GenerateTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "compiler"):
             summarize(data)
 
+    def test_rejects_changed_machine(self):
+        data = artifact()
+        data["runs"][0]["result"]["context"]["host_name"] = "different-host"
+        with self.assertRaisesRegex(ValueError, "compiler or standard library"):
+            summarize(data)
+
     def test_rejects_invalid_timing(self):
         data = artifact()
         data["runs"][0]["result"]["benchmarks"][1]["cpu_time"] = math.nan
         with self.assertRaisesRegex(ValueError, "invalid CPU"):
             summarize(data)
 
+    def test_throughput_uses_highest_three_samples_and_gib_units(self):
+        data = artifact()
+        for run in data["runs"]:
+            row = run["result"]["benchmarks"][1]
+            row["run_name"] = "BmHash64Throughput<fambo>/Short:128"
+            scale = 1 if run["variant"] == "baseline" else 2
+            row["bytes_per_second"] = (1, 1, 1, 2, 3, 4, 5, 6, 7)[run["round"]] * scale * 1024**3
+        self.assertEqual(summarize(data, throughput=True), [("BmHash64Throughput<fambo>/Short:128", 6, 12, 100)])
+
     def test_retained_rounds_reproduce_both_headline_tables(self):
         headline = []
         for platform, label in PLATFORMS.items():
-            with lzma.open(ROOT / f"{platform}.json.xz", "rt") as stream:
-                rows = summarize(json.load(stream))
+            rows = summarize(load_platform(platform))
             for name, baseline, candidate, change in rows:
                 if name == "BmHash64<fambo>/64":
                     headline.append((label, baseline, candidate, change))
@@ -67,6 +88,59 @@ class GenerateTest(unittest.TestCase):
             with self.subTest(document=document.name):
                 actual = document.read_text().split(BEGIN)[1].split(END)[0].strip()
                 self.assertEqual(actual, expected)
+
+    def test_complete_dense_size_and_distribution_coverage(self):
+        for platform, result in platform_results().items():
+            with self.subTest(platform=platform):
+                exact = [row for row in result["cpu"] if row[0].startswith("BmHash64<fambo>/")]
+                self.assertEqual(len(exact), 64)
+                self.assertEqual({row[0].rsplit("/", 1)[1] for row in exact} & {"1", "64", "4096"}, {"1", "64", "4096"})
+                for distribution in ("Short", "Web"):
+                    self.assertEqual(sum(f"/{distribution}:" in row[0] for row in result["throughput"]), 9)
+
+    def test_reference_curves_have_only_measured_points(self):
+        for filename, specification in chart_specs(platform_results()):
+            if filename.endswith("-cpu.svg"):
+                self.assertEqual(len(specification["data"]["before"]), 64)
+                self.assertEqual(len(specification["data"]["after"]), 64)
+                self.assertEqual(len(specification["data"]["mumbo"]), 22)
+            if filename.endswith(("-short.svg", "-web.svg")):
+                self.assertTrue(all(len(curve) == 9 for curve in specification["data"].values()))
+
+    def test_generated_full_tables_and_readme_charts_are_current(self):
+        results = platform_results()
+        expected = full_report(results)
+        actual = ROOT.with_suffix(".md").read_text().split(DETAILS_BEGIN)[1].split(DETAILS_END)[0].strip()
+        self.assertEqual(actual, expected)
+        readme = ROOT.parent.parent / "README.md"
+        actual = readme.read_text().split(CHARTS_BEGIN)[1].split(CHARTS_END)[0].strip()
+        self.assertEqual(actual, readme_charts())
+
+    def test_linear_axis_includes_the_largest_value(self):
+        for value in (0.42, 1.02, 2.4, 3.6, 10.3):
+            with self.subTest(value=value):
+                self.assertGreaterEqual(renderer()._linear_ticks(value)[-1], value)
+
+    def test_charts_reproduce_exactly_and_all_points_fit(self):
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stderr(io.StringIO()):
+            output = Path(directory)
+            render_charts(platform_results(), output)
+            generated = sorted(output.glob("*.svg"))
+            self.assertEqual(len(generated), 13)
+            for path in generated:
+                with self.subTest(chart=path.name):
+                    self.assertEqual(path.read_bytes(), (ROOT / path.name).read_bytes())
+                    root = ET.fromstring(path.read_bytes())
+                    if path.name == "relative-cost.svg":
+                        self.assertEqual(len(root.findall("{http://www.w3.org/2000/svg}circle")), 7)
+                    self.assertTrue(root.findall("{http://www.w3.org/2000/svg}polyline"))
+                    for line in root.findall("{http://www.w3.org/2000/svg}polyline"):
+                        for point in line.attrib["points"].split():
+                            x_coord, y_coord = map(float, point.split(","))
+                            self.assertGreaterEqual(x_coord, 66)
+                            self.assertLessEqual(x_coord, 948)
+                            self.assertGreaterEqual(y_coord, 62)
+                            self.assertLessEqual(y_coord, 508)
 
 
 if __name__ == "__main__":

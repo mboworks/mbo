@@ -27,10 +27,12 @@ bashtest(
     srcs = ["fambo_tuning_sh_test.sh"],
     data = [
         "fambo_tuning_20261228.md",
+        "hash_benchmark_report.py",
         "//mbo/hash:README.md",
     ] + glob([
         "fambo_tuning_20261228/*.json.xz",
         "fambo_tuning_20261228/*.py",
+        "fambo_tuning_20261228/*.svg",
     ]),
 )
 

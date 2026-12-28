@@ -10,6 +10,18 @@ Fambo uses a four-lane bulk path and an optimized single-window tail path.
 See the [macOS and Linux tuning results](measurements/fambo_tuning_20261228.md)
 for measurements, rejected candidates, and the quality checks.
 
+Exactly 64-byte keys, CPU ns/hash; mean of the fastest three of nine paired rounds:
+
+<!-- BEGIN FAMBO TUNING RESULTS -->
+
+| Platform / compiler           | Before (ns) | After (ns) | Time reduction |
+| ----------------------------- | ----------: | ---------: | -------------: |
+| macOS / M5 Pro / Clang 23.1.5 |       3.645 |      2.932 |          19.5% |
+| Linux / 9950X / Clang 23.1.7  |       2.477 |      1.999 |          19.3% |
+| Linux / 9950X / GCC 15.2.0    |       3.086 |      2.269 |          26.5% |
+
+<!-- END FAMBO TUNING RESULTS -->
+
 The in-house **mumbo/jumbo and dumbo** family is notice-free, pure Apache-2.0, and MUM-based
 (widening multiply). All three algorithms cleanly pass the quality assessment of
 [SMHasher3](https://gitlab.com/fwojcik/smhasher3) with a rating of 188/188.

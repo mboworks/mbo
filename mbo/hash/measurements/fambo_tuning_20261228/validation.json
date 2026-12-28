@@ -1,0 +1,34 @@
+{
+  "source_commit": "042fcfe31922bc202c66ec558531f04be11cb483",
+  "macos": {
+    "command": ["bazel", "test", "-c", "opt", "--config=clang", "//..."],
+    "passed": 210,
+    "skipped": ["//mbo/json:json_require_exceptions_test"]
+  },
+  "linux": {
+    "compiler": "GCC 15.2.0",
+    "command": [
+      "bazel",
+      "--output_base=/tmp/mbo-fambo-bazel-20261228",
+      "test",
+      "-c",
+      "opt",
+      "--jobs=3",
+      "--override_repository=toolchains_llvm++llvm+llvm_toolchain_llvm_llvm=/home/marcus/.cache/bazel/_bazel_marcus/acef64e04ad63ad2e44a45461b986a2c/external/toolchains_llvm++llvm+llvm_toolchain_llvm_llvm",
+      "--override_repository=toolchains_llvm++llvm+llvm_toolchain_llvm_feature_0_llvm=/home/marcus/.cache/bazel/_bazel_marcus/acef64e04ad63ad2e44a45461b986a2c/external/toolchains_llvm++llvm+llvm_toolchain_llvm_feature_2_llvm",
+      "//..."
+    ],
+    "passed": 210,
+    "skipped": ["//mbo/json:json_require_exceptions_test"],
+    "note": "Disk quota blocked LLVM downloads. Explicit local repository overrides reuse the already provisioned LLVM 23.1.7 default distribution and matching LLVM 22.1.8 feature distribution for the build-time formatter. Native code uses GCC 15.2.0. Checked-in toolchain pins are unchanged; CI validates them."
+  },
+  "quality": {
+    "source": "actual committed Fambo header and plugin",
+    "smhasher3_commit": "6ab4343396fbe0f7a1c7ac4f01d0eb9acffe4202",
+    "passed": 188,
+    "total": 188,
+    "seconds": 333.172111,
+    "verification_le": "21DDC79E",
+    "verification_be": "E761621E"
+  }
+}

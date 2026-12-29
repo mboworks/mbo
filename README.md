@@ -141,7 +141,7 @@ The C++ library is organized in functional groups each residing in their own dir
   - mbo/log:demangle_cc, mbo/log/demangle.h
     - functions `Demangle` to log de-mangled typeid names.
   - mbo/log:log_timing_cc, mbo/log/log_timing.h
-    - functoin `LogTiming([args])` a simple timing logger.
+    - function `LogTiming([args])` a simple timing logger.
   - mbo/log:scoped_stream_cc, mbo/log/scoped_stream.h
     - struct `VoidStream`: A suppressing output stream.
     - template struct `ScopedStream`: A scoped output stream for function location logging.
@@ -178,7 +178,7 @@ The C++ library is organized in functional groups each residing in their own dir
   - mbo/status:status_macros_cc, mbo/status/status_macros.h
     - macro `MBO_ASSIGN_OR_RETURN`: Macro that simplifies handling functions returning `absl::StatusOr<T>`.
     - macro `MBO_MOVE_TO_OR_RETURN`: Macro that simplifies handling functions returning `absl::StatusOr<T>` where the result requires commas, in particular structured bindings.
-    - macro `MBO_RETURN_IF_ERROR`: Macro that simplifies handling functions returning `absl::Status` or `absl::StausOr<T>`.
+    - macro `MBO_RETURN_IF_ERROR`: Macro that simplifies handling functions returning `absl::Status` or `absl::StatusOr<T>`.
 - [Strings](mbo/strings/README.md)
   - `namespace mbo::strings`
   - mbo/strings:contains_cc, mbo/strings/contains.h
@@ -188,7 +188,7 @@ The C++ library is organized in functional groups each residing in their own dir
     - function `DropIndentAndSplit`: Variant of `DropIndent` that returns the result as lines.
   - mbo/strings:numbers_cc, mbo/strings/numbers.h
     - function `BigNumber`: Convert integral number to string with thousands separator.
-    - function `BigNumberLen`: Calculate required string length for `BigNumer`.
+    - function `BigNumberLen`: Calculate required string length for `BigNumber`.
   - mbo/strings:parse_cc, mbo/strings/parse.h
     - function `ParseString`: Parses strings respecting C++ and custom escapes as well as quotes (all configurable).
     - function `ParseStringList`: Parses and splits strings respecting C++ and custom escapes as well as quotes (all configurable).
@@ -238,7 +238,7 @@ The C++ library is organized in functional groups each residing in their own dir
     - meta-type `IfFalseThenVoid`: Helper type that can be used to skip a case.
     - meta-type `IfTrueThenVoid`: Helper type to inject default cases and to ensure the required type expansion is always possible.
   - mbo/types:compare_cc, mbo/types/compare.h
-    - function `CompareArithmetic` which cmpares two values that are scalar-numbers (including foat/double, excluding pointers and references).
+    - function `CompareArithmetic` which compares two values that are scalar-numbers (including float/double, excluding pointers and references).
     - function `CompareFloat` which can compare two `float`, `double` or `long double` values returning `std::strong_ordering`.
     - function `CompareIntegral` which compares two values that are integral-numbers (no float/double, no pointers, no references).
     - comparator `CompareLess` which is compatible to std::Less but allows container optimizations.
@@ -301,16 +301,16 @@ The C++ library is organized in functional groups each residing in their own dir
     - API extension point type `MboTypesStringifyDoNotPrintFieldNames` which if present disables field names in `Stringify`.
     - API extension point function `MboTypesStringifyFieldNames` which adds field names to `Stringify`.
     - API extension point function `MboTypesStringifyOptions` which adds full format control to `Stringify`.
-    - API extension point functoin `MboTypesStringifyValueAccess` which allows to replace a struct with a single value in `Stringify` processing.
+    - API extension point function `MboTypesStringifyValueAccess` which allows to replace a struct with a single value in `Stringify` processing.
   - mbo/types:stringify_ostream_cc, mbo/types/stringify_ostream.h
-    - operator `std::ostream& operator<<(std::ostream&, const MboTypesStringifySupport auto& v)` - conditioanl automatic ostream support for structs using `Stringify`.
+    - operator `std::ostream& operator<<(std::ostream&, const MboTypesStringifySupport auto& v)` - conditional automatic ostream support for structs using `Stringify`.
     - function `SetStringifyOstreamOutputMode` which sets global Stringify stream options by mode.
     - function `SetStringifyOstreamOptions` which sets global Stringify stream options.
   - mbo/types:traits_cc, mbo/types/traits.h
     - concept `ConstructibleFrom` implements a variant of `std::constructible_from` that works around its limitations to deal with array args.
     - concept `ConstructibleInto` determines whether one type can be constructed from another. Similar to `std::convertible_to` but with the argument order of `std::constructible_from`.
     - type alias `ContainerConstIteratorValueType` returned the value-type of the const_iterator of a container.
-    - concept `ContainerIsForwardIteratable` determines whether a types can be used in forward iteration.
+    - concept `ContainerIsForwardIteratable` determines whether a type can be used in forward iteration.
     - concept `ContainerHasEmplace` determines whether a container has `emplace`.
     - concept `ContainerHasEmplaceBack` determines whether a container has `emplace_back`.
     - concept `ContainerHasInsert` determines whether a container has `insert`.

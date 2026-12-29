@@ -360,7 +360,7 @@
   - Added ability to detect bad `MboTypesStringifyOptions` signatures.
   - Added `StringifyFieldOptions` which holds outer and inner `StringifyOptions`.
   - Added `Stringify::AsJsonPretty()` and `StringifyOptions::AsJsonPretty()`.
-  - Added API extension point functoin `MboTypesStringifyValueAccess` which allows to replace a struct with a single value in `Stringify` processing.
+  - Added API extension point function `MboTypesStringifyValueAccess` which allows to replace a struct with a single value in `Stringify` processing.
   - Added `Stringify` support for empty types and types that match `IsStringKeyedContainer`.
   - Fixed `Stringify` null\* representations to stream as `'null'` as opposed to `0`.
   - Added ability to sort string keyed containers.
@@ -377,7 +377,7 @@
   - Added template struct `TypedView` a wrapper for STL views that provides type definitions, most importantly `value_type`. That allows such views to be used with GoogleTest container matchers.
   - Added concept `IsOptionalDataOrRef` which determines whether a type is a `OptionalDataOrRef`.
   - Added concept `IsOptionalRef` which determines whether a type is a `OptionalRef`.
-  - Added function `CompareArithmetic` which compares two values that are scalar-numbers (including foat/double, excluding pointers and references).
+  - Added function `CompareArithmetic` which compares two values that are scalar-numbers (including float/double, excluding pointers and references).
   - Added function `CompareIntegral` which compares two values that are integral-numbers (no float/double, no pointers, no references).
   - Added function `CompareScalar` which compares two values that are scalar-numbers (including float/double and pointers, excluding references).
   - Added concept `IsArithmetic` uses `std::is_arithmetic_v<T>`.
@@ -398,7 +398,7 @@
 
 # 0.9.0
 
-- Added gmomck-matcher `mbo::testing::EqualsText` which compares text using line by line unified text diff.
+- Added gmock-matcher `mbo::testing::EqualsText` which compares text using line by line unified text diff.
 - Added gmock-matcher-modifier `mbo::testing::WithDropIndent` which modifies `EqualsText` so that `mbo::strings::DropIndent` will be applied to the expected text.
 
 # 0.8.0
@@ -462,7 +462,7 @@
 # 0.4.0
 
 - Added function `mbo::strings::BigNumber`: Convert integral number to string with thousands separator.
-- Added function `mbo::strings::BigNumberLen`: Calculate required string length for `BigNumer`.
+- Added function `mbo::strings::BigNumberLen`: Calculate required string length for `BigNumber`.
 - Added glob functionality:
   - Added struct `mbo::file::Glob2Re2Options`: Control conversion of a [glob pattern](https://man7.org/linux/man-pages/man7/glob.7.html) into a [RE2 pattern](https://github.com/google/re2/wiki/Syntax).
   - Added struct `mbo::file::GlobEntry`: Stores data for a single globbed entry (file, dir, etc.).
@@ -518,8 +518,8 @@
 - Improved `MBO_RETURN_IF_ERROR` to correctly accept `absl::StatusOr` expressions independently of their implementation.
 - Added `mbo::status::StatusBuilder` which allows to modify the message of an `absl::Status`.
 - Added `mbo::status::GetStatus` which allows to convert its argument to an `absl::Status` if supported.
-- Added macro `MBO_MOVE_TO_OR_RETURN` which can assign to structured binadings and other complex types.
-- Added macro `MBO_ASSERT_OK_AND_MOVE_TO` which can assign to structured binadings and other complex types.
+- Added macro `MBO_MOVE_TO_OR_RETURN` which can assign to structured bindings and other complex types.
+- Added macro `MBO_ASSERT_OK_AND_MOVE_TO` which can assign to structured bindings and other complex types.
 - Added matcher `mbo::testing::StatusHasPayload` that matches presence of any, a specific payload url, or a payload url with specific content.
 - Added matcher `mbo::testing::StatusPayloads` that matches against `Status`/`StatusOr<>` payload maps.
 
@@ -540,7 +540,7 @@
 # 0.2.30
 
 - Added class `Stringify` which can turn arbitrary structs into strings.
-- Added formatting control for `AbslStringify` externder using struct `StringifyOptions`.
+- Added formatting control for `AbslStringify` extender using struct `StringifyOptions`.
 - Added API extension point type `MboTypesStringifySupport` which enables `Stringify` support even if not otherwise enabled (disables Abseil stringify support in `Stringify`).
 - Added API extension point type `MboTypesStringifyDoNotPrintFieldNames` which if present disables field names in `Stringify`.
 - Added `AbslStringify` ADL API extension entry points `MboTypesStringifyFieldNames` and `MboTypesStringifyOptions`.
@@ -753,7 +753,7 @@
 - Enabled `static constexpr NoDestruct<>` for more cases and compiler versions.
 - container:
   - Added:
-    - class `LimitedSet`: A space loimited, constexpr compliant set.
+    - class `LimitedSet`: A space limited, constexpr compliant set.
     - class `LimitedVector`: A space limited, constexpr compliant vector.
 - diff:
   - Updated `unified_diff` with many more diff features.
@@ -772,7 +772,7 @@
     - function `ReadIniToTemlate`: Helper to initialize a mope Template from an INI file.
   - mbo/mope:mope_bzl, mbo/mope/mope.bzl
     - bzl-rule `mope`: A rule that expands a mope template file.
-    - bazl-macro `mope_test`: A test rule compares mope template expansion against golden files. This
+    - bzl-macro `mope_test`: A test rule compares mope template expansion against golden files. This
       supports `clang-format` and thus can be used for source-code generation and verification.
 - status:
   - Added:
@@ -791,7 +791,7 @@
     - macro `MBO_ASSERT_OK_AND_ASSIGN`: Simplifies testing with functions that return `absl::StatusOr<T>`.
 - types:
   - Added:
-    - concept `ContainerIsForwardIteratable` determines whether a types can be used in forward iteration.
+    - concept `ContainerIsForwardIteratable` determines whether a type can be used in forward iteration.
     - concept `ContainerHasEmplace` determines whether a container has `emplace`.
     - concept `ContainerHasEmplaceBack` determines whether a container has `emplace_back`.
     - concept `ContainerHasInsert` determines whether a container has `insert`.
@@ -799,7 +799,7 @@
     - conversion struct `CopyConvertContainer` simplifies copying containers to value convertible containers.
     - concept `IsAggregate` determines whether a type is an aggregate.
     - concept `IsDecomposable` determines whether a type can be used in static-bindings.
-    - concept `IsBracesConstructibleV` determines whether a type can be constructe from given argument types.
+    - concept `IsBracesConstructibleV` determines whether a type can be constructed from given argument types.
     - struct `NoDestruct<T>`: Implements a type that allows to use any type as a static constant.
 
 # 0.1

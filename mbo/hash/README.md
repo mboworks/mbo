@@ -667,7 +667,7 @@ Reading the results:
   be; `murmur3` (2011) fails the modern battery broadly; and `fnv1a` - the
   algorithm family behind many `std::hash` implementations - passes 7 of 186
   tests. Numbers worth remembering when defaulting to `std::hash`.
-- When build with `-march=znsver5` to enable `AVX-512` and any other instruction
+- When built with `-march=znver5` to enable `AVX-512` and any other instruction
   that may optimize the code on an AMD ZEN 5 CPU, the `mumbo/jumbo` and `dumbo`
   family actually performs incredibly well as can be seen in the first report
   set which was measured with `--config=clang` `--copt=-march=znver5`.
@@ -735,7 +735,7 @@ its restriction to 4 lanes.
     compute-engine layout in concrete CPU architectures) and that it should be possible to take advantage of AVX registers
     and heavy register renaming capabilities. Nonetheless, empirically `rapidhash` demonstrates 7 as a sweet spot.
 
-  - **fambo (The Lean Speed Demon)**: In the first generation `fambo` intentionally scales the core loop tier down to 4 completely independent lanes, shrinking the bulk window to 64 bytes. This matches standard CPU L1 cache line boundaries perfectly and frees up critical hardware registers. Combined with an explicit read-before-write temporary variable layout, it gives the compiler full clearance to schedule all four Mul128Fold64 pipelines concurrently, maximizing ILP and matching the throughput of ultra-fast hashes like `rapidhash`. However, measurement shows that after 1 KiB of input both `numbo` and `rapidhash` win. Presumably this is the switch from L1 to L2 cache where data fetching takes longer and the higher parallelism wins out. Below 1 KiB `fambo` 1st gen sits between the two, and for some sizes is outright slower anyway. This indicates that a flexible and compile-time-configurable approach is needed.
+  - **fambo (The Lean Speed Demon)**: In the first generation `fambo` intentionally scales the core loop tier down to 4 completely independent lanes, shrinking the bulk window to 64 bytes. This matches standard CPU L1 cache line boundaries perfectly and frees up critical hardware registers. Combined with an explicit read-before-write temporary variable layout, it gives the compiler full clearance to schedule all four Mul128Fold64 pipelines concurrently, maximizing ILP and matching the throughput of ultra-fast hashes like `rapidhash`. However, measurement shows that after 1 KiB of input both `mumbo` and `rapidhash` win. Presumably this is the switch from L1 to L2 cache where data fetching takes longer and the higher parallelism wins out. Below 1 KiB `fambo` 1st gen sits between the two, and for some sizes is outright slower anyway. This indicates that a flexible and compile-time-configurable approach is needed.
 
   - **tail if-ladder and small finalizer**: At the end of the block we have at most one byte less than the block size to process. And have at least the tiny size (16 bytes) to process. So we can use an if-ladder (block count - 1)
     before the final read (backtracked using remaining length). And finally we do an actual finalizer that uses the remainder (instead of size, after bulk processing).

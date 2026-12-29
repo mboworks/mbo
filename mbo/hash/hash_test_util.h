@@ -113,7 +113,8 @@ template<
     uint64_t kNumLanes,
     uint64_t kNumConsts,
     bool kSecretLoopInit = false,
-    tembo::SeedLengthMixing kLengthMixing = tembo::tembo_internal::DefaultSeedLengthMixing(kNumLanes, kSecretLoopInit)>
+    tembo::SeedLengthMixing kLengthMixing =
+        tembo::tembo_internal::DefaultSeedLengthMixing(kNumLanes, kNumConsts, kSecretLoopInit)>
 struct TemboHash : ::mbo::hash::tembo::Algorithm<kNumLanes, kNumConsts, kSecretLoopInit, kLengthMixing> {
   static constexpr bool kStrongAvalanche = true;
   static constexpr bool kSeeded = true;
@@ -135,7 +136,8 @@ struct TemboHash : ::mbo::hash::tembo::Algorithm<kNumLanes, kNumConsts, kSecretL
     if (kSecretLoopInit) {
       name += "_I";
     }
-    if constexpr (kLengthMixing != tembo::tembo_internal::DefaultSeedLengthMixing(kNumLanes, kSecretLoopInit)) {
+    if constexpr (
+        kLengthMixing != tembo::tembo_internal::DefaultSeedLengthMixing(kNumLanes, kNumConsts, kSecretLoopInit)) {
       name += kLengthMixing == tembo::SeedLengthMixing::kEnabled ? "_L" : "_NL";
     }
     return name;

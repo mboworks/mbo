@@ -136,8 +136,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0x4000F566,
-    $.verification_BE = 0x0EEC2586,
+    $.verification_LE = 0x609CCC01,
+    $.verification_BE = 0x1F75691F,
     $.hashfn_native = TemboHash64<false, 5, 4>,
     $.hashfn_bswap = TemboHash64<true, 5, 4>);
 

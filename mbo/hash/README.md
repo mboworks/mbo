@@ -264,7 +264,8 @@ fallback constant under `-DIS_CLANGD` purely so the editor can parse it.
 
 `kLengthMixing` selects `tembo::SeedLengthMixing::kDisabled` or `kEnabled`.
 It defaults to `kEnabled` above four lanes when `kSecretLoopInit` is `false`,
-and to `kDisabled` otherwise. The selection is compile-time: `kEnabled` adds
+except for the measured five-lane/four-constant configuration. It defaults to
+`kDisabled` otherwise. The selection is compile-time: `kEnabled` adds
 the original input length to the initial state for inputs longer than 16 bytes.
 `Algorithm::kSeedLengthMixing` exposes the selected value. The free
 `tembo::GetHash64` template accepts the same fourth argument.
@@ -273,7 +274,7 @@ the original input length to the initial state for inputs longer than 16 bytes.
 using WithInitialLength = mbo::hash::tembo::Algorithm<
     3, 4, false, mbo::hash::tembo::SeedLengthMixing::kEnabled>;
 using WithoutInitialLength = mbo::hash::tembo::Algorithm<
-    5, 4, false, mbo::hash::tembo::SeedLengthMixing::kDisabled>;
+    6, 4, false, mbo::hash::tembo::SeedLengthMixing::kDisabled>;
 ```
 
 The quality table measures the default configurations with `kSecretLoopInit=false`.

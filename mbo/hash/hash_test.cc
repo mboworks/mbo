@@ -811,14 +811,17 @@ TEST_F(KnownAnswerTest, TemboSeedLengthMixingIsConfigurable) {
   using ThreeDefault = tembo::Algorithm<3, 4>;
   using ThreeWithLength = tembo::Algorithm<3, 4, false, SeedLengthMixing::kEnabled>;
   using FiveDefault = tembo::Algorithm<5, 4>;
+  using SixDefault = tembo::Algorithm<6, 4>;
   using FiveWithoutLength = tembo::Algorithm<5, 4, false, SeedLengthMixing::kDisabled>;
+  using SixWithoutLength = tembo::Algorithm<6, 4, false, SeedLengthMixing::kDisabled>;
   static_assert(ThreeDefault::kSeedLengthMixing == SeedLengthMixing::kDisabled);
-  static_assert(FiveDefault::kSeedLengthMixing == SeedLengthMixing::kEnabled);
+  static_assert(FiveDefault::kSeedLengthMixing == SeedLengthMixing::kDisabled);
+  static_assert(SixDefault::kSeedLengthMixing == SeedLengthMixing::kEnabled);
   static_assert(tembo::Algorithm<7, 8, true>::kSeedLengthMixing == SeedLengthMixing::kDisabled);
   static_assert(ThreeDefault::GetHash64("0123456789abcdef") == ThreeWithLength::GetHash64("0123456789abcdef"));
   static_assert(FiveDefault::GetHash64("0123456789abcdef") == FiveWithoutLength::GetHash64("0123456789abcdef"));
   static_assert(ThreeDefault::GetHash64("0123456789abcdefg") != ThreeWithLength::GetHash64("0123456789abcdefg"));
-  static_assert(FiveDefault::GetHash64("0123456789abcdefg") != FiveWithoutLength::GetHash64("0123456789abcdefg"));
+  static_assert(SixDefault::GetHash64("0123456789abcdefg") != SixWithoutLength::GetHash64("0123456789abcdefg"));
   for (const std::size_t length : {16, 17, 48, 64, 80, 128, 1'024}) {
     const std::string data = PatternBuffer(length);
     EXPECT_THAT(
@@ -828,10 +831,11 @@ TEST_F(KnownAnswerTest, TemboSeedLengthMixingIsConfigurable) {
         FiveWithoutLength::GetHash64(data, kSeed),
         Eq((tembo::GetHash64<5, 4, false, SeedLengthMixing::kDisabled>(data, kSeed))));
     EXPECT_THAT(ThreeDefault::GetHash64(data, kSeed) == ThreeWithLength::GetHash64(data, kSeed), Eq(length <= 16));
-    EXPECT_THAT(FiveDefault::GetHash64(data, kSeed) == FiveWithoutLength::GetHash64(data, kSeed), Eq(length <= 16));
+    EXPECT_THAT(FiveDefault::GetHash64(data, kSeed), Eq(FiveWithoutLength::GetHash64(data, kSeed)));
+    EXPECT_THAT(SixDefault::GetHash64(data, kSeed) == SixWithoutLength::GetHash64(data, kSeed), Eq(length <= 16));
   }
   EXPECT_THAT((algo::TemboHash<3, 4, false, SeedLengthMixing::kEnabled>::Name()), Eq("tembo_3_4_L"));
-  EXPECT_THAT((algo::TemboHash<5, 4, false, SeedLengthMixing::kDisabled>::Name()), Eq("tembo_5_4_NL"));
+  EXPECT_THAT((algo::TemboHash<6, 4, false, SeedLengthMixing::kDisabled>::Name()), Eq("tembo_6_4_NL"));
 }
 
 TEST_F(KnownAnswerTest, TemboMixesAllSupportedLargeLaneCountsAtRuntime) {

@@ -43,8 +43,12 @@ using hash_internal::Load64;
 using hash_internal::Mul128Fold64;
 using hash_internal::Mult128;
 
-constexpr SeedLengthMixing DefaultSeedLengthMixing(std::uint64_t num_lanes, bool secret_loop_init) noexcept {
-  return num_lanes > 4 && !secret_loop_init ? SeedLengthMixing::kEnabled : SeedLengthMixing::kDisabled;
+constexpr SeedLengthMixing DefaultSeedLengthMixing(
+    std::uint64_t num_lanes,
+    std::uint64_t num_consts,
+    bool secret_loop_init) noexcept {
+  return num_lanes > 4 && !(num_lanes == 5 && num_consts == 4) && !secret_loop_init ? SeedLengthMixing::kEnabled
+                                                                                    : SeedLengthMixing::kDisabled;
 }
 
 // The below constants are the 64-bit fractional parts of the square roots of the first prime numbers,
@@ -287,7 +291,7 @@ template<
     uint64_t kNumLanes,
     uint64_t kNumConsts,
     bool kSecretLoopInit,
-    SeedLengthMixing kLengthMixing = tembo_internal::DefaultSeedLengthMixing(kNumLanes, kSecretLoopInit)>
+    SeedLengthMixing kLengthMixing = tembo_internal::DefaultSeedLengthMixing(kNumLanes, kNumConsts, kSecretLoopInit)>
 requires(
     tembo_internal::NumLanesInRangeInclusive<kNumLanes, 2, 16>
     && tembo_internal::NumConstsInRangeInclusive<kNumConsts, 3, tembo_internal::kSecretCodes.size()>)
@@ -713,7 +717,7 @@ template<
     uint64_t kNumLanes,
     uint64_t kNumConsts,
     bool kSecretLoopInit = false,
-    SeedLengthMixing kLengthMixing = tembo_internal::DefaultSeedLengthMixing(kNumLanes, kSecretLoopInit)>
+    SeedLengthMixing kLengthMixing = tembo_internal::DefaultSeedLengthMixing(kNumLanes, kNumConsts, kSecretLoopInit)>
 requires(
     tembo_internal::NumLanesInRangeInclusive<kNumLanes, 2, 16>
     && tembo_internal::NumConstsInRangeInclusive<kNumConsts, 3, tembo_internal::kSecretCodes.size()>)

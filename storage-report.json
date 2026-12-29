@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "total_bytes": 79275199,
+  "total_bytes": 79444715,
   "sections": {
     "root": {
       "files": 30,
@@ -35,8 +35,8 @@
       "bytes": 7707
     },
     "coverage": {
-      "files": 5378,
-      "bytes": 71924578
+      "files": 5385,
+      "bytes": 72094094
     },
     "mbo": {
       "files": 388,

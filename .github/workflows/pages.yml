@@ -140,6 +140,8 @@ jobs:
           path: public
       - name: Deploy complete site
         id: deployment
-        uses: actions/deploy-pages@v5
+        # Retry missing artifact metadata after upload: https://github.com/actions/deploy-pages/issues/451
+        # Pin https://github.com/actions/deploy-pages/pull/455 until the fix is released upstream.
+        uses: neilime/deploy-pages@eb6bb52b57e77a2443b71bd3187996bec22de67a
         with:
           artifact_name: github-pages-${{ github.run_attempt }}

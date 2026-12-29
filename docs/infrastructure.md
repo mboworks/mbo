@@ -196,6 +196,15 @@ xff's timing improvements are evidence for measuring these phases, not predicted
 
 ## Coverage and publishing
 
+Both Pages publishers temporarily pin the patched `deploy-pages` action from
+[upstream PR 455](https://github.com/actions/deploy-pages/pull/455) to address
+[issue 451](https://github.com/actions/deploy-pages/issues/451), observed in
+[coverage publication run 52519791756](https://github.com/mboworks/mbo/actions/runs/52519791756).
+Artifact discovery makes up to five attempts when the requested artifact is absent, with delays
+of 1, 2, 4, and 8 seconds. Duplicate matches, service errors, and deployment failures retain their
+existing failure behavior. Per-attempt artifact names keep reruns separate. Replace the commit pin
+with an official upstream release once it includes the fix.
+
 The trusted coverage publisher archives every identified report and attempt before replacing a
 target URL, including late reports that cannot replace a newer latest report. Aggregate history,
 policy and patch data, and original run metadata remain indefinitely; detailed LCOV source pages

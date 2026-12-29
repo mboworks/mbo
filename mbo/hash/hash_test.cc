@@ -836,6 +836,7 @@ TEST_F(KnownAnswerTest, TemboSeedLengthMixingIsConfigurable) {
   }
   EXPECT_THAT((algo::TemboHash<3, 4, false, SeedLengthMixing::kEnabled>::Name()), Eq("tembo_3_4_L"));
   EXPECT_THAT((algo::TemboHash<6, 4, false, SeedLengthMixing::kDisabled>::Name()), Eq("tembo_6_4_NL"));
+  EXPECT_THAT((algo::TemboHash<16, 40, true, SeedLengthMixing::kEnabled>::Name()), Eq("tembo_16_40_I_L"));
 }
 
 TEST_F(KnownAnswerTest, TemboMixesAllSupportedLargeLaneCountsAtRuntime) {

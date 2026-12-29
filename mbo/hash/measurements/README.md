@@ -16,6 +16,8 @@ This is a living design doc - update it when the layout or policy changes.
 
 - [Fambo tuning on macOS and Linux](fambo_tuning_20261228.md): size sweeps,
   comparative charts, raw measurements, and independent confirmation.
+- [Tembo quality and performance](tembo_quality_20261229.md): full variant
+  quality results, configurable length mixing, and paired size sweeps.
 
 ## Why this exists
 

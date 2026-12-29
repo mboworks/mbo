@@ -1,0 +1,600 @@
+{
+  "before": {
+    "tembo_3_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "before-tembo_3_4.log.xz",
+      "sha256": "e944a666b765637e87838e4fdcad96d66f0eabbff660e3a3eeb3b8e5e64e1cac",
+      "origin": {
+        "source": "current baseline rerun",
+        "header_sha256": "0c3bd85e4541c47d23d06f00cfa7a302e70074d8b832e9e1c2df79568582758f"
+      }
+    },
+    "tembo_4_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "before-tembo_4_4.log.xz",
+      "sha256": "39f1784a7f673ad411ac6bb6b497c4b081dc45301989eb459619b175b9ec52c0",
+      "origin": {
+        "source": "current baseline rerun",
+        "header_sha256": "0c3bd85e4541c47d23d06f00cfa7a302e70074d8b832e9e1c2df79568582758f"
+      }
+    },
+    "tembo_5_4": {
+      "verdict": "FAIL",
+      "score": "187 / 188",
+      "passed": 187,
+      "total": 188,
+      "failures": ["SeedZeroes [1280]"],
+      "returncode": 0,
+      "error": null,
+      "log": "before-tembo_5_4.log.xz",
+      "sha256": "1de0773e222144500a95c0d2311f9b7321ea13e22948b01bc96cb9f5ad63d6d1",
+      "origin": {
+        "source": "current baseline rerun",
+        "header_sha256": "0c3bd85e4541c47d23d06f00cfa7a302e70074d8b832e9e1c2df79568582758f"
+      }
+    },
+    "tembo_6_4": {
+      "verdict": "FAIL",
+      "score": "183 / 188",
+      "passed": 183,
+      "total": 188,
+      "failures": [
+        "Permutation [4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE]]",
+        "SeedZeroes [1280]"
+      ],
+      "returncode": 0,
+      "error": null,
+      "log": "before-tembo_6_4.log.xz",
+      "sha256": "2f62bfdbebc3cdded10a71a2c167808959ce61dc33a482a16e5721622b449004",
+      "origin": {
+        "source": "current baseline rerun",
+        "header_sha256": "0c3bd85e4541c47d23d06f00cfa7a302e70074d8b832e9e1c2df79568582758f"
+      }
+    },
+    "tembo_7_4": {
+      "verdict": "FAIL",
+      "score": "177 / 188",
+      "passed": 177,
+      "total": 188,
+      "failures": [
+        "Sparse [2/128, 2/256, 2/512, 2/1024, 2/1280]",
+        "Permutation [4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, high bit; BE]]",
+        "SeedZeroes [1280]"
+      ],
+      "returncode": 0,
+      "error": null,
+      "log": "before-tembo_7_4.log.xz",
+      "sha256": "c9979b5f680c810ff6c82ba671388e289c6f7056932fa8cf8e2026dfbb94c6b6",
+      "origin": {
+        "bundle": "linux-x86-64-amd-ryzen-9-9950x-16-core-processor_10c_clang-22_254c455c_20260815_164812_zen5_clang22.tgz",
+        "member": "20260815_150109_smhasher_tembo_7_4.log"
+      }
+    },
+    "tembo_8_4": {
+      "verdict": "FAIL",
+      "score": "171 / 188",
+      "passed": 171,
+      "total": 188,
+      "failures": [
+        "Sparse [2/128, 2/256, 2/512, 2/1024, 2/1280]",
+        "Permutation [4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+        "TwoBytes [1024, 2048, 4096]",
+        "SeedZeroes [1280]"
+      ],
+      "returncode": 0,
+      "error": null,
+      "log": "before-tembo_8_4.log.xz",
+      "sha256": "2d9ab5390f540d78227954c0a93568c8db56bed7dd9bfcb67418a7916c9c4a4f",
+      "origin": {
+        "bundle": "linux-x86-64-amd-ryzen-9-9950x-16-core-processor_10c_clang-22_254c455c_20260815_164812_zen5_clang22.tgz",
+        "member": "20260815_150109_smhasher_tembo_8_4.log"
+      }
+    },
+    "tembo_8_8": {
+      "verdict": "FAIL",
+      "score": "183 / 188",
+      "passed": 183,
+      "total": 188,
+      "failures": [
+        "Permutation [4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE]]",
+        "SeedZeroes [1280]"
+      ],
+      "returncode": 0,
+      "error": null,
+      "log": "before-tembo_8_8.log.xz",
+      "sha256": "bc0f731c27c2a5891dead72d52b1dc7d485dbe00926c1fd8dc70f1419e0a310e",
+      "origin": {
+        "source": "current baseline rerun",
+        "header_sha256": "0c3bd85e4541c47d23d06f00cfa7a302e70074d8b832e9e1c2df79568582758f"
+      }
+    },
+    "tembo_12_4": {
+      "verdict": "FAIL",
+      "score": "172 / 188",
+      "passed": 172,
+      "total": 188,
+      "failures": [
+        "Sparse [2/256, 2/512, 2/1024, 2/1280]",
+        "Permutation [4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+        "TwoBytes [1024, 2048, 4096]",
+        "SeedZeroes [1280]"
+      ],
+      "returncode": 0,
+      "error": null,
+      "log": "before-tembo_12_4.log.xz",
+      "sha256": "802a10396e5a0a3533df78032a45de447e841b343c5e4ae7ff6929d0b856a9db",
+      "origin": {
+        "bundle": "linux-x86-64-amd-ryzen-9-9950x-16-core-processor_10c_clang-22_254c455c_20260815_164812_zen5_clang22.tgz",
+        "member": "20260815_150109_smhasher_tembo_12_4.log"
+      }
+    },
+    "tembo_12_8": {
+      "verdict": "FAIL",
+      "score": "172 / 188",
+      "passed": 172,
+      "total": 188,
+      "failures": [
+        "Sparse [2/256, 2/512, 2/1024, 2/1280]",
+        "Permutation [4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+        "TwoBytes [1024, 2048, 4096]",
+        "SeedZeroes [1280]"
+      ],
+      "returncode": 0,
+      "error": null,
+      "log": "before-tembo_12_8.log.xz",
+      "sha256": "7608298b4a7f7c3c809b0e01a43b2899cf36326c36909ce30249195f84254692",
+      "origin": {
+        "bundle": "linux-x86-64-amd-ryzen-9-9950x-16-core-processor_10c_clang-22_254c455c_20260815_164812_zen5_clang22.tgz",
+        "member": "20260815_150109_smhasher_tembo_12_8.log"
+      }
+    },
+    "tembo_16_4": {
+      "verdict": "FAIL",
+      "score": "170 / 188",
+      "passed": 170,
+      "total": 188,
+      "failures": [
+        "Zeroes []",
+        "Sparse [2/256, 2/512, 2/1024, 2/1280]",
+        "Permutation [4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+        "TwoBytes [1024, 2048, 4096]",
+        "SeedZeroes [1280, 8448]"
+      ],
+      "returncode": 0,
+      "error": null,
+      "log": "before-tembo_16_4.log.xz",
+      "sha256": "2a9370d933fe9f5d200f3af8697a4f7f8dbbc20cf134b74d1dab239d7c9e42a2",
+      "origin": {
+        "bundle": "linux-x86-64-amd-ryzen-9-9950x-16-core-processor_10c_clang-22_254c455c_20260815_164812_zen5_clang22.tgz",
+        "member": "20260815_150109_smhasher_tembo_16_4.log"
+      }
+    },
+    "tembo_16_8": {
+      "verdict": "FAIL",
+      "score": "170 / 188",
+      "passed": 170,
+      "total": 188,
+      "failures": [
+        "Zeroes []",
+        "Sparse [2/256, 2/512, 2/1024, 2/1280]",
+        "Permutation [4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+        "TwoBytes [1024, 2048, 4096]",
+        "SeedZeroes [1280, 8448]"
+      ],
+      "returncode": 0,
+      "error": null,
+      "log": "before-tembo_16_8.log.xz",
+      "sha256": "e1d39f16c8acf15fd77e1f95f8a6b7f6a20cda218614b07063e2ebcc73ad537d",
+      "origin": {
+        "bundle": "linux-x86-64-amd-ryzen-9-9950x-16-core-processor_10c_clang-22_254c455c_20260815_164812_zen5_clang22.tgz",
+        "member": "20260815_150109_smhasher_tembo_16_8.log"
+      }
+    }
+  },
+  "after": {
+    "tembo_3_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "after-tembo_3_4.log.xz",
+      "sha256": "8525148fde643466234334c3ba7c16a96bcece26d1a23fdae64cbf29c11ff8b3",
+      "origin": {
+        "source": "pinned final full battery"
+      }
+    },
+    "tembo_4_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "after-tembo_4_4.log.xz",
+      "sha256": "9c5913ad94f7d231da085bde90449b71e853bfa4ae4844f807178d6a9bde8bd0",
+      "origin": {
+        "source": "pinned final full battery"
+      }
+    },
+    "tembo_5_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "after-tembo_5_4.log.xz",
+      "sha256": "3e493e7911bb4b21a7d35b3ffbf3bd5dea84e981e814ff268d8116d80bcdcb98",
+      "origin": {
+        "source": "pinned final full battery"
+      }
+    },
+    "tembo_6_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "after-tembo_6_4.log.xz",
+      "sha256": "f516edd88ba94fec565a28f76974b68e048e138155656f6feb5a50db524ec9f6",
+      "origin": {
+        "source": "pinned final full battery"
+      }
+    },
+    "tembo_7_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "after-tembo_7_4.log.xz",
+      "sha256": "e0aab8d742533a583287a05abbc99bb46bf17ff760a4d2a138835ba52e3ced90",
+      "origin": {
+        "source": "pinned final full battery"
+      }
+    },
+    "tembo_8_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "after-tembo_8_4.log.xz",
+      "sha256": "43621ff2877774e8f04fc40ea6ae4f57cddfd03bebc5f206e4bb9011a352f86f",
+      "origin": {
+        "source": "pinned final full battery"
+      }
+    },
+    "tembo_8_8": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "after-tembo_8_8.log.xz",
+      "sha256": "e791b9f488810b0813ada72dad83114f7be4b60b4119f58fb7f692f37dde9517",
+      "origin": {
+        "source": "pinned final full battery"
+      }
+    },
+    "tembo_12_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "after-tembo_12_4.log.xz",
+      "sha256": "211b1fb4291774fadf5606be74ddfeb3c5426e20542faaa3f5382b1fc1521eda",
+      "origin": {
+        "source": "pinned final full battery"
+      }
+    },
+    "tembo_12_8": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "after-tembo_12_8.log.xz",
+      "sha256": "2a07912ce3e12d73b2db14ab34d4eb64b8d5aed6bfa33cd7bedefde4ee6f0bb8",
+      "origin": {
+        "source": "pinned final full battery"
+      }
+    },
+    "tembo_16_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "after-tembo_16_4.log.xz",
+      "sha256": "08d601f656ba6fa80f8e9c163a60d3108da6b6456b0f117f9ce328f667599663",
+      "origin": {
+        "source": "pinned final full battery"
+      }
+    },
+    "tembo_16_8": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "after-tembo_16_8.log.xz",
+      "sha256": "b45c5c4625e922c32ecec1c733be840bdb9fce4328641284b13be6875a64c355",
+      "origin": {
+        "source": "pinned final full battery"
+      }
+    }
+  },
+  "length_enabled": {
+    "tembo_3_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "length-enabled-tembo_3_4.log.xz",
+      "sha256": "7bfaf937e79ce4c12b35460ccaae1f47dd9c6d60892016b4077ac98c64213dfc",
+      "origin": {
+        "source": "complete length-enabled battery"
+      }
+    },
+    "tembo_4_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "length-enabled-tembo_4_4.log.xz",
+      "sha256": "a69e8027a8255257ce606e264a335b1fdf2e15eea789b09825be673182259540",
+      "origin": {
+        "source": "complete length-enabled battery"
+      }
+    },
+    "tembo_5_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "length-enabled-tembo_5_4.log.xz",
+      "sha256": "d2df346cd5159984aae1e06f95bcdc2defeb5e9eecbe75a3934dce821f88fb96",
+      "origin": {
+        "source": "complete length-enabled battery"
+      }
+    },
+    "tembo_6_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "length-enabled-tembo_6_4.log.xz",
+      "sha256": "f516edd88ba94fec565a28f76974b68e048e138155656f6feb5a50db524ec9f6",
+      "origin": {
+        "source": "complete length-enabled battery"
+      }
+    },
+    "tembo_7_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "length-enabled-tembo_7_4.log.xz",
+      "sha256": "e0aab8d742533a583287a05abbc99bb46bf17ff760a4d2a138835ba52e3ced90",
+      "origin": {
+        "source": "complete length-enabled battery"
+      }
+    },
+    "tembo_8_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "length-enabled-tembo_8_4.log.xz",
+      "sha256": "43621ff2877774e8f04fc40ea6ae4f57cddfd03bebc5f206e4bb9011a352f86f",
+      "origin": {
+        "source": "complete length-enabled battery"
+      }
+    },
+    "tembo_8_8": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "length-enabled-tembo_8_8.log.xz",
+      "sha256": "e791b9f488810b0813ada72dad83114f7be4b60b4119f58fb7f692f37dde9517",
+      "origin": {
+        "source": "complete length-enabled battery"
+      }
+    },
+    "tembo_12_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "length-enabled-tembo_12_4.log.xz",
+      "sha256": "211b1fb4291774fadf5606be74ddfeb3c5426e20542faaa3f5382b1fc1521eda",
+      "origin": {
+        "source": "complete length-enabled battery"
+      }
+    },
+    "tembo_12_8": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "length-enabled-tembo_12_8.log.xz",
+      "sha256": "2a07912ce3e12d73b2db14ab34d4eb64b8d5aed6bfa33cd7bedefde4ee6f0bb8",
+      "origin": {
+        "source": "complete length-enabled battery"
+      }
+    },
+    "tembo_16_4": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "length-enabled-tembo_16_4.log.xz",
+      "sha256": "08d601f656ba6fa80f8e9c163a60d3108da6b6456b0f117f9ce328f667599663",
+      "origin": {
+        "source": "complete length-enabled battery"
+      }
+    },
+    "tembo_16_8": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "log": "length-enabled-tembo_16_8.log.xz",
+      "sha256": "b45c5c4625e922c32ecec1c733be840bdb9fce4328641284b13be6875a64c355",
+      "origin": {
+        "source": "complete length-enabled battery"
+      }
+    }
+  },
+  "length_disabled": {
+    "tembo_3_4": {
+      "passed": 188,
+      "total": 188,
+      "verdict": "PASS",
+      "basis": "before-tembo_3_4.log.xz"
+    },
+    "tembo_4_4": {
+      "passed": 188,
+      "total": 188,
+      "verdict": "PASS",
+      "basis": "before-tembo_4_4.log.xz"
+    },
+    "tembo_5_4": {
+      "passed": 188,
+      "total": 188,
+      "verdict": "PASS",
+      "basis": "after-tembo_5_4.log.xz"
+    },
+    "tembo_6_4": {
+      "verdict": "FAIL",
+      "tests": ["Sanity", "Permutation", "SeedZeroes"],
+      "returncode": 99,
+      "basis": "focused ablation only"
+    },
+    "tembo_7_4": {
+      "verdict": "FAIL",
+      "tests": ["Sanity", "Permutation", "SeedZeroes"],
+      "returncode": 99,
+      "basis": "focused ablation only"
+    },
+    "tembo_8_4": {
+      "verdict": "FAIL",
+      "tests": ["Sanity", "Permutation", "SeedZeroes"],
+      "returncode": 99,
+      "basis": "focused ablation only"
+    },
+    "tembo_8_8": {
+      "verdict": "FAIL",
+      "tests": ["Sanity", "Permutation", "SeedZeroes"],
+      "returncode": 99,
+      "basis": "focused ablation only"
+    },
+    "tembo_12_4": {
+      "verdict": "FAIL",
+      "tests": ["Sanity", "Permutation", "SeedZeroes"],
+      "returncode": 99,
+      "basis": "focused ablation only"
+    },
+    "tembo_12_8": {
+      "verdict": "FAIL",
+      "tests": ["Sanity", "Permutation", "SeedZeroes"],
+      "returncode": 99,
+      "basis": "focused ablation only"
+    },
+    "tembo_16_4": {
+      "verdict": "FAIL",
+      "tests": ["Sanity", "Permutation", "SeedZeroes"],
+      "returncode": 99,
+      "basis": "focused ablation only"
+    },
+    "tembo_16_8": {
+      "verdict": "FAIL",
+      "tests": ["Sanity", "Permutation", "SeedZeroes"],
+      "returncode": 99,
+      "basis": "focused ablation only"
+    }
+  },
+  "provenance": {
+    "smhasher_revision": "6ab4343396fbe0f7a1c7ac4f01d0eb9acffe4202",
+    "candidate_commit": "65545ff241c2d7068fade96f196d7891cae162c0",
+    "baseline_header_sha256": "0c3bd85e4541c47d23d06f00cfa7a302e70074d8b832e9e1c2df79568582758f",
+    "final_header_sha256": "accf425428bb4b102547e9123ad8a42a1bbb0d601558eb1931b92d5efccdc937",
+    "plugin_flags": [
+      "-std=c++23",
+      "-O3",
+      "-march=x86-64-v2",
+      "-DNDEBUG",
+      "-DHAVE_THREADS"
+    ],
+    "baseline_note": "Five baseline configurations were rerun from the current baseline header; the remaining six use their original committed full logs."
+  }
+}

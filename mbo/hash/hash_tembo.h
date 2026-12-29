@@ -47,8 +47,8 @@ constexpr SeedLengthMixing DefaultSeedLengthMixing(
     std::uint64_t num_lanes,
     std::uint64_t num_consts,
     bool secret_loop_init) noexcept {
-  return num_lanes > 4 && !(num_lanes == 5 && num_consts == 4) && !secret_loop_init ? SeedLengthMixing::kEnabled
-                                                                                    : SeedLengthMixing::kDisabled;
+  return num_lanes > 4 && (num_lanes != 5 || num_consts != 4) && !secret_loop_init ? SeedLengthMixing::kEnabled
+                                                                                   : SeedLengthMixing::kDisabled;
 }
 
 // The below constants are the 64-bit fractional parts of the square roots of the first prime numbers,
@@ -340,7 +340,7 @@ MBO_FORCE_INLINE constexpr uint64_t GetHash64(std::string_view str, uint64_t see
       std::array<std::uint64_t, 16> salts{};
       if constexpr (!kSecretLoopInit) {
         for (std::size_t lane = kNumConsts; lane < kNumLanes; ++lane) {
-          salts[lane] = kSecretCodes[lane % kNumConsts] * (2 * lane + 1);
+          salts[lane] = kSecretCodes[lane % kNumConsts] * ((2 * lane) + 1);
         }
       }
       return salts;

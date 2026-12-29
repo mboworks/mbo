@@ -54,6 +54,10 @@ function quality() {
   "${PYTHON}" "${REPORT}" quality "${BUNDLES[@]}" "$@"
 }
 
+function test::quality_summaries_and_chart_focus() {
+  "${PYTHON}" "${MEAS}/hash_benchmark_report_test.py" || die "Quality-summary or chart-focus tests failed."
+}
+
 # The committed tables must match hash_algorithms.json x the bundle measurements.
 function test::committed_tables_are_in_sync() {
   quality --check --readme "${README}" \

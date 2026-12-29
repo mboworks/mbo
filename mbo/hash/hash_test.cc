@@ -798,7 +798,12 @@ static_assert(TemboSeparatesWrappedLanes<16, 4>(kSeed));
 static_assert(TemboSeparatesWrappedLanes<16, 8>(kSeed));
 
 TEST_F(KnownAnswerTest, TemboSeparatesWrappedBulkLanes) {
-  for (const uint64_t seed : {UINT64_C(0), kSeed, UINT64_C(0x123456789abcdef0)}) {
+  static constexpr auto kWrappedLaneSeeds = std::to_array<uint64_t>({
+      0,
+      kSeed,
+      0x123456789abcdef0,
+  });
+  for (const uint64_t seed : kWrappedLaneSeeds) {
     EXPECT_THAT((TemboSeparatesWrappedLanes<8, 4>(seed)), Eq(true)) << "seed: " << seed;
     EXPECT_THAT((TemboSeparatesWrappedLanes<12, 4>(seed)), Eq(true)) << "seed: " << seed;
     EXPECT_THAT((TemboSeparatesWrappedLanes<16, 4>(seed)), Eq(true)) << "seed: " << seed;
@@ -822,7 +827,16 @@ TEST_F(KnownAnswerTest, TemboSeedLengthMixingIsConfigurable) {
   static_assert(FiveDefault::GetHash64("0123456789abcdef") == FiveWithoutLength::GetHash64("0123456789abcdef"));
   static_assert(ThreeDefault::GetHash64("0123456789abcdefg") != ThreeWithLength::GetHash64("0123456789abcdefg"));
   static_assert(SixDefault::GetHash64("0123456789abcdefg") != SixWithoutLength::GetHash64("0123456789abcdefg"));
-  for (const std::size_t length : {16, 17, 48, 64, 80, 128, 1'024}) {
+  static constexpr auto kLengthMixingInputLengths = std::to_array<std::size_t>({
+      16,
+      17,
+      48,
+      64,
+      80,
+      128,
+      1'024,
+  });
+  for (const std::size_t length : kLengthMixingInputLengths) {
     const std::string data = PatternBuffer(length);
     EXPECT_THAT(
         ThreeWithLength::GetHash64(data, kSeed),

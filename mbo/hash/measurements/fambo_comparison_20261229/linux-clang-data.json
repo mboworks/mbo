@@ -1,0 +1,6713 @@
+{
+  "label": "Zen 5 / Clang 23.1.7",
+  "revision": "f57fb230c963aaf7357d52e361aeb730fcc26aff",
+  "measured": "2026-12-29T20:09:41.102977+00:00",
+  "binary_sha256": "bc60ed0e1c3a712d5106200776af9f8db1ecdf75f01a9ca3c7d4912334b78d90",
+  "context": {
+    "host_name": "drogon",
+    "num_cpus": 10,
+    "compiler_name": "Clang",
+    "compiler_version": "23.1.7",
+    "compiler_version_extra": "23.1.7 (https://github.com/llvm/llvm-project 6532c21545b74e8dbc62183785d397da73e2442e)",
+    "standard_library": "libstdc++",
+    "standard_library_version": "20260322",
+    "standard_library_release": "16",
+    "cplusplus": "202302",
+    "library_version": "1.10.0",
+    "library_build_type": "release"
+  },
+  "distributions": {
+    "throughput_dists:Short": "0.1:8,0.25:12,0.5:16,0.75:23,0.9:31,0.95:38,0.99:53,0.999:80,1:128",
+    "throughput_dists:Web": "0.1:15,0.25:28,0.5:45,0.75:75,0.9:120,0.95:220,0.99:512,0.999:2048,1:4096"
+  },
+  "algorithms": {
+    "fambo": {
+      "exact": [
+        {
+          "bytes": 1,
+          "cpu_ns": 1.798629126,
+          "gib_per_second": 0.517797452
+        },
+        {
+          "bytes": 2,
+          "cpu_ns": 1.63508187,
+          "gib_per_second": 1.139201609
+        },
+        {
+          "bytes": 3,
+          "cpu_ns": 1.984597678,
+          "gib_per_second": 1.407828646
+        },
+        {
+          "bytes": 4,
+          "cpu_ns": 1.466224151,
+          "gib_per_second": 2.540781778
+        },
+        {
+          "bytes": 5,
+          "cpu_ns": 1.463709538,
+          "gib_per_second": 3.181386428
+        },
+        {
+          "bytes": 6,
+          "cpu_ns": 1.462611252,
+          "gib_per_second": 3.820546729
+        },
+        {
+          "bytes": 7,
+          "cpu_ns": 1.463497423,
+          "gib_per_second": 4.454598304
+        },
+        {
+          "bytes": 8,
+          "cpu_ns": 1.462307897,
+          "gib_per_second": 5.095314159
+        },
+        {
+          "bytes": 9,
+          "cpu_ns": 1.290588246,
+          "gib_per_second": 6.494645077
+        },
+        {
+          "bytes": 11,
+          "cpu_ns": 1.291426375,
+          "gib_per_second": 7.932748983
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.293114632,
+          "gib_per_second": 8.642616624
+        },
+        {
+          "bytes": 13,
+          "cpu_ns": 1.291343257,
+          "gib_per_second": 9.375673936
+        },
+        {
+          "bytes": 15,
+          "cpu_ns": 1.287613097,
+          "gib_per_second": 10.849408419
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.292000474,
+          "gib_per_second": 11.533409679
+        },
+        {
+          "bytes": 18,
+          "cpu_ns": 1.65314971,
+          "gib_per_second": 10.140546662
+        },
+        {
+          "bytes": 19,
+          "cpu_ns": 1.652788461,
+          "gib_per_second": 10.706235052
+        },
+        {
+          "bytes": 22,
+          "cpu_ns": 1.651114287,
+          "gib_per_second": 12.40933272
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.656004409,
+          "gib_per_second": 12.935033491
+        },
+        {
+          "bytes": 24,
+          "cpu_ns": 1.651080497,
+          "gib_per_second": 13.53767408
+        },
+        {
+          "bytes": 25,
+          "cpu_ns": 1.652115019,
+          "gib_per_second": 14.092884436
+        },
+        {
+          "bytes": 27,
+          "cpu_ns": 1.645106864,
+          "gib_per_second": 15.285208464
+        },
+        {
+          "bytes": 29,
+          "cpu_ns": 1.652400646,
+          "gib_per_second": 16.345102284
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.649470259,
+          "gib_per_second": 17.503241952
+        },
+        {
+          "bytes": 32,
+          "cpu_ns": 1.6528542,
+          "gib_per_second": 18.030825883
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 2.179695354,
+          "gib_per_second": 16.236337344
+        },
+        {
+          "bytes": 40,
+          "cpu_ns": 2.179086165,
+          "gib_per_second": 17.09568273
+        },
+        {
+          "bytes": 46,
+          "cpu_ns": 2.171783587,
+          "gib_per_second": 19.726129764
+        },
+        {
+          "bytes": 47,
+          "cpu_ns": 2.179645575,
+          "gib_per_second": 20.082723618
+        },
+        {
+          "bytes": 48,
+          "cpu_ns": 2.169200302,
+          "gib_per_second": 20.608527513
+        },
+        {
+          "bytes": 49,
+          "cpu_ns": 2.178665675,
+          "gib_per_second": 20.946456192
+        },
+        {
+          "bytes": 55,
+          "cpu_ns": 2.191294312,
+          "gib_per_second": 23.375643897
+        },
+        {
+          "bytes": 63,
+          "cpu_ns": 2.187233475,
+          "gib_per_second": 26.825430605
+        },
+        {
+          "bytes": 64,
+          "cpu_ns": 2.183695718,
+          "gib_per_second": 27.295310857
+        },
+        {
+          "bytes": 66,
+          "cpu_ns": 2.482993605,
+          "gib_per_second": 24.755361928
+        },
+        {
+          "bytes": 72,
+          "cpu_ns": 2.489333752,
+          "gib_per_second": 26.93711762
+        },
+        {
+          "bytes": 79,
+          "cpu_ns": 2.499751945,
+          "gib_per_second": 29.432725231
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 2.479978488,
+          "gib_per_second": 30.044920189
+        },
+        {
+          "bytes": 95,
+          "cpu_ns": 2.855479989,
+          "gib_per_second": 30.985472086
+        },
+        {
+          "bytes": 107,
+          "cpu_ns": 3.276858294,
+          "gib_per_second": 30.410715351
+        },
+        {
+          "bytes": 114,
+          "cpu_ns": 3.711072541,
+          "gib_per_second": 28.609696334
+        },
+        {
+          "bytes": 127,
+          "cpu_ns": 3.715974,
+          "gib_per_second": 31.830128431
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 3.575576318,
+          "gib_per_second": 33.339952129
+        },
+        {
+          "bytes": 137,
+          "cpu_ns": 3.59397892,
+          "gib_per_second": 35.501502465
+        },
+        {
+          "bytes": 165,
+          "cpu_ns": 4.345619237,
+          "gib_per_second": 35.361892384
+        },
+        {
+          "bytes": 198,
+          "cpu_ns": 4.699759657,
+          "gib_per_second": 39.236769975
+        },
+        {
+          "bytes": 237,
+          "cpu_ns": 5.582229114,
+          "gib_per_second": 39.540605532
+        },
+        {
+          "bytes": 256,
+          "cpu_ns": 5.706073024,
+          "gib_per_second": 41.78331367
+        },
+        {
+          "bytes": 285,
+          "cpu_ns": 6.208688117,
+          "gib_per_second": 42.75112751
+        },
+        {
+          "bytes": 342,
+          "cpu_ns": 7.245685134,
+          "gib_per_second": 43.959088929
+        },
+        {
+          "bytes": 410,
+          "cpu_ns": 8.37926444,
+          "gib_per_second": 45.574815434
+        },
+        {
+          "bytes": 492,
+          "cpu_ns": 10.376520638,
+          "gib_per_second": 44.159379333
+        },
+        {
+          "bytes": 591,
+          "cpu_ns": 11.388512854,
+          "gib_per_second": 48.330524104
+        },
+        {
+          "bytes": 709,
+          "cpu_ns": 13.515496315,
+          "gib_per_second": 48.855672306
+        },
+        {
+          "bytes": 851,
+          "cpu_ns": 16.214120605,
+          "gib_per_second": 48.88094726
+        },
+        {
+          "bytes": 1021,
+          "cpu_ns": 20.310095657,
+          "gib_per_second": 46.818465124
+        },
+        {
+          "bytes": 1024,
+          "cpu_ns": 19.094863026,
+          "gib_per_second": 49.944321099
+        },
+        {
+          "bytes": 1225,
+          "cpu_ns": 22.604832,
+          "gib_per_second": 50.470376684
+        },
+        {
+          "bytes": 1470,
+          "cpu_ns": 28.760228516,
+          "gib_per_second": 47.602347458
+        },
+        {
+          "bytes": 1764,
+          "cpu_ns": 33.705543387,
+          "gib_per_second": 48.741379676
+        },
+        {
+          "bytes": 2116,
+          "cpu_ns": 39.269018189,
+          "gib_per_second": 50.184090571
+        },
+        {
+          "bytes": 2540,
+          "cpu_ns": 48.41947611,
+          "gib_per_second": 48.858067305
+        },
+        {
+          "bytes": 3048,
+          "cpu_ns": 57.513975251,
+          "gib_per_second": 49.356487599
+        },
+        {
+          "bytes": 3657,
+          "cpu_ns": 67.78757049,
+          "gib_per_second": 50.24306605
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 76.395046349,
+          "gib_per_second": 49.933845954
+        }
+      ],
+      "short": [
+        {
+          "bytes": 8,
+          "cpu_ns": 1.577415551,
+          "gib_per_second": 2.361644402
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.504573229,
+          "gib_per_second": 4.332966259
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.487660818,
+          "gib_per_second": 6.260318692
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.610536706,
+          "gib_per_second": 7.517539586
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.621712418,
+          "gib_per_second": 9.188619005
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.646759615,
+          "gib_per_second": 9.04891694
+        },
+        {
+          "bytes": 53,
+          "cpu_ns": 1.683529418,
+          "gib_per_second": 9.95765734
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 1.681206784,
+          "gib_per_second": 9.971508989
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 1.688508841,
+          "gib_per_second": 9.928510879
+        }
+      ],
+      "web": [
+        {
+          "bytes": 15,
+          "cpu_ns": 1.521686364,
+          "gib_per_second": 4.896282641
+        },
+        {
+          "bytes": 28,
+          "cpu_ns": 1.660973788,
+          "gib_per_second": 8.410743845
+        },
+        {
+          "bytes": 45,
+          "cpu_ns": 1.865874522,
+          "gib_per_second": 12.977503701
+        },
+        {
+          "bytes": 75,
+          "cpu_ns": 2.000342916,
+          "gib_per_second": 17.22653547
+        },
+        {
+          "bytes": 120,
+          "cpu_ns": 2.190435223,
+          "gib_per_second": 20.408517967
+        },
+        {
+          "bytes": 220,
+          "cpu_ns": 2.325889239,
+          "gib_per_second": 22.023051178
+        },
+        {
+          "bytes": 512,
+          "cpu_ns": 2.474307981,
+          "gib_per_second": 23.713082509
+        },
+        {
+          "bytes": 2048,
+          "cpu_ns": 2.782430966,
+          "gib_per_second": 26.777291642
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 2.722354928,
+          "gib_per_second": 26.3419664
+        }
+      ]
+    },
+    "dumbo": {
+      "exact": [
+        {
+          "bytes": 1,
+          "cpu_ns": 0.851669309,
+          "gib_per_second": 1.093540304
+        },
+        {
+          "bytes": 2,
+          "cpu_ns": 0.986431174,
+          "gib_per_second": 1.888270909
+        },
+        {
+          "bytes": 3,
+          "cpu_ns": 1.075507429,
+          "gib_per_second": 2.597834846
+        },
+        {
+          "bytes": 4,
+          "cpu_ns": 0.986254891,
+          "gib_per_second": 3.777208473
+        },
+        {
+          "bytes": 5,
+          "cpu_ns": 0.984511326,
+          "gib_per_second": 4.729872729
+        },
+        {
+          "bytes": 6,
+          "cpu_ns": 0.985919324,
+          "gib_per_second": 5.667765268
+        },
+        {
+          "bytes": 7,
+          "cpu_ns": 0.985172959,
+          "gib_per_second": 6.617375659
+        },
+        {
+          "bytes": 8,
+          "cpu_ns": 0.982844497,
+          "gib_per_second": 7.580638484
+        },
+        {
+          "bytes": 9,
+          "cpu_ns": 1.325702938,
+          "gib_per_second": 6.322612593
+        },
+        {
+          "bytes": 11,
+          "cpu_ns": 1.527645645,
+          "gib_per_second": 6.70612132
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.460476591,
+          "gib_per_second": 7.652294567
+        },
+        {
+          "bytes": 13,
+          "cpu_ns": 1.458655001,
+          "gib_per_second": 8.300254722
+        },
+        {
+          "bytes": 15,
+          "cpu_ns": 1.455853375,
+          "gib_per_second": 9.595648106
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.46785943,
+          "gib_per_second": 10.151919816
+        },
+        {
+          "bytes": 18,
+          "cpu_ns": 1.863275241,
+          "gib_per_second": 8.997000176
+        },
+        {
+          "bytes": 19,
+          "cpu_ns": 1.956260975,
+          "gib_per_second": 9.045625499
+        },
+        {
+          "bytes": 22,
+          "cpu_ns": 1.873155824,
+          "gib_per_second": 10.938303253
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.887028299,
+          "gib_per_second": 11.351447446
+        },
+        {
+          "bytes": 24,
+          "cpu_ns": 1.870124825,
+          "gib_per_second": 11.952008377
+        },
+        {
+          "bytes": 25,
+          "cpu_ns": 2.112371825,
+          "gib_per_second": 11.022283045
+        },
+        {
+          "bytes": 27,
+          "cpu_ns": 2.341343488,
+          "gib_per_second": 10.740049704
+        },
+        {
+          "bytes": 29,
+          "cpu_ns": 2.293123268,
+          "gib_per_second": 11.77798869
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 2.293624735,
+          "gib_per_second": 12.587506545
+        },
+        {
+          "bytes": 32,
+          "cpu_ns": 2.310581581,
+          "gib_per_second": 12.898544291
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 2.7101994,
+          "gib_per_second": 13.058473919
+        },
+        {
+          "bytes": 40,
+          "cpu_ns": 2.694140853,
+          "gib_per_second": 13.82753438
+        },
+        {
+          "bytes": 46,
+          "cpu_ns": 3.211837859,
+          "gib_per_second": 13.338432191
+        },
+        {
+          "bytes": 47,
+          "cpu_ns": 3.205054795,
+          "gib_per_second": 13.657298499
+        },
+        {
+          "bytes": 48,
+          "cpu_ns": 3.210764464,
+          "gib_per_second": 13.923041276
+        },
+        {
+          "bytes": 49,
+          "cpu_ns": 3.631511522,
+          "gib_per_second": 12.566374371
+        },
+        {
+          "bytes": 55,
+          "cpu_ns": 3.779085905,
+          "gib_per_second": 13.554320081
+        },
+        {
+          "bytes": 63,
+          "cpu_ns": 4.215511448,
+          "gib_per_second": 13.91843644
+        },
+        {
+          "bytes": 64,
+          "cpu_ns": 4.24921233,
+          "gib_per_second": 14.027408561
+        },
+        {
+          "bytes": 66,
+          "cpu_ns": 4.615103943,
+          "gib_per_second": 13.318797754
+        },
+        {
+          "bytes": 72,
+          "cpu_ns": 4.640084473,
+          "gib_per_second": 14.451390235
+        },
+        {
+          "bytes": 79,
+          "cpu_ns": 5.260832757,
+          "gib_per_second": 13.985404781
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 5.292912743,
+          "gib_per_second": 14.076564834
+        },
+        {
+          "bytes": 95,
+          "cpu_ns": 6.81897303,
+          "gib_per_second": 12.974933497
+        },
+        {
+          "bytes": 107,
+          "cpu_ns": 7.843648017,
+          "gib_per_second": 12.704776927
+        },
+        {
+          "bytes": 114,
+          "cpu_ns": 8.399686694,
+          "gib_per_second": 12.640007502
+        },
+        {
+          "bytes": 127,
+          "cpu_ns": 8.931132895,
+          "gib_per_second": 13.24344867
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 8.959222445,
+          "gib_per_second": 13.305782449
+        },
+        {
+          "bytes": 137,
+          "cpu_ns": 9.960236868,
+          "gib_per_second": 12.810161342
+        },
+        {
+          "bytes": 165,
+          "cpu_ns": 12.875186059,
+          "gib_per_second": 11.935238748
+        },
+        {
+          "bytes": 198,
+          "cpu_ns": 16.924825146,
+          "gib_per_second": 10.895487726
+        },
+        {
+          "bytes": 237,
+          "cpu_ns": 20.376624486,
+          "gib_per_second": 10.832202809
+        },
+        {
+          "bytes": 256,
+          "cpu_ns": 21.612932603,
+          "gib_per_second": 11.031354855
+        },
+        {
+          "bytes": 285,
+          "cpu_ns": 24.538491424,
+          "gib_per_second": 10.817122964
+        },
+        {
+          "bytes": 342,
+          "cpu_ns": 29.636190095,
+          "gib_per_second": 10.747677139
+        },
+        {
+          "bytes": 410,
+          "cpu_ns": 38.25765024,
+          "gib_per_second": 9.980844273
+        },
+        {
+          "bytes": 492,
+          "cpu_ns": 48.288530461,
+          "gib_per_second": 9.489021236
+        },
+        {
+          "bytes": 591,
+          "cpu_ns": 61.026768423,
+          "gib_per_second": 9.019248804
+        },
+        {
+          "bytes": 709,
+          "cpu_ns": 78.336143405,
+          "gib_per_second": 8.429164537
+        },
+        {
+          "bytes": 851,
+          "cpu_ns": 99.708449777,
+          "gib_per_second": 7.948742201
+        },
+        {
+          "bytes": 1021,
+          "cpu_ns": 120.288761231,
+          "gib_per_second": 7.905027564
+        },
+        {
+          "bytes": 1024,
+          "cpu_ns": 119.628743612,
+          "gib_per_second": 7.971998759
+        },
+        {
+          "bytes": 1225,
+          "cpu_ns": 147.876260034,
+          "gib_per_second": 7.715252969
+        },
+        {
+          "bytes": 1470,
+          "cpu_ns": 180.08829818,
+          "gib_per_second": 7.602205574
+        },
+        {
+          "bytes": 1764,
+          "cpu_ns": 218.049073737,
+          "gib_per_second": 7.534357998
+        },
+        {
+          "bytes": 2116,
+          "cpu_ns": 267.885921658,
+          "gib_per_second": 7.356625751
+        },
+        {
+          "bytes": 2540,
+          "cpu_ns": 324.513150661,
+          "gib_per_second": 7.289605345
+        },
+        {
+          "bytes": 3048,
+          "cpu_ns": 390.233941635,
+          "gib_per_second": 7.274283359
+        },
+        {
+          "bytes": 3657,
+          "cpu_ns": 476.967999574,
+          "gib_per_second": 7.140647392
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 530.560935629,
+          "gib_per_second": 7.189960449
+        }
+      ],
+      "short": [
+        {
+          "bytes": 8,
+          "cpu_ns": 1.297808974,
+          "gib_per_second": 2.870452196
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.576939711,
+          "gib_per_second": 4.134166477
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.671419424,
+          "gib_per_second": 5.572054402
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.883835877,
+          "gib_per_second": 6.426897464
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 2.059576231,
+          "gib_per_second": 7.235112269
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 2.073997674,
+          "gib_per_second": 7.184810582
+        },
+        {
+          "bytes": 53,
+          "cpu_ns": 2.208647301,
+          "gib_per_second": 7.590141203
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 2.189437032,
+          "gib_per_second": 7.65669811
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 2.202310041,
+          "gib_per_second": 7.611919511
+        }
+      ],
+      "web": [
+        {
+          "bytes": 15,
+          "cpu_ns": 1.537544027,
+          "gib_per_second": 4.845768966
+        },
+        {
+          "bytes": 28,
+          "cpu_ns": 2.051926646,
+          "gib_per_second": 6.808185613
+        },
+        {
+          "bytes": 45,
+          "cpu_ns": 2.643869302,
+          "gib_per_second": 9.158701514
+        },
+        {
+          "bytes": 75,
+          "cpu_ns": 3.407928933,
+          "gib_per_second": 10.111711713
+        },
+        {
+          "bytes": 120,
+          "cpu_ns": 4.3394305,
+          "gib_per_second": 10.301864855
+        },
+        {
+          "bytes": 220,
+          "cpu_ns": 4.968340379,
+          "gib_per_second": 10.30983287
+        },
+        {
+          "bytes": 512,
+          "cpu_ns": 6.038810912,
+          "gib_per_second": 9.716214255
+        },
+        {
+          "bytes": 2048,
+          "cpu_ns": 8.18463707,
+          "gib_per_second": 9.103230651
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 7.886399989,
+          "gib_per_second": 9.093167738
+        }
+      ]
+    },
+    "mumbo": {
+      "exact": [
+        {
+          "bytes": 1,
+          "cpu_ns": 1.153749181,
+          "gib_per_second": 0.807214174
+        },
+        {
+          "bytes": 2,
+          "cpu_ns": 1.303974183,
+          "gib_per_second": 1.428446244
+        },
+        {
+          "bytes": 3,
+          "cpu_ns": 1.32613664,
+          "gib_per_second": 2.106849853
+        },
+        {
+          "bytes": 4,
+          "cpu_ns": 1.199797117,
+          "gib_per_second": 3.104970107
+        },
+        {
+          "bytes": 5,
+          "cpu_ns": 1.193490624,
+          "gib_per_second": 3.901698991
+        },
+        {
+          "bytes": 6,
+          "cpu_ns": 1.198006321,
+          "gib_per_second": 4.664375054
+        },
+        {
+          "bytes": 7,
+          "cpu_ns": 1.199578896,
+          "gib_per_second": 5.43473562
+        },
+        {
+          "bytes": 8,
+          "cpu_ns": 1.119994549,
+          "gib_per_second": 6.652426151
+        },
+        {
+          "bytes": 9,
+          "cpu_ns": 1.076521819,
+          "gib_per_second": 7.786157197
+        },
+        {
+          "bytes": 11,
+          "cpu_ns": 1.075739823,
+          "gib_per_second": 9.523449812
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.074319791,
+          "gib_per_second": 10.402768854
+        },
+        {
+          "bytes": 13,
+          "cpu_ns": 1.075127952,
+          "gib_per_second": 11.261192371
+        },
+        {
+          "bytes": 15,
+          "cpu_ns": 1.079274618,
+          "gib_per_second": 12.94378858
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.079528264,
+          "gib_per_second": 13.803552902
+        },
+        {
+          "bytes": 18,
+          "cpu_ns": 1.671068543,
+          "gib_per_second": 10.031799124
+        },
+        {
+          "bytes": 19,
+          "cpu_ns": 1.671140853,
+          "gib_per_second": 10.588668298
+        },
+        {
+          "bytes": 22,
+          "cpu_ns": 1.676418706,
+          "gib_per_second": 12.221947994
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.668719668,
+          "gib_per_second": 12.836455571
+        },
+        {
+          "bytes": 24,
+          "cpu_ns": 1.669030252,
+          "gib_per_second": 13.392071147
+        },
+        {
+          "bytes": 25,
+          "cpu_ns": 1.671499801,
+          "gib_per_second": 13.929463016
+        },
+        {
+          "bytes": 27,
+          "cpu_ns": 1.677505528,
+          "gib_per_second": 14.989973044
+        },
+        {
+          "bytes": 29,
+          "cpu_ns": 1.672069332,
+          "gib_per_second": 16.152663141
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.673160745,
+          "gib_per_second": 17.255401405
+        },
+        {
+          "bytes": 32,
+          "cpu_ns": 1.668777375,
+          "gib_per_second": 17.858791165
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 2.006391473,
+          "gib_per_second": 17.638778494
+        },
+        {
+          "bytes": 40,
+          "cpu_ns": 2.000648588,
+          "gib_per_second": 18.620473796
+        },
+        {
+          "bytes": 46,
+          "cpu_ns": 1.997578238,
+          "gib_per_second": 21.446498558
+        },
+        {
+          "bytes": 47,
+          "cpu_ns": 2.005935937,
+          "gib_per_second": 21.821345158
+        },
+        {
+          "bytes": 48,
+          "cpu_ns": 2.004087708,
+          "gib_per_second": 22.306199114
+        },
+        {
+          "bytes": 49,
+          "cpu_ns": 2.367718457,
+          "gib_per_second": 19.273983614
+        },
+        {
+          "bytes": 55,
+          "cpu_ns": 2.362365391,
+          "gib_per_second": 21.682844797
+        },
+        {
+          "bytes": 63,
+          "cpu_ns": 2.371062456,
+          "gib_per_second": 24.74783002
+        },
+        {
+          "bytes": 64,
+          "cpu_ns": 2.362180055,
+          "gib_per_second": 25.232905113
+        },
+        {
+          "bytes": 66,
+          "cpu_ns": 2.758081641,
+          "gib_per_second": 22.286405764
+        },
+        {
+          "bytes": 72,
+          "cpu_ns": 2.758892755,
+          "gib_per_second": 24.305146637
+        },
+        {
+          "bytes": 79,
+          "cpu_ns": 2.754052755,
+          "gib_per_second": 26.7151508
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 2.751518123,
+          "gib_per_second": 27.07819825
+        },
+        {
+          "bytes": 95,
+          "cpu_ns": 3.175550099,
+          "gib_per_second": 27.861893735
+        },
+        {
+          "bytes": 107,
+          "cpu_ns": 3.709276129,
+          "gib_per_second": 26.86622594
+        },
+        {
+          "bytes": 114,
+          "cpu_ns": 4.201383993,
+          "gib_per_second": 25.270833179
+        },
+        {
+          "bytes": 127,
+          "cpu_ns": 4.202869161,
+          "gib_per_second": 28.144508368
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 4.274801547,
+          "gib_per_second": 27.887097562
+        },
+        {
+          "bytes": 137,
+          "cpu_ns": 4.25378562,
+          "gib_per_second": 29.994998821
+        },
+        {
+          "bytes": 165,
+          "cpu_ns": 5.029958273,
+          "gib_per_second": 30.550953162
+        },
+        {
+          "bytes": 198,
+          "cpu_ns": 6.2054998,
+          "gib_per_second": 29.716760772
+        },
+        {
+          "bytes": 237,
+          "cpu_ns": 7.566029076,
+          "gib_per_second": 29.173001598
+        },
+        {
+          "bytes": 256,
+          "cpu_ns": 6.282338829,
+          "gib_per_second": 37.950821497
+        },
+        {
+          "bytes": 285,
+          "cpu_ns": 6.715113172,
+          "gib_per_second": 39.526803072
+        },
+        {
+          "bytes": 342,
+          "cpu_ns": 9.314345811,
+          "gib_per_second": 34.197362127
+        },
+        {
+          "bytes": 410,
+          "cpu_ns": 8.664767211,
+          "gib_per_second": 44.069605129
+        },
+        {
+          "bytes": 492,
+          "cpu_ns": 12.21425984,
+          "gib_per_second": 37.515073009
+        },
+        {
+          "bytes": 591,
+          "cpu_ns": 13.527753281,
+          "gib_per_second": 40.687600621
+        },
+        {
+          "bytes": 709,
+          "cpu_ns": 15.820748119,
+          "gib_per_second": 41.738737232
+        },
+        {
+          "bytes": 851,
+          "cpu_ns": 18.990618372,
+          "gib_per_second": 41.73409774
+        },
+        {
+          "bytes": 1021,
+          "cpu_ns": 23.084352528,
+          "gib_per_second": 41.191870654
+        },
+        {
+          "bytes": 1024,
+          "cpu_ns": 18.221577467,
+          "gib_per_second": 52.337775457
+        },
+        {
+          "bytes": 1225,
+          "cpu_ns": 23.705935539,
+          "gib_per_second": 48.126134727
+        },
+        {
+          "bytes": 1470,
+          "cpu_ns": 26.542952638,
+          "gib_per_second": 51.578680573
+        },
+        {
+          "bytes": 1764,
+          "cpu_ns": 33.96338695,
+          "gib_per_second": 48.371944275
+        },
+        {
+          "bytes": 2116,
+          "cpu_ns": 37.736353823,
+          "gib_per_second": 52.222320993
+        },
+        {
+          "bytes": 2540,
+          "cpu_ns": 46.039228282,
+          "gib_per_second": 51.382369224
+        },
+        {
+          "bytes": 3048,
+          "cpu_ns": 53.857835072,
+          "gib_per_second": 52.707337881
+        },
+        {
+          "bytes": 3657,
+          "cpu_ns": 61.605792465,
+          "gib_per_second": 55.284699691
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 65.796443651,
+          "gib_per_second": 57.977257109
+        }
+      ],
+      "short": [
+        {
+          "bytes": 8,
+          "cpu_ns": 1.481177569,
+          "gib_per_second": 2.515096337
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.425714452,
+          "gib_per_second": 4.572626659
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.363627693,
+          "gib_per_second": 6.829743945
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.494774291,
+          "gib_per_second": 8.099834897
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.518786042,
+          "gib_per_second": 9.81125853
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.536610316,
+          "gib_per_second": 9.69849527
+        },
+        {
+          "bytes": 53,
+          "cpu_ns": 1.582581578,
+          "gib_per_second": 10.592767272
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 1.584120788,
+          "gib_per_second": 10.582474089
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 1.591223903,
+          "gib_per_second": 10.535172464
+        }
+      ],
+      "web": [
+        {
+          "bytes": 15,
+          "cpu_ns": 1.425842838,
+          "gib_per_second": 5.225551919
+        },
+        {
+          "bytes": 28,
+          "cpu_ns": 1.578793489,
+          "gib_per_second": 8.848433247
+        },
+        {
+          "bytes": 45,
+          "cpu_ns": 1.85409999,
+          "gib_per_second": 13.059937159
+        },
+        {
+          "bytes": 75,
+          "cpu_ns": 2.168125094,
+          "gib_per_second": 15.893464646
+        },
+        {
+          "bytes": 120,
+          "cpu_ns": 2.533833638,
+          "gib_per_second": 17.643183142
+        },
+        {
+          "bytes": 220,
+          "cpu_ns": 2.696940797,
+          "gib_per_second": 18.993501376
+        },
+        {
+          "bytes": 512,
+          "cpu_ns": 2.870584832,
+          "gib_per_second": 20.439705282
+        },
+        {
+          "bytes": 2048,
+          "cpu_ns": 3.175724967,
+          "gib_per_second": 23.461052332
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 3.106697151,
+          "gib_per_second": 23.082993642
+        }
+      ]
+    },
+    "rapidhash": {
+      "exact": [
+        {
+          "bytes": 1,
+          "cpu_ns": 1.122074314,
+          "gib_per_second": 0.830001004
+        },
+        {
+          "bytes": 2,
+          "cpu_ns": 1.120328406,
+          "gib_per_second": 1.662606128
+        },
+        {
+          "bytes": 3,
+          "cpu_ns": 1.122148438,
+          "gib_per_second": 2.489857304
+        },
+        {
+          "bytes": 4,
+          "cpu_ns": 1.061888111,
+          "gib_per_second": 3.508188054
+        },
+        {
+          "bytes": 5,
+          "cpu_ns": 1.061526797,
+          "gib_per_second": 4.386732207
+        },
+        {
+          "bytes": 6,
+          "cpu_ns": 1.065193209,
+          "gib_per_second": 5.245983727
+        },
+        {
+          "bytes": 7,
+          "cpu_ns": 1.060494758,
+          "gib_per_second": 6.147445432
+        },
+        {
+          "bytes": 8,
+          "cpu_ns": 1.057289932,
+          "gib_per_second": 7.046969356
+        },
+        {
+          "bytes": 9,
+          "cpu_ns": 1.057950881,
+          "gib_per_second": 7.922780144
+        },
+        {
+          "bytes": 11,
+          "cpu_ns": 1.06132404,
+          "gib_per_second": 9.652745872
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.058059673,
+          "gib_per_second": 10.562781779
+        },
+        {
+          "bytes": 13,
+          "cpu_ns": 1.058530049,
+          "gib_per_second": 11.437768202
+        },
+        {
+          "bytes": 15,
+          "cpu_ns": 1.056571851,
+          "gib_per_second": 13.221870004
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.065528555,
+          "gib_per_second": 13.985042104
+        },
+        {
+          "bytes": 18,
+          "cpu_ns": 1.496443054,
+          "gib_per_second": 11.202456526
+        },
+        {
+          "bytes": 19,
+          "cpu_ns": 1.500422526,
+          "gib_per_second": 11.793437737
+        },
+        {
+          "bytes": 22,
+          "cpu_ns": 1.4980703,
+          "gib_per_second": 13.677005246
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.501723872,
+          "gib_per_second": 14.263900843
+        },
+        {
+          "bytes": 24,
+          "cpu_ns": 1.502120889,
+          "gib_per_second": 14.880144301
+        },
+        {
+          "bytes": 25,
+          "cpu_ns": 1.499972174,
+          "gib_per_second": 15.522395675
+        },
+        {
+          "bytes": 27,
+          "cpu_ns": 1.4991064,
+          "gib_per_second": 16.773898906
+        },
+        {
+          "bytes": 29,
+          "cpu_ns": 1.50448873,
+          "gib_per_second": 17.95228908
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.495955691,
+          "gib_per_second": 19.29938406
+        },
+        {
+          "bytes": 32,
+          "cpu_ns": 1.507625562,
+          "gib_per_second": 19.768197134
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.78734079,
+          "gib_per_second": 19.800630841
+        },
+        {
+          "bytes": 40,
+          "cpu_ns": 1.778157947,
+          "gib_per_second": 20.950302531
+        },
+        {
+          "bytes": 46,
+          "cpu_ns": 1.776623712,
+          "gib_per_second": 24.113705561
+        },
+        {
+          "bytes": 47,
+          "cpu_ns": 1.780144183,
+          "gib_per_second": 24.589142949
+        },
+        {
+          "bytes": 48,
+          "cpu_ns": 1.783747867,
+          "gib_per_second": 25.061628718
+        },
+        {
+          "bytes": 49,
+          "cpu_ns": 2.09030345,
+          "gib_per_second": 21.831748706
+        },
+        {
+          "bytes": 55,
+          "cpu_ns": 2.092370278,
+          "gib_per_second": 24.480975378
+        },
+        {
+          "bytes": 63,
+          "cpu_ns": 2.098973517,
+          "gib_per_second": 27.953789321
+        },
+        {
+          "bytes": 64,
+          "cpu_ns": 2.092775283,
+          "gib_per_second": 28.481253533
+        },
+        {
+          "bytes": 66,
+          "cpu_ns": 2.443323256,
+          "gib_per_second": 25.157327913
+        },
+        {
+          "bytes": 72,
+          "cpu_ns": 2.436042736,
+          "gib_per_second": 27.526319701
+        },
+        {
+          "bytes": 79,
+          "cpu_ns": 2.462226378,
+          "gib_per_second": 29.881862554
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 2.449942578,
+          "gib_per_second": 30.411821196
+        },
+        {
+          "bytes": 95,
+          "cpu_ns": 2.830431708,
+          "gib_per_second": 31.259727408
+        },
+        {
+          "bytes": 107,
+          "cpu_ns": 3.218514092,
+          "gib_per_second": 30.96218671
+        },
+        {
+          "bytes": 114,
+          "cpu_ns": 3.609452759,
+          "gib_per_second": 29.414755854
+        },
+        {
+          "bytes": 127,
+          "cpu_ns": 3.59924818,
+          "gib_per_second": 32.861885887
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 3.596623009,
+          "gib_per_second": 33.145383735
+        },
+        {
+          "bytes": 137,
+          "cpu_ns": 3.870295433,
+          "gib_per_second": 32.966920935
+        },
+        {
+          "bytes": 165,
+          "cpu_ns": 4.525409019,
+          "gib_per_second": 33.957184606
+        },
+        {
+          "bytes": 198,
+          "cpu_ns": 5.6084191,
+          "gib_per_second": 32.879595891
+        },
+        {
+          "bytes": 237,
+          "cpu_ns": 5.333878554,
+          "gib_per_second": 41.38162132
+        },
+        {
+          "bytes": 256,
+          "cpu_ns": 5.708837534,
+          "gib_per_second": 41.763446364
+        },
+        {
+          "bytes": 285,
+          "cpu_ns": 6.501874857,
+          "gib_per_second": 40.823588148
+        },
+        {
+          "bytes": 342,
+          "cpu_ns": 7.000288873,
+          "gib_per_second": 45.499919911
+        },
+        {
+          "bytes": 410,
+          "cpu_ns": 9.12588677,
+          "gib_per_second": 41.841797103
+        },
+        {
+          "bytes": 492,
+          "cpu_ns": 9.55126736,
+          "gib_per_second": 47.977724695
+        },
+        {
+          "bytes": 591,
+          "cpu_ns": 10.790103128,
+          "gib_per_second": 51.010881127
+        },
+        {
+          "bytes": 709,
+          "cpu_ns": 13.060739238,
+          "gib_per_second": 50.556690467
+        },
+        {
+          "bytes": 851,
+          "cpu_ns": 17.142558432,
+          "gib_per_second": 46.238864531
+        },
+        {
+          "bytes": 1021,
+          "cpu_ns": 16.901236628,
+          "gib_per_second": 56.261464286
+        },
+        {
+          "bytes": 1024,
+          "cpu_ns": 16.888930121,
+          "gib_per_second": 56.468182901
+        },
+        {
+          "bytes": 1225,
+          "cpu_ns": 24.451105893,
+          "gib_per_second": 46.663782747
+        },
+        {
+          "bytes": 1470,
+          "cpu_ns": 23.326940789,
+          "gib_per_second": 58.689600567
+        },
+        {
+          "bytes": 1764,
+          "cpu_ns": 31.490968513,
+          "gib_per_second": 52.169420082
+        },
+        {
+          "bytes": 2116,
+          "cpu_ns": 37.234318841,
+          "gib_per_second": 52.926443821
+        },
+        {
+          "bytes": 2540,
+          "cpu_ns": 41.458452201,
+          "gib_per_second": 57.058667739
+        },
+        {
+          "bytes": 3048,
+          "cpu_ns": 46.629236395,
+          "gib_per_second": 60.87765713
+        },
+        {
+          "bytes": 3657,
+          "cpu_ns": 57.795439807,
+          "gib_per_second": 58.930239657
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 63.240160665,
+          "gib_per_second": 60.320825774
+        }
+      ],
+      "short": [
+        {
+          "bytes": 8,
+          "cpu_ns": 1.224222754,
+          "gib_per_second": 3.043004099
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.21074057,
+          "gib_per_second": 5.384541439
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.205272229,
+          "gib_per_second": 7.727093928
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.338050068,
+          "gib_per_second": 9.048399836
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.404581749,
+          "gib_per_second": 10.608972647
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.426645773,
+          "gib_per_second": 10.444898159
+        },
+        {
+          "bytes": 53,
+          "cpu_ns": 1.474328244,
+          "gib_per_second": 11.370621417
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 1.474621615,
+          "gib_per_second": 11.368324251
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 1.470045889,
+          "gib_per_second": 11.403595167
+        }
+      ],
+      "web": [
+        {
+          "bytes": 15,
+          "cpu_ns": 1.213602579,
+          "gib_per_second": 6.139249775
+        },
+        {
+          "bytes": 28,
+          "cpu_ns": 1.452112538,
+          "gib_per_second": 9.62037821
+        },
+        {
+          "bytes": 45,
+          "cpu_ns": 1.694253462,
+          "gib_per_second": 14.292070185
+        },
+        {
+          "bytes": 75,
+          "cpu_ns": 1.952860385,
+          "gib_per_second": 17.645595071
+        },
+        {
+          "bytes": 120,
+          "cpu_ns": 2.271184091,
+          "gib_per_second": 19.682931727
+        },
+        {
+          "bytes": 220,
+          "cpu_ns": 2.442907414,
+          "gib_per_second": 20.967971536
+        },
+        {
+          "bytes": 512,
+          "cpu_ns": 2.576979398,
+          "gib_per_second": 22.768534072
+        },
+        {
+          "bytes": 2048,
+          "cpu_ns": 2.873774025,
+          "gib_per_second": 25.926303619
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 2.821877237,
+          "gib_per_second": 25.412831727
+        }
+      ]
+    },
+    "xxh3": {
+      "exact": [
+        {
+          "bytes": 1,
+          "cpu_ns": 1.653974148,
+          "gib_per_second": 0.563084548
+        },
+        {
+          "bytes": 2,
+          "cpu_ns": 1.65743136,
+          "gib_per_second": 1.1238147
+        },
+        {
+          "bytes": 3,
+          "cpu_ns": 1.663831368,
+          "gib_per_second": 1.679240564
+        },
+        {
+          "bytes": 4,
+          "cpu_ns": 1.55641553,
+          "gib_per_second": 2.393515916
+        },
+        {
+          "bytes": 5,
+          "cpu_ns": 1.559177683,
+          "gib_per_second": 2.986625568
+        },
+        {
+          "bytes": 6,
+          "cpu_ns": 1.566180579,
+          "gib_per_second": 3.567907609
+        },
+        {
+          "bytes": 7,
+          "cpu_ns": 1.561530079,
+          "gib_per_second": 4.174984955
+        },
+        {
+          "bytes": 8,
+          "cpu_ns": 1.565537406,
+          "gib_per_second": 4.759213071
+        },
+        {
+          "bytes": 9,
+          "cpu_ns": 1.386598991,
+          "gib_per_second": 6.04494606
+        },
+        {
+          "bytes": 11,
+          "cpu_ns": 1.388201205,
+          "gib_per_second": 7.379734931
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.387721384,
+          "gib_per_second": 8.053402542
+        },
+        {
+          "bytes": 13,
+          "cpu_ns": 1.389138743,
+          "gib_per_second": 8.715618975
+        },
+        {
+          "bytes": 15,
+          "cpu_ns": 1.389717957,
+          "gib_per_second": 10.052286726
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.381410216,
+          "gib_per_second": 10.787313002
+        },
+        {
+          "bytes": 18,
+          "cpu_ns": 1.771381394,
+          "gib_per_second": 9.463692685
+        },
+        {
+          "bytes": 19,
+          "cpu_ns": 1.775231758,
+          "gib_per_second": 9.967794406
+        },
+        {
+          "bytes": 22,
+          "cpu_ns": 1.757531166,
+          "gib_per_second": 11.6591141
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.787119913,
+          "gib_per_second": 11.986492059
+        },
+        {
+          "bytes": 24,
+          "cpu_ns": 1.766260564,
+          "gib_per_second": 12.654848528
+        },
+        {
+          "bytes": 25,
+          "cpu_ns": 1.772847536,
+          "gib_per_second": 13.133472289
+        },
+        {
+          "bytes": 27,
+          "cpu_ns": 1.7712634,
+          "gib_per_second": 14.196558038
+        },
+        {
+          "bytes": 29,
+          "cpu_ns": 1.773449702,
+          "gib_per_second": 15.229291684
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.778593038,
+          "gib_per_second": 16.2325571
+        },
+        {
+          "bytes": 32,
+          "cpu_ns": 1.774578781,
+          "gib_per_second": 16.794156346
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 2.624530902,
+          "gib_per_second": 13.484760009
+        },
+        {
+          "bytes": 40,
+          "cpu_ns": 2.626551144,
+          "gib_per_second": 14.183248726
+        },
+        {
+          "bytes": 46,
+          "cpu_ns": 2.641443275,
+          "gib_per_second": 16.218833479
+        },
+        {
+          "bytes": 47,
+          "cpu_ns": 2.640061352,
+          "gib_per_second": 16.580082802
+        },
+        {
+          "bytes": 48,
+          "cpu_ns": 2.63344791,
+          "gib_per_second": 16.975337349
+        },
+        {
+          "bytes": 49,
+          "cpu_ns": 2.625793187,
+          "gib_per_second": 17.379559249
+        },
+        {
+          "bytes": 55,
+          "cpu_ns": 2.632828981,
+          "gib_per_second": 19.455417657
+        },
+        {
+          "bytes": 63,
+          "cpu_ns": 2.627898132,
+          "gib_per_second": 22.32716711
+        },
+        {
+          "bytes": 64,
+          "cpu_ns": 2.627075097,
+          "gib_per_second": 22.688703508
+        },
+        {
+          "bytes": 66,
+          "cpu_ns": 3.520162184,
+          "gib_per_second": 17.46156096
+        },
+        {
+          "bytes": 72,
+          "cpu_ns": 3.521715979,
+          "gib_per_second": 19.040547006
+        },
+        {
+          "bytes": 79,
+          "cpu_ns": 3.526113181,
+          "gib_per_second": 20.865760136
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 3.517657494,
+          "gib_per_second": 21.18057135
+        },
+        {
+          "bytes": 95,
+          "cpu_ns": 3.522143808,
+          "gib_per_second": 25.119881989
+        },
+        {
+          "bytes": 107,
+          "cpu_ns": 4.367321739,
+          "gib_per_second": 22.81755542
+        },
+        {
+          "bytes": 114,
+          "cpu_ns": 4.367109366,
+          "gib_per_second": 24.311457498
+        },
+        {
+          "bytes": 127,
+          "cpu_ns": 4.365067612,
+          "gib_per_second": 27.096491363
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 4.367380465,
+          "gib_per_second": 27.295746507
+        },
+        {
+          "bytes": 137,
+          "cpu_ns": 6.300593918,
+          "gib_per_second": 20.250663025
+        },
+        {
+          "bytes": 165,
+          "cpu_ns": 7.989711044,
+          "gib_per_second": 19.23332406
+        },
+        {
+          "bytes": 198,
+          "cpu_ns": 8.890155236,
+          "gib_per_second": 20.74228201
+        },
+        {
+          "bytes": 237,
+          "cpu_ns": 9.591008312,
+          "gib_per_second": 23.013586784
+        },
+        {
+          "bytes": 256,
+          "cpu_ns": 31.575573004,
+          "gib_per_second": 7.550729759
+        },
+        {
+          "bytes": 285,
+          "cpu_ns": 33.416689659,
+          "gib_per_second": 7.942949691
+        },
+        {
+          "bytes": 342,
+          "cpu_ns": 35.767916036,
+          "gib_per_second": 8.905070895
+        },
+        {
+          "bytes": 410,
+          "cpu_ns": 37.508303417,
+          "gib_per_second": 10.180788506
+        },
+        {
+          "bytes": 492,
+          "cpu_ns": 39.44108487,
+          "gib_per_second": 11.617649013
+        },
+        {
+          "bytes": 591,
+          "cpu_ns": 43.233728403,
+          "gib_per_second": 12.731106627
+        },
+        {
+          "bytes": 709,
+          "cpu_ns": 47.522713983,
+          "gib_per_second": 13.894784895
+        },
+        {
+          "bytes": 851,
+          "cpu_ns": 51.53501574,
+          "gib_per_second": 15.379040725
+        },
+        {
+          "bytes": 1021,
+          "cpu_ns": 55.32257841,
+          "gib_per_second": 17.187928908
+        },
+        {
+          "bytes": 1024,
+          "cpu_ns": 55.089545939,
+          "gib_per_second": 17.311410312
+        },
+        {
+          "bytes": 1225,
+          "cpu_ns": 54.991484381,
+          "gib_per_second": 20.746346114
+        },
+        {
+          "bytes": 1470,
+          "cpu_ns": 60.9288434,
+          "gib_per_second": 22.469706605
+        },
+        {
+          "bytes": 1764,
+          "cpu_ns": 70.96555564,
+          "gib_per_second": 23.15008168
+        },
+        {
+          "bytes": 2116,
+          "cpu_ns": 75.036789834,
+          "gib_per_second": 26.262891083
+        },
+        {
+          "bytes": 2540,
+          "cpu_ns": 86.615802889,
+          "gib_per_second": 27.310967173
+        },
+        {
+          "bytes": 3048,
+          "cpu_ns": 102.152212961,
+          "gib_per_second": 27.788655895
+        },
+        {
+          "bytes": 3657,
+          "cpu_ns": 115.242777694,
+          "gib_per_second": 29.553720917
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 126.693434517,
+          "gib_per_second": 30.11167072
+        }
+      ],
+      "short": [
+        {
+          "bytes": 8,
+          "cpu_ns": 1.697006328,
+          "gib_per_second": 2.195235294
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.605669841,
+          "gib_per_second": 4.060149748
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.570859185,
+          "gib_per_second": 5.928767106
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.67473102,
+          "gib_per_second": 7.229397838
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.731960315,
+          "gib_per_second": 8.60364173
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.767459207,
+          "gib_per_second": 8.430844474
+        },
+        {
+          "bytes": 53,
+          "cpu_ns": 1.836987565,
+          "gib_per_second": 9.125728034
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 1.82531669,
+          "gib_per_second": 9.184054959
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 1.827716082,
+          "gib_per_second": 9.17212406
+        }
+      ],
+      "web": [
+        {
+          "bytes": 15,
+          "cpu_ns": 1.616722445,
+          "gib_per_second": 4.608453828
+        },
+        {
+          "bytes": 28,
+          "cpu_ns": 1.782007515,
+          "gib_per_second": 7.839412345
+        },
+        {
+          "bytes": 45,
+          "cpu_ns": 2.188193719,
+          "gib_per_second": 11.066088253
+        },
+        {
+          "bytes": 75,
+          "cpu_ns": 2.50206861,
+          "gib_per_second": 13.772215714
+        },
+        {
+          "bytes": 120,
+          "cpu_ns": 2.80694421,
+          "gib_per_second": 15.926058147
+        },
+        {
+          "bytes": 220,
+          "cpu_ns": 3.137151155,
+          "gib_per_second": 16.327836452
+        },
+        {
+          "bytes": 512,
+          "cpu_ns": 4.126918599,
+          "gib_per_second": 14.217229414
+        },
+        {
+          "bytes": 2048,
+          "cpu_ns": 4.897990054,
+          "gib_per_second": 15.211511468
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 4.869182721,
+          "gib_per_second": 14.727829372
+        }
+      ]
+    },
+    "tembo_3_4": {
+      "exact": [
+        {
+          "bytes": 1,
+          "cpu_ns": 1.192112472,
+          "gib_per_second": 0.781240101
+        },
+        {
+          "bytes": 2,
+          "cpu_ns": 1.297463724,
+          "gib_per_second": 1.435607665
+        },
+        {
+          "bytes": 3,
+          "cpu_ns": 1.343402291,
+          "gib_per_second": 2.079775706
+        },
+        {
+          "bytes": 4,
+          "cpu_ns": 1.161310157,
+          "gib_per_second": 3.20797168
+        },
+        {
+          "bytes": 5,
+          "cpu_ns": 1.173201237,
+          "gib_per_second": 3.969216929
+        },
+        {
+          "bytes": 6,
+          "cpu_ns": 1.164708619,
+          "gib_per_second": 4.797748363
+        },
+        {
+          "bytes": 7,
+          "cpu_ns": 1.169438013,
+          "gib_per_second": 5.574702921
+        },
+        {
+          "bytes": 8,
+          "cpu_ns": 1.143939481,
+          "gib_per_second": 6.513211397
+        },
+        {
+          "bytes": 9,
+          "cpu_ns": 1.100549977,
+          "gib_per_second": 7.61616359
+        },
+        {
+          "bytes": 11,
+          "cpu_ns": 1.095800673,
+          "gib_per_second": 9.34917582
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.102078791,
+          "gib_per_second": 10.140797074
+        },
+        {
+          "bytes": 13,
+          "cpu_ns": 1.106538815,
+          "gib_per_second": 10.941644273
+        },
+        {
+          "bytes": 15,
+          "cpu_ns": 1.103272484,
+          "gib_per_second": 12.662187445
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.105024282,
+          "gib_per_second": 13.485105489
+        },
+        {
+          "bytes": 18,
+          "cpu_ns": 1.329163792,
+          "gib_per_second": 12.612303153
+        },
+        {
+          "bytes": 19,
+          "cpu_ns": 1.323202319,
+          "gib_per_second": 13.373006331
+        },
+        {
+          "bytes": 22,
+          "cpu_ns": 1.331661217,
+          "gib_per_second": 15.386119928
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.33782972,
+          "gib_per_second": 16.011543193
+        },
+        {
+          "bytes": 24,
+          "cpu_ns": 1.323262283,
+          "gib_per_second": 16.89142468
+        },
+        {
+          "bytes": 25,
+          "cpu_ns": 1.32881578,
+          "gib_per_second": 17.521732162
+        },
+        {
+          "bytes": 27,
+          "cpu_ns": 1.328143046,
+          "gib_per_second": 18.93299575
+        },
+        {
+          "bytes": 29,
+          "cpu_ns": 1.335405121,
+          "gib_per_second": 20.224864965
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.332369014,
+          "gib_per_second": 21.668936391
+        },
+        {
+          "bytes": 32,
+          "cpu_ns": 1.327284738,
+          "gib_per_second": 22.453925953
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.610857679,
+          "gib_per_second": 21.969900699
+        },
+        {
+          "bytes": 40,
+          "cpu_ns": 1.613281497,
+          "gib_per_second": 23.091421605
+        },
+        {
+          "bytes": 46,
+          "cpu_ns": 1.624671742,
+          "gib_per_second": 26.36909324
+        },
+        {
+          "bytes": 47,
+          "cpu_ns": 1.612944417,
+          "gib_per_second": 27.138047934
+        },
+        {
+          "bytes": 48,
+          "cpu_ns": 2.133247078,
+          "gib_per_second": 20.955613687
+        },
+        {
+          "bytes": 49,
+          "cpu_ns": 2.130538585,
+          "gib_per_second": 21.419507201
+        },
+        {
+          "bytes": 55,
+          "cpu_ns": 2.122089487,
+          "gib_per_second": 24.138123157
+        },
+        {
+          "bytes": 63,
+          "cpu_ns": 2.142551502,
+          "gib_per_second": 27.385507229
+        },
+        {
+          "bytes": 64,
+          "cpu_ns": 2.125173033,
+          "gib_per_second": 28.047826235
+        },
+        {
+          "bytes": 66,
+          "cpu_ns": 2.479143695,
+          "gib_per_second": 24.794472616
+        },
+        {
+          "bytes": 72,
+          "cpu_ns": 2.498007027,
+          "gib_per_second": 26.843660539
+        },
+        {
+          "bytes": 79,
+          "cpu_ns": 2.48587485,
+          "gib_per_second": 29.597761229
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 2.489137544,
+          "gib_per_second": 29.933232251
+        },
+        {
+          "bytes": 95,
+          "cpu_ns": 2.84540513,
+          "gib_per_second": 31.094402643
+        },
+        {
+          "bytes": 107,
+          "cpu_ns": 2.97832926,
+          "gib_per_second": 33.45888798
+        },
+        {
+          "bytes": 114,
+          "cpu_ns": 3.354626485,
+          "gib_per_second": 31.649282765
+        },
+        {
+          "bytes": 127,
+          "cpu_ns": 3.380371572,
+          "gib_per_second": 34.989774958
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 3.36448454,
+          "gib_per_second": 35.43233996
+        },
+        {
+          "bytes": 137,
+          "cpu_ns": 3.76829432,
+          "gib_per_second": 33.859450249
+        },
+        {
+          "bytes": 165,
+          "cpu_ns": 4.251260687,
+          "gib_per_second": 36.146605294
+        },
+        {
+          "bytes": 198,
+          "cpu_ns": 4.801205373,
+          "gib_per_second": 38.40751166
+        },
+        {
+          "bytes": 237,
+          "cpu_ns": 5.75805336,
+          "gib_per_second": 38.333065937
+        },
+        {
+          "bytes": 256,
+          "cpu_ns": 5.675135451,
+          "gib_per_second": 42.011150721
+        },
+        {
+          "bytes": 285,
+          "cpu_ns": 6.663415517,
+          "gib_per_second": 39.833467667
+        },
+        {
+          "bytes": 342,
+          "cpu_ns": 7.43937447,
+          "gib_per_second": 42.81449573
+        },
+        {
+          "bytes": 410,
+          "cpu_ns": 9.308054989,
+          "gib_per_second": 41.022982089
+        },
+        {
+          "bytes": 492,
+          "cpu_ns": 10.899055169,
+          "gib_per_second": 42.041782291
+        },
+        {
+          "bytes": 591,
+          "cpu_ns": 12.773373522,
+          "gib_per_second": 43.091566786
+        },
+        {
+          "bytes": 709,
+          "cpu_ns": 15.799433013,
+          "gib_per_second": 41.793550234
+        },
+        {
+          "bytes": 851,
+          "cpu_ns": 18.663093777,
+          "gib_per_second": 42.467068989
+        },
+        {
+          "bytes": 1021,
+          "cpu_ns": 21.901708016,
+          "gib_per_second": 43.415849136
+        },
+        {
+          "bytes": 1024,
+          "cpu_ns": 21.894089643,
+          "gib_per_second": 43.558601336
+        },
+        {
+          "bytes": 1225,
+          "cpu_ns": 26.950068486,
+          "gib_per_second": 42.332792808
+        },
+        {
+          "bytes": 1470,
+          "cpu_ns": 32.57851768,
+          "gib_per_second": 42.023029733
+        },
+        {
+          "bytes": 1764,
+          "cpu_ns": 40.285025133,
+          "gib_per_second": 40.780828166
+        },
+        {
+          "bytes": 2116,
+          "cpu_ns": 48.447183924,
+          "gib_per_second": 40.676932935
+        },
+        {
+          "bytes": 2540,
+          "cpu_ns": 59.072172828,
+          "gib_per_second": 40.046003561
+        },
+        {
+          "bytes": 3048,
+          "cpu_ns": 70.696559507,
+          "gib_per_second": 40.152947014
+        },
+        {
+          "bytes": 3657,
+          "cpu_ns": 85.291856274,
+          "gib_per_second": 39.93180903
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 95.393360669,
+          "gib_per_second": 39.989155025
+        }
+      ],
+      "short": [
+        {
+          "bytes": 8,
+          "cpu_ns": 1.440747369,
+          "gib_per_second": 2.585679719
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.363816275,
+          "gib_per_second": 4.780200462
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.328806223,
+          "gib_per_second": 7.008716254
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.398922838,
+          "gib_per_second": 8.654667493
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.434388109,
+          "gib_per_second": 10.388673848
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.43071676,
+          "gib_per_second": 10.415229699
+        },
+        {
+          "bytes": 53,
+          "cpu_ns": 1.457038143,
+          "gib_per_second": 11.505405383
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 1.453571963,
+          "gib_per_second": 11.532881691
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 1.458808961,
+          "gib_per_second": 11.49149288
+        }
+      ],
+      "web": [
+        {
+          "bytes": 15,
+          "cpu_ns": 1.363826449,
+          "gib_per_second": 5.463018561
+        },
+        {
+          "bytes": 28,
+          "cpu_ns": 1.458517829,
+          "gib_per_second": 9.578117515
+        },
+        {
+          "bytes": 45,
+          "cpu_ns": 1.581763473,
+          "gib_per_second": 15.308621257
+        },
+        {
+          "bytes": 75,
+          "cpu_ns": 1.873187769,
+          "gib_per_second": 18.396050478
+        },
+        {
+          "bytes": 120,
+          "cpu_ns": 2.139976122,
+          "gib_per_second": 20.889711596
+        },
+        {
+          "bytes": 220,
+          "cpu_ns": 2.305543959,
+          "gib_per_second": 22.217504883
+        },
+        {
+          "bytes": 512,
+          "cpu_ns": 2.458816549,
+          "gib_per_second": 23.862899379
+        },
+        {
+          "bytes": 2048,
+          "cpu_ns": 2.841244911,
+          "gib_per_second": 26.22323584
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 2.774371439,
+          "gib_per_second": 25.848112215
+        }
+      ]
+    },
+    "tembo_4_4": {
+      "exact": [
+        {
+          "bytes": 1,
+          "cpu_ns": 1.250858366,
+          "gib_per_second": 0.744563305
+        },
+        {
+          "bytes": 2,
+          "cpu_ns": 1.381456714,
+          "gib_per_second": 1.348321607
+        },
+        {
+          "bytes": 3,
+          "cpu_ns": 1.439799055,
+          "gib_per_second": 1.940531119
+        },
+        {
+          "bytes": 4,
+          "cpu_ns": 1.335513053,
+          "gib_per_second": 2.789412308
+        },
+        {
+          "bytes": 5,
+          "cpu_ns": 1.337842812,
+          "gib_per_second": 3.480694393
+        },
+        {
+          "bytes": 6,
+          "cpu_ns": 1.336421155,
+          "gib_per_second": 4.181307378
+        },
+        {
+          "bytes": 7,
+          "cpu_ns": 1.329296974,
+          "gib_per_second": 4.904357375
+        },
+        {
+          "bytes": 8,
+          "cpu_ns": 1.265112409,
+          "gib_per_second": 5.889279363
+        },
+        {
+          "bytes": 9,
+          "cpu_ns": 1.216644558,
+          "gib_per_second": 6.889404078
+        },
+        {
+          "bytes": 11,
+          "cpu_ns": 1.226707347,
+          "gib_per_second": 8.35138385
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.218615662,
+          "gib_per_second": 9.171256052
+        },
+        {
+          "bytes": 13,
+          "cpu_ns": 1.225489443,
+          "gib_per_second": 9.879483531
+        },
+        {
+          "bytes": 15,
+          "cpu_ns": 1.21802216,
+          "gib_per_second": 11.46928915
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.217922774,
+          "gib_per_second": 12.234906574
+        },
+        {
+          "bytes": 18,
+          "cpu_ns": 1.422825581,
+          "gib_per_second": 11.782105671
+        },
+        {
+          "bytes": 19,
+          "cpu_ns": 1.41858154,
+          "gib_per_second": 12.473833652
+        },
+        {
+          "bytes": 22,
+          "cpu_ns": 1.418959962,
+          "gib_per_second": 14.439528826
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.418944927,
+          "gib_per_second": 15.096027781
+        },
+        {
+          "bytes": 24,
+          "cpu_ns": 1.416355778,
+          "gib_per_second": 15.781185017
+        },
+        {
+          "bytes": 25,
+          "cpu_ns": 1.419462533,
+          "gib_per_second": 16.40274444
+        },
+        {
+          "bytes": 27,
+          "cpu_ns": 1.419833954,
+          "gib_per_second": 17.710339054
+        },
+        {
+          "bytes": 29,
+          "cpu_ns": 1.419376986,
+          "gib_per_second": 19.02857207
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.422066578,
+          "gib_per_second": 20.302188728
+        },
+        {
+          "bytes": 32,
+          "cpu_ns": 1.422946366,
+          "gib_per_second": 20.944137147
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.705073535,
+          "gib_per_second": 20.755879728
+        },
+        {
+          "bytes": 40,
+          "cpu_ns": 1.709681046,
+          "gib_per_second": 21.789854747
+        },
+        {
+          "bytes": 46,
+          "cpu_ns": 1.700687389,
+          "gib_per_second": 25.19036744
+        },
+        {
+          "bytes": 47,
+          "cpu_ns": 1.698024979,
+          "gib_per_second": 25.778317863
+        },
+        {
+          "bytes": 48,
+          "cpu_ns": 1.698700578,
+          "gib_per_second": 26.316282744
+        },
+        {
+          "bytes": 49,
+          "cpu_ns": 2.0135021,
+          "gib_per_second": 22.66440546
+        },
+        {
+          "bytes": 55,
+          "cpu_ns": 2.0171639,
+          "gib_per_second": 25.393549983
+        },
+        {
+          "bytes": 63,
+          "cpu_ns": 2.016151147,
+          "gib_per_second": 29.101702577
+        },
+        {
+          "bytes": 64,
+          "cpu_ns": 2.496758185,
+          "gib_per_second": 23.872913207
+        },
+        {
+          "bytes": 66,
+          "cpu_ns": 2.502271633,
+          "gib_per_second": 24.564600184
+        },
+        {
+          "bytes": 72,
+          "cpu_ns": 2.497815162,
+          "gib_per_second": 26.845579428
+        },
+        {
+          "bytes": 79,
+          "cpu_ns": 2.499084982,
+          "gib_per_second": 29.440594545
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 2.502647891,
+          "gib_per_second": 29.770887758
+        },
+        {
+          "bytes": 95,
+          "cpu_ns": 2.839204465,
+          "gib_per_second": 31.162995842
+        },
+        {
+          "bytes": 107,
+          "cpu_ns": 3.284972289,
+          "gib_per_second": 30.33568243
+        },
+        {
+          "bytes": 114,
+          "cpu_ns": 3.693926187,
+          "gib_per_second": 28.742082616
+        },
+        {
+          "bytes": 127,
+          "cpu_ns": 3.719930678,
+          "gib_per_second": 31.796120702
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 3.57840715,
+          "gib_per_second": 33.314009772
+        },
+        {
+          "bytes": 137,
+          "cpu_ns": 3.575545072,
+          "gib_per_second": 35.684970884
+        },
+        {
+          "bytes": 165,
+          "cpu_ns": 4.333005434,
+          "gib_per_second": 35.46459331
+        },
+        {
+          "bytes": 198,
+          "cpu_ns": 4.683034798,
+          "gib_per_second": 39.376642949
+        },
+        {
+          "bytes": 237,
+          "cpu_ns": 5.613274418,
+          "gib_per_second": 39.323625991
+        },
+        {
+          "bytes": 256,
+          "cpu_ns": 5.72264306,
+          "gib_per_second": 41.662812273
+        },
+        {
+          "bytes": 285,
+          "cpu_ns": 6.216269082,
+          "gib_per_second": 42.699545981
+        },
+        {
+          "bytes": 342,
+          "cpu_ns": 7.237251104,
+          "gib_per_second": 44.010330743
+        },
+        {
+          "bytes": 410,
+          "cpu_ns": 8.345412306,
+          "gib_per_second": 45.755500589
+        },
+        {
+          "bytes": 492,
+          "cpu_ns": 10.35593314,
+          "gib_per_second": 44.246214693
+        },
+        {
+          "bytes": 591,
+          "cpu_ns": 11.41487873,
+          "gib_per_second": 48.219030707
+        },
+        {
+          "bytes": 709,
+          "cpu_ns": 13.530402833,
+          "gib_per_second": 48.801802605
+        },
+        {
+          "bytes": 851,
+          "cpu_ns": 16.314734258,
+          "gib_per_second": 48.579292792
+        },
+        {
+          "bytes": 1021,
+          "cpu_ns": 20.458307131,
+          "gib_per_second": 46.479157728
+        },
+        {
+          "bytes": 1024,
+          "cpu_ns": 19.09909623,
+          "gib_per_second": 49.933437155
+        },
+        {
+          "bytes": 1225,
+          "cpu_ns": 22.678218553,
+          "gib_per_second": 50.306952892
+        },
+        {
+          "bytes": 1470,
+          "cpu_ns": 28.818355425,
+          "gib_per_second": 47.506023809
+        },
+        {
+          "bytes": 1764,
+          "cpu_ns": 33.710260189,
+          "gib_per_second": 48.734590157
+        },
+        {
+          "bytes": 2116,
+          "cpu_ns": 39.274008614,
+          "gib_per_second": 50.177842263
+        },
+        {
+          "bytes": 2540,
+          "cpu_ns": 48.081379013,
+          "gib_per_second": 49.199239889
+        },
+        {
+          "bytes": 3048,
+          "cpu_ns": 57.703866965,
+          "gib_per_second": 49.194480001
+        },
+        {
+          "bytes": 3657,
+          "cpu_ns": 68.184622921,
+          "gib_per_second": 49.950675752
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 76.35574826,
+          "gib_per_second": 49.959539772
+        }
+      ],
+      "short": [
+        {
+          "bytes": 8,
+          "cpu_ns": 1.460654909,
+          "gib_per_second": 2.550460534
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.382527115,
+          "gib_per_second": 4.715470496
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.357613427,
+          "gib_per_second": 6.860042763
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.439069714,
+          "gib_per_second": 8.41340592
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.466673508,
+          "gib_per_second": 10.159883027
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.47237432,
+          "gib_per_second": 10.120529027
+        },
+        {
+          "bytes": 53,
+          "cpu_ns": 1.503049344,
+          "gib_per_second": 11.153281707
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 1.50323587,
+          "gib_per_second": 11.151921619
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 1.505441111,
+          "gib_per_second": 11.135480348
+        }
+      ],
+      "web": [
+        {
+          "bytes": 15,
+          "cpu_ns": 1.388897154,
+          "gib_per_second": 5.364419296
+        },
+        {
+          "bytes": 28,
+          "cpu_ns": 1.486169874,
+          "gib_per_second": 9.39992576
+        },
+        {
+          "bytes": 45,
+          "cpu_ns": 1.633439037,
+          "gib_per_second": 14.824185069
+        },
+        {
+          "bytes": 75,
+          "cpu_ns": 1.89032932,
+          "gib_per_second": 18.229067503
+        },
+        {
+          "bytes": 120,
+          "cpu_ns": 2.185205849,
+          "gib_per_second": 20.457332988
+        },
+        {
+          "bytes": 220,
+          "cpu_ns": 2.326374827,
+          "gib_per_second": 22.018305851
+        },
+        {
+          "bytes": 512,
+          "cpu_ns": 2.48265952,
+          "gib_per_second": 23.633541426
+        },
+        {
+          "bytes": 2048,
+          "cpu_ns": 2.773353612,
+          "gib_per_second": 26.865067339
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 2.735134845,
+          "gib_per_second": 26.218903122
+        }
+      ]
+    },
+    "tembo_5_4": {
+      "exact": [
+        {
+          "bytes": 1,
+          "cpu_ns": 1.292246815,
+          "gib_per_second": 0.720700818
+        },
+        {
+          "bytes": 2,
+          "cpu_ns": 1.981172319,
+          "gib_per_second": 0.940173565
+        },
+        {
+          "bytes": 3,
+          "cpu_ns": 1.987386923,
+          "gib_per_second": 1.405858842
+        },
+        {
+          "bytes": 4,
+          "cpu_ns": 1.468046499,
+          "gib_per_second": 2.537588539
+        },
+        {
+          "bytes": 5,
+          "cpu_ns": 1.468179665,
+          "gib_per_second": 3.171691999
+        },
+        {
+          "bytes": 6,
+          "cpu_ns": 1.467258191,
+          "gib_per_second": 3.808424123
+        },
+        {
+          "bytes": 7,
+          "cpu_ns": 1.468402352,
+          "gib_per_second": 4.439695269
+        },
+        {
+          "bytes": 8,
+          "cpu_ns": 1.254021739,
+          "gib_per_second": 5.941355248
+        },
+        {
+          "bytes": 9,
+          "cpu_ns": 1.287831233,
+          "gib_per_second": 6.508550346
+        },
+        {
+          "bytes": 11,
+          "cpu_ns": 1.287720911,
+          "gib_per_second": 7.955592592
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.289954277,
+          "gib_per_second": 8.663800033
+        },
+        {
+          "bytes": 13,
+          "cpu_ns": 1.284278551,
+          "gib_per_second": 9.427512399
+        },
+        {
+          "bytes": 15,
+          "cpu_ns": 1.29058675,
+          "gib_per_second": 10.824413466
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.289314009,
+          "gib_per_second": 11.557445096
+        },
+        {
+          "bytes": 18,
+          "cpu_ns": 1.465665345,
+          "gib_per_second": 11.437744363
+        },
+        {
+          "bytes": 19,
+          "cpu_ns": 1.464478256,
+          "gib_per_second": 12.083102484
+        },
+        {
+          "bytes": 22,
+          "cpu_ns": 1.459758416,
+          "gib_per_second": 14.035950499
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.463611286,
+          "gib_per_second": 14.635323221
+        },
+        {
+          "bytes": 24,
+          "cpu_ns": 1.450631748,
+          "gib_per_second": 15.409503969
+        },
+        {
+          "bytes": 25,
+          "cpu_ns": 1.460438086,
+          "gib_per_second": 15.942527013
+        },
+        {
+          "bytes": 27,
+          "cpu_ns": 1.472139874,
+          "gib_per_second": 17.081786345
+        },
+        {
+          "bytes": 29,
+          "cpu_ns": 1.461361414,
+          "gib_per_second": 18.481670901
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.464797786,
+          "gib_per_second": 19.709939818
+        },
+        {
+          "bytes": 32,
+          "cpu_ns": 1.460351893,
+          "gib_per_second": 20.407652162
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.787249015,
+          "gib_per_second": 19.801711219
+        },
+        {
+          "bytes": 40,
+          "cpu_ns": 1.788007874,
+          "gib_per_second": 20.834908501
+        },
+        {
+          "bytes": 46,
+          "cpu_ns": 1.791542004,
+          "gib_per_second": 23.913022741
+        },
+        {
+          "bytes": 47,
+          "cpu_ns": 1.790233736,
+          "gib_per_second": 24.450643264
+        },
+        {
+          "bytes": 48,
+          "cpu_ns": 1.786833645,
+          "gib_per_second": 25.018688288
+        },
+        {
+          "bytes": 49,
+          "cpu_ns": 2.160622215,
+          "gib_per_second": 21.121142941
+        },
+        {
+          "bytes": 55,
+          "cpu_ns": 2.156731674,
+          "gib_per_second": 23.75017643
+        },
+        {
+          "bytes": 63,
+          "cpu_ns": 2.149677145,
+          "gib_per_second": 27.294086493
+        },
+        {
+          "bytes": 64,
+          "cpu_ns": 2.153792496,
+          "gib_per_second": 27.674372436
+        },
+        {
+          "bytes": 66,
+          "cpu_ns": 2.498297446,
+          "gib_per_second": 24.603708284
+        },
+        {
+          "bytes": 72,
+          "cpu_ns": 2.493674764,
+          "gib_per_second": 26.890455672
+        },
+        {
+          "bytes": 79,
+          "cpu_ns": 2.49476293,
+          "gib_per_second": 29.492010779
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 3.004019274,
+          "gib_per_second": 24.802187775
+        },
+        {
+          "bytes": 95,
+          "cpu_ns": 3.00611664,
+          "gib_per_second": 29.432621556
+        },
+        {
+          "bytes": 107,
+          "cpu_ns": 3.390498619,
+          "gib_per_second": 29.392138096
+        },
+        {
+          "bytes": 114,
+          "cpu_ns": 3.794349412,
+          "gib_per_second": 27.981338302
+        },
+        {
+          "bytes": 127,
+          "cpu_ns": 3.804555519,
+          "gib_per_second": 31.089667591
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 3.812518236,
+          "gib_per_second": 31.268030797
+        },
+        {
+          "bytes": 137,
+          "cpu_ns": 4.216691474,
+          "gib_per_second": 30.258655034
+        },
+        {
+          "bytes": 165,
+          "cpu_ns": 4.314233331,
+          "gib_per_second": 35.618904024
+        },
+        {
+          "bytes": 198,
+          "cpu_ns": 5.18511464,
+          "gib_per_second": 35.563741274
+        },
+        {
+          "bytes": 237,
+          "cpu_ns": 6.157033122,
+          "gib_per_second": 35.849405307
+        },
+        {
+          "bytes": 256,
+          "cpu_ns": 5.577477883,
+          "gib_per_second": 42.746731213
+        },
+        {
+          "bytes": 285,
+          "cpu_ns": 6.589489668,
+          "gib_per_second": 40.281808926
+        },
+        {
+          "bytes": 342,
+          "cpu_ns": 7.348860279,
+          "gib_per_second": 43.343266118
+        },
+        {
+          "bytes": 410,
+          "cpu_ns": 8.059378082,
+          "gib_per_second": 47.379406455
+        },
+        {
+          "bytes": 492,
+          "cpu_ns": 9.379124754,
+          "gib_per_second": 48.854415706
+        },
+        {
+          "bytes": 591,
+          "cpu_ns": 11.22162352,
+          "gib_per_second": 49.050087625
+        },
+        {
+          "bytes": 709,
+          "cpu_ns": 15.618148146,
+          "gib_per_second": 42.284839179
+        },
+        {
+          "bytes": 851,
+          "cpu_ns": 17.185111518,
+          "gib_per_second": 46.119507101
+        },
+        {
+          "bytes": 1021,
+          "cpu_ns": 19.894034096,
+          "gib_per_second": 47.797275205
+        },
+        {
+          "bytes": 1024,
+          "cpu_ns": 20.01699528,
+          "gib_per_second": 47.644003857
+        },
+        {
+          "bytes": 1225,
+          "cpu_ns": 21.325929657,
+          "gib_per_second": 53.497005602
+        },
+        {
+          "bytes": 1470,
+          "cpu_ns": 25.183475221,
+          "gib_per_second": 54.362823446
+        },
+        {
+          "bytes": 1764,
+          "cpu_ns": 29.251822072,
+          "gib_per_second": 56.162536474
+        },
+        {
+          "bytes": 2116,
+          "cpu_ns": 36.312700538,
+          "gib_per_second": 54.269714935
+        },
+        {
+          "bytes": 2540,
+          "cpu_ns": 43.785081143,
+          "gib_per_second": 54.02817949
+        },
+        {
+          "bytes": 3048,
+          "cpu_ns": 48.918496206,
+          "gib_per_second": 58.029244648
+        },
+        {
+          "bytes": 3657,
+          "cpu_ns": 61.111193432,
+          "gib_per_second": 55.733183641
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 65.038512288,
+          "gib_per_second": 58.653046483
+        }
+      ],
+      "short": [
+        {
+          "bytes": 8,
+          "cpu_ns": 1.441484804,
+          "gib_per_second": 2.584405501
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.400793308,
+          "gib_per_second": 4.654024976
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.3809613,
+          "gib_per_second": 6.744040047
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.440297789,
+          "gib_per_second": 8.406100715
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.481024399,
+          "gib_per_second": 10.061389834
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.496886854,
+          "gib_per_second": 9.954787893
+        },
+        {
+          "bytes": 53,
+          "cpu_ns": 1.534791663,
+          "gib_per_second": 10.922553852
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 1.531974485,
+          "gib_per_second": 10.94283835
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 1.533663332,
+          "gib_per_second": 10.930691714
+        }
+      ],
+      "web": [
+        {
+          "bytes": 15,
+          "cpu_ns": 1.397201059,
+          "gib_per_second": 5.332869752
+        },
+        {
+          "bytes": 28,
+          "cpu_ns": 1.516996433,
+          "gib_per_second": 9.208937332
+        },
+        {
+          "bytes": 45,
+          "cpu_ns": 1.693524113,
+          "gib_per_second": 14.298267175
+        },
+        {
+          "bytes": 75,
+          "cpu_ns": 1.950505187,
+          "gib_per_second": 17.666730443
+        },
+        {
+          "bytes": 120,
+          "cpu_ns": 2.234761881,
+          "gib_per_second": 20.003810662
+        },
+        {
+          "bytes": 220,
+          "cpu_ns": 2.401705645,
+          "gib_per_second": 21.328041218
+        },
+        {
+          "bytes": 512,
+          "cpu_ns": 2.53440383,
+          "gib_per_second": 23.150773798
+        },
+        {
+          "bytes": 2048,
+          "cpu_ns": 2.84068391,
+          "gib_per_second": 26.228136247
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 2.772932983,
+          "gib_per_second": 25.861839241
+        }
+      ]
+    },
+    "tembo_6_4": {
+      "exact": [
+        {
+          "bytes": 1,
+          "cpu_ns": 1.336665136,
+          "gib_per_second": 0.696750956
+        },
+        {
+          "bytes": 2,
+          "cpu_ns": 1.987704881,
+          "gib_per_second": 0.937086849
+        },
+        {
+          "bytes": 3,
+          "cpu_ns": 1.998693545,
+          "gib_per_second": 1.397902473
+        },
+        {
+          "bytes": 4,
+          "cpu_ns": 1.473891258,
+          "gib_per_second": 2.527529676
+        },
+        {
+          "bytes": 5,
+          "cpu_ns": 1.476088658,
+          "gib_per_second": 3.154699135
+        },
+        {
+          "bytes": 6,
+          "cpu_ns": 1.475446133,
+          "gib_per_second": 3.787294913
+        },
+        {
+          "bytes": 7,
+          "cpu_ns": 1.472760004,
+          "gib_per_second": 4.426574868
+        },
+        {
+          "bytes": 8,
+          "cpu_ns": 1.279366574,
+          "gib_per_second": 5.823651317
+        },
+        {
+          "bytes": 9,
+          "cpu_ns": 1.293808886,
+          "gib_per_second": 6.478482592
+        },
+        {
+          "bytes": 11,
+          "cpu_ns": 1.290091404,
+          "gib_per_second": 7.94097283
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.293229665,
+          "gib_per_second": 8.641837312
+        },
+        {
+          "bytes": 13,
+          "cpu_ns": 1.294364852,
+          "gib_per_second": 9.353803761
+        },
+        {
+          "bytes": 15,
+          "cpu_ns": 1.292654645,
+          "gib_per_second": 10.807093637
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.29465381,
+          "gib_per_second": 11.509770364
+        },
+        {
+          "bytes": 18,
+          "cpu_ns": 1.516997223,
+          "gib_per_second": 11.050660282
+        },
+        {
+          "bytes": 19,
+          "cpu_ns": 1.512725303,
+          "gib_per_second": 11.697530029
+        },
+        {
+          "bytes": 22,
+          "cpu_ns": 1.51645194,
+          "gib_per_second": 13.511307337
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.50979329,
+          "gib_per_second": 14.187681876
+        },
+        {
+          "bytes": 24,
+          "cpu_ns": 1.513883102,
+          "gib_per_second": 14.764518949
+        },
+        {
+          "bytes": 25,
+          "cpu_ns": 1.511793314,
+          "gib_per_second": 15.40097477
+        },
+        {
+          "bytes": 27,
+          "cpu_ns": 1.513253699,
+          "gib_per_second": 16.61705764
+        },
+        {
+          "bytes": 29,
+          "cpu_ns": 1.513115417,
+          "gib_per_second": 17.849550406
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.52054516,
+          "gib_per_second": 18.987346383
+        },
+        {
+          "bytes": 32,
+          "cpu_ns": 1.51751095,
+          "gib_per_second": 19.639050745
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.839022213,
+          "gib_per_second": 19.244084594
+        },
+        {
+          "bytes": 40,
+          "cpu_ns": 1.84344744,
+          "gib_per_second": 20.208306596
+        },
+        {
+          "bytes": 46,
+          "cpu_ns": 1.837365116,
+          "gib_per_second": 23.316614739
+        },
+        {
+          "bytes": 47,
+          "cpu_ns": 1.83280842,
+          "gib_per_second": 23.884406921
+        },
+        {
+          "bytes": 48,
+          "cpu_ns": 1.843777228,
+          "gib_per_second": 24.245611624
+        },
+        {
+          "bytes": 49,
+          "cpu_ns": 2.169267156,
+          "gib_per_second": 21.036970781
+        },
+        {
+          "bytes": 55,
+          "cpu_ns": 2.173219274,
+          "gib_per_second": 23.570069081
+        },
+        {
+          "bytes": 63,
+          "cpu_ns": 2.162721745,
+          "gib_per_second": 27.129457267
+        },
+        {
+          "bytes": 64,
+          "cpu_ns": 2.15754388,
+          "gib_per_second": 27.626379921
+        },
+        {
+          "bytes": 66,
+          "cpu_ns": 2.522529343,
+          "gib_per_second": 24.367578808
+        },
+        {
+          "bytes": 72,
+          "cpu_ns": 2.512128922,
+          "gib_per_second": 26.692727225
+        },
+        {
+          "bytes": 79,
+          "cpu_ns": 2.515198338,
+          "gib_per_second": 29.252283131
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 2.512252304,
+          "gib_per_second": 29.656997441
+        },
+        {
+          "bytes": 95,
+          "cpu_ns": 2.93048931,
+          "gib_per_second": 30.19160436
+        },
+        {
+          "bytes": 107,
+          "cpu_ns": 3.503570632,
+          "gib_per_second": 28.443504127
+        },
+        {
+          "bytes": 114,
+          "cpu_ns": 3.873492196,
+          "gib_per_second": 27.409605396
+        },
+        {
+          "bytes": 127,
+          "cpu_ns": 3.872456089,
+          "gib_per_second": 30.543441411
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 3.913194391,
+          "gib_per_second": 30.471036925
+        },
+        {
+          "bytes": 137,
+          "cpu_ns": 4.265090505,
+          "gib_per_second": 29.915421899
+        },
+        {
+          "bytes": 165,
+          "cpu_ns": 5.444656282,
+          "gib_per_second": 28.223691674
+        },
+        {
+          "bytes": 198,
+          "cpu_ns": 5.010367729,
+          "gib_per_second": 36.804139563
+        },
+        {
+          "bytes": 237,
+          "cpu_ns": 5.940917702,
+          "gib_per_second": 37.154113268
+        },
+        {
+          "bytes": 256,
+          "cpu_ns": 6.505720188,
+          "gib_per_second": 36.647557858
+        },
+        {
+          "bytes": 285,
+          "cpu_ns": 7.806238605,
+          "gib_per_second": 34.001904855
+        },
+        {
+          "bytes": 342,
+          "cpu_ns": 8.266723868,
+          "gib_per_second": 38.529571783
+        },
+        {
+          "bytes": 410,
+          "cpu_ns": 8.538120921,
+          "gib_per_second": 44.723472351
+        },
+        {
+          "bytes": 492,
+          "cpu_ns": 9.325347014,
+          "gib_per_second": 49.136067761
+        },
+        {
+          "bytes": 591,
+          "cpu_ns": 10.711538242,
+          "gib_per_second": 51.385499506
+        },
+        {
+          "bytes": 709,
+          "cpu_ns": 13.856956053,
+          "gib_per_second": 47.651862292
+        },
+        {
+          "bytes": 851,
+          "cpu_ns": 18.863196527,
+          "gib_per_second": 42.016079221
+        },
+        {
+          "bytes": 1021,
+          "cpu_ns": 19.745577012,
+          "gib_per_second": 48.158147224
+        },
+        {
+          "bytes": 1024,
+          "cpu_ns": 19.722373674,
+          "gib_per_second": 48.355249525
+        },
+        {
+          "bytes": 1225,
+          "cpu_ns": 23.573219586,
+          "gib_per_second": 48.397359427
+        },
+        {
+          "bytes": 1470,
+          "cpu_ns": 24.339908965,
+          "gib_per_second": 56.247947977
+        },
+        {
+          "bytes": 1764,
+          "cpu_ns": 29.52302465,
+          "gib_per_second": 55.646902499
+        },
+        {
+          "bytes": 2116,
+          "cpu_ns": 32.854317037,
+          "gib_per_second": 59.982481446
+        },
+        {
+          "bytes": 2540,
+          "cpu_ns": 40.431437187,
+          "gib_per_second": 58.507933539
+        },
+        {
+          "bytes": 3048,
+          "cpu_ns": 49.588895351,
+          "gib_per_second": 57.244294992
+        },
+        {
+          "bytes": 3657,
+          "cpu_ns": 54.701291788,
+          "gib_per_second": 62.262812795
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 63.796685336,
+          "gib_per_second": 59.796765472
+        }
+      ],
+      "short": [
+        {
+          "bytes": 8,
+          "cpu_ns": 1.478843532,
+          "gib_per_second": 2.519074333
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.429755076,
+          "gib_per_second": 4.559709934
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.415543873,
+          "gib_per_second": 6.579261161
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.49018596,
+          "gib_per_second": 8.124973558
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.526192868,
+          "gib_per_second": 9.763676856
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.536277559,
+          "gib_per_second": 9.699586637
+        },
+        {
+          "bytes": 53,
+          "cpu_ns": 1.573191924,
+          "gib_per_second": 10.656400029
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 1.574964304,
+          "gib_per_second": 10.644048453
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 1.569798431,
+          "gib_per_second": 10.679699628
+        }
+      ],
+      "web": [
+        {
+          "bytes": 15,
+          "cpu_ns": 1.438387483,
+          "gib_per_second": 5.179841851
+        },
+        {
+          "bytes": 28,
+          "cpu_ns": 1.556703888,
+          "gib_per_second": 8.973997831
+        },
+        {
+          "bytes": 45,
+          "cpu_ns": 1.756513956,
+          "gib_per_second": 13.78548335
+        },
+        {
+          "bytes": 75,
+          "cpu_ns": 2.023805266,
+          "gib_per_second": 17.026826113
+        },
+        {
+          "bytes": 120,
+          "cpu_ns": 2.334226669,
+          "gib_per_second": 19.151414325
+        },
+        {
+          "bytes": 220,
+          "cpu_ns": 2.51032627,
+          "gib_per_second": 20.404821771
+        },
+        {
+          "bytes": 512,
+          "cpu_ns": 2.665568445,
+          "gib_per_second": 22.011663874
+        },
+        {
+          "bytes": 2048,
+          "cpu_ns": 2.942631688,
+          "gib_per_second": 25.319468369
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 2.908248154,
+          "gib_per_second": 24.658129825
+        }
+      ]
+    },
+    "tembo_7_4": {
+      "exact": [
+        {
+          "bytes": 1,
+          "cpu_ns": 1.343194874,
+          "gib_per_second": 0.693363738
+        },
+        {
+          "bytes": 2,
+          "cpu_ns": 1.446194067,
+          "gib_per_second": 1.287966536
+        },
+        {
+          "bytes": 3,
+          "cpu_ns": 1.819619917,
+          "gib_per_second": 1.535475435
+        },
+        {
+          "bytes": 4,
+          "cpu_ns": 1.295199679,
+          "gib_per_second": 2.876240464
+        },
+        {
+          "bytes": 5,
+          "cpu_ns": 1.298320292,
+          "gib_per_second": 3.586661104
+        },
+        {
+          "bytes": 6,
+          "cpu_ns": 1.301759293,
+          "gib_per_second": 4.292630732
+        },
+        {
+          "bytes": 7,
+          "cpu_ns": 1.295797599,
+          "gib_per_second": 5.031099
+        },
+        {
+          "bytes": 8,
+          "cpu_ns": 1.282441571,
+          "gib_per_second": 5.810217461
+        },
+        {
+          "bytes": 9,
+          "cpu_ns": 1.251675884,
+          "gib_per_second": 6.696546047
+        },
+        {
+          "bytes": 11,
+          "cpu_ns": 1.247267913,
+          "gib_per_second": 8.213597196
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.249516059,
+          "gib_per_second": 8.944217963
+        },
+        {
+          "bytes": 13,
+          "cpu_ns": 1.245790875,
+          "gib_per_second": 9.718520535
+        },
+        {
+          "bytes": 15,
+          "cpu_ns": 1.247632305,
+          "gib_per_second": 11.197140834
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.248678319,
+          "gib_per_second": 11.933559718
+        },
+        {
+          "bytes": 18,
+          "cpu_ns": 1.518705401,
+          "gib_per_second": 11.038258412
+        },
+        {
+          "bytes": 19,
+          "cpu_ns": 1.521731563,
+          "gib_per_second": 11.628369465
+        },
+        {
+          "bytes": 22,
+          "cpu_ns": 1.514972509,
+          "gib_per_second": 13.524459209
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.517280797,
+          "gib_per_second": 14.117637766
+        },
+        {
+          "bytes": 24,
+          "cpu_ns": 1.51037775,
+          "gib_per_second": 14.798777988
+        },
+        {
+          "bytes": 25,
+          "cpu_ns": 1.515955792,
+          "gib_per_second": 15.358851132
+        },
+        {
+          "bytes": 27,
+          "cpu_ns": 1.515377366,
+          "gib_per_second": 16.593710568
+        },
+        {
+          "bytes": 29,
+          "cpu_ns": 1.513298248,
+          "gib_per_second": 17.847422127
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.519138888,
+          "gib_per_second": 19.005065242
+        },
+        {
+          "bytes": 32,
+          "cpu_ns": 1.512452025,
+          "gib_per_second": 19.704654726
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.820248752,
+          "gib_per_second": 19.442564674
+        },
+        {
+          "bytes": 40,
+          "cpu_ns": 1.819806483,
+          "gib_per_second": 20.470929062
+        },
+        {
+          "bytes": 46,
+          "cpu_ns": 1.827177854,
+          "gib_per_second": 23.446510804
+        },
+        {
+          "bytes": 47,
+          "cpu_ns": 1.833244832,
+          "gib_per_second": 23.877063124
+        },
+        {
+          "bytes": 48,
+          "cpu_ns": 1.823334069,
+          "gib_per_second": 24.517459759
+        },
+        {
+          "bytes": 49,
+          "cpu_ns": 2.168919331,
+          "gib_per_second": 21.040343682
+        },
+        {
+          "bytes": 55,
+          "cpu_ns": 2.159778304,
+          "gib_per_second": 23.716766802
+        },
+        {
+          "bytes": 63,
+          "cpu_ns": 2.170807252,
+          "gib_per_second": 27.028349003
+        },
+        {
+          "bytes": 64,
+          "cpu_ns": 2.168583037,
+          "gib_per_second": 27.486087507
+        },
+        {
+          "bytes": 66,
+          "cpu_ns": 2.532399688,
+          "gib_per_second": 24.272642894
+        },
+        {
+          "bytes": 72,
+          "cpu_ns": 2.531571112,
+          "gib_per_second": 26.487730655
+        },
+        {
+          "bytes": 79,
+          "cpu_ns": 2.536130039,
+          "gib_per_second": 29.010978994
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 2.536746476,
+          "gib_per_second": 29.370703671
+        },
+        {
+          "bytes": 95,
+          "cpu_ns": 2.915454629,
+          "gib_per_second": 30.347177857
+        },
+        {
+          "bytes": 107,
+          "cpu_ns": 3.304657515,
+          "gib_per_second": 30.154947179
+        },
+        {
+          "bytes": 114,
+          "cpu_ns": 3.89824143,
+          "gib_per_second": 27.235821966
+        },
+        {
+          "bytes": 127,
+          "cpu_ns": 3.893225904,
+          "gib_per_second": 30.380483217
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 3.897194763,
+          "gib_per_second": 30.588767382
+        },
+        {
+          "bytes": 137,
+          "cpu_ns": 4.343164527,
+          "gib_per_second": 29.377765645
+        },
+        {
+          "bytes": 165,
+          "cpu_ns": 5.392461678,
+          "gib_per_second": 28.496903698
+        },
+        {
+          "bytes": 198,
+          "cpu_ns": 6.370328054,
+          "gib_per_second": 28.9471036
+        },
+        {
+          "bytes": 237,
+          "cpu_ns": 5.612265481,
+          "gib_per_second": 39.328778371
+        },
+        {
+          "bytes": 256,
+          "cpu_ns": 6.192486921,
+          "gib_per_second": 38.501302928
+        },
+        {
+          "bytes": 285,
+          "cpu_ns": 7.408843581,
+          "gib_per_second": 35.825958721
+        },
+        {
+          "bytes": 342,
+          "cpu_ns": 7.296194067,
+          "gib_per_second": 43.654708904
+        },
+        {
+          "bytes": 410,
+          "cpu_ns": 10.1418469,
+          "gib_per_second": 37.651404915
+        },
+        {
+          "bytes": 492,
+          "cpu_ns": 10.421141753,
+          "gib_per_second": 43.969679399
+        },
+        {
+          "bytes": 591,
+          "cpu_ns": 11.576683887,
+          "gib_per_second": 47.545000267
+        },
+        {
+          "bytes": 709,
+          "cpu_ns": 14.254157837,
+          "gib_per_second": 46.325192206
+        },
+        {
+          "bytes": 851,
+          "cpu_ns": 18.359706208,
+          "gib_per_second": 43.168310605
+        },
+        {
+          "bytes": 1021,
+          "cpu_ns": 17.297901524,
+          "gib_per_second": 54.971252518
+        },
+        {
+          "bytes": 1024,
+          "cpu_ns": 17.319053164,
+          "gib_per_second": 55.065060054
+        },
+        {
+          "bytes": 1225,
+          "cpu_ns": 25.55349878,
+          "gib_per_second": 44.646609817
+        },
+        {
+          "bytes": 1470,
+          "cpu_ns": 23.828143163,
+          "gib_per_second": 57.455855771
+        },
+        {
+          "bytes": 1764,
+          "cpu_ns": 32.499512505,
+          "gib_per_second": 50.550186295
+        },
+        {
+          "bytes": 2116,
+          "cpu_ns": 38.232269338,
+          "gib_per_second": 51.545283207
+        },
+        {
+          "bytes": 2540,
+          "cpu_ns": 42.418700352,
+          "gib_per_second": 55.767274263
+        },
+        {
+          "bytes": 3048,
+          "cpu_ns": 46.817061215,
+          "gib_per_second": 60.633293096
+        },
+        {
+          "bytes": 3657,
+          "cpu_ns": 58.250657845,
+          "gib_per_second": 58.469718163
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 63.641932434,
+          "gib_per_second": 59.940439753
+        }
+      ],
+      "short": [
+        {
+          "bytes": 8,
+          "cpu_ns": 1.536862573,
+          "gib_per_second": 2.423969068
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.49468078,
+          "gib_per_second": 4.361657371
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.490424623,
+          "gib_per_second": 6.248709305
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.574589022,
+          "gib_per_second": 7.689127126
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.624797982,
+          "gib_per_second": 9.171268306
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.627405844,
+          "gib_per_second": 9.156390043
+        },
+        {
+          "bytes": 53,
+          "cpu_ns": 1.64577173,
+          "gib_per_second": 10.186037648
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 1.643513244,
+          "gib_per_second": 10.200006729
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 1.647571691,
+          "gib_per_second": 10.174929999
+        }
+      ],
+      "web": [
+        {
+          "bytes": 15,
+          "cpu_ns": 1.500801708,
+          "gib_per_second": 4.964421481
+        },
+        {
+          "bytes": 28,
+          "cpu_ns": 1.653731353,
+          "gib_per_second": 8.447481664
+        },
+        {
+          "bytes": 45,
+          "cpu_ns": 1.761829894,
+          "gib_per_second": 13.744012681
+        },
+        {
+          "bytes": 75,
+          "cpu_ns": 2.034487634,
+          "gib_per_second": 16.937711806
+        },
+        {
+          "bytes": 120,
+          "cpu_ns": 2.346816184,
+          "gib_per_second": 19.048587304
+        },
+        {
+          "bytes": 220,
+          "cpu_ns": 2.548226317,
+          "gib_per_second": 20.101518129
+        },
+        {
+          "bytes": 512,
+          "cpu_ns": 2.679940623,
+          "gib_per_second": 21.893884229
+        },
+        {
+          "bytes": 2048,
+          "cpu_ns": 2.993236303,
+          "gib_per_second": 24.89140941
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 2.922898318,
+          "gib_per_second": 24.534842762
+        }
+      ]
+    },
+    "tembo_8_4": {
+      "exact": [
+        {
+          "bytes": 1,
+          "cpu_ns": 1.109341631,
+          "gib_per_second": 0.839537746
+        },
+        {
+          "bytes": 2,
+          "cpu_ns": 1.239160601,
+          "gib_per_second": 1.503153466
+        },
+        {
+          "bytes": 3,
+          "cpu_ns": 1.287783332,
+          "gib_per_second": 2.169608113
+        },
+        {
+          "bytes": 4,
+          "cpu_ns": 1.167685515,
+          "gib_per_second": 3.19033392
+        },
+        {
+          "bytes": 5,
+          "cpu_ns": 1.170130486,
+          "gib_per_second": 3.979567979
+        },
+        {
+          "bytes": 6,
+          "cpu_ns": 1.166981624,
+          "gib_per_second": 4.788459835
+        },
+        {
+          "bytes": 7,
+          "cpu_ns": 1.173453432,
+          "gib_per_second": 5.555617468
+        },
+        {
+          "bytes": 8,
+          "cpu_ns": 1.058893875,
+          "gib_per_second": 7.036279335
+        },
+        {
+          "bytes": 9,
+          "cpu_ns": 1.029881185,
+          "gib_per_second": 8.138714297
+        },
+        {
+          "bytes": 11,
+          "cpu_ns": 1.0293549,
+          "gib_per_second": 9.952452864
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.029509351,
+          "gib_per_second": 10.85561538
+        },
+        {
+          "bytes": 13,
+          "cpu_ns": 1.025808144,
+          "gib_per_second": 11.802751214
+        },
+        {
+          "bytes": 15,
+          "cpu_ns": 1.02728187,
+          "gib_per_second": 13.598862496
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.030504414,
+          "gib_per_second": 14.460088834
+        },
+        {
+          "bytes": 18,
+          "cpu_ns": 1.475342978,
+          "gib_per_second": 11.362690095
+        },
+        {
+          "bytes": 19,
+          "cpu_ns": 1.474493597,
+          "gib_per_second": 12.000848836
+        },
+        {
+          "bytes": 22,
+          "cpu_ns": 1.476779536,
+          "gib_per_second": 13.874175316
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.469626115,
+          "gib_per_second": 14.576337485
+        },
+        {
+          "bytes": 24,
+          "cpu_ns": 1.469906405,
+          "gib_per_second": 15.206832752
+        },
+        {
+          "bytes": 25,
+          "cpu_ns": 1.474549398,
+          "gib_per_second": 15.789960769
+        },
+        {
+          "bytes": 27,
+          "cpu_ns": 1.476978758,
+          "gib_per_second": 17.025348659
+        },
+        {
+          "bytes": 29,
+          "cpu_ns": 1.472591219,
+          "gib_per_second": 18.340754641
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.473086813,
+          "gib_per_second": 19.599024214
+        },
+        {
+          "bytes": 32,
+          "cpu_ns": 1.472663266,
+          "gib_per_second": 20.237090321
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.767559789,
+          "gib_per_second": 20.022109742
+        },
+        {
+          "bytes": 40,
+          "cpu_ns": 1.774173908,
+          "gib_per_second": 20.997803832
+        },
+        {
+          "bytes": 46,
+          "cpu_ns": 1.773006506,
+          "gib_per_second": 24.162821574
+        },
+        {
+          "bytes": 47,
+          "cpu_ns": 1.765037274,
+          "gib_per_second": 24.799655563
+        },
+        {
+          "bytes": 48,
+          "cpu_ns": 1.766379779,
+          "gib_per_second": 25.308041458
+        },
+        {
+          "bytes": 49,
+          "cpu_ns": 2.111036523,
+          "gib_per_second": 21.617476879
+        },
+        {
+          "bytes": 55,
+          "cpu_ns": 2.100267237,
+          "gib_per_second": 24.388725856
+        },
+        {
+          "bytes": 63,
+          "cpu_ns": 2.09987944,
+          "gib_per_second": 27.941351414
+        },
+        {
+          "bytes": 64,
+          "cpu_ns": 2.099417184,
+          "gib_per_second": 28.391075933
+        },
+        {
+          "bytes": 66,
+          "cpu_ns": 2.457055004,
+          "gib_per_second": 25.016999157
+        },
+        {
+          "bytes": 72,
+          "cpu_ns": 2.448529016,
+          "gib_per_second": 27.385947834
+        },
+        {
+          "bytes": 79,
+          "cpu_ns": 2.448033468,
+          "gib_per_second": 30.054752622
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 2.453852651,
+          "gib_per_second": 30.362804212
+        },
+        {
+          "bytes": 95,
+          "cpu_ns": 2.857943939,
+          "gib_per_second": 30.957847889
+        },
+        {
+          "bytes": 107,
+          "cpu_ns": 3.235720297,
+          "gib_per_second": 30.797625149
+        },
+        {
+          "bytes": 114,
+          "cpu_ns": 3.787895037,
+          "gib_per_second": 28.029006524
+        },
+        {
+          "bytes": 127,
+          "cpu_ns": 3.801542639,
+          "gib_per_second": 31.113344811
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 4.58655455,
+          "gib_per_second": 25.991157787
+        },
+        {
+          "bytes": 137,
+          "cpu_ns": 4.576885596,
+          "gib_per_second": 27.877320513
+        },
+        {
+          "bytes": 165,
+          "cpu_ns": 5.492230061,
+          "gib_per_second": 27.979433151
+        },
+        {
+          "bytes": 198,
+          "cpu_ns": 6.693785284,
+          "gib_per_second": 27.549495698
+        },
+        {
+          "bytes": 237,
+          "cpu_ns": 8.102412242,
+          "gib_per_second": 27.241740714
+        },
+        {
+          "bytes": 256,
+          "cpu_ns": 6.626514653,
+          "gib_per_second": 35.979580022
+        },
+        {
+          "bytes": 285,
+          "cpu_ns": 7.160935463,
+          "gib_per_second": 37.066014051
+        },
+        {
+          "bytes": 342,
+          "cpu_ns": 9.806517687,
+          "gib_per_second": 32.47975292
+        },
+        {
+          "bytes": 410,
+          "cpu_ns": 9.267375765,
+          "gib_per_second": 41.20288597
+        },
+        {
+          "bytes": 492,
+          "cpu_ns": 12.726771541,
+          "gib_per_second": 36.004275136
+        },
+        {
+          "bytes": 591,
+          "cpu_ns": 14.569446997,
+          "gib_per_second": 37.778661403
+        },
+        {
+          "bytes": 709,
+          "cpu_ns": 16.635171742,
+          "gib_per_second": 39.693485463
+        },
+        {
+          "bytes": 851,
+          "cpu_ns": 19.705959698,
+          "gib_per_second": 40.219961112
+        },
+        {
+          "bytes": 1021,
+          "cpu_ns": 23.965773177,
+          "gib_per_second": 39.676752636
+        },
+        {
+          "bytes": 1024,
+          "cpu_ns": 18.36493934,
+          "gib_per_second": 51.929407578
+        },
+        {
+          "bytes": 1225,
+          "cpu_ns": 24.623816738,
+          "gib_per_second": 46.332208283
+        },
+        {
+          "bytes": 1470,
+          "cpu_ns": 27.380761503,
+          "gib_per_second": 50.000325594
+        },
+        {
+          "bytes": 1764,
+          "cpu_ns": 34.474811256,
+          "gib_per_second": 47.653721966
+        },
+        {
+          "bytes": 2116,
+          "cpu_ns": 37.88210129,
+          "gib_per_second": 52.02155656
+        },
+        {
+          "bytes": 2540,
+          "cpu_ns": 45.685825743,
+          "gib_per_second": 51.77919496
+        },
+        {
+          "bytes": 3048,
+          "cpu_ns": 53.306906877,
+          "gib_per_second": 53.25156104
+        },
+        {
+          "bytes": 3657,
+          "cpu_ns": 60.674580565,
+          "gib_per_second": 56.133013401
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 63.981478262,
+          "gib_per_second": 59.622127113
+        }
+      ],
+      "short": [
+        {
+          "bytes": 8,
+          "cpu_ns": 1.441900672,
+          "gib_per_second": 2.583629659
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.352420354,
+          "gib_per_second": 4.820504606
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.322473976,
+          "gib_per_second": 7.042281747
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.40338532,
+          "gib_per_second": 8.627225616
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.437088775,
+          "gib_per_second": 10.369043576
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.445634307,
+          "gib_per_second": 10.307698759
+        },
+        {
+          "bytes": 53,
+          "cpu_ns": 1.472098258,
+          "gib_per_second": 11.387703698
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 1.475465348,
+          "gib_per_second": 11.361761547
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 1.486714381,
+          "gib_per_second": 11.275801632
+        }
+      ],
+      "web": [
+        {
+          "bytes": 15,
+          "cpu_ns": 1.362546877,
+          "gib_per_second": 5.4681306
+        },
+        {
+          "bytes": 28,
+          "cpu_ns": 1.470672803,
+          "gib_per_second": 9.499457427
+        },
+        {
+          "bytes": 45,
+          "cpu_ns": 1.686417874,
+          "gib_per_second": 14.358476353
+        },
+        {
+          "bytes": 75,
+          "cpu_ns": 1.954731216,
+          "gib_per_second": 17.628506597
+        },
+        {
+          "bytes": 120,
+          "cpu_ns": 2.285824679,
+          "gib_per_second": 19.55690867
+        },
+        {
+          "bytes": 220,
+          "cpu_ns": 2.513085252,
+          "gib_per_second": 20.383367455
+        },
+        {
+          "bytes": 512,
+          "cpu_ns": 2.680409759,
+          "gib_per_second": 21.889776396
+        },
+        {
+          "bytes": 2048,
+          "cpu_ns": 2.991631028,
+          "gib_per_second": 24.904794221
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 2.929914642,
+          "gib_per_second": 24.47577331
+        }
+      ]
+    },
+    "tembo_8_8": {
+      "exact": [
+        {
+          "bytes": 1,
+          "cpu_ns": 1.350702375,
+          "gib_per_second": 0.689514915
+        },
+        {
+          "bytes": 2,
+          "cpu_ns": 1.448679175,
+          "gib_per_second": 1.285766081
+        },
+        {
+          "bytes": 3,
+          "cpu_ns": 1.475002917,
+          "gib_per_second": 1.894214987
+        },
+        {
+          "bytes": 4,
+          "cpu_ns": 1.356304191,
+          "gib_per_second": 2.746764312
+        },
+        {
+          "bytes": 5,
+          "cpu_ns": 1.347767606,
+          "gib_per_second": 3.455164626
+        },
+        {
+          "bytes": 6,
+          "cpu_ns": 1.353896224,
+          "gib_per_second": 4.127342055
+        },
+        {
+          "bytes": 7,
+          "cpu_ns": 1.353476515,
+          "gib_per_second": 4.816739062
+        },
+        {
+          "bytes": 8,
+          "cpu_ns": 1.284884596,
+          "gib_per_second": 5.79864579
+        },
+        {
+          "bytes": 9,
+          "cpu_ns": 1.251804295,
+          "gib_per_second": 6.695858647
+        },
+        {
+          "bytes": 11,
+          "cpu_ns": 1.250548054,
+          "gib_per_second": 8.192061319
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.250199178,
+          "gib_per_second": 8.939283202
+        },
+        {
+          "bytes": 13,
+          "cpu_ns": 1.251708778,
+          "gib_per_second": 9.672534695
+        },
+        {
+          "bytes": 15,
+          "cpu_ns": 1.253675248,
+          "gib_per_second": 11.143188294
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.255084523,
+          "gib_per_second": 11.872649964
+        },
+        {
+          "bytes": 18,
+          "cpu_ns": 1.515640113,
+          "gib_per_second": 11.060546808
+        },
+        {
+          "bytes": 19,
+          "cpu_ns": 1.517636698,
+          "gib_per_second": 11.659753427
+        },
+        {
+          "bytes": 22,
+          "cpu_ns": 1.51258041,
+          "gib_per_second": 13.545925
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.51542413,
+          "gib_per_second": 14.134976312
+        },
+        {
+          "bytes": 24,
+          "cpu_ns": 1.513900029,
+          "gib_per_second": 14.764391574
+        },
+        {
+          "bytes": 25,
+          "cpu_ns": 1.516676267,
+          "gib_per_second": 15.351471633
+        },
+        {
+          "bytes": 27,
+          "cpu_ns": 1.51739515,
+          "gib_per_second": 16.571798039
+        },
+        {
+          "bytes": 29,
+          "cpu_ns": 1.514346939,
+          "gib_per_second": 17.834992543
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.518295403,
+          "gib_per_second": 19.015757814
+        },
+        {
+          "bytes": 32,
+          "cpu_ns": 1.513066267,
+          "gib_per_second": 19.696646819
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.823063593,
+          "gib_per_second": 19.412601092
+        },
+        {
+          "bytes": 40,
+          "cpu_ns": 1.826333544,
+          "gib_per_second": 20.39767524
+        },
+        {
+          "bytes": 46,
+          "cpu_ns": 1.833704229,
+          "gib_per_second": 23.363007569
+        },
+        {
+          "bytes": 47,
+          "cpu_ns": 1.825978646,
+          "gib_per_second": 23.972022954
+        },
+        {
+          "bytes": 48,
+          "cpu_ns": 1.825179879,
+          "gib_per_second": 24.4926543
+        },
+        {
+          "bytes": 49,
+          "cpu_ns": 2.148590693,
+          "gib_per_second": 21.239446848
+        },
+        {
+          "bytes": 55,
+          "cpu_ns": 2.148285321,
+          "gib_per_second": 23.843658402
+        },
+        {
+          "bytes": 63,
+          "cpu_ns": 2.151892981,
+          "gib_per_second": 27.266064742
+        },
+        {
+          "bytes": 64,
+          "cpu_ns": 2.14627715,
+          "gib_per_second": 27.771403325
+        },
+        {
+          "bytes": 66,
+          "cpu_ns": 2.522300212,
+          "gib_per_second": 24.369972493
+        },
+        {
+          "bytes": 72,
+          "cpu_ns": 2.519285843,
+          "gib_per_second": 26.616769927
+        },
+        {
+          "bytes": 79,
+          "cpu_ns": 2.524111154,
+          "gib_per_second": 29.148790331
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 2.520837469,
+          "gib_per_second": 29.556015216
+        },
+        {
+          "bytes": 95,
+          "cpu_ns": 2.929066896,
+          "gib_per_second": 30.206203354
+        },
+        {
+          "bytes": 107,
+          "cpu_ns": 3.317431577,
+          "gib_per_second": 30.038896696
+        },
+        {
+          "bytes": 114,
+          "cpu_ns": 3.906945543,
+          "gib_per_second": 27.175225825
+        },
+        {
+          "bytes": 127,
+          "cpu_ns": 3.903784637,
+          "gib_per_second": 30.299079987
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 4.388817297,
+          "gib_per_second": 27.162234673
+        },
+        {
+          "bytes": 137,
+          "cpu_ns": 4.385508073,
+          "gib_per_second": 29.09422079
+        },
+        {
+          "bytes": 165,
+          "cpu_ns": 5.274932272,
+          "gib_per_second": 29.132106796
+        },
+        {
+          "bytes": 198,
+          "cpu_ns": 6.285096573,
+          "gib_per_second": 29.339579607
+        },
+        {
+          "bytes": 237,
+          "cpu_ns": 7.944810068,
+          "gib_per_second": 27.782106847
+        },
+        {
+          "bytes": 256,
+          "cpu_ns": 6.495653241,
+          "gib_per_second": 36.70515436
+        },
+        {
+          "bytes": 285,
+          "cpu_ns": 7.068683657,
+          "gib_per_second": 37.549820914
+        },
+        {
+          "bytes": 342,
+          "cpu_ns": 9.648635444,
+          "gib_per_second": 33.011254121
+        },
+        {
+          "bytes": 410,
+          "cpu_ns": 9.119057573,
+          "gib_per_second": 41.873218843
+        },
+        {
+          "bytes": 492,
+          "cpu_ns": 12.611808107,
+          "gib_per_second": 36.33193256
+        },
+        {
+          "bytes": 591,
+          "cpu_ns": 14.751924956,
+          "gib_per_second": 37.311525425
+        },
+        {
+          "bytes": 709,
+          "cpu_ns": 16.659915822,
+          "gib_per_second": 39.634646738
+        },
+        {
+          "bytes": 851,
+          "cpu_ns": 19.808349862,
+          "gib_per_second": 40.011264762
+        },
+        {
+          "bytes": 1021,
+          "cpu_ns": 24.055385759,
+          "gib_per_second": 39.528931741
+        },
+        {
+          "bytes": 1024,
+          "cpu_ns": 18.486716955,
+          "gib_per_second": 51.587162967
+        },
+        {
+          "bytes": 1225,
+          "cpu_ns": 24.741778539,
+          "gib_per_second": 46.111352942
+        },
+        {
+          "bytes": 1470,
+          "cpu_ns": 27.562221814,
+          "gib_per_second": 49.671576699
+        },
+        {
+          "bytes": 1764,
+          "cpu_ns": 34.645543396,
+          "gib_per_second": 47.418884755
+        },
+        {
+          "bytes": 2116,
+          "cpu_ns": 38.415483848,
+          "gib_per_second": 51.299198114
+        },
+        {
+          "bytes": 2540,
+          "cpu_ns": 46.269799813,
+          "gib_per_second": 51.125595693
+        },
+        {
+          "bytes": 3048,
+          "cpu_ns": 54.284511825,
+          "gib_per_second": 52.292795435
+        },
+        {
+          "bytes": 3657,
+          "cpu_ns": 62.125897409,
+          "gib_per_second": 54.822251593
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 65.410517439,
+          "gib_per_second": 58.319614463
+        }
+      ],
+      "short": [
+        {
+          "bytes": 8,
+          "cpu_ns": 1.48472228,
+          "gib_per_second": 2.509091371
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.422390408,
+          "gib_per_second": 4.583317044
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.407041994,
+          "gib_per_second": 6.619013648
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.481333714,
+          "gib_per_second": 8.173182611
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.520282657,
+          "gib_per_second": 9.801620572
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.536389918,
+          "gib_per_second": 9.698826152
+        },
+        {
+          "bytes": 53,
+          "cpu_ns": 1.57690674,
+          "gib_per_second": 10.630920285
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 1.57446993,
+          "gib_per_second": 10.647288905
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 1.582201954,
+          "gib_per_second": 10.595335489
+        }
+      ],
+      "web": [
+        {
+          "bytes": 15,
+          "cpu_ns": 1.429248394,
+          "gib_per_second": 5.212938775
+        },
+        {
+          "bytes": 28,
+          "cpu_ns": 1.558164348,
+          "gib_per_second": 8.965588225
+        },
+        {
+          "bytes": 45,
+          "cpu_ns": 1.748903245,
+          "gib_per_second": 13.845482369
+        },
+        {
+          "bytes": 75,
+          "cpu_ns": 2.010349644,
+          "gib_per_second": 17.140782326
+        },
+        {
+          "bytes": 120,
+          "cpu_ns": 2.33111022,
+          "gib_per_second": 19.17706968
+        },
+        {
+          "bytes": 220,
+          "cpu_ns": 2.545075079,
+          "gib_per_second": 20.1262437
+        },
+        {
+          "bytes": 512,
+          "cpu_ns": 2.726727687,
+          "gib_per_second": 21.517910067
+        },
+        {
+          "bytes": 2048,
+          "cpu_ns": 3.04669356,
+          "gib_per_second": 24.454669293
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 2.977144257,
+          "gib_per_second": 24.087611732
+        }
+      ]
+    },
+    "tembo_12_4": {
+      "exact": [
+        {
+          "bytes": 1,
+          "cpu_ns": 1.103973014,
+          "gib_per_second": 0.843611576
+        },
+        {
+          "bytes": 2,
+          "cpu_ns": 1.232632246,
+          "gib_per_second": 1.511117962
+        },
+        {
+          "bytes": 3,
+          "cpu_ns": 1.280689342,
+          "gib_per_second": 2.181642992
+        },
+        {
+          "bytes": 4,
+          "cpu_ns": 1.062538074,
+          "gib_per_second": 3.506073071
+        },
+        {
+          "bytes": 5,
+          "cpu_ns": 1.057595779,
+          "gib_per_second": 4.403063313
+        },
+        {
+          "bytes": 6,
+          "cpu_ns": 1.056233641,
+          "gib_per_second": 5.290469625
+        },
+        {
+          "bytes": 7,
+          "cpu_ns": 1.059280232,
+          "gib_per_second": 6.154451116
+        },
+        {
+          "bytes": 8,
+          "cpu_ns": 1.058447147,
+          "gib_per_second": 7.03918815
+        },
+        {
+          "bytes": 9,
+          "cpu_ns": 1.022916869,
+          "gib_per_second": 8.194164483
+        },
+        {
+          "bytes": 11,
+          "cpu_ns": 1.021477124,
+          "gib_per_second": 10.029161723
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.022511361,
+          "gib_per_second": 10.929905724
+        },
+        {
+          "bytes": 13,
+          "cpu_ns": 1.032367562,
+          "gib_per_second": 11.727979138
+        },
+        {
+          "bytes": 15,
+          "cpu_ns": 1.024287866,
+          "gib_per_second": 13.638612124
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.026428445,
+          "gib_per_second": 14.517511398
+        },
+        {
+          "bytes": 18,
+          "cpu_ns": 1.478856056,
+          "gib_per_second": 11.335673546
+        },
+        {
+          "bytes": 19,
+          "cpu_ns": 1.481781568,
+          "gib_per_second": 11.941877599
+        },
+        {
+          "bytes": 22,
+          "cpu_ns": 1.479127838,
+          "gib_per_second": 13.852159048
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.481683644,
+          "gib_per_second": 14.456872727
+        },
+        {
+          "bytes": 24,
+          "cpu_ns": 1.476748076,
+          "gib_per_second": 15.135943042
+        },
+        {
+          "bytes": 25,
+          "cpu_ns": 1.478572529,
+          "gib_per_second": 15.74703938
+        },
+        {
+          "bytes": 27,
+          "cpu_ns": 1.479575381,
+          "gib_per_second": 16.99528195
+        },
+        {
+          "bytes": 29,
+          "cpu_ns": 1.475609175,
+          "gib_per_second": 18.303189922
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.479157057,
+          "gib_per_second": 19.51859391
+        },
+        {
+          "bytes": 32,
+          "cpu_ns": 1.476318177,
+          "gib_per_second": 20.186928067
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.763305725,
+          "gib_per_second": 20.070465583
+        },
+        {
+          "bytes": 40,
+          "cpu_ns": 1.753001293,
+          "gib_per_second": 21.252517832
+        },
+        {
+          "bytes": 46,
+          "cpu_ns": 1.764041447,
+          "gib_per_second": 24.285697024
+        },
+        {
+          "bytes": 47,
+          "cpu_ns": 1.768605911,
+          "gib_per_second": 24.749584668
+        },
+        {
+          "bytes": 48,
+          "cpu_ns": 1.759264143,
+          "gib_per_second": 25.410379892
+        },
+        {
+          "bytes": 49,
+          "cpu_ns": 2.088735394,
+          "gib_per_second": 21.848157134
+        },
+        {
+          "bytes": 55,
+          "cpu_ns": 2.091633953,
+          "gib_per_second": 24.490043678
+        },
+        {
+          "bytes": 63,
+          "cpu_ns": 2.093418039,
+          "gib_per_second": 28.027790857
+        },
+        {
+          "bytes": 64,
+          "cpu_ns": 2.095236059,
+          "gib_per_second": 28.447812844
+        },
+        {
+          "bytes": 66,
+          "cpu_ns": 2.483327339,
+          "gib_per_second": 24.752115193
+        },
+        {
+          "bytes": 72,
+          "cpu_ns": 2.471203434,
+          "gib_per_second": 27.135107955
+        },
+        {
+          "bytes": 79,
+          "cpu_ns": 2.475562907,
+          "gib_per_second": 29.720421786
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 2.484481545,
+          "gib_per_second": 29.988764277
+        },
+        {
+          "bytes": 95,
+          "cpu_ns": 2.88379337,
+          "gib_per_second": 30.681074536
+        },
+        {
+          "bytes": 107,
+          "cpu_ns": 3.290758054,
+          "gib_per_second": 30.282356062
+        },
+        {
+          "bytes": 114,
+          "cpu_ns": 3.857186362,
+          "gib_per_second": 27.525634654
+        },
+        {
+          "bytes": 127,
+          "cpu_ns": 3.843759514,
+          "gib_per_second": 30.771466306
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 3.863750172,
+          "gib_per_second": 30.854061588
+        },
+        {
+          "bytes": 137,
+          "cpu_ns": 4.301011312,
+          "gib_per_second": 29.665808133
+        },
+        {
+          "bytes": 165,
+          "cpu_ns": 5.164823817,
+          "gib_per_second": 29.75296893
+        },
+        {
+          "bytes": 198,
+          "cpu_ns": 6.266807457,
+          "gib_per_second": 29.425249383
+        },
+        {
+          "bytes": 237,
+          "cpu_ns": 7.445663908,
+          "gib_per_second": 29.644797079
+        },
+        {
+          "bytes": 256,
+          "cpu_ns": 8.042733342,
+          "gib_per_second": 29.644049791
+        },
+        {
+          "bytes": 285,
+          "cpu_ns": 9.335486259,
+          "gib_per_second": 28.432169899
+        },
+        {
+          "bytes": 342,
+          "cpu_ns": 12.205182295,
+          "gib_per_second": 26.096546861
+        },
+        {
+          "bytes": 410,
+          "cpu_ns": 10.09148607,
+          "gib_per_second": 37.838826181
+        },
+        {
+          "bytes": 492,
+          "cpu_ns": 15.202596119,
+          "gib_per_second": 30.142511763
+        },
+        {
+          "bytes": 591,
+          "cpu_ns": 12.621927992,
+          "gib_per_second": 43.607766087
+        },
+        {
+          "bytes": 709,
+          "cpu_ns": 21.069124514,
+          "gib_per_second": 31.340498029
+        },
+        {
+          "bytes": 851,
+          "cpu_ns": 20.749662055,
+          "gib_per_second": 38.196142586
+        },
+        {
+          "bytes": 1021,
+          "cpu_ns": 21.878086993,
+          "gib_per_second": 43.463180932
+        },
+        {
+          "bytes": 1024,
+          "cpu_ns": 21.848962357,
+          "gib_per_second": 43.648547986
+        },
+        {
+          "bytes": 1225,
+          "cpu_ns": 25.923281026,
+          "gib_per_second": 44.0095
+        },
+        {
+          "bytes": 1470,
+          "cpu_ns": 32.251389884,
+          "gib_per_second": 42.449241744
+        },
+        {
+          "bytes": 1764,
+          "cpu_ns": 32.914470697,
+          "gib_per_second": 49.91308663
+        },
+        {
+          "bytes": 2116,
+          "cpu_ns": 37.02678221,
+          "gib_per_second": 53.223456037
+        },
+        {
+          "bytes": 2540,
+          "cpu_ns": 44.916926554,
+          "gib_per_second": 52.665260151
+        },
+        {
+          "bytes": 3048,
+          "cpu_ns": 59.809948133,
+          "gib_per_second": 47.46274002
+        },
+        {
+          "bytes": 3657,
+          "cpu_ns": 61.279465095,
+          "gib_per_second": 55.579855725
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 70.207273924,
+          "gib_per_second": 54.335145206
+        }
+      ],
+      "short": [
+        {
+          "bytes": 8,
+          "cpu_ns": 1.277093208,
+          "gib_per_second": 2.917025676
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.204223364,
+          "gib_per_second": 5.413664692
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.185504826,
+          "gib_per_second": 7.856173099
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.320390187,
+          "gib_per_second": 9.169452218
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.390102446,
+          "gib_per_second": 10.719493879
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.402572975,
+          "gib_per_second": 10.624173341
+        },
+        {
+          "bytes": 53,
+          "cpu_ns": 1.461339544,
+          "gib_per_second": 11.471907348
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 1.446166772,
+          "gib_per_second": 11.592075743
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 1.4575379,
+          "gib_per_second": 11.501487401
+        }
+      ],
+      "web": [
+        {
+          "bytes": 15,
+          "cpu_ns": 1.21816893,
+          "gib_per_second": 6.116239945
+        },
+        {
+          "bytes": 28,
+          "cpu_ns": 1.445655772,
+          "gib_per_second": 9.663366023
+        },
+        {
+          "bytes": 45,
+          "cpu_ns": 1.68143912,
+          "gib_per_second": 14.401124703
+        },
+        {
+          "bytes": 75,
+          "cpu_ns": 1.955214914,
+          "gib_per_second": 17.62412845
+        },
+        {
+          "bytes": 120,
+          "cpu_ns": 2.300188763,
+          "gib_per_second": 19.435037981
+        },
+        {
+          "bytes": 220,
+          "cpu_ns": 2.531927732,
+          "gib_per_second": 20.230764297
+        },
+        {
+          "bytes": 512,
+          "cpu_ns": 2.776387592,
+          "gib_per_second": 21.133046726
+        },
+        {
+          "bytes": 2048,
+          "cpu_ns": 3.137023217,
+          "gib_per_second": 23.750732776
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 3.073508667,
+          "gib_per_second": 23.332341689
+        }
+      ]
+    },
+    "tembo_12_8": {
+      "exact": [
+        {
+          "bytes": 1,
+          "cpu_ns": 1.310665869,
+          "gib_per_second": 0.710573548
+        },
+        {
+          "bytes": 2,
+          "cpu_ns": 1.420848755,
+          "gib_per_second": 1.310944766
+        },
+        {
+          "bytes": 3,
+          "cpu_ns": 1.464893117,
+          "gib_per_second": 1.907288067
+        },
+        {
+          "bytes": 4,
+          "cpu_ns": 1.325521375,
+          "gib_per_second": 2.810434942
+        },
+        {
+          "bytes": 5,
+          "cpu_ns": 1.326136299,
+          "gib_per_second": 3.511422365
+        },
+        {
+          "bytes": 6,
+          "cpu_ns": 1.329685269,
+          "gib_per_second": 4.202482635
+        },
+        {
+          "bytes": 7,
+          "cpu_ns": 1.325312583,
+          "gib_per_second": 4.919040107
+        },
+        {
+          "bytes": 8,
+          "cpu_ns": 1.262352935,
+          "gib_per_second": 5.902169854
+        },
+        {
+          "bytes": 9,
+          "cpu_ns": 1.241439978,
+          "gib_per_second": 6.751780452
+        },
+        {
+          "bytes": 11,
+          "cpu_ns": 1.243314257,
+          "gib_per_second": 8.239711014
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.243241176,
+          "gib_per_second": 8.989302908
+        },
+        {
+          "bytes": 13,
+          "cpu_ns": 1.244697738,
+          "gib_per_second": 9.727022944
+        },
+        {
+          "bytes": 15,
+          "cpu_ns": 1.24194857,
+          "gib_per_second": 11.248324217
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.243362678,
+          "gib_per_second": 11.984570172
+        },
+        {
+          "bytes": 18,
+          "cpu_ns": 1.535888936,
+          "gib_per_second": 10.914840897
+        },
+        {
+          "bytes": 19,
+          "cpu_ns": 1.537256217,
+          "gib_per_second": 11.51088739
+        },
+        {
+          "bytes": 22,
+          "cpu_ns": 1.534182893,
+          "gib_per_second": 13.355066197
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.54146147,
+          "gib_per_second": 13.896179391
+        },
+        {
+          "bytes": 24,
+          "cpu_ns": 1.53300728,
+          "gib_per_second": 14.580328078
+        },
+        {
+          "bytes": 25,
+          "cpu_ns": 1.534224255,
+          "gib_per_second": 15.175813759
+        },
+        {
+          "bytes": 27,
+          "cpu_ns": 1.53177241,
+          "gib_per_second": 16.416210155
+        },
+        {
+          "bytes": 29,
+          "cpu_ns": 1.529354377,
+          "gib_per_second": 17.660003905
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.535637033,
+          "gib_per_second": 18.800694725
+        },
+        {
+          "bytes": 32,
+          "cpu_ns": 1.525870179,
+          "gib_per_second": 19.532674034
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.858835345,
+          "gib_per_second": 19.038950181
+        },
+        {
+          "bytes": 40,
+          "cpu_ns": 1.853588282,
+          "gib_per_second": 20.097877207
+        },
+        {
+          "bytes": 46,
+          "cpu_ns": 1.865082857,
+          "gib_per_second": 22.969988751
+        },
+        {
+          "bytes": 47,
+          "cpu_ns": 1.857905858,
+          "gib_per_second": 23.560076656
+        },
+        {
+          "bytes": 48,
+          "cpu_ns": 1.861617555,
+          "gib_per_second": 24.013330019
+        },
+        {
+          "bytes": 49,
+          "cpu_ns": 2.196366522,
+          "gib_per_second": 20.778741005
+        },
+        {
+          "bytes": 55,
+          "cpu_ns": 2.211330868,
+          "gib_per_second": 23.163943322
+        },
+        {
+          "bytes": 63,
+          "cpu_ns": 2.21673251,
+          "gib_per_second": 26.468488359
+        },
+        {
+          "bytes": 64,
+          "cpu_ns": 2.210312376,
+          "gib_per_second": 26.966796424
+        },
+        {
+          "bytes": 66,
+          "cpu_ns": 2.610011979,
+          "gib_per_second": 23.550968595
+        },
+        {
+          "bytes": 72,
+          "cpu_ns": 2.610246254,
+          "gib_per_second": 25.689237175
+        },
+        {
+          "bytes": 79,
+          "cpu_ns": 2.599816726,
+          "gib_per_second": 28.299897638
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 2.603079461,
+          "gib_per_second": 28.622250797
+        },
+        {
+          "bytes": 95,
+          "cpu_ns": 2.972754335,
+          "gib_per_second": 29.762756846
+        },
+        {
+          "bytes": 107,
+          "cpu_ns": 3.42228299,
+          "gib_per_second": 29.118484321
+        },
+        {
+          "bytes": 114,
+          "cpu_ns": 4.014401512,
+          "gib_per_second": 26.447675463
+        },
+        {
+          "bytes": 127,
+          "cpu_ns": 3.990812724,
+          "gib_per_second": 29.63757292
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 4.015914327,
+          "gib_per_second": 29.684557721
+        },
+        {
+          "bytes": 137,
+          "cpu_ns": 4.437913062,
+          "gib_per_second": 28.750274575
+        },
+        {
+          "bytes": 165,
+          "cpu_ns": 5.292945902,
+          "gib_per_second": 29.032709988
+        },
+        {
+          "bytes": 198,
+          "cpu_ns": 6.17828968,
+          "gib_per_second": 29.846857384
+        },
+        {
+          "bytes": 237,
+          "cpu_ns": 7.253749807,
+          "gib_per_second": 30.429196199
+        },
+        {
+          "bytes": 256,
+          "cpu_ns": 7.951855709,
+          "gib_per_second": 29.982899211
+        },
+        {
+          "bytes": 285,
+          "cpu_ns": 9.260663108,
+          "gib_per_second": 28.661917067
+        },
+        {
+          "bytes": 342,
+          "cpu_ns": 12.121916969,
+          "gib_per_second": 26.276054852
+        },
+        {
+          "bytes": 410,
+          "cpu_ns": 10.060067375,
+          "gib_per_second": 37.956652291
+        },
+        {
+          "bytes": 492,
+          "cpu_ns": 14.896598729,
+          "gib_per_second": 30.762588523
+        },
+        {
+          "bytes": 591,
+          "cpu_ns": 12.436894834,
+          "gib_per_second": 44.256379935
+        },
+        {
+          "bytes": 709,
+          "cpu_ns": 20.788853445,
+          "gib_per_second": 31.764060209
+        },
+        {
+          "bytes": 851,
+          "cpu_ns": 20.838399554,
+          "gib_per_second": 38.033434086
+        },
+        {
+          "bytes": 1021,
+          "cpu_ns": 21.652034329,
+          "gib_per_second": 43.916851802
+        },
+        {
+          "bytes": 1024,
+          "cpu_ns": 21.520817669,
+          "gib_per_second": 44.314037365
+        },
+        {
+          "bytes": 1225,
+          "cpu_ns": 26.264275106,
+          "gib_per_second": 43.441784883
+        },
+        {
+          "bytes": 1470,
+          "cpu_ns": 32.454945309,
+          "gib_per_second": 42.183670676
+        },
+        {
+          "bytes": 1764,
+          "cpu_ns": 32.461835411,
+          "gib_per_second": 50.60933489
+        },
+        {
+          "bytes": 2116,
+          "cpu_ns": 37.150095831,
+          "gib_per_second": 53.046717206
+        },
+        {
+          "bytes": 2540,
+          "cpu_ns": 44.684188689,
+          "gib_per_second": 52.939854448
+        },
+        {
+          "bytes": 3048,
+          "cpu_ns": 60.048419205,
+          "gib_per_second": 47.273120958
+        },
+        {
+          "bytes": 3657,
+          "cpu_ns": 61.834985483,
+          "gib_per_second": 55.080179359
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 69.642796388,
+          "gib_per_second": 54.776399859
+        }
+      ],
+      "short": [
+        {
+          "bytes": 8,
+          "cpu_ns": 1.5536974,
+          "gib_per_second": 2.3977788
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.471753262,
+          "gib_per_second": 4.42961832
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.44113229,
+          "gib_per_second": 6.46256772
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.565033069,
+          "gib_per_second": 7.736181441
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.585409224,
+          "gib_per_second": 9.39893725
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.595333858,
+          "gib_per_second": 9.340479963
+        },
+        {
+          "bytes": 53,
+          "cpu_ns": 1.627797284,
+          "gib_per_second": 10.298470483
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 1.63357118,
+          "gib_per_second": 10.262087812
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 1.627843025,
+          "gib_per_second": 10.298580017
+        }
+      ],
+      "web": [
+        {
+          "bytes": 15,
+          "cpu_ns": 1.490174277,
+          "gib_per_second": 4.999952744
+        },
+        {
+          "bytes": 28,
+          "cpu_ns": 1.62894313,
+          "gib_per_second": 8.576014919
+        },
+        {
+          "bytes": 45,
+          "cpu_ns": 1.799289017,
+          "gib_per_second": 13.457765542
+        },
+        {
+          "bytes": 75,
+          "cpu_ns": 2.064850156,
+          "gib_per_second": 16.688456479
+        },
+        {
+          "bytes": 120,
+          "cpu_ns": 2.418338714,
+          "gib_per_second": 18.485222619
+        },
+        {
+          "bytes": 220,
+          "cpu_ns": 2.655548448,
+          "gib_per_second": 19.289481742
+        },
+        {
+          "bytes": 512,
+          "cpu_ns": 2.878905502,
+          "gib_per_second": 20.380607218
+        },
+        {
+          "bytes": 2048,
+          "cpu_ns": 3.238307036,
+          "gib_per_second": 23.008012022
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 3.169857523,
+          "gib_per_second": 22.623154078
+        }
+      ]
+    },
+    "tembo_16_4": {
+      "exact": [
+        {
+          "bytes": 1,
+          "cpu_ns": 1.103860853,
+          "gib_per_second": 0.843696106
+        },
+        {
+          "bytes": 2,
+          "cpu_ns": 1.228005307,
+          "gib_per_second": 1.516810141
+        },
+        {
+          "bytes": 3,
+          "cpu_ns": 1.277541278,
+          "gib_per_second": 2.18701993
+        },
+        {
+          "bytes": 4,
+          "cpu_ns": 1.073196686,
+          "gib_per_second": 3.471231327
+        },
+        {
+          "bytes": 5,
+          "cpu_ns": 1.061837551,
+          "gib_per_second": 4.385540474
+        },
+        {
+          "bytes": 6,
+          "cpu_ns": 1.064550311,
+          "gib_per_second": 5.249154283
+        },
+        {
+          "bytes": 7,
+          "cpu_ns": 1.062877149,
+          "gib_per_second": 6.133614971
+        },
+        {
+          "bytes": 8,
+          "cpu_ns": 1.058665209,
+          "gib_per_second": 7.037744634
+        },
+        {
+          "bytes": 9,
+          "cpu_ns": 1.016335697,
+          "gib_per_second": 8.247311897
+        },
+        {
+          "bytes": 11,
+          "cpu_ns": 1.022072793,
+          "gib_per_second": 10.023327577
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.027633073,
+          "gib_per_second": 10.875363202
+        },
+        {
+          "bytes": 13,
+          "cpu_ns": 1.025663784,
+          "gib_per_second": 11.804262943
+        },
+        {
+          "bytes": 15,
+          "cpu_ns": 1.023429523,
+          "gib_per_second": 13.650203407
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.026634043,
+          "gib_per_second": 14.514579869
+        },
+        {
+          "bytes": 18,
+          "cpu_ns": 1.474654848,
+          "gib_per_second": 11.367952931
+        },
+        {
+          "bytes": 19,
+          "cpu_ns": 1.475132502,
+          "gib_per_second": 11.995637777
+        },
+        {
+          "bytes": 22,
+          "cpu_ns": 1.474974428,
+          "gib_per_second": 13.891175809
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.473935392,
+          "gib_per_second": 14.532844691
+        },
+        {
+          "bytes": 24,
+          "cpu_ns": 1.475740607,
+          "gib_per_second": 15.14613875
+        },
+        {
+          "bytes": 25,
+          "cpu_ns": 1.471553556,
+          "gib_per_second": 15.822133357
+        },
+        {
+          "bytes": 27,
+          "cpu_ns": 1.473128734,
+          "gib_per_second": 17.069618887
+        },
+        {
+          "bytes": 29,
+          "cpu_ns": 1.473725951,
+          "gib_per_second": 18.326580436
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.474626426,
+          "gib_per_second": 19.578532575
+        },
+        {
+          "bytes": 32,
+          "cpu_ns": 1.47381736,
+          "gib_per_second": 20.221198974
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.760946833,
+          "gib_per_second": 20.097377058
+        },
+        {
+          "bytes": 40,
+          "cpu_ns": 1.760091668,
+          "gib_per_second": 21.165666145
+        },
+        {
+          "bytes": 46,
+          "cpu_ns": 1.759245352,
+          "gib_per_second": 24.352098055
+        },
+        {
+          "bytes": 47,
+          "cpu_ns": 1.760274732,
+          "gib_per_second": 24.866671732
+        },
+        {
+          "bytes": 48,
+          "cpu_ns": 1.756030632,
+          "gib_per_second": 25.457273118
+        },
+        {
+          "bytes": 49,
+          "cpu_ns": 2.099003948,
+          "gib_per_second": 21.741174928
+        },
+        {
+          "bytes": 55,
+          "cpu_ns": 2.096169624,
+          "gib_per_second": 24.436765234
+        },
+        {
+          "bytes": 63,
+          "cpu_ns": 2.094184869,
+          "gib_per_second": 28.017306598
+        },
+        {
+          "bytes": 64,
+          "cpu_ns": 2.090542735,
+          "gib_per_second": 28.511635953
+        },
+        {
+          "bytes": 66,
+          "cpu_ns": 2.489323434,
+          "gib_per_second": 24.692435802
+        },
+        {
+          "bytes": 72,
+          "cpu_ns": 2.492550104,
+          "gib_per_second": 26.902271021
+        },
+        {
+          "bytes": 79,
+          "cpu_ns": 2.488114754,
+          "gib_per_second": 29.570404504
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 2.477084271,
+          "gib_per_second": 30.078295988
+        },
+        {
+          "bytes": 95,
+          "cpu_ns": 2.880123723,
+          "gib_per_second": 30.71978198
+        },
+        {
+          "bytes": 107,
+          "cpu_ns": 3.273252979,
+          "gib_per_second": 30.444336551
+        },
+        {
+          "bytes": 114,
+          "cpu_ns": 3.852873213,
+          "gib_per_second": 27.556262109
+        },
+        {
+          "bytes": 127,
+          "cpu_ns": 3.861407117,
+          "gib_per_second": 30.630860193
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 3.873094566,
+          "gib_per_second": 30.779585861
+        },
+        {
+          "bytes": 137,
+          "cpu_ns": 4.343519138,
+          "gib_per_second": 29.375081504
+        },
+        {
+          "bytes": 165,
+          "cpu_ns": 5.195900159,
+          "gib_per_second": 29.574959296
+        },
+        {
+          "bytes": 198,
+          "cpu_ns": 6.494717034,
+          "gib_per_second": 28.393248725
+        },
+        {
+          "bytes": 237,
+          "cpu_ns": 7.88714649,
+          "gib_per_second": 27.985340286
+        },
+        {
+          "bytes": 256,
+          "cpu_ns": 8.388199516,
+          "gib_per_second": 28.423132583
+        },
+        {
+          "bytes": 285,
+          "cpu_ns": 8.997319947,
+          "gib_per_second": 29.500706944
+        },
+        {
+          "bytes": 342,
+          "cpu_ns": 11.58829289,
+          "gib_per_second": 27.485888198
+        },
+        {
+          "bytes": 410,
+          "cpu_ns": 14.496001393,
+          "gib_per_second": 26.341832012
+        },
+        {
+          "bytes": 492,
+          "cpu_ns": 19.568680511,
+          "gib_per_second": 23.417358598
+        },
+        {
+          "bytes": 591,
+          "cpu_ns": 16.482653137,
+          "gib_per_second": 33.393503966
+        },
+        {
+          "bytes": 709,
+          "cpu_ns": 25.16637333,
+          "gib_per_second": 26.238492483
+        },
+        {
+          "bytes": 851,
+          "cpu_ns": 21.765601266,
+          "gib_per_second": 36.413278697
+        },
+        {
+          "bytes": 1021,
+          "cpu_ns": 32.614412161,
+          "gib_per_second": 29.155229175
+        },
+        {
+          "bytes": 1024,
+          "cpu_ns": 20.99039415,
+          "gib_per_second": 45.433922142
+        },
+        {
+          "bytes": 1225,
+          "cpu_ns": 33.741954206,
+          "gib_per_second": 33.81187493
+        },
+        {
+          "bytes": 1470,
+          "cpu_ns": 36.653735069,
+          "gib_per_second": 37.351210305
+        },
+        {
+          "bytes": 1764,
+          "cpu_ns": 44.320912299,
+          "gib_per_second": 37.067334537
+        },
+        {
+          "bytes": 2116,
+          "cpu_ns": 42.02208147,
+          "gib_per_second": 46.896704999
+        },
+        {
+          "bytes": 2540,
+          "cpu_ns": 56.819714419,
+          "gib_per_second": 41.632865996
+        },
+        {
+          "bytes": 3048,
+          "cpu_ns": 65.328327557,
+          "gib_per_second": 43.452444213
+        },
+        {
+          "bytes": 3657,
+          "cpu_ns": 67.24153606,
+          "gib_per_second": 50.651429843
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 72.086223197,
+          "gib_per_second": 52.918719237
+        }
+      ],
+      "short": [
+        {
+          "bytes": 8,
+          "cpu_ns": 1.266716759,
+          "gib_per_second": 2.940908312
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.205286894,
+          "gib_per_second": 5.408907378
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.1822601,
+          "gib_per_second": 7.877477839
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.323381379,
+          "gib_per_second": 9.148684539
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.393441231,
+          "gib_per_second": 10.693802293
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.407707223,
+          "gib_per_second": 10.585418448
+        },
+        {
+          "bytes": 53,
+          "cpu_ns": 1.455097719,
+          "gib_per_second": 11.520765
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 1.451608669,
+          "gib_per_second": 11.548533197
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 1.45933431,
+          "gib_per_second": 11.487492838
+        }
+      ],
+      "web": [
+        {
+          "bytes": 15,
+          "cpu_ns": 1.215795059,
+          "gib_per_second": 6.128158674
+        },
+        {
+          "bytes": 28,
+          "cpu_ns": 1.450528375,
+          "gib_per_second": 9.630866036
+        },
+        {
+          "bytes": 45,
+          "cpu_ns": 1.676445394,
+          "gib_per_second": 14.443890328
+        },
+        {
+          "bytes": 75,
+          "cpu_ns": 1.943874823,
+          "gib_per_second": 17.726946836
+        },
+        {
+          "bytes": 120,
+          "cpu_ns": 2.28863252,
+          "gib_per_second": 19.532839581
+        },
+        {
+          "bytes": 220,
+          "cpu_ns": 2.569791791,
+          "gib_per_second": 19.932680262
+        },
+        {
+          "bytes": 512,
+          "cpu_ns": 2.851953095,
+          "gib_per_second": 20.573071467
+        },
+        {
+          "bytes": 2048,
+          "cpu_ns": 3.261522668,
+          "gib_per_second": 22.844107225
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 3.184830564,
+          "gib_per_second": 22.516732099
+        }
+      ]
+    },
+    "tembo_16_8": {
+      "exact": [
+        {
+          "bytes": 1,
+          "cpu_ns": 1.38519258,
+          "gib_per_second": 0.672352065
+        },
+        {
+          "bytes": 2,
+          "cpu_ns": 1.489403226,
+          "gib_per_second": 1.250607667
+        },
+        {
+          "bytes": 3,
+          "cpu_ns": 1.498229563,
+          "gib_per_second": 1.864858761
+        },
+        {
+          "bytes": 4,
+          "cpu_ns": 1.302968992,
+          "gib_per_second": 2.859080037
+        },
+        {
+          "bytes": 5,
+          "cpu_ns": 1.300689355,
+          "gib_per_second": 3.580140246
+        },
+        {
+          "bytes": 6,
+          "cpu_ns": 1.301586076,
+          "gib_per_second": 4.293178148
+        },
+        {
+          "bytes": 7,
+          "cpu_ns": 1.300268618,
+          "gib_per_second": 5.01383797
+        },
+        {
+          "bytes": 8,
+          "cpu_ns": 1.279263729,
+          "gib_per_second": 5.824120813
+        },
+        {
+          "bytes": 9,
+          "cpu_ns": 1.257206844,
+          "gib_per_second": 6.667094628
+        },
+        {
+          "bytes": 11,
+          "cpu_ns": 1.264263052,
+          "gib_per_second": 8.10322586
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.259148506,
+          "gib_per_second": 8.875745781
+        },
+        {
+          "bytes": 13,
+          "cpu_ns": 1.255820338,
+          "gib_per_second": 9.640875655
+        },
+        {
+          "bytes": 15,
+          "cpu_ns": 1.259885286,
+          "gib_per_second": 11.088285518
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.258284175,
+          "gib_per_second": 11.842577704
+        },
+        {
+          "bytes": 18,
+          "cpu_ns": 1.528024354,
+          "gib_per_second": 10.970910482
+        },
+        {
+          "bytes": 19,
+          "cpu_ns": 1.5197778,
+          "gib_per_second": 11.643320023
+        },
+        {
+          "bytes": 22,
+          "cpu_ns": 1.530519932,
+          "gib_per_second": 13.387019499
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.527944813,
+          "gib_per_second": 14.019351867
+        },
+        {
+          "bytes": 24,
+          "cpu_ns": 1.532569591,
+          "gib_per_second": 14.584818478
+        },
+        {
+          "bytes": 25,
+          "cpu_ns": 1.524156067,
+          "gib_per_second": 15.276135806
+        },
+        {
+          "bytes": 27,
+          "cpu_ns": 1.528938166,
+          "gib_per_second": 16.446607046
+        },
+        {
+          "bytes": 29,
+          "cpu_ns": 1.527500257,
+          "gib_per_second": 17.681972412
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.528713186,
+          "gib_per_second": 18.885849056
+        },
+        {
+          "bytes": 32,
+          "cpu_ns": 1.528565721,
+          "gib_per_second": 19.49692728
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.838997596,
+          "gib_per_second": 19.244354913
+        },
+        {
+          "bytes": 40,
+          "cpu_ns": 1.83863516,
+          "gib_per_second": 20.261231577
+        },
+        {
+          "bytes": 46,
+          "cpu_ns": 1.846954475,
+          "gib_per_second": 23.19547391
+        },
+        {
+          "bytes": 47,
+          "cpu_ns": 1.843947466,
+          "gib_per_second": 23.738452299
+        },
+        {
+          "bytes": 48,
+          "cpu_ns": 1.843902676,
+          "gib_per_second": 24.244030184
+        },
+        {
+          "bytes": 49,
+          "cpu_ns": 2.16877919,
+          "gib_per_second": 21.041816896
+        },
+        {
+          "bytes": 55,
+          "cpu_ns": 2.170036527,
+          "gib_per_second": 23.604639713
+        },
+        {
+          "bytes": 63,
+          "cpu_ns": 2.165646399,
+          "gib_per_second": 27.092828042
+        },
+        {
+          "bytes": 64,
+          "cpu_ns": 2.167559095,
+          "gib_per_second": 27.498558055
+        },
+        {
+          "bytes": 66,
+          "cpu_ns": 2.546653928,
+          "gib_per_second": 24.13650649
+        },
+        {
+          "bytes": 72,
+          "cpu_ns": 2.544587724,
+          "gib_per_second": 26.352418761
+        },
+        {
+          "bytes": 79,
+          "cpu_ns": 2.546762399,
+          "gib_per_second": 28.889458764
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 2.545809716,
+          "gib_per_second": 29.266533005
+        },
+        {
+          "bytes": 95,
+          "cpu_ns": 2.994675149,
+          "gib_per_second": 29.544469838
+        },
+        {
+          "bytes": 107,
+          "cpu_ns": 3.438942249,
+          "gib_per_second": 28.977741437
+        },
+        {
+          "bytes": 114,
+          "cpu_ns": 4.030329972,
+          "gib_per_second": 26.343373965
+        },
+        {
+          "bytes": 127,
+          "cpu_ns": 4.042535589,
+          "gib_per_second": 29.258442933
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 4.027031033,
+          "gib_per_second": 29.602288745
+        },
+        {
+          "bytes": 137,
+          "cpu_ns": 4.465001919,
+          "gib_per_second": 28.575881333
+        },
+        {
+          "bytes": 165,
+          "cpu_ns": 5.356678846,
+          "gib_per_second": 28.687264827
+        },
+        {
+          "bytes": 198,
+          "cpu_ns": 6.927345413,
+          "gib_per_second": 26.619711903
+        },
+        {
+          "bytes": 237,
+          "cpu_ns": 8.035940461,
+          "gib_per_second": 27.46711242
+        },
+        {
+          "bytes": 256,
+          "cpu_ns": 8.145891747,
+          "gib_per_second": 29.268586887
+        },
+        {
+          "bytes": 285,
+          "cpu_ns": 8.725427812,
+          "gib_per_second": 30.420003998
+        },
+        {
+          "bytes": 342,
+          "cpu_ns": 11.366316196,
+          "gib_per_second": 28.022572552
+        },
+        {
+          "bytes": 410,
+          "cpu_ns": 14.084033514,
+          "gib_per_second": 27.11186661
+        },
+        {
+          "bytes": 492,
+          "cpu_ns": 18.524093062,
+          "gib_per_second": 24.739002468
+        },
+        {
+          "bytes": 591,
+          "cpu_ns": 16.301524529,
+          "gib_per_second": 33.765141704
+        },
+        {
+          "bytes": 709,
+          "cpu_ns": 24.906446718,
+          "gib_per_second": 26.512003553
+        },
+        {
+          "bytes": 851,
+          "cpu_ns": 21.484642476,
+          "gib_per_second": 36.889419194
+        },
+        {
+          "bytes": 1021,
+          "cpu_ns": 32.475751181,
+          "gib_per_second": 29.280069064
+        },
+        {
+          "bytes": 1024,
+          "cpu_ns": 20.653473563,
+          "gib_per_second": 46.175678895
+        },
+        {
+          "bytes": 1225,
+          "cpu_ns": 33.40352788,
+          "gib_per_second": 34.155140649
+        },
+        {
+          "bytes": 1470,
+          "cpu_ns": 36.492746858,
+          "gib_per_second": 37.515539568
+        },
+        {
+          "bytes": 1764,
+          "cpu_ns": 43.948746268,
+          "gib_per_second": 37.381157006
+        },
+        {
+          "bytes": 2116,
+          "cpu_ns": 41.770876633,
+          "gib_per_second": 47.179246516
+        },
+        {
+          "bytes": 2540,
+          "cpu_ns": 56.598717186,
+          "gib_per_second": 41.795380677
+        },
+        {
+          "bytes": 3048,
+          "cpu_ns": 64.873047594,
+          "gib_per_second": 43.757620371
+        },
+        {
+          "bytes": 3657,
+          "cpu_ns": 66.802661827,
+          "gib_per_second": 50.98388832
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 70.870353963,
+          "gib_per_second": 53.826673137
+        }
+      ],
+      "short": [
+        {
+          "bytes": 8,
+          "cpu_ns": 1.48605557,
+          "gib_per_second": 2.506835588
+        },
+        {
+          "bytes": 12,
+          "cpu_ns": 1.426255419,
+          "gib_per_second": 4.570901511
+        },
+        {
+          "bytes": 16,
+          "cpu_ns": 1.412844966,
+          "gib_per_second": 6.591853929
+        },
+        {
+          "bytes": 23,
+          "cpu_ns": 1.499095131,
+          "gib_per_second": 8.076363016
+        },
+        {
+          "bytes": 31,
+          "cpu_ns": 1.542298903,
+          "gib_per_second": 9.661656144
+        },
+        {
+          "bytes": 38,
+          "cpu_ns": 1.557653234,
+          "gib_per_second": 9.566444731
+        },
+        {
+          "bytes": 53,
+          "cpu_ns": 1.597335024,
+          "gib_per_second": 10.494928171
+        },
+        {
+          "bytes": 80,
+          "cpu_ns": 1.597641784,
+          "gib_per_second": 10.492852057
+        },
+        {
+          "bytes": 128,
+          "cpu_ns": 1.601613435,
+          "gib_per_second": 10.466873729
+        }
+      ],
+      "web": [
+        {
+          "bytes": 15,
+          "cpu_ns": 1.43708283,
+          "gib_per_second": 5.184525301
+        },
+        {
+          "bytes": 28,
+          "cpu_ns": 1.585534378,
+          "gib_per_second": 8.810840418
+        },
+        {
+          "bytes": 45,
+          "cpu_ns": 1.78527493,
+          "gib_per_second": 13.563402039
+        },
+        {
+          "bytes": 75,
+          "cpu_ns": 2.052129034,
+          "gib_per_second": 16.791828211
+        },
+        {
+          "bytes": 120,
+          "cpu_ns": 2.393108608,
+          "gib_per_second": 18.680171527
+        },
+        {
+          "bytes": 220,
+          "cpu_ns": 2.663024296,
+          "gib_per_second": 19.234808512
+        },
+        {
+          "bytes": 512,
+          "cpu_ns": 2.937812958,
+          "gib_per_second": 19.971774927
+        },
+        {
+          "bytes": 2048,
+          "cpu_ns": 3.344903653,
+          "gib_per_second": 22.274845659
+        },
+        {
+          "bytes": 4096,
+          "cpu_ns": 3.275139499,
+          "gib_per_second": 21.895848854
+        }
+      ]
+    }
+  }
+}

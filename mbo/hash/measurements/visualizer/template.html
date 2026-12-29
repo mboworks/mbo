@@ -1,0 +1,151 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: Copyright (c) M. Boerger, the MBO Works authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fambo and Tembo comparisons</title>
+    <!-- prettier-ignore -->
+    <style>
+      /*__STYLE__*/
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">MBO / HASH MEASUREMENTS</p>
+        <h1>Fambo comparisons</h1>
+        <p>
+          Compare current hash algorithms across key lengths and mixed
+          workloads.
+        </p>
+        <p id="provenance" class="muted"></p>
+      </header>
+      <div class="workspace">
+        <aside aria-label="Comparison controls">
+          <form id="controls" aria-label="Comparison settings">
+            <label>Machine and compiler<select id="profile"></select></label>
+            <label
+              >Measure<select id="metric">
+                <option value="cpu">CPU time</option>
+                <option value="throughput">Throughput</option>
+              </select></label
+            >
+            <label
+              >Values<select id="mode">
+                <option value="absolute">Absolute</option>
+                <option value="relative">Relative</option>
+              </select></label
+            >
+            <label
+              >Workload<select id="workload">
+                <option value="exact">Exact</option>
+                <option value="short">Short mix</option>
+                <option value="web">Web mix</option>
+              </select></label
+            >
+            <label>Relative to<select id="baseline"></select></label>
+            <label>Highlight<select id="highlight"></select></label>
+            <label
+              >Minimum bytes<input
+                id="minimum"
+                type="number"
+                min="1"
+                max="4096"
+                value="1"
+                required
+            /></label>
+            <label
+              >Maximum bytes<input
+                id="maximum"
+                type="number"
+                min="1"
+                max="4096"
+                value="4096"
+                required
+            /></label>
+            <label
+              >Y axis<select id="scale">
+                <option value="auto">Automatic</option>
+                <option value="linear">Linear</option>
+                <option value="log">Logarithmic</option>
+              </select></label
+            >
+          </form>
+          <section class="algorithms" aria-label="Algorithm selection">
+            <div class="toolbar">
+              <strong>Algorithms</strong
+              ><button type="button" data-group="tembo">Fambo + Tembo</button
+              ><button type="button" data-group="references">
+                Fambo + references</button
+              ><button type="button" data-group="all">Select all</button
+              ><button type="button" data-group="none">Clear</button>
+            </div>
+            <div id="algorithms"></div>
+          </section>
+        </aside>
+        <div class="results">
+          <section aria-label="Performance chart">
+            <div class="chart-toolbar">
+              <p id="direction"></p>
+              <div>
+                <button id="reset" type="button">Reset</button
+                ><button id="export-svg" type="button">Download SVG</button
+                ><button id="export-csv" type="button">Download CSV</button>
+              </div>
+            </div>
+            <p id="message" role="status" aria-live="polite"></p>
+            <div
+              id="chart"
+              tabindex="0"
+              aria-label="Performance chart; use the Highlight menu or legend to focus one algorithm"
+            ></div>
+            <p class="muted">
+              Select a legend entry to bring its line forward. Hover over the
+              plot for measured values. The address bar records your selection
+              for bookmarks and shared links.
+            </p>
+          </section>
+          <section aria-labelledby="ranking-title">
+            <h2 id="ranking-title">Displayed lengths</h2>
+            <p class="muted">
+              Each displayed size has equal weight in the geometric mean. Use
+              Short or Web to compare mixed lengths. Small gaps can vary with
+              the compiler, code layout, and measurement noise.
+            </p>
+            <div class="table-scroll">
+              <table id="ranking">
+                <caption class="visually-hidden">
+                  Comparison over the displayed measured lengths
+                </caption>
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+      <footer>
+        <p>
+          Nine randomized rounds per machine; CPU time uses the mean fastest
+          three samples, throughput the mean highest three. All algorithms in a
+          profile use the same executable and input generator. Tembo entries use
+          the current defaults that pass 188/188 quality tests.
+        </p>
+        <p id="source"></p>
+      </footer>
+    </main>
+    <div id="tooltip" role="tooltip" hidden></div>
+    <noscript
+      >This local visualizer requires JavaScript. The accompanying comparison
+      report contains SVG charts and CSV tables.</noscript
+    >
+    <!-- prettier-ignore -->
+    <script id="measurement-data" type="application/json">"__DATA__"</script>
+    <!-- prettier-ignore -->
+    <script type="module">
+      /*__SCRIPT__*/
+    </script>
+  </body>
+</html>

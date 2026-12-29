@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "algorithms": [
+    "fambo",
+    "dumbo",
+    "mumbo",
+    "rapidhash",
+    "xxh3",
+    "tembo_3_4",
+    "tembo_4_4",
+    "tembo_5_4",
+    "tembo_6_4",
+    "tembo_7_4",
+    "tembo_8_4",
+    "tembo_8_8",
+    "tembo_12_4",
+    "tembo_12_8",
+    "tembo_16_4",
+    "tembo_16_8"
+  ],
+  "profiles": {
+    "macos": "macos-data.json",
+    "linux-gcc": "linux-gcc-data.json",
+    "linux-clang": "linux-clang-data.json"
+  },
+  "groups": [
+    {
+      "label": "Fambo",
+      "algorithms": ["fambo"]
+    },
+    {
+      "label": "MBO references",
+      "algorithms": ["dumbo", "mumbo"]
+    },
+    {
+      "label": "Tembo defaults",
+      "algorithms": [
+        "tembo_3_4",
+        "tembo_4_4",
+        "tembo_5_4",
+        "tembo_6_4",
+        "tembo_7_4",
+        "tembo_8_4",
+        "tembo_8_8",
+        "tembo_12_4",
+        "tembo_12_8",
+        "tembo_16_4",
+        "tembo_16_8"
+      ]
+    },
+    {
+      "label": "Other references",
+      "algorithms": ["rapidhash", "xxh3"]
+    }
+  ]
+}

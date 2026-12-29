@@ -1,0 +1,263 @@
+// SPDX-FileCopyrightText: Copyright (c) M. Boerger, the MBO Works authors
+// SPDX-License-Identifier: Apache-2.0
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import {
+  buildView,
+  chartGeometry,
+  csvText,
+  decodeState,
+  encodeState,
+  normalizeState,
+  renderSvg,
+} from "../../mbo/hash/measurements/visualizer/viewer.mjs";
+
+const cases = (cpu, speed) =>
+  [16, 64, 128].map((bytes, index) => ({
+    bytes,
+    cpu_ns: cpu * (index + 1),
+    gib_per_second: speed * (index + 1),
+  }));
+const fixture = {
+  algorithms: ["fambo", "tembo_3_4"],
+  groups: [],
+  profiles: {
+    test: {
+      label: "Fixture",
+      revision: "abcdef123456",
+      measured: "2026-12-29",
+      algorithms: {
+        fambo: { exact: cases(2, 4), short: cases(2, 4), web: cases(2, 4) },
+        tembo_3_4: { exact: cases(4, 8), short: cases(4, 8), web: cases(4, 8) },
+      },
+    },
+  },
+};
+
+test("relative CPU and throughput retain their independent directions", () => {
+  const cpu = buildView(fixture, { mode: "relative", baseline: "fambo" });
+  assert.equal(cpu.series[0].points[0].value, 100);
+  assert.equal(cpu.series[1].points[0].value, 200);
+  assert.equal(cpu.rankings[0].name, "fambo");
+  const speed = buildView(fixture, {
+    metric: "throughput",
+    mode: "relative",
+    baseline: "fastest",
+  });
+  assert.equal(speed.series[0].points[0].value, 50);
+  assert.equal(speed.series[1].points[0].value, 100);
+  assert.equal(speed.rankings[0].name, "tembo_3_4");
+});
+
+test("range filtering, hidden reference, and empty selection remain explicit", () => {
+  const view = buildView(fixture, {
+    mode: "relative",
+    selected: ["tembo_3_4"],
+    baseline: "fambo",
+    minimum: 64,
+    maximum: 64,
+  });
+  assert.equal(view.series[0].points.length, 1);
+  assert.equal(view.series[0].points[0].value, 200);
+  assert.equal(view.rankings[0].count, 1);
+  assert.equal(buildView(fixture, { selected: [] }).rankings.length, 0);
+  assert.equal(renderSvg(buildView(fixture, { selected: [] })), "");
+  const narrow = renderSvg(view);
+  assert(narrow.includes(">64</text>"));
+  assert(!narrow.includes("NaN"));
+});
+
+test("bookmarks round-trip selections and ignore unknown settings", () => {
+  const state = normalizeState(fixture, {
+    metric: "throughput",
+    mode: "relative",
+    workload: "web",
+    baseline: "fastest",
+    selected: ["tembo_3_4"],
+    highlight: "tembo_3_4",
+    minimum: 32,
+    maximum: 128,
+    scale: "linear",
+  });
+  assert.deepEqual(decodeState(fixture, "#" + encodeState(state)), state);
+  assert.deepEqual(decodeState(fixture, "#selected=").selected, []);
+  const invalid = decodeState(
+    fixture,
+    "#profile=missing&metric=bad&selected=fambo,missing&minimum=4096&maximum=1",
+  );
+  assert.equal(invalid.profile, "test");
+  assert.equal(invalid.metric, "cpu");
+  assert.deepEqual(invalid.selected, ["fambo"]);
+  assert.equal(invalid.minimum, 1);
+  assert.equal(invalid.maximum, 4096);
+});
+
+test("focused exports preserve source values and draw the selected series last", () => {
+  const view = buildView(fixture, { mode: "relative", highlight: "fambo" });
+  const svg = renderSvg(view);
+  assert(
+    svg.lastIndexOf('data-algorithm="fambo"') >
+      svg.lastIndexOf('data-algorithm="tembo_3_4"'),
+  );
+  assert(svg.includes('stroke="#94a3b8" opacity="0.3"'));
+  const csv = csvText(view);
+  assert(csv.includes("fambo,exact,16,2,4,100,%"));
+  assert(csv.includes("tembo_3_4,exact,16,4,8,200,%"));
+});
+
+test("Fambo viewer: offline controls, bookmarks, focus, tooltips and exports", async () => {
+  const path = fileURLToPath(
+    new URL(
+      "../../mbo/hash/measurements/hash_visualizer.html",
+      import.meta.url,
+    ),
+  );
+  const html = readFileSync(path, "utf8"),
+    root = mkdtempSync(join(tmpdir(), "mbo-hash-viewer-"));
+  const options = { headless: true };
+  if (process.env.CHROME_PATH) options.executablePath = process.env.CHROME_PATH;
+  let browser, server;
+  try {
+    browser = await chromium.launch(options);
+    const page = await browser.newPage({
+      acceptDownloads: true,
+      viewport: { width: 1280, height: 1000 },
+    });
+    page.setDefaultTimeout(10000);
+    const errors = [],
+      external = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("request", (request) => {
+      if (/^https?:/.test(request.url())) external.push(request.url());
+    });
+    await page.goto(
+      new URL(
+        "../../mbo/hash/measurements/hash_visualizer.html",
+        import.meta.url,
+      ).href,
+    );
+    await page.waitForSelector("#chart svg");
+    const data = JSON.parse(
+      await page.locator("#measurement-data").textContent(),
+    );
+    assert.equal(data.algorithms.length, 16);
+    assert.equal(
+      await page
+        .locator("polyline[data-algorithm]")
+        .last()
+        .getAttribute("data-algorithm"),
+      "fambo",
+    );
+    for (const profile of Object.keys(data.profiles))
+      for (const metric of ["cpu", "throughput"])
+        for (const mode of ["absolute", "relative"])
+          for (const workload of ["exact", "short", "web"]) {
+            await page.locator("#profile").selectOption(profile);
+            await page.locator("#metric").selectOption(metric);
+            await page.locator("#mode").selectOption(mode);
+            await page.locator("#workload").selectOption(workload);
+            const state = decodeState(data, new URL(page.url()).hash),
+              expected = buildView(data, state);
+            assert.equal(
+              await page
+                .locator("#ranking tbody tr")
+                .first()
+                .locator("td")
+                .first()
+                .textContent(),
+              expected.rankings[0].name,
+            );
+            assert(
+              !(await page
+                .locator("#chart")
+                .innerHTML()
+                .then((value) => /NaN|Infinity/.test(value))),
+            );
+          }
+    await page.locator("#reset").click();
+    await page
+      .getByRole("button", { name: "Fambo + references", exact: true })
+      .click();
+    assert.equal(await page.locator("#algorithms input:checked").count(), 5);
+    await page.locator("#highlight").selectOption("rapidhash");
+    assert.equal(
+      await page
+        .locator("polyline[data-algorithm]")
+        .last()
+        .getAttribute("data-algorithm"),
+      "rapidhash",
+    );
+    await page.locator("#mode").selectOption("relative");
+    await page.locator("#baseline").selectOption("fastest");
+    await page.locator("#metric").selectOption("throughput");
+    await page.locator("#minimum").fill("16");
+    await page.locator("#minimum").press("Tab");
+    await page.locator("#maximum").fill("128");
+    await page.locator("#maximum").press("Tab");
+    const bookmark = new URL(page.url()).hash;
+    await page.reload();
+    await page.waitForSelector("#chart svg");
+    assert.equal(new URL(page.url()).hash, bookmark);
+    const state = decodeState(data, bookmark),
+      view = buildView(data, state),
+      geometry = chartGeometry(view);
+    await page.locator("#chart").scrollIntoViewIfNeeded();
+    const box = await page.locator("#chart svg").boundingBox();
+    await page.mouse.move(
+      box.x + (geometry.x(64) / geometry.width) * box.width,
+      box.y + ((geometry.top + 40) / geometry.height) * box.height,
+    );
+    await page.locator("#tooltip:not([hidden])").waitFor();
+    assert((await page.locator("#tooltip").textContent()).includes("64 bytes"));
+    const svgDownload = page.waitForEvent("download");
+    await page.locator("#export-svg").click();
+    const svg = await svgDownload;
+    await svg.saveAs(join(root, "chart.svg"));
+    assert.equal(
+      readFileSync(join(root, "chart.svg"), "utf8"),
+      renderSvg(view),
+    );
+    const csvDownload = page.waitForEvent("download");
+    await page.locator("#export-csv").click();
+    const csv = await csvDownload;
+    await csv.saveAs(join(root, "chart.csv"));
+    assert.equal(readFileSync(join(root, "chart.csv"), "utf8"), csvText(view));
+    await page.getByRole("button", { name: "Clear", exact: true }).click();
+    assert.equal(await page.locator("#chart svg").count(), 0);
+    assert.equal(
+      await page.locator("#message").textContent(),
+      "Select at least one algorithm.",
+    );
+    assert.equal(await page.locator("#export-svg").isDisabled(), true);
+    assert.deepEqual(external, []);
+    assert.deepEqual(errors, []);
+    server = createServer((request, response) => {
+      response.setHeader("Content-Type", "text/html");
+      response.end(html);
+    });
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    await page.goto(
+      `http://127.0.0.1:${server.address().port}/mbo/site/tag/v0.7.1/hash_visualizer.html${bookmark}`,
+    );
+    await page.waitForSelector("#chart svg");
+    assert.equal(await page.locator("#highlight").inputValue(), "rapidhash");
+    assert.equal(await page.locator("#metric").inputValue(), "throughput");
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    );
+    assert.deepEqual(errors, []);
+  } finally {
+    if (browser) await browser.close();
+    if (server) await new Promise((resolve) => server.close(resolve));
+    rmSync(root, { recursive: true, force: true });
+  }
+});

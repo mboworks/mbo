@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Regenerate the Fambo comparison tables and CSV from retained raw rounds."""
+"""Regenerate the standalone Fambo report, charts, and CSVs from raw rounds."""
 
 import csv
 import hashlib
@@ -19,8 +19,6 @@ PLATFORMS = {
 }
 BEGIN = "<!-- BEGIN FAMBO TUNING RESULTS -->"
 END = "<!-- END FAMBO TUNING RESULTS -->"
-CHARTS_BEGIN = "<!-- BEGIN FAMBO TUNING CHARTS -->"
-CHARTS_END = "<!-- END FAMBO TUNING CHARTS -->"
 DETAILS_BEGIN = "<!-- BEGIN FAMBO FULL RESULTS -->"
 DETAILS_END = "<!-- END FAMBO FULL RESULTS -->"
 REFERENCES = ("dumbo", "mumbo", "rapidhash", "tembo_3_4", "tembo_4_4", "xxh3")
@@ -295,19 +293,6 @@ def full_report(results):
     return "\n".join(parts).rstrip()
 
 
-def readme_charts():
-    parts = ["### Fambo: complete native size sweeps", "",
-             "The paired comparison covers 64 exact sizes and both bounded distributions on the same M5 and Zen 5 machines.",
-             "The full curves include unchanged and regressing observations as well as improvements.",
-             "Reference algorithms are measured with the same compiler and binary profile at the 22 curated sizes.", "",
-             "The marked GCC-repeat series is an independent seven-size confirmation; the 64-byte improvement repeats.", "",
-             "![Fambo relative CPU cost across all 64 sizes](measurements/fambo_tuning_20261228/relative-cost.svg)", ""]
-    for platform, label in PLATFORMS.items():
-        parts += [f"#### {label}", "", f"![Exact-size hash CPU cost, {label}](measurements/fambo_tuning_20261228/{platform}-cpu.svg)", ""]
-    parts += ["[All size tables, small-key zooms, and Short/Web throughput charts](measurements/fambo_tuning_20261228.md#full-size-and-distribution-results)."]
-    return "\n".join(parts)
-
-
 def replace_region(document, begin, end, content):
     text = document.read_text()
     before, remainder = text.split(begin)
@@ -346,8 +331,7 @@ def main():
         writer.writerow(("platform", "benchmark", "baseline_cpu_ns", "candidate_cpu_ns", "time_change_percent"))
         writer.writerows(csv_rows)
     rendered = table(headline)
-    for document in (ROOT.parent.parent / "README.md", ROOT.with_suffix(".md")):
-        replace_region(document, BEGIN, END, rendered)
+    replace_region(ROOT.with_suffix(".md"), BEGIN, END, rendered)
     with (ROOT / "throughput.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(("platform", "benchmark", "baseline_gib_per_second", "candidate_gib_per_second", "throughput_change_percent"))
@@ -364,7 +348,6 @@ def main():
         writer.writerows(results["linux-gcc"]["confirmation"])
     render_charts(results, ROOT)
     replace_region(ROOT.with_suffix(".md"), DETAILS_BEGIN, DETAILS_END, full_report(results))
-    replace_region(ROOT.parent.parent / "README.md", CHARTS_BEGIN, CHARTS_END, readme_charts())
     print(rendered)
 
 

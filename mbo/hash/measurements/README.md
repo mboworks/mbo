@@ -12,6 +12,11 @@ strip can never leave a dangling reference.
 
 This is a living design doc - update it when the layout or policy changes.
 
+## Analysis reports
+
+- [Fambo tuning on macOS and Linux](fambo_tuning_20261228.md): size sweeps,
+  comparative charts, raw measurements, and independent confirmation.
+
 ## Why this exists
 
 The `mbo/hash/README.md` numbers are sub-nanosecond and are taken on a shared

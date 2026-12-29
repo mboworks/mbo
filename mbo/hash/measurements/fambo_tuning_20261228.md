@@ -594,8 +594,8 @@ The compressed JSON retains every original Google Benchmark result with its
 outer round index, plus executable and Fambo-header SHA-256 checksums, source
 commits, commands, timestamps, compiler, and host context. The candidate executable
 is built from `042fcfe31922bc202c66ec558531f04be11cb483`; subsequent changes add
-measurement artifacts, report tests, and release-site documentation. Regenerate the CSV and both
-embedded tables, all 13 SVG charts, and the analysis directly from those raw rounds:
+measurement artifacts, report tests, and release-site documentation. Regenerate the CSV,
+this report's embedded tables, all 13 SVG charts, and the analysis directly from those raw rounds:
 
 ```sh
 python3 mbo/hash/measurements/fambo_tuning_20261228/generate.py
@@ -636,4 +636,4 @@ source and configurations. Linux uses GCC 15.2.0 and explicit local repository
 overrides for the cached LLVM 23.1.7 and LLVM 22.1.8 distributions because the
 host's disk quota blocked downloads. These distributions supply build-time tools;
 CI verifies the checked-in toolchain configuration separately. The report test
-also validates all retained rounds and both generated tables through Bazel.
+also validates all retained rounds and the report's generated tables through Bazel.

@@ -4,15 +4,18 @@ import copy
 import contextlib
 import io
 import math
+import shutil
 import unittest
 import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest import mock
 
+import generate
 from generate import (
-    BEGIN, END, CHARTS_BEGIN, CHARTS_END, DETAILS_BEGIN, DETAILS_END,
+    BEGIN, END, DETAILS_BEGIN, DETAILS_END,
     PLATFORMS, ROOT, chart_specs, full_report, load_platform, platform_results,
-    readme_charts, render_charts, renderer, summarize, table,
+    render_charts, renderer, summarize, table,
 )
 
 
@@ -75,7 +78,7 @@ class GenerateTest(unittest.TestCase):
             row["bytes_per_second"] = (1, 1, 1, 2, 3, 4, 5, 6, 7)[run["round"]] * scale * 1024**3
         self.assertEqual(summarize(data, throughput=True), [("BmHash64Throughput<fambo>/Short:128", 6, 12, 100)])
 
-    def test_retained_rounds_reproduce_both_headline_tables(self):
+    def test_retained_rounds_reproduce_report_headline_table(self):
         headline = []
         for platform, label in PLATFORMS.items():
             rows = summarize(load_platform(platform))
@@ -84,10 +87,8 @@ class GenerateTest(unittest.TestCase):
                     headline.append((label, baseline, candidate, change))
         self.assertEqual(len(headline), len(PLATFORMS))
         expected = table(headline)
-        for document in (ROOT.parent.parent / "README.md", ROOT.with_suffix(".md")):
-            with self.subTest(document=document.name):
-                actual = document.read_text().split(BEGIN)[1].split(END)[0].strip()
-                self.assertEqual(actual, expected)
+        actual = ROOT.with_suffix(".md").read_text().split(BEGIN)[1].split(END)[0].strip()
+        self.assertEqual(actual, expected)
 
     def test_complete_dense_size_and_distribution_coverage(self):
         for platform, result in platform_results().items():
@@ -107,14 +108,26 @@ class GenerateTest(unittest.TestCase):
             if filename.endswith(("-short.svg", "-web.svg")):
                 self.assertTrue(all(len(curve) == 9 for curve in specification["data"].values()))
 
-    def test_generated_full_tables_and_readme_charts_are_current(self):
+    def test_generated_full_tables_are_current(self):
         results = platform_results()
         expected = full_report(results)
         actual = ROOT.with_suffix(".md").read_text().split(DETAILS_BEGIN)[1].split(DETAILS_END)[0].strip()
         self.assertEqual(actual, expected)
-        readme = ROOT.parent.parent / "README.md"
-        actual = readme.read_text().split(CHARTS_BEGIN)[1].split(CHARTS_END)[0].strip()
-        self.assertEqual(actual, readme_charts())
+
+    def test_generation_leaves_library_readme_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "mbo/hash/measurements" / ROOT.name
+            output.mkdir(parents=True)
+            for source in ROOT.glob("*.json.xz"):
+                shutil.copyfile(source, output / source.name)
+            shutil.copyfile(ROOT.with_suffix(".md"), output.with_suffix(".md"))
+            shutil.copyfile(ROOT.parent / "hash_benchmark_report.py", output.parent / "hash_benchmark_report.py")
+            readme = output.parent.parent / "README.md"
+            original = "# General hash library documentation\n"
+            readme.write_text(original)
+            with mock.patch.object(generate, "ROOT", output), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                generate.main()
+            self.assertEqual(readme.read_text(), original)
 
     def test_linear_axis_includes_the_largest_value(self):
         for value in (0.42, 1.02, 2.4, 3.6, 10.3):

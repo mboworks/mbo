@@ -1,0 +1,16 @@
+{
+  "configuration": "tembo_7_4",
+  "phase": "control",
+  "endian": "default",
+  "returncode": 0,
+  "seconds": 0.31191650219261646,
+  "command": [
+    "/tmp/mbo-tembo-reduction-20261229/quality/SMHasher3",
+    "--test=Sanity",
+    "--ncpu=2",
+    "--exit-code-on-failure",
+    "--endian=default",
+    "tembo-7-4"
+  ],
+  "log": "control-7_4-default.log"
+}

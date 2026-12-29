@@ -285,9 +285,13 @@ using WithInitialLength = mbo::hash::tembo::Algorithm<
 using WithoutInitialLength = mbo::hash::tembo::Algorithm<
     5, 4, false, mbo::hash::tembo::SeedLengthMixing::kDisabled>;
 using XorReduction = mbo::hash::tembo::Algorithm<
-    5, 4, false, WithoutInitialLength::kSeedLengthMixing,
+    4, 4, false, mbo::hash::tembo::SeedLengthMixing::kDisabled,
     mbo::hash::tembo::LaneReduction::kXor>;
 ```
+
+The [lane-reduction report](measurements/tembo_reduction_20261229.md) provides
+separate XOR quality results and matched macOS/Linux performance charts, with an
+[interactive comparison](measurements/tembo_reduction_20261229/visualizer.html).
 
 The quality table measures the default configurations with `kSecretLoopInit=false`.
 The [Tembo variant report](measurements/tembo_quality_20261229.md) compares all

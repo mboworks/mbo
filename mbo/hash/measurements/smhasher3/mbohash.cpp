@@ -244,8 +244,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0,
-    $.verification_BE = 0,
+    $.verification_LE = 0x7BA31E3E,
+    $.verification_BE = 0xDE876FBC,
     $.hashfn_native = TemboXorHash64<false, 3, 4>,
     $.hashfn_bswap = TemboXorHash64<true, 3, 4>);
 
@@ -255,8 +255,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0,
-    $.verification_BE = 0,
+    $.verification_LE = 0xFCE63BE9,
+    $.verification_BE = 0x9880E096,
     $.hashfn_native = TemboXorHash64<false, 4, 4>,
     $.hashfn_bswap = TemboXorHash64<true, 4, 4>);
 
@@ -266,8 +266,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0,
-    $.verification_BE = 0,
+    $.verification_LE = 0xE53CEC72,
+    $.verification_BE = 0x32B423E5,
     $.hashfn_native = TemboXorHash64<false, 5, 4>,
     $.hashfn_bswap = TemboXorHash64<true, 5, 4>);
 
@@ -277,8 +277,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0,
-    $.verification_BE = 0,
+    $.verification_LE = 0x05E89C3B,
+    $.verification_BE = 0x91E5D245,
     $.hashfn_native = TemboXorHash64<false, 6, 4>,
     $.hashfn_bswap = TemboXorHash64<true, 6, 4>);
 
@@ -288,8 +288,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0,
-    $.verification_BE = 0,
+    $.verification_LE = 0x0DA205B2,
+    $.verification_BE = 0x4DE624A5,
     $.hashfn_native = TemboXorHash64<false, 7, 4>,
     $.hashfn_bswap = TemboXorHash64<true, 7, 4>);
 
@@ -299,8 +299,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0,
-    $.verification_BE = 0,
+    $.verification_LE = 0xF4C42245,
+    $.verification_BE = 0xB2E7E734,
     $.hashfn_native = TemboXorHash64<false, 8, 4>,
     $.hashfn_bswap = TemboXorHash64<true, 8, 4>);
 
@@ -310,8 +310,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0,
-    $.verification_BE = 0,
+    $.verification_LE = 0xB9BD9F2C,
+    $.verification_BE = 0xA74D9D96,
     $.hashfn_native = TemboXorHash64<false, 8, 8>,
     $.hashfn_bswap = TemboXorHash64<true, 8, 8>);
 
@@ -321,8 +321,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0,
-    $.verification_BE = 0,
+    $.verification_LE = 0x70BD8CB4,
+    $.verification_BE = 0x65C5D13F,
     $.hashfn_native = TemboXorHash64<false, 12, 4>,
     $.hashfn_bswap = TemboXorHash64<true, 12, 4>);
 
@@ -332,8 +332,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0,
-    $.verification_BE = 0,
+    $.verification_LE = 0x276A8C53,
+    $.verification_BE = 0x24266D71,
     $.hashfn_native = TemboXorHash64<false, 12, 8>,
     $.hashfn_bswap = TemboXorHash64<true, 12, 8>);
 
@@ -343,8 +343,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0,
-    $.verification_BE = 0,
+    $.verification_LE = 0x6E7C3929,
+    $.verification_BE = 0x9D5C91F6,
     $.hashfn_native = TemboXorHash64<false, 16, 4>,
     $.hashfn_bswap = TemboXorHash64<true, 16, 4>);
 
@@ -354,7 +354,7 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0,
-    $.verification_BE = 0,
+    $.verification_LE = 0x0D47ED5C,
+    $.verification_BE = 0x75FC54C4,
     $.hashfn_native = TemboXorHash64<false, 16, 8>,
     $.hashfn_bswap = TemboXorHash64<true, 16, 8>);

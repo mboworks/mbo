@@ -18,6 +18,8 @@ This is a living design doc - update it when the layout or policy changes.
   Tembo, and reference measurements, with a configurable offline visualizer.
 - [Fambo tuning on macOS and Linux](fambo_tuning_20261228.md): size sweeps,
   comparative charts, raw measurements, and independent confirmation.
+- [Tembo lane reduction](tembo_reduction_20261229.md): paired multiply/XOR
+  performance charts, separate quality results, and Fambo/rapidhash references.
 - [Tembo variant selection and quality](tembo_quality_20261229.md): comparisons
   among all working defaults, rankings by key-length range and workload, and
   length-enabled/disabled measurements on macOS and Linux.

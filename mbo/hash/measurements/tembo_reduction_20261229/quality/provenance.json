@@ -1,0 +1,14 @@
+{
+  "smhasher_revision": "6ab4343396fbe0f7a1c7ac4f01d0eb9acffe4202",
+  "implementation_revision": "82c41fbc1000790046c05b8e8f0e076439091c23",
+  "header_sha256": "b1449c54522d8348c8cc5a306721190ab6530b2bce0010e5e8374c7a0e85ada3",
+  "plugin_sha256": "7818b2a98326bdc343fda74b780b5d4ccfc8bb56b8a2c83cbe11c55e965dbbcf",
+  "jobs": 3,
+  "compiler_flags": [
+    "-std=c++23",
+    "-O3",
+    "-march=x86-64-v2",
+    "-DNDEBUG",
+    "-DHAVE_THREADS"
+  ]
+}

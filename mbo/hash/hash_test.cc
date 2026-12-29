@@ -747,16 +747,21 @@ constexpr std::array<char, kLen> TemboBytePattern() {
 }
 
 // Flips each byte in [begin, end) once; true iff every flip changes the hash.
-template<uint64_t kNumLanes, uint64_t kNumConsts, bool kSecretLoopInit, std::size_t kLen>
+template<
+    uint64_t kNumLanes,
+    uint64_t kNumConsts,
+    bool kSecretLoopInit,
+    std::size_t kLen,
+    tembo::LaneReduction kReduction = tembo::LaneReduction::kMultiply>
 constexpr bool TemboEveryByteMatters(std::size_t begin, std::size_t end) {
+  using Default = tembo::Algorithm<kNumLanes, kNumConsts, kSecretLoopInit>;
+  using Algorithm = tembo::Algorithm<kNumLanes, kNumConsts, kSecretLoopInit, Default::kSeedLengthMixing, kReduction>;
   std::array<char, kLen> data = TemboBytePattern<kLen>();
   constexpr uint64_t kSeed = 42;
-  const uint64_t base =
-      tembo::GetHash64<kNumLanes, kNumConsts, kSecretLoopInit>(std::string_view(data.data(), kLen), kSeed);
+  const uint64_t base = Algorithm::GetHash64(std::string_view(data.data(), kLen), kSeed);
   for (std::size_t i = begin; i < end; ++i) {
     data.at(i) = static_cast<char>(data.at(i) ^ 0x5A);  // NOLINT(*-magic-numbers)
-    const uint64_t hash =
-        tembo::GetHash64<kNumLanes, kNumConsts, kSecretLoopInit>(std::string_view(data.data(), kLen), kSeed);
+    const uint64_t hash = Algorithm::GetHash64(std::string_view(data.data(), kLen), kSeed);
     data.at(i) = static_cast<char>(data.at(i) ^ 0x5A);  // NOLINT(*-magic-numbers)
     if (hash == base) {
       return false;  // byte i is dead: it never reaches the output
@@ -966,6 +971,36 @@ static_assert(TemboReductionConstexprChecks<16, 8>());
 static_assert(
     algo::TemboHash<16, 40, true, tembo::SeedLengthMixing::kEnabled, tembo::LaneReduction::kXor>::Name()
     == "tembo_16_40_I_L_X");
+
+// Pin the new outputs at one window, two windows, and two windows plus a tail.
+template<std::uint64_t kNumLanes, std::uint64_t kNumConsts, std::size_t kLength>
+constexpr std::uint64_t TemboXorKnownAnswer() {
+  constexpr auto kPattern = TemboBytePattern<kLength>();
+  return algo::TemboXorHash<kNumLanes, kNumConsts>::GetHash64(
+      std::string_view(kPattern.data(), kPattern.size()), kSeed);
+}
+
+static_assert(TemboXorKnownAnswer<3, 4, 48>() == 0x28f2d92a5f91d371);
+static_assert(TemboXorKnownAnswer<3, 4, 96>() == 0xe71a72848a834000);
+static_assert(TemboXorKnownAnswer<3, 4, 113>() == 0x476d5a22a7242216);
+static_assert(TemboXorKnownAnswer<4, 4, 64>() == 0xd5a360137f82d08c);
+static_assert(TemboXorKnownAnswer<4, 4, 128>() == 0x3c85431b157c1fa4);
+static_assert(TemboXorKnownAnswer<4, 4, 145>() == 0x53a546ba8b3824cc);
+static_assert(TemboXorKnownAnswer<7, 4, 112>() == 0xf96b7a3ea842bef2);
+static_assert(TemboXorKnownAnswer<7, 4, 224>() == 0x6bb0d199b1d0bc26);
+static_assert(TemboXorKnownAnswer<7, 4, 241>() == 0x1112dfc2eadbb0bb);
+static_assert(TemboXorKnownAnswer<16, 8, 256>() == 0xf66208e915ef2b25);
+static_assert(TemboXorKnownAnswer<16, 8, 512>() == 0x8023f0220c87d3b5);
+static_assert(TemboXorKnownAnswer<16, 8, 529>() == 0x0fff66df074fb2da);
+
+static_assert(TemboEveryByteMatters<3, 4, false, 113, tembo::LaneReduction::kXor>(0, 113));
+static_assert(TemboEveryByteMatters<4, 4, false, 145, tembo::LaneReduction::kXor>(0, 145));
+static_assert(TemboEveryByteMatters<7, 4, false, 241, tembo::LaneReduction::kXor>(0, 120));
+static_assert(TemboEveryByteMatters<7, 4, false, 241, tembo::LaneReduction::kXor>(120, 241));
+static_assert(TemboEveryByteMatters<16, 8, false, 529, tembo::LaneReduction::kXor>(0, 132));
+static_assert(TemboEveryByteMatters<16, 8, false, 529, tembo::LaneReduction::kXor>(132, 264));
+static_assert(TemboEveryByteMatters<16, 8, false, 529, tembo::LaneReduction::kXor>(264, 396));
+static_assert(TemboEveryByteMatters<16, 8, false, 529, tembo::LaneReduction::kXor>(396, 529));
 
 template<std::uint64_t kNumLanes, std::uint64_t kNumConsts>
 void CheckTemboReductionAtRuntime() {

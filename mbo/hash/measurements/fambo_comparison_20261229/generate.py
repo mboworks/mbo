@@ -114,7 +114,8 @@ def payload():
     profiles = {platform: load_profile(platform) for platform in PLATFORMS}
     if len({profile["revision"] for profile in profiles.values()}) != 1:
         raise ValueError("profiles must measure the same implementation revision")
-    return {"schema_version": 1, "algorithms": list(ALGORITHMS), "profiles": profiles, "groups": [
+    return {"schema_version": 1, "algorithms": list(ALGORITHMS), "profiles": profiles,
+            "quality_note": "Tembo entries use the current defaults that pass 188/188 quality tests.", "groups": [
         {"label": "Fambo", "algorithms": ["fambo"]},
         {"label": "MBO references", "algorithms": ["dumbo", "mumbo"]},
         {"label": "Tembo defaults", "algorithms": [name for name in ALGORITHMS if name.startswith("tembo_")]},
@@ -228,6 +229,15 @@ def report_text(data):
     return "\n".join(parts)
 
 
+def visualizer_html(data):
+    source = MEASUREMENTS / "visualizer"
+    html = (source / "template.html").read_text()
+    html = html.replace("/*__STYLE__*/", (source / "style.css").read_text().strip())
+    html = html.replace('"__DATA__"', json.dumps(data, separators=(",", ":")).replace("<", "\\u003c"))
+    html = html.replace("/*__SCRIPT__*/", (source / "viewer.mjs").read_text().strip().replace("</script", "<\\/script"))
+    return html
+
+
 def generate(destination=ROOT, document=None, viewer=None):
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
@@ -241,12 +251,7 @@ def generate(destination=ROOT, document=None, viewer=None):
         (destination / f"{platform}.csv").write_text(csv_text(profile))
         for filename, arguments in chart_specs(platform, profile):
             REPORT._svg_plot(path=str(destination / filename), **arguments)
-    source = MEASUREMENTS / "visualizer"
-    html = (source / "template.html").read_text()
-    html = html.replace("/*__STYLE__*/", (source / "style.css").read_text().strip())
-    html = html.replace('"__DATA__"', json.dumps(data, separators=(",", ":")).replace("<", "\\u003c"))
-    html = html.replace("/*__SCRIPT__*/", (source / "viewer.mjs").read_text().strip().replace("</script", "<\\/script"))
-    viewer.write_text(html)
+    viewer.write_text(visualizer_html(data))
     document.write_text(report_text(data))
 
 

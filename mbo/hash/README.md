@@ -278,8 +278,10 @@ using WithoutInitialLength = mbo::hash::tembo::Algorithm<
 ```
 
 The quality table measures the default configurations with `kSecretLoopInit=false`.
-The [Tembo quality report](measurements/tembo_quality_20261229.md) records
-per-configuration results, length-mixing comparisons, and performance measurements.
+The [Tembo variant report](measurements/tembo_quality_20261229.md) compares all
+11 working defaults by key-length range and Short/Web workload on macOS and Linux.
+It includes full quality results and length-enabled/disabled comparisons for
+the three defaults with initial length mixing disabled.
 
 ## Abseil interop
 

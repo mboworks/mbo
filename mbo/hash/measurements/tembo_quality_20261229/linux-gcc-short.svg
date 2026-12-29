@@ -1,46 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="566" font-family="sans-serif">
-<rect width="900" height="566" fill="white"/>
-<text x="450" y="24" font-size="15" font-weight="bold" text-anchor="middle">Short bounded throughput - Linux / Ryzen 9 9950X / GCC 15.2.0</text>
-<text x="450" y="44" font-size="12" fill="#6b7280" text-anchor="middle">100% is unchanged; higher is more bytes per second</text>
-<line x1="66" y1="514.0" x2="768.0" y2="514.0" stroke="#eee"/>
-<text x="60" y="517.0" font-size="10" text-anchor="end">0</text>
-<line x1="66" y1="438.7" x2="768.0" y2="438.7" stroke="#eee"/>
-<text x="60" y="441.7" font-size="10" text-anchor="end">20</text>
-<line x1="66" y1="363.3" x2="768.0" y2="363.3" stroke="#eee"/>
-<text x="60" y="366.3" font-size="10" text-anchor="end">40</text>
-<line x1="66" y1="288.0" x2="768.0" y2="288.0" stroke="#eee"/>
-<text x="60" y="291.0" font-size="10" text-anchor="end">60</text>
-<line x1="66" y1="212.7" x2="768.0" y2="212.7" stroke="#eee"/>
-<text x="60" y="215.7" font-size="10" text-anchor="end">80</text>
-<line x1="66" y1="137.3" x2="768.0" y2="137.3" stroke="#eee"/>
-<text x="60" y="140.3" font-size="10" text-anchor="end">100</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="716" font-family="sans-serif">
+<rect width="900" height="716" fill="white"/>
+<text x="450" y="24" font-size="15" font-weight="bold" text-anchor="middle">Working Tembo variants: Short mix - Linux / Ryzen 9 9950X / GCC 15.2.0</text>
+<text x="450" y="44" font-size="12" fill="#6b7280" text-anchor="middle">Current defaults; higher is more bytes per second</text>
+<line x1="66" y1="664.0" x2="768.0" y2="664.0" stroke="#eee"/>
+<text x="60" y="667.0" font-size="10" text-anchor="end">0</text>
+<line x1="66" y1="563.7" x2="768.0" y2="563.7" stroke="#eee"/>
+<text x="60" y="566.7" font-size="10" text-anchor="end">2</text>
+<line x1="66" y1="463.3" x2="768.0" y2="463.3" stroke="#eee"/>
+<text x="60" y="466.3" font-size="10" text-anchor="end">4</text>
+<line x1="66" y1="363.0" x2="768.0" y2="363.0" stroke="#eee"/>
+<text x="60" y="366.0" font-size="10" text-anchor="end">6</text>
+<line x1="66" y1="262.7" x2="768.0" y2="262.7" stroke="#eee"/>
+<text x="60" y="265.7" font-size="10" text-anchor="end">8</text>
+<line x1="66" y1="162.3" x2="768.0" y2="162.3" stroke="#eee"/>
+<text x="60" y="165.3" font-size="10" text-anchor="end">10</text>
 <line x1="66" y1="62.0" x2="768.0" y2="62.0" stroke="#eee"/>
-<text x="60" y="65.0" font-size="10" text-anchor="end">120</text>
-<line x1="66.0" y1="62" x2="66.0" y2="514.0" stroke="#f3f4f6"/>
-<line x1="241.5" y1="62" x2="241.5" y2="514.0" stroke="#f3f4f6"/>
-<text x="241.5" y="530.0" font-size="10" text-anchor="middle">16 B</text>
-<line x1="417.0" y1="62" x2="417.0" y2="514.0" stroke="#f3f4f6"/>
-<line x1="592.5" y1="62" x2="592.5" y2="514.0" stroke="#f3f4f6"/>
-<text x="592.5" y="530.0" font-size="10" text-anchor="middle">64 B</text>
-<line x1="768.0" y1="62" x2="768.0" y2="514.0" stroke="#f3f4f6"/>
-<text x="417" y="554" font-size="12" text-anchor="middle">Maximum key length (bytes) (log scale)</text>
-<text x="18" y="288" font-size="12" transform="rotate(-90 18 288)" text-anchor="middle">After / before (%) (linear scale)</text>
-<polyline points="66.0,133.0 168.7,149.5 241.5,149.7 333.4,140.1 409.0,137.9 460.5,136.2 544.8,134.7 649.0,133.4 768.0,134.4" fill="none" stroke="#2563eb" stroke-width="2"/>
+<text x="60" y="65.0" font-size="10" text-anchor="end">12</text>
+<line x1="66.0" y1="62" x2="66.0" y2="664.0" stroke="#f3f4f6"/>
+<line x1="241.5" y1="62" x2="241.5" y2="664.0" stroke="#f3f4f6"/>
+<text x="241.5" y="680.0" font-size="10" text-anchor="middle">16 B</text>
+<line x1="417.0" y1="62" x2="417.0" y2="664.0" stroke="#f3f4f6"/>
+<line x1="592.5" y1="62" x2="592.5" y2="664.0" stroke="#f3f4f6"/>
+<text x="592.5" y="680.0" font-size="10" text-anchor="middle">64 B</text>
+<line x1="768.0" y1="62" x2="768.0" y2="664.0" stroke="#f3f4f6"/>
+<text x="417" y="704" font-size="12" text-anchor="middle">Maximum key length (bytes) (log scale)</text>
+<text x="18" y="363" font-size="12" transform="rotate(-90 18 363)" text-anchor="middle">GiB / second (linear scale)</text>
+<polyline points="66.0,553.6 168.7,449.6 241.5,355.1 333.4,258.2 409.0,167.4 460.5,170.0 544.8,119.3 649.0,121.0 768.0,119.5" fill="none" stroke="#2563eb" stroke-width="2"/>
 <line x1="782.0" y1="70.0" x2="798.0" y2="70.0" stroke="#2563eb" stroke-width="2"/>
-<text x="802.0" y="74.0" font-size="11" fill="#2563eb">5_4</text>
-<polyline points="66.0,139.8 168.7,153.0 241.5,162.0 333.4,156.8 409.0,144.6 460.5,141.7 544.8,132.2 649.0,130.2 768.0,128.9" fill="none" stroke="#dc2626" stroke-width="2"/>
+<text x="802.0" y="74.0" font-size="11" fill="#2563eb">3_4</text>
+<polyline points="66.0,543.6 168.7,454.8 241.5,357.8 333.4,294.6 409.0,207.3 460.5,210.7 544.8,156.4 649.0,158.2 768.0,157.6" fill="none" stroke="#dc2626" stroke-width="2"/>
 <line x1="782.0" y1="87.0" x2="798.0" y2="87.0" stroke="#dc2626" stroke-width="2"/>
-<text x="802.0" y="91.0" font-size="11" fill="#dc2626">6_4</text>
-<polyline points="66.0,136.1 168.7,155.9 241.5,151.3 333.4,148.3 409.0,147.1 460.5,144.6 544.8,145.5 649.0,144.3 768.0,144.1" fill="none" stroke="#059669" stroke-width="2"/>
+<text x="802.0" y="91.0" font-size="11" fill="#dc2626">4_4</text>
+<polyline points="66.0,540.4 168.7,449.0 241.5,353.7 333.4,265.4 409.0,182.7 460.5,187.5 544.8,137.3 649.0,139.2 768.0,138.2" fill="none" stroke="#059669" stroke-width="2"/>
 <line x1="782.0" y1="104.0" x2="798.0" y2="104.0" stroke="#059669" stroke-width="2"/>
-<text x="802.0" y="108.0" font-size="11" fill="#059669">8_8</text>
-<polyline points="66.0,187.2 168.7,172.0 241.5,178.2 333.4,148.1 409.0,141.7 460.5,138.3 544.8,135.1 649.0,136.6 768.0,136.6" fill="none" stroke="#d97706" stroke-width="2"/>
+<text x="802.0" y="108.0" font-size="11" fill="#059669">5_4</text>
+<polyline points="66.0,544.8 168.7,457.8 241.5,377.1 333.4,300.1 409.0,213.6 460.5,216.6 544.8,165.7 649.0,167.3 768.0,165.8" fill="none" stroke="#d97706" stroke-width="2"/>
 <line x1="782.0" y1="121.0" x2="798.0" y2="121.0" stroke="#d97706" stroke-width="2"/>
-<text x="802.0" y="125.0" font-size="11" fill="#d97706">3_4</text>
-<polyline points="66.0,122.4 168.7,143.4 241.5,136.2 333.4,135.1 409.0,126.0 460.5,118.5 544.8,110.7 649.0,113.1 768.0,115.6" fill="none" stroke="#7c3aed" stroke-width="2"/>
+<text x="802.0" y="125.0" font-size="11" fill="#d97706">6_4</text>
+<polyline points="66.0,544.8 168.7,459.8 241.5,368.2 333.4,281.8 409.0,201.1 460.5,206.0 544.8,158.3 649.0,159.5 768.0,160.0" fill="none" stroke="#7c3aed" stroke-width="2"/>
 <line x1="782.0" y1="138.0" x2="798.0" y2="138.0" stroke="#7c3aed" stroke-width="2"/>
-<text x="802.0" y="142.0" font-size="11" fill="#7c3aed">4_4</text>
-<polyline points="66.0,137.3 168.7,137.3 241.5,137.3 333.4,137.3 409.0,137.3 460.5,137.3 544.8,137.3 649.0,137.3 768.0,137.3" fill="none" stroke="#0891b2" stroke-width="2"/>
+<text x="802.0" y="142.0" font-size="11" fill="#7c3aed">7_4</text>
+<polyline points="66.0,557.8 168.7,464.3 241.5,366.9 333.4,285.5 409.0,215.4 460.5,216.1 544.8,171.5 649.0,178.6 768.0,175.6" fill="none" stroke="#0891b2" stroke-width="2"/>
 <line x1="782.0" y1="155.0" x2="798.0" y2="155.0" stroke="#0891b2" stroke-width="2"/>
-<text x="802.0" y="159.0" font-size="11" fill="#0891b2">unchanged</text>
+<text x="802.0" y="159.0" font-size="11" fill="#0891b2">8_4</text>
+<polyline points="66.0,546.1 168.7,456.0 241.5,360.2 333.4,284.6 409.0,207.2 460.5,212.0 544.8,166.4 649.0,166.2 768.0,166.8" fill="none" stroke="#be185d" stroke-width="2"/>
+<line x1="782.0" y1="172.0" x2="798.0" y2="172.0" stroke="#be185d" stroke-width="2"/>
+<text x="802.0" y="176.0" font-size="11" fill="#be185d">8_8</text>
+<polyline points="66.0,544.9 168.7,461.1 241.5,370.2 333.4,286.8 409.0,201.5 460.5,205.0 544.8,154.3 649.0,156.6 768.0,156.7" fill="none" stroke="#4b5563" stroke-width="2"/>
+<line x1="782.0" y1="189.0" x2="798.0" y2="189.0" stroke="#4b5563" stroke-width="2"/>
+<text x="802.0" y="193.0" font-size="11" fill="#4b5563">12_4</text>
+<polyline points="66.0,544.4 168.7,460.2 241.5,368.3 333.4,292.3 409.0,205.2 460.5,210.5 544.8,158.1 649.0,159.8 768.0,159.9" fill="none" stroke="#65a30d" stroke-width="2"/>
+<line x1="782.0" y1="206.0" x2="798.0" y2="206.0" stroke="#65a30d" stroke-width="2"/>
+<text x="802.0" y="210.0" font-size="11" fill="#65a30d">12_8</text>
+<polyline points="66.0,558.4 168.7,471.7 241.5,386.9 333.4,317.2 409.0,245.7 460.5,249.1 544.8,204.6 649.0,206.1 768.0,205.9" fill="none" stroke="#a16207" stroke-width="2"/>
+<line x1="782.0" y1="223.0" x2="798.0" y2="223.0" stroke="#a16207" stroke-width="2"/>
+<text x="802.0" y="227.0" font-size="11" fill="#a16207">16_4</text>
+<polyline points="66.0,557.5 168.7,465.0 241.5,375.2 333.4,308.2 409.0,233.3 460.5,238.8 544.8,193.9 649.0,195.7 768.0,194.9" fill="none" stroke="#111827" stroke-width="2"/>
+<line x1="782.0" y1="240.0" x2="798.0" y2="240.0" stroke="#111827" stroke-width="2"/>
+<text x="802.0" y="244.0" font-size="11" fill="#111827">16_8</text>
 </svg>

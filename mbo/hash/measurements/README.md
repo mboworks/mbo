@@ -16,8 +16,9 @@ This is a living design doc - update it when the layout or policy changes.
 
 - [Fambo tuning on macOS and Linux](fambo_tuning_20261228.md): size sweeps,
   comparative charts, raw measurements, and independent confirmation.
-- [Tembo quality and performance](tembo_quality_20261229.md): full variant
-  quality results, configurable length mixing, and paired size sweeps.
+- [Tembo variant selection and quality](tembo_quality_20261229.md): comparisons
+  among all working defaults, rankings by key-length range and workload, and
+  length-enabled/disabled measurements on macOS and Linux.
 
 ## Why this exists
 

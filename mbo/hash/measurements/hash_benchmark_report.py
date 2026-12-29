@@ -843,7 +843,7 @@ def _linear_ticks(vmax, target=6):
     return [index * step for index in range(math.ceil(vmax / step) + 1)]
 
 
-def _svg_plot(*, data, algos, title, path, label_map=None, subtitle=None, linear_y=False, y_label="ns / op", x_label="key length", width=None, height=None, marker_algos=()):
+def _svg_plot(*, data, algos, title, path, label_map=None, subtitle=None, linear_y=False, y_label="ns / op", x_label="key length", width=None, height=None, marker_algos=(), palette=None, linear_y_min=0):
     """Dependency-free value-vs-length SVG, one line per algorithm (best-k mean).
 
     The x-axis (key length) is ALWAYS log-scaled: lengths are sampled
@@ -856,6 +856,8 @@ def _svg_plot(*, data, algos, title, path, label_map=None, subtitle=None, linear
     drawn under the title so a chart is self-labeling.
     `marker_algos` adds visible sample points to selected sparse series, such as
     an independent confirmation sweep.
+    `palette` supplies distinct colors for charts with more than eight series.
+    `linear_y_min` crops unused space below a relative-cost chart's range.
     """
     label_map = label_map or {}
     sizes = sorted({int(s) for a in data.values() for s in a})
@@ -869,17 +871,18 @@ def _svg_plot(*, data, algos, title, path, label_map=None, subtitle=None, linear
     x0, x1 = math.log10(sizes[0]), math.log10(sizes[-1])
     vals = [_val(data[a][str(s)]) for a in algos for s in sizes if str(s) in data[a] and _val(data[a][str(s)]) > 0]
     span_x = (x1 - x0) or 1.0
-    colors = ["#2563eb", "#dc2626", "#059669", "#d97706", "#7c3aed", "#0891b2", "#be185d", "#4b5563"]
+    colors = palette or ["#2563eb", "#dc2626", "#059669", "#d97706", "#7c3aed", "#0891b2", "#be185d", "#4b5563"]
 
     def px(size):
         return pad_l + (math.log10(size) - x0) / span_x * plot_w
 
-    if linear_y:  # 0-based linear y (span = y_top), gridlines at the nice ticks
-        y_ticks = _linear_ticks(max(vals))
-        y_top = y_ticks[-1] or 1.0
+    if linear_y:  # Linear y, optionally cropped to a meaningful ratio range.
+        span = max(vals) - linear_y_min
+        y_ticks = [linear_y_min + tick for tick in _linear_ticks(span if span > 0 else 1.0)]
+        y_top = y_ticks[-1]
 
         def py(ns):
-            return pad_t + (y_top - ns) / y_top * plot_h
+            return pad_t + (y_top - ns) / (y_top - linear_y_min) * plot_h
     else:  # log y (default): decade span, gridlines at each power of ten
         ly0, ly1 = math.log10(min(vals)), math.log10(max(vals))
         span_y = (ly1 - ly0) or 1.0

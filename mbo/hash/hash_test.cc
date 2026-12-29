@@ -811,6 +811,81 @@ TEST_F(KnownAnswerTest, TemboSeparatesWrappedBulkLanes) {
   }
 }
 
+TEST_F(KnownAnswerTest, TemboSeedLengthMixingDefaultBoundaries) {
+  using tembo::SeedLengthMixing;
+
+  struct DefaultCase {
+    std::uint64_t num_lanes;
+    std::uint64_t num_consts;
+    bool secret_loop_init;
+    SeedLengthMixing expected;
+  };
+
+  static constexpr auto kDefaultCases = std::to_array<DefaultCase>({
+      {
+          .num_lanes = 3,
+          .num_consts = 4,
+          .secret_loop_init = false,
+          .expected = SeedLengthMixing::kDisabled,
+      },
+      {
+          .num_lanes = 4,
+          .num_consts = 4,
+          .secret_loop_init = false,
+          .expected = SeedLengthMixing::kDisabled,
+      },
+      {
+          .num_lanes = 5,
+          .num_consts = 3,
+          .secret_loop_init = false,
+          .expected = SeedLengthMixing::kEnabled,
+      },
+      {
+          .num_lanes = 5,
+          .num_consts = 4,
+          .secret_loop_init = false,
+          .expected = SeedLengthMixing::kDisabled,
+      },
+      {
+          .num_lanes = 5,
+          .num_consts = 8,
+          .secret_loop_init = false,
+          .expected = SeedLengthMixing::kEnabled,
+      },
+      {
+          .num_lanes = 6,
+          .num_consts = 4,
+          .secret_loop_init = false,
+          .expected = SeedLengthMixing::kEnabled,
+      },
+      {
+          .num_lanes = 16,
+          .num_consts = 40,
+          .secret_loop_init = false,
+          .expected = SeedLengthMixing::kEnabled,
+      },
+      {
+          .num_lanes = 6,
+          .num_consts = 4,
+          .secret_loop_init = true,
+          .expected = SeedLengthMixing::kDisabled,
+      },
+      {
+          .num_lanes = 16,
+          .num_consts = 40,
+          .secret_loop_init = true,
+          .expected = SeedLengthMixing::kDisabled,
+      },
+  });
+  for (const auto& test : kDefaultCases) {
+    EXPECT_THAT(
+        tembo::tembo_internal::DefaultSeedLengthMixing(test.num_lanes, test.num_consts, test.secret_loop_init),
+        Eq(test.expected))
+        << "lanes: " << test.num_lanes << ", constants: " << test.num_consts
+        << ", secret initialization: " << test.secret_loop_init;
+  }
+}
+
 TEST_F(KnownAnswerTest, TemboSeedLengthMixingIsConfigurable) {
   using tembo::SeedLengthMixing;
   using ThreeDefault = tembo::Algorithm<3, 4>;

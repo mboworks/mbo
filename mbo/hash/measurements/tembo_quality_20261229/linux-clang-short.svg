@@ -1,4 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="716" font-family="sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" class="hash-chart-ba7dc9a4ae7b" width="900" height="716" font-family="sans-serif">
+<style>
+svg.hash-chart-ba7dc9a4ae7b .focus-overlay { display: none; pointer-events: none; }
+svg.hash-chart-ba7dc9a4ae7b .legend { text-decoration: none; cursor: pointer; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend:hover, .legend:focus, .focus-overlay:target) .series { stroke: #94a3b8; opacity: .25; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend:hover, .legend:focus, .focus-overlay:target) .legend { opacity: .4; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend:hover, .legend:focus, .focus-overlay:target) .legend text { font-weight: 400; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-0:is(:hover, :focus)) .focus-0, svg.hash-chart-ba7dc9a4ae7b:has(.focus-0:target):not(:has(.legend:hover, .legend:focus)) .focus-0 { display: inline; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-0:is(:hover, :focus)) .legend-0, svg.hash-chart-ba7dc9a4ae7b:has(.focus-0:target):not(:has(.legend:hover, .legend:focus)) .legend-0 { opacity: 1; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-0:is(:hover, :focus)) .legend-0 text, svg.hash-chart-ba7dc9a4ae7b:has(.focus-0:target):not(:has(.legend:hover, .legend:focus)) .legend-0 text { font-weight: 700; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-1:is(:hover, :focus)) .focus-1, svg.hash-chart-ba7dc9a4ae7b:has(.focus-1:target):not(:has(.legend:hover, .legend:focus)) .focus-1 { display: inline; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-1:is(:hover, :focus)) .legend-1, svg.hash-chart-ba7dc9a4ae7b:has(.focus-1:target):not(:has(.legend:hover, .legend:focus)) .legend-1 { opacity: 1; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-1:is(:hover, :focus)) .legend-1 text, svg.hash-chart-ba7dc9a4ae7b:has(.focus-1:target):not(:has(.legend:hover, .legend:focus)) .legend-1 text { font-weight: 700; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-2:is(:hover, :focus)) .focus-2, svg.hash-chart-ba7dc9a4ae7b:has(.focus-2:target):not(:has(.legend:hover, .legend:focus)) .focus-2 { display: inline; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-2:is(:hover, :focus)) .legend-2, svg.hash-chart-ba7dc9a4ae7b:has(.focus-2:target):not(:has(.legend:hover, .legend:focus)) .legend-2 { opacity: 1; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-2:is(:hover, :focus)) .legend-2 text, svg.hash-chart-ba7dc9a4ae7b:has(.focus-2:target):not(:has(.legend:hover, .legend:focus)) .legend-2 text { font-weight: 700; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-3:is(:hover, :focus)) .focus-3, svg.hash-chart-ba7dc9a4ae7b:has(.focus-3:target):not(:has(.legend:hover, .legend:focus)) .focus-3 { display: inline; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-3:is(:hover, :focus)) .legend-3, svg.hash-chart-ba7dc9a4ae7b:has(.focus-3:target):not(:has(.legend:hover, .legend:focus)) .legend-3 { opacity: 1; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-3:is(:hover, :focus)) .legend-3 text, svg.hash-chart-ba7dc9a4ae7b:has(.focus-3:target):not(:has(.legend:hover, .legend:focus)) .legend-3 text { font-weight: 700; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-4:is(:hover, :focus)) .focus-4, svg.hash-chart-ba7dc9a4ae7b:has(.focus-4:target):not(:has(.legend:hover, .legend:focus)) .focus-4 { display: inline; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-4:is(:hover, :focus)) .legend-4, svg.hash-chart-ba7dc9a4ae7b:has(.focus-4:target):not(:has(.legend:hover, .legend:focus)) .legend-4 { opacity: 1; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-4:is(:hover, :focus)) .legend-4 text, svg.hash-chart-ba7dc9a4ae7b:has(.focus-4:target):not(:has(.legend:hover, .legend:focus)) .legend-4 text { font-weight: 700; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-5:is(:hover, :focus)) .focus-5, svg.hash-chart-ba7dc9a4ae7b:has(.focus-5:target):not(:has(.legend:hover, .legend:focus)) .focus-5 { display: inline; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-5:is(:hover, :focus)) .legend-5, svg.hash-chart-ba7dc9a4ae7b:has(.focus-5:target):not(:has(.legend:hover, .legend:focus)) .legend-5 { opacity: 1; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-5:is(:hover, :focus)) .legend-5 text, svg.hash-chart-ba7dc9a4ae7b:has(.focus-5:target):not(:has(.legend:hover, .legend:focus)) .legend-5 text { font-weight: 700; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-6:is(:hover, :focus)) .focus-6, svg.hash-chart-ba7dc9a4ae7b:has(.focus-6:target):not(:has(.legend:hover, .legend:focus)) .focus-6 { display: inline; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-6:is(:hover, :focus)) .legend-6, svg.hash-chart-ba7dc9a4ae7b:has(.focus-6:target):not(:has(.legend:hover, .legend:focus)) .legend-6 { opacity: 1; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-6:is(:hover, :focus)) .legend-6 text, svg.hash-chart-ba7dc9a4ae7b:has(.focus-6:target):not(:has(.legend:hover, .legend:focus)) .legend-6 text { font-weight: 700; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-7:is(:hover, :focus)) .focus-7, svg.hash-chart-ba7dc9a4ae7b:has(.focus-7:target):not(:has(.legend:hover, .legend:focus)) .focus-7 { display: inline; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-7:is(:hover, :focus)) .legend-7, svg.hash-chart-ba7dc9a4ae7b:has(.focus-7:target):not(:has(.legend:hover, .legend:focus)) .legend-7 { opacity: 1; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-7:is(:hover, :focus)) .legend-7 text, svg.hash-chart-ba7dc9a4ae7b:has(.focus-7:target):not(:has(.legend:hover, .legend:focus)) .legend-7 text { font-weight: 700; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-8:is(:hover, :focus)) .focus-8, svg.hash-chart-ba7dc9a4ae7b:has(.focus-8:target):not(:has(.legend:hover, .legend:focus)) .focus-8 { display: inline; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-8:is(:hover, :focus)) .legend-8, svg.hash-chart-ba7dc9a4ae7b:has(.focus-8:target):not(:has(.legend:hover, .legend:focus)) .legend-8 { opacity: 1; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-8:is(:hover, :focus)) .legend-8 text, svg.hash-chart-ba7dc9a4ae7b:has(.focus-8:target):not(:has(.legend:hover, .legend:focus)) .legend-8 text { font-weight: 700; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-9:is(:hover, :focus)) .focus-9, svg.hash-chart-ba7dc9a4ae7b:has(.focus-9:target):not(:has(.legend:hover, .legend:focus)) .focus-9 { display: inline; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-9:is(:hover, :focus)) .legend-9, svg.hash-chart-ba7dc9a4ae7b:has(.focus-9:target):not(:has(.legend:hover, .legend:focus)) .legend-9 { opacity: 1; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-9:is(:hover, :focus)) .legend-9 text, svg.hash-chart-ba7dc9a4ae7b:has(.focus-9:target):not(:has(.legend:hover, .legend:focus)) .legend-9 text { font-weight: 700; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-10:is(:hover, :focus)) .focus-10, svg.hash-chart-ba7dc9a4ae7b:has(.focus-10:target):not(:has(.legend:hover, .legend:focus)) .focus-10 { display: inline; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-10:is(:hover, :focus)) .legend-10, svg.hash-chart-ba7dc9a4ae7b:has(.focus-10:target):not(:has(.legend:hover, .legend:focus)) .legend-10 { opacity: 1; }
+svg.hash-chart-ba7dc9a4ae7b:has(.legend-10:is(:hover, :focus)) .legend-10 text, svg.hash-chart-ba7dc9a4ae7b:has(.focus-10:target):not(:has(.legend:hover, .legend:focus)) .legend-10 text { font-weight: 700; }
+</style>
 <rect width="900" height="716" fill="white"/>
 <text x="450" y="24" font-size="15" font-weight="bold" text-anchor="middle">Working Tembo variants: Short mix - Linux / Ryzen 9 9950X / Clang 23.1.7</text>
 <text x="450" y="44" font-size="12" fill="#6b7280" text-anchor="middle">Current defaults; higher is more bytes per second</text>
@@ -25,37 +65,117 @@
 <line x1="768.0" y1="62" x2="768.0" y2="664.0" stroke="#f3f4f6"/>
 <text x="417" y="704" font-size="12" text-anchor="middle">Maximum key length (bytes) (log scale)</text>
 <text x="18" y="363" font-size="12" transform="rotate(-90 18 363)" text-anchor="middle">GiB / second (linear scale)</text>
-<polyline points="66.0,527.1 168.7,409.1 241.5,296.3 333.4,207.8 409.0,116.0 460.5,124.1 544.8,72.7 649.0,72.1 768.0,71.8" fill="none" stroke="#2563eb" stroke-width="2"/>
+<polyline class="series" data-algo="3_4" points="66.0,527.1 168.7,409.1 241.5,296.3 333.4,207.8 409.0,116.0 460.5,124.1 544.8,72.7 649.0,72.1 768.0,71.8" fill="none" stroke="#2563eb" stroke-width="2" opacity="1"/>
+<a class="legend legend-0" href="#hash-chart-ba7dc9a4ae7b-0" tabindex="0" aria-label="Highlight 3_4">
+<title>Highlight 3_4</title>
+<rect x="780.0" y="61.0" width="116" height="17" fill="transparent"/>
 <line x1="782.0" y1="70.0" x2="798.0" y2="70.0" stroke="#2563eb" stroke-width="2"/>
-<text x="802.0" y="74.0" font-size="11" fill="#2563eb">3_4</text>
-<polyline points="66.0,537.6 168.7,427.8 241.5,314.6 333.4,225.0 409.0,133.4 460.5,142.0 544.8,89.8 649.0,90.1 768.0,90.0" fill="none" stroke="#dc2626" stroke-width="2"/>
+<text x="802.0" y="74.0" font-size="11" fill="#2563eb" font-weight="400">3_4</text>
+</a>
+<polyline class="series" data-algo="4_4" points="66.0,537.6 168.7,427.8 241.5,314.6 333.4,225.0 409.0,133.4 460.5,142.0 544.8,89.8 649.0,90.1 768.0,90.0" fill="none" stroke="#dc2626" stroke-width="2" opacity="1"/>
+<a class="legend legend-1" href="#hash-chart-ba7dc9a4ae7b-1" tabindex="0" aria-label="Highlight 4_4">
+<title>Highlight 4_4</title>
+<rect x="780.0" y="78.0" width="116" height="17" fill="transparent"/>
 <line x1="782.0" y1="87.0" x2="798.0" y2="87.0" stroke="#dc2626" stroke-width="2"/>
-<text x="802.0" y="91.0" font-size="11" fill="#dc2626">4_4</text>
-<polyline points="66.0,540.3 168.7,442.9 241.5,346.8 333.4,278.4 409.0,199.7 460.5,198.3 544.8,142.2 649.0,143.4 768.0,144.6" fill="none" stroke="#059669" stroke-width="2"/>
+<text x="802.0" y="91.0" font-size="11" fill="#dc2626" font-weight="400">4_4</text>
+</a>
+<polyline class="series" data-algo="5_4" points="66.0,540.3 168.7,442.9 241.5,346.8 333.4,278.4 409.0,199.7 460.5,198.3 544.8,142.2 649.0,143.4 768.0,144.6" fill="none" stroke="#059669" stroke-width="2" opacity="1"/>
+<a class="legend legend-2" href="#hash-chart-ba7dc9a4ae7b-2" tabindex="0" aria-label="Highlight 5_4">
+<title>Highlight 5_4</title>
+<rect x="780.0" y="95.0" width="116" height="17" fill="transparent"/>
 <line x1="782.0" y1="104.0" x2="798.0" y2="104.0" stroke="#059669" stroke-width="2"/>
-<text x="802.0" y="108.0" font-size="11" fill="#059669">5_4</text>
-<polyline points="66.0,537.2 168.7,432.4 241.5,330.4 333.4,255.8 409.0,174.5 460.5,182.3 544.8,133.1 649.0,135.2 768.0,135.1" fill="none" stroke="#d97706" stroke-width="2"/>
+<text x="802.0" y="108.0" font-size="11" fill="#059669" font-weight="400">5_4</text>
+</a>
+<polyline class="series" data-algo="6_4" points="66.0,537.2 168.7,432.4 241.5,330.4 333.4,255.8 409.0,174.5 460.5,182.3 544.8,133.1 649.0,135.2 768.0,135.1" fill="none" stroke="#d97706" stroke-width="2" opacity="1"/>
+<a class="legend legend-3" href="#hash-chart-ba7dc9a4ae7b-3" tabindex="0" aria-label="Highlight 6_4">
+<title>Highlight 6_4</title>
+<rect x="780.0" y="112.0" width="116" height="17" fill="transparent"/>
 <line x1="782.0" y1="121.0" x2="798.0" y2="121.0" stroke="#d97706" stroke-width="2"/>
-<text x="802.0" y="125.0" font-size="11" fill="#d97706">6_4</text>
-<polyline points="66.0,540.2 168.7,432.3 241.5,331.0 333.4,254.8 409.0,171.4 460.5,179.3 544.8,129.7 649.0,132.0 768.0,132.1" fill="none" stroke="#7c3aed" stroke-width="2"/>
+<text x="802.0" y="125.0" font-size="11" fill="#d97706" font-weight="400">6_4</text>
+</a>
+<polyline class="series" data-algo="7_4" points="66.0,540.2 168.7,432.3 241.5,331.0 333.4,254.8 409.0,171.4 460.5,179.3 544.8,129.7 649.0,132.0 768.0,132.1" fill="none" stroke="#7c3aed" stroke-width="2" opacity="1"/>
+<a class="legend legend-4" href="#hash-chart-ba7dc9a4ae7b-4" tabindex="0" aria-label="Highlight 7_4">
+<title>Highlight 7_4</title>
+<rect x="780.0" y="129.0" width="116" height="17" fill="transparent"/>
 <line x1="782.0" y1="138.0" x2="798.0" y2="138.0" stroke="#7c3aed" stroke-width="2"/>
-<text x="802.0" y="142.0" font-size="11" fill="#7c3aed">7_4</text>
-<polyline points="66.0,516.8 168.7,393.6 241.5,271.7 333.4,206.0 409.0,123.6 460.5,132.5 544.8,83.5 649.0,84.2 768.0,85.4" fill="none" stroke="#0891b2" stroke-width="2"/>
+<text x="802.0" y="142.0" font-size="11" fill="#7c3aed" font-weight="400">7_4</text>
+</a>
+<polyline class="series" data-algo="8_4" points="66.0,516.8 168.7,393.6 241.5,271.7 333.4,206.0 409.0,123.6 460.5,132.5 544.8,83.5 649.0,84.2 768.0,85.4" fill="none" stroke="#0891b2" stroke-width="2" opacity="1"/>
+<a class="legend legend-5" href="#hash-chart-ba7dc9a4ae7b-5" tabindex="0" aria-label="Highlight 8_4">
+<title>Highlight 8_4</title>
+<rect x="780.0" y="146.0" width="116" height="17" fill="transparent"/>
 <line x1="782.0" y1="155.0" x2="798.0" y2="155.0" stroke="#0891b2" stroke-width="2"/>
-<text x="802.0" y="159.0" font-size="11" fill="#0891b2">8_4</text>
-<polyline points="66.0,538.5 168.7,433.5 241.5,331.0 333.4,262.1 409.0,182.9 460.5,193.4 544.8,142.5 649.0,144.6 768.0,143.8" fill="none" stroke="#be185d" stroke-width="2"/>
+<text x="802.0" y="159.0" font-size="11" fill="#0891b2" font-weight="400">8_4</text>
+</a>
+<polyline class="series" data-algo="8_8" points="66.0,538.5 168.7,433.5 241.5,331.0 333.4,262.1 409.0,182.9 460.5,193.4 544.8,142.5 649.0,144.6 768.0,143.8" fill="none" stroke="#be185d" stroke-width="2" opacity="1"/>
+<a class="legend legend-6" href="#hash-chart-ba7dc9a4ae7b-6" tabindex="0" aria-label="Highlight 8_8">
+<title>Highlight 8_8</title>
+<rect x="780.0" y="163.0" width="116" height="17" fill="transparent"/>
 <line x1="782.0" y1="172.0" x2="798.0" y2="172.0" stroke="#be185d" stroke-width="2"/>
-<text x="802.0" y="176.0" font-size="11" fill="#be185d">8_8</text>
-<polyline points="66.0,530.0 168.7,429.2 241.5,314.4 333.4,240.8 409.0,142.1 460.5,149.2 544.8,87.6 649.0,91.6 768.0,92.7" fill="none" stroke="#4b5563" stroke-width="2"/>
+<text x="802.0" y="176.0" font-size="11" fill="#be185d" font-weight="400">8_8</text>
+</a>
+<polyline class="series" data-algo="12_4" points="66.0,530.0 168.7,429.2 241.5,314.4 333.4,240.8 409.0,142.1 460.5,149.2 544.8,87.6 649.0,91.6 768.0,92.7" fill="none" stroke="#4b5563" stroke-width="2" opacity="1"/>
+<a class="legend legend-7" href="#hash-chart-ba7dc9a4ae7b-7" tabindex="0" aria-label="Highlight 12_4">
+<title>Highlight 12_4</title>
+<rect x="780.0" y="180.0" width="116" height="17" fill="transparent"/>
 <line x1="782.0" y1="189.0" x2="798.0" y2="189.0" stroke="#4b5563" stroke-width="2"/>
-<text x="802.0" y="193.0" font-size="11" fill="#4b5563">12_4</text>
-<polyline points="66.0,548.7 168.7,460.8 241.5,375.2 333.4,286.4 409.0,194.0 460.5,198.3 544.8,138.4 649.0,143.2 768.0,142.4" fill="none" stroke="#65a30d" stroke-width="2"/>
+<text x="802.0" y="193.0" font-size="11" fill="#4b5563" font-weight="400">12_4</text>
+</a>
+<polyline class="series" data-algo="12_8" points="66.0,548.7 168.7,460.8 241.5,375.2 333.4,286.4 409.0,194.0 460.5,198.3 544.8,138.4 649.0,143.2 768.0,142.4" fill="none" stroke="#65a30d" stroke-width="2" opacity="1"/>
+<a class="legend legend-8" href="#hash-chart-ba7dc9a4ae7b-8" tabindex="0" aria-label="Highlight 12_8">
+<title>Highlight 12_8</title>
+<rect x="780.0" y="197.0" width="116" height="17" fill="transparent"/>
 <line x1="782.0" y1="206.0" x2="798.0" y2="206.0" stroke="#65a30d" stroke-width="2"/>
-<text x="802.0" y="210.0" font-size="11" fill="#65a30d">12_8</text>
-<polyline points="66.0,532.7 168.7,418.0 241.5,306.5 333.4,217.1 409.0,128.2 460.5,137.7 544.8,85.3 649.0,87.2 768.0,87.8" fill="none" stroke="#a16207" stroke-width="2"/>
+<text x="802.0" y="210.0" font-size="11" fill="#65a30d" font-weight="400">12_8</text>
+</a>
+<polyline class="series" data-algo="16_4" points="66.0,532.7 168.7,418.0 241.5,306.5 333.4,217.1 409.0,128.2 460.5,137.7 544.8,85.3 649.0,87.2 768.0,87.8" fill="none" stroke="#a16207" stroke-width="2" opacity="1"/>
+<a class="legend legend-9" href="#hash-chart-ba7dc9a4ae7b-9" tabindex="0" aria-label="Highlight 16_4">
+<title>Highlight 16_4</title>
+<rect x="780.0" y="214.0" width="116" height="17" fill="transparent"/>
 <line x1="782.0" y1="223.0" x2="798.0" y2="223.0" stroke="#a16207" stroke-width="2"/>
-<text x="802.0" y="227.0" font-size="11" fill="#a16207">16_4</text>
-<polyline points="66.0,537.6 168.7,434.3 241.5,330.6 333.4,251.4 409.0,166.7 460.5,175.4 544.8,125.6 649.0,127.2 768.0,128.2" fill="none" stroke="#111827" stroke-width="2"/>
+<text x="802.0" y="227.0" font-size="11" fill="#a16207" font-weight="400">16_4</text>
+</a>
+<polyline class="series" data-algo="16_8" points="66.0,537.6 168.7,434.3 241.5,330.6 333.4,251.4 409.0,166.7 460.5,175.4 544.8,125.6 649.0,127.2 768.0,128.2" fill="none" stroke="#111827" stroke-width="2" opacity="1"/>
+<a class="legend legend-10" href="#hash-chart-ba7dc9a4ae7b-10" tabindex="0" aria-label="Highlight 16_8">
+<title>Highlight 16_8</title>
+<rect x="780.0" y="231.0" width="116" height="17" fill="transparent"/>
 <line x1="782.0" y1="240.0" x2="798.0" y2="240.0" stroke="#111827" stroke-width="2"/>
-<text x="802.0" y="244.0" font-size="11" fill="#111827">16_8</text>
+<text x="802.0" y="244.0" font-size="11" fill="#111827" font-weight="400">16_8</text>
+</a>
+<a href="#" tabindex="0" aria-label="Reset focus">
+<text x="782.0" y="261.0" font-size="11" fill="#4b5563">Reset focus</text>
+</a>
+<g id="hash-chart-ba7dc9a4ae7b-0" class="focus-overlay focus-0" aria-hidden="true">
+<polyline points="66.0,527.1 168.7,409.1 241.5,296.3 333.4,207.8 409.0,116.0 460.5,124.1 544.8,72.7 649.0,72.1 768.0,71.8" fill="none" stroke="#2563eb" stroke-width="4"/>
+</g>
+<g id="hash-chart-ba7dc9a4ae7b-1" class="focus-overlay focus-1" aria-hidden="true">
+<polyline points="66.0,537.6 168.7,427.8 241.5,314.6 333.4,225.0 409.0,133.4 460.5,142.0 544.8,89.8 649.0,90.1 768.0,90.0" fill="none" stroke="#dc2626" stroke-width="4"/>
+</g>
+<g id="hash-chart-ba7dc9a4ae7b-2" class="focus-overlay focus-2" aria-hidden="true">
+<polyline points="66.0,540.3 168.7,442.9 241.5,346.8 333.4,278.4 409.0,199.7 460.5,198.3 544.8,142.2 649.0,143.4 768.0,144.6" fill="none" stroke="#059669" stroke-width="4"/>
+</g>
+<g id="hash-chart-ba7dc9a4ae7b-3" class="focus-overlay focus-3" aria-hidden="true">
+<polyline points="66.0,537.2 168.7,432.4 241.5,330.4 333.4,255.8 409.0,174.5 460.5,182.3 544.8,133.1 649.0,135.2 768.0,135.1" fill="none" stroke="#d97706" stroke-width="4"/>
+</g>
+<g id="hash-chart-ba7dc9a4ae7b-4" class="focus-overlay focus-4" aria-hidden="true">
+<polyline points="66.0,540.2 168.7,432.3 241.5,331.0 333.4,254.8 409.0,171.4 460.5,179.3 544.8,129.7 649.0,132.0 768.0,132.1" fill="none" stroke="#7c3aed" stroke-width="4"/>
+</g>
+<g id="hash-chart-ba7dc9a4ae7b-5" class="focus-overlay focus-5" aria-hidden="true">
+<polyline points="66.0,516.8 168.7,393.6 241.5,271.7 333.4,206.0 409.0,123.6 460.5,132.5 544.8,83.5 649.0,84.2 768.0,85.4" fill="none" stroke="#0891b2" stroke-width="4"/>
+</g>
+<g id="hash-chart-ba7dc9a4ae7b-6" class="focus-overlay focus-6" aria-hidden="true">
+<polyline points="66.0,538.5 168.7,433.5 241.5,331.0 333.4,262.1 409.0,182.9 460.5,193.4 544.8,142.5 649.0,144.6 768.0,143.8" fill="none" stroke="#be185d" stroke-width="4"/>
+</g>
+<g id="hash-chart-ba7dc9a4ae7b-7" class="focus-overlay focus-7" aria-hidden="true">
+<polyline points="66.0,530.0 168.7,429.2 241.5,314.4 333.4,240.8 409.0,142.1 460.5,149.2 544.8,87.6 649.0,91.6 768.0,92.7" fill="none" stroke="#4b5563" stroke-width="4"/>
+</g>
+<g id="hash-chart-ba7dc9a4ae7b-8" class="focus-overlay focus-8" aria-hidden="true">
+<polyline points="66.0,548.7 168.7,460.8 241.5,375.2 333.4,286.4 409.0,194.0 460.5,198.3 544.8,138.4 649.0,143.2 768.0,142.4" fill="none" stroke="#65a30d" stroke-width="4"/>
+</g>
+<g id="hash-chart-ba7dc9a4ae7b-9" class="focus-overlay focus-9" aria-hidden="true">
+<polyline points="66.0,532.7 168.7,418.0 241.5,306.5 333.4,217.1 409.0,128.2 460.5,137.7 544.8,85.3 649.0,87.2 768.0,87.8" fill="none" stroke="#a16207" stroke-width="4"/>
+</g>
+<g id="hash-chart-ba7dc9a4ae7b-10" class="focus-overlay focus-10" aria-hidden="true">
+<polyline points="66.0,537.6 168.7,434.3 241.5,330.6 333.4,251.4 409.0,166.7 460.5,175.4 544.8,125.6 649.0,127.2 768.0,128.2" fill="none" stroke="#111827" stroke-width="4"/>
+</g>
 </svg>

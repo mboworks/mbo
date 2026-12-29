@@ -199,6 +199,29 @@ that it sweeps the full size set), or `all`. `plot --scale` selects the axes:
 algorithms) or `linear-log` (linear y, log x, to read absolute ns gaps in a
 narrow range); x is always log since lengths are sampled geometrically.
 
+### Highlighting one algorithm
+
+Download a generated SVG and open it directly in a browser. Hover over a legend
+entry, focus it with Tab, or select it with a click or Enter to show its line in
+bold color above the muted comparison lines. A selected entry persists after
+the pointer moves away. **Reset focus** restores the exported chart. The SVGs
+use CSS and fragment links; they contain no scripts or external dependencies.
+Markdown image previews remain static.
+
+For a focused image that also works in previews and exported documents, pass
+`--highlight ALGORITHM` to `plot`. The algorithm keeps its color and is drawn
+last with a thicker line; the remaining lines are gray. Only chart sections
+containing that algorithm are rendered. An absent algorithm is an error.
+
+```sh
+python3 mbo/hash/measurements/hash_benchmark_report.py plot results.json \
+  --kind all --highlight fambo --out /tmp/fambo.svg
+```
+
+The same option accepts Tembo names such as `tembo_5_4` and applies to the
+available latency and Short/Web throughput sections. Original measured values,
+axis ranges, and relative-cost calculations remain unchanged.
+
 ## SMHasher3 quality (`smhasher`)
 
 `hash_benchmark_report.py smhasher --algos all --smhasher3 <path>` runs the

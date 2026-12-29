@@ -24,6 +24,11 @@ the fourth template argument selects `SeedLengthMixing::kDisabled` or `kEnabled`
 
 ## Choosing a variant
 
+Download a chart SVG and open it in a browser to highlight a line through its legend: hover, Tab,
+or select an entry with a click or Enter. The selected line is bold and in the foreground; the others
+are muted. Reset focus restores the chart. Markdown image previews remain static.
+[Chart export options](README.md#highlighting-one-algorithm) also support a fixed highlighted algorithm.
+
 The charts and rankings below compare only the current working defaults. Each platform covers
 64 exact lengths from 1 through 4096 bytes and nine bounds each for the Short and Web distributions.
 The CSVs retain all 902 cases per platform. CPU times are the mean fastest three of nine samples;

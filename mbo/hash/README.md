@@ -274,7 +274,7 @@ the original input length to the initial state for inputs longer than 16 bytes.
 using WithInitialLength = mbo::hash::tembo::Algorithm<
     3, 4, false, mbo::hash::tembo::SeedLengthMixing::kEnabled>;
 using WithoutInitialLength = mbo::hash::tembo::Algorithm<
-    6, 4, false, mbo::hash::tembo::SeedLengthMixing::kDisabled>;
+    5, 4, false, mbo::hash::tembo::SeedLengthMixing::kDisabled>;
 ```
 
 The quality table measures the default configurations with `kSecretLoopInit=false`.

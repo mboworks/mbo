@@ -330,6 +330,7 @@ All three final campaigns measure the complete final configuration policy.
 - [Nine-round performance runner](tembo_quality_20261229/compare.py).
 - [Report generator](tembo_quality_20261229/generate.py).
 - [Frozen source snapshots](tembo_quality_20261229/sources.json.xz).
+- [Length-policy timing experiments](tembo_quality_20261229/length-policy.json.xz).
 
 The generator reads retained raw rounds and uses the existing `hash_benchmark_report.py` SVG renderer.
 `pack.py RAW_DIRECTORY OUTPUT_PREFIX` retains nine paired rounds in three compressed files.

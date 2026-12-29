@@ -1,0 +1,291 @@
+/* SPDX-FileCopyrightText: Copyright (c) M. Boerger, the MBO Works authors */
+/* SPDX-License-Identifier: Apache-2.0 */
+:root {
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+  color: #18263a;
+  background: #f6f8fc;
+  accent-color: #245bd6;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 1440px;
+  margin: auto;
+  padding: 32px;
+}
+header {
+  margin-bottom: 28px;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  letter-spacing: -0.04em;
+  margin: 0 0 6px;
+}
+h2 {
+  font-size: 20px;
+  margin: 0;
+}
+p {
+  margin: 6px 0;
+}
+.eyebrow {
+  color: #245bd6;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+}
+.muted,
+footer {
+  color: #607087;
+  font-size: 13px;
+}
+form,
+.algorithms,
+section[aria-label="Performance chart"],
+section[aria-labelledby] {
+  background: white;
+  border: 1px solid #dce3ee;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 22px;
+}
+label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+select,
+input[type="number"],
+button {
+  border: 1px solid #cbd5e3;
+  border-radius: 5px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  padding: 7px 9px;
+}
+select,
+input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 400;
+}
+button {
+  cursor: pointer;
+  font-size: 12px;
+}
+button:hover {
+  background: #edf3ff;
+  border-color: #91ace9;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid #245bd6;
+  outline-offset: 2px;
+}
+.toolbar,
+.chart-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.toolbar strong {
+  margin-right: 12px;
+}
+.chart-toolbar {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.chart-toolbar p {
+  font-size: 13px;
+}
+.chart-toolbar > div {
+  display: flex;
+  gap: 6px;
+}
+#algorithms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+fieldset.wide {
+  grid-column: 1 / -1;
+}
+fieldset.wide .choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 4px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+aside {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding-right: 4px;
+}
+form > label:first-child {
+  grid-column: 1 / -1;
+}
+@media (max-width: 1050px) {
+  .workspace {
+    display: block;
+  }
+  aside {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+  }
+  form {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+legend {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #607087;
+  margin-bottom: 6px;
+}
+fieldset label {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 400;
+  padding: 3px 0;
+}
+fieldset input {
+  margin: 0 7px 0 0;
+}
+#chart {
+  overflow-x: auto;
+}
+#chart svg {
+  display: block;
+  width: 100%;
+  min-width: 660px;
+  height: auto;
+}
+#message:empty {
+  display: none;
+}
+#message {
+  background: #f0f5ff;
+  border-radius: 5px;
+  padding: 12px;
+}
+.table-scroll {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th,
+td {
+  padding: 9px 12px;
+  text-align: right;
+  border-bottom: 1px solid #e6ebf2;
+  white-space: nowrap;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+th {
+  font-size: 11px;
+  color: #607087;
+  font-weight: 600;
+}
+td button {
+  padding: 0;
+  border: 0;
+  color: #245bd6;
+}
+tr.selected {
+  background: #f0f5ff;
+  font-weight: 650;
+}
+footer {
+  padding: 4px 0 20px;
+  max-width: 1000px;
+}
+#tooltip {
+  position: fixed;
+  z-index: 2;
+  background: #14243c;
+  color: white;
+  border-radius: 7px;
+  padding: 12px;
+  box-shadow: 0 3px 16px #14243c30;
+  font-size: 12px;
+  max-height: 80vh;
+  overflow: auto;
+  pointer-events: none;
+}
+#tooltip table {
+  font-size: 11px;
+}
+#tooltip td {
+  padding: 2px 7px;
+  border: 0;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  main {
+    padding: 16px;
+  }
+  form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #algorithms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  form,
+  .algorithms,
+  section[aria-label="Performance chart"],
+  section[aria-labelledby] {
+    padding: 14px;
+  }
+}

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test coverage.test.mjs"
+    "test": "node --test coverage.test.mjs hash_visualizer.test.mjs"
   },
   "devDependencies": {
     "playwright": "1.65.0"

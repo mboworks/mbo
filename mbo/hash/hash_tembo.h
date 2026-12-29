@@ -31,11 +31,21 @@ namespace mbo::hash::tembo {
 
 inline constexpr uint64_t kDefaultSeed = ::mbo::hash::kDefaultSeed;
 
+// Controls initial-state length mixing for inputs longer than 16 bytes.
+enum class SeedLengthMixing : std::uint8_t {
+  kDisabled,
+  kEnabled,
+};
+
 namespace tembo_internal {
 
 using hash_internal::Load64;
 using hash_internal::Mul128Fold64;
 using hash_internal::Mult128;
+
+constexpr SeedLengthMixing DefaultSeedLengthMixing(std::uint64_t num_lanes, bool secret_loop_init) noexcept {
+  return num_lanes > 4 && !secret_loop_init ? SeedLengthMixing::kEnabled : SeedLengthMixing::kDisabled;
+}
 
 // The below constants are the 64-bit fractional parts of the square roots of the first prime numbers,
 // which are the standard "nothing-up-my-sleeve" numbers used in cryptographic hash functions like
@@ -273,7 +283,11 @@ MBO_FORCE_INLINE constexpr u64 MUM17(
 
 }  // namespace tembo_internal
 
-template<uint64_t kNumLanes, uint64_t kNumConsts, bool kSecretLoopInit>
+template<
+    uint64_t kNumLanes,
+    uint64_t kNumConsts,
+    bool kSecretLoopInit,
+    SeedLengthMixing kLengthMixing = tembo_internal::DefaultSeedLengthMixing(kNumLanes, kSecretLoopInit)>
 requires(
     tembo_internal::NumLanesInRangeInclusive<kNumLanes, 2, 16>
     && tembo_internal::NumConstsInRangeInclusive<kNumConsts, 3, tembo_internal::kSecretCodes.size()>)
@@ -308,9 +322,9 @@ MBO_FORCE_INLINE constexpr uint64_t GetHash64(std::string_view str, uint64_t see
     return Mul128Fold64(product.h1 ^ kSecretCodes[3 % kNumConsts], product.h2 ^ len);
   }
 
-  // Longer chains need the key length in their initial state as well as the tail.
-  // Retain the established three- and four-lane outputs and explicit secret initialization.
-  if constexpr (kNumLanes > 4 && !kSecretLoopInit) {
+  // The default retains the established three- and four-lane outputs and
+  // explicit secret initialization; other configurations can select either mode.
+  if constexpr (kLengthMixing == SeedLengthMixing::kEnabled) {
     seed += len;
   }
 
@@ -318,8 +332,8 @@ MBO_FORCE_INLINE constexpr uint64_t GetHash64(std::string_view str, uint64_t see
   if (len >= kBulkWindow) {
     // Lanes that reuse a bulk constant need distinct initial states. Otherwise
     // exchanging blocks between repeated lanes can cancel in the MUM reduction.
-    constexpr std::array<uint64_t, 16> kLaneSeedSalts = [] constexpr {
-      std::array<uint64_t, 16> salts{};
+    constexpr std::array<std::uint64_t, 16> kLaneSeedSalts = [] constexpr {
+      std::array<std::uint64_t, 16> salts{};
       if constexpr (!kSecretLoopInit) {
         for (std::size_t lane = kNumConsts; lane < kNumLanes; ++lane) {
           salts[lane] = kSecretCodes[lane % kNumConsts] * (2 * lane + 1);
@@ -695,13 +709,19 @@ MBO_FORCE_INLINE constexpr uint64_t GetHash64(std::string_view str, uint64_t see
 
 // The algorithm struct (see `mbo::hash::IsHashAlgorithm` in hash.h). Weakly
 // seeded: the seed folds into the initial state and rides the MUM chain.
-template<uint64_t kNumLanes, uint64_t kNumConsts, bool kSecretLoopInit = false>
+template<
+    uint64_t kNumLanes,
+    uint64_t kNumConsts,
+    bool kSecretLoopInit = false,
+    SeedLengthMixing kLengthMixing = tembo_internal::DefaultSeedLengthMixing(kNumLanes, kSecretLoopInit)>
 requires(
     tembo_internal::NumLanesInRangeInclusive<kNumLanes, 2, 16>
     && tembo_internal::NumConstsInRangeInclusive<kNumConsts, 3, tembo_internal::kSecretCodes.size()>)
 struct Algorithm {
+  static constexpr SeedLengthMixing kSeedLengthMixing = kLengthMixing;
+
   static constexpr uint64_t GetHash64(std::string_view data, uint64_t seed = 0) noexcept {
-    return mbo::hash::tembo::GetHash64<kNumLanes, kNumConsts, kSecretLoopInit>(data, seed);
+    return mbo::hash::tembo::GetHash64<kNumLanes, kNumConsts, kSecretLoopInit, kLengthMixing>(data, seed);
   }
 };
 

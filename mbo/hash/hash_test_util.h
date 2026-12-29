@@ -109,8 +109,12 @@ struct Murmur3Hash : ::mbo::hash::murmur3::Algorithm {
   static constexpr std::string_view Name() { return "murmur3"; }
 };
 
-template<uint64_t kNumLanes, uint64_t kNumConsts, bool kSecretLoopInit = false>
-struct TemboHash : ::mbo::hash::tembo::Algorithm<kNumLanes, kNumConsts, kSecretLoopInit> {
+template<
+    uint64_t kNumLanes,
+    uint64_t kNumConsts,
+    bool kSecretLoopInit = false,
+    tembo::SeedLengthMixing kLengthMixing = tembo::tembo_internal::DefaultSeedLengthMixing(kNumLanes, kSecretLoopInit)>
+struct TemboHash : ::mbo::hash::tembo::Algorithm<kNumLanes, kNumConsts, kSecretLoopInit, kLengthMixing> {
   static constexpr bool kStrongAvalanche = true;
   static constexpr bool kSeeded = true;
 
@@ -130,6 +134,9 @@ struct TemboHash : ::mbo::hash::tembo::Algorithm<kNumLanes, kNumConsts, kSecretL
     name += ToStr(kNumLanes) + "_" + ToStr(kNumConsts);
     if (kSecretLoopInit) {
       name += "_I";
+    }
+    if constexpr (kLengthMixing != tembo::tembo_internal::DefaultSeedLengthMixing(kNumLanes, kSecretLoopInit)) {
+      name += kLengthMixing == tembo::SeedLengthMixing::kEnabled ? "_L" : "_NL";
     }
     return name;
   }

@@ -224,8 +224,9 @@ _d = hash.mumbo("my build-time key", 1234)  # explicit seed == mbo::hash::mumbo:
 
 ## Configuration
 
-All configuration lives on the mangle - the deterministic `hash.h` and
-`hash_extra.h` entry points have no knobs. Set the flags on the command line
+### Build-seed flags
+
+Build flags configure the mangle. Set them on the command line
 or in `.bazelrc`; prefix them with `@mboworks_mbo` when the library is
 consumed as a dependency (e.g. `--@mboworks_mbo//mbo/hash:mangle_seed=...`).
 
@@ -254,6 +255,30 @@ so nothing can drift out of sync and a version bump needs no manual step. A
 build that lacks the generated header is a hard error, not a silent fallback;
 for clangd (which has no generated header) `hash_mangle.h` uses a stable
 fallback constant under `-DIS_CLANGD` purely so the editor can parse it.
+
+### Tembo templates
+
+`tembo::Algorithm<kNumLanes, kNumConsts, kSecretLoopInit, kLengthMixing>` selects
+2–16 lanes of 16 bytes and 3–40 constants. `kSecretLoopInit` defaults to `false`;
+`true` initializes the bulk lanes with additional constants.
+
+`kLengthMixing` selects `tembo::SeedLengthMixing::kDisabled` or `kEnabled`.
+It defaults to `kEnabled` above four lanes when `kSecretLoopInit` is `false`,
+and to `kDisabled` otherwise. The selection is compile-time: `kEnabled` adds
+the original input length to the initial state for inputs longer than 16 bytes.
+`Algorithm::kSeedLengthMixing` exposes the selected value. The free
+`tembo::GetHash64` template accepts the same fourth argument.
+
+```cpp
+using WithInitialLength = mbo::hash::tembo::Algorithm<
+    3, 4, false, mbo::hash::tembo::SeedLengthMixing::kEnabled>;
+using WithoutInitialLength = mbo::hash::tembo::Algorithm<
+    5, 4, false, mbo::hash::tembo::SeedLengthMixing::kDisabled>;
+```
+
+The quality table measures the default configurations with `kSecretLoopInit=false`.
+The [Tembo quality report](measurements/tembo_quality_20261229.md) records
+per-configuration results, length-mixing comparisons, and performance measurements.
 
 ## Abseil interop
 

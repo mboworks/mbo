@@ -85,6 +85,18 @@ TYPED_TEST_SUITE(HashTest, HashAlgorithms);
 // Empty fixtures for the non-typed suites below (TEST_F convention).
 struct CombineHashesTest : ::testing::Test {};
 
+struct FamboHashTest : ::testing::Test {
+  static constexpr auto kLengths = std::to_array<std::size_t>({63, 64, 65, 127, 128, 129, 255, 256, 257});
+  static constexpr auto kSeeds = std::to_array<std::uint64_t>({0, kSeed, ~std::uint64_t{0}});
+  static constexpr auto kPattern = [] {
+    std::array<char, 264> data{};
+    for (std::size_t index = 0; index < data.size(); ++index) {
+      data.at(index) = static_cast<char>(((index * 131) + 7) % 256);
+    }
+    return data;
+  }();
+};
+
 struct Hash128Test : ::testing::Test {};
 
 struct Hash64To32Test : ::testing::Test {};
@@ -98,6 +110,48 @@ struct MumboHashTest : ::testing::Test {};
 struct Murmur3HashTest : ::testing::Test {};
 
 struct StreamerTest : ::testing::Test {};
+
+// The exact-window fast path and the bulk loop must observe every input byte,
+// including when the input starts at an unaligned address.
+TEST_F(FamboHashTest, EveryByteMattersAcrossBulkBoundaries) {
+  std::string storage(kPattern.data(), kPattern.size());
+  for (const std::size_t length : kLengths) {
+    for (const std::uint64_t seed : kSeeds) {
+      for (std::size_t offset = 0; offset < 8; ++offset) {
+        // NOLINTNEXTLINE(*-pointer-arithmetic): length + offset fits the 264-byte buffer.
+        const std::string_view data(storage.data() + offset, length);
+        const std::uint64_t expected = fambo::GetHash64(data, seed);
+        for (std::size_t index = 0; index < length; ++index) {
+          storage.at(offset + index) ^= 1;
+          EXPECT_THAT(fambo::GetHash64(data, seed), Ne(expected))
+              << "length=" << length << " seed=" << seed << " offset=" << offset << " byte=" << index;
+          storage.at(offset + index) ^= 1;
+        }
+      }
+    }
+  }
+}
+
+TEST_F(FamboHashTest, ConstexprMatchesRuntimeAcrossBulkBoundaries) {
+  static constexpr auto kExpected = [] {
+    std::array<std::array<std::uint64_t, kSeeds.size()>, kLengths.size()> hashes{};
+    for (std::size_t length = 0; length < kLengths.size(); ++length) {
+      const std::string_view data(kPattern.data(), kLengths.at(length));
+      for (std::size_t seed = 0; seed < kSeeds.size(); ++seed) {
+        hashes.at(length).at(seed) = fambo::GetHash64(data, kSeeds.at(seed));
+      }
+    }
+    return hashes;
+  }();
+  const std::string storage(kPattern.data(), kPattern.size());
+  for (std::size_t length = 0; length < kLengths.size(); ++length) {
+    const std::string_view data(storage.data(), kLengths.at(length));
+    for (std::size_t seed = 0; seed < kSeeds.size(); ++seed) {
+      EXPECT_THAT(fambo::GetHash64(data, kSeeds.at(seed)), Eq(kExpected.at(length).at(seed)))
+          << "length=" << data.size() << " seed=" << kSeeds.at(seed);
+    }
+  }
+}
 
 // The framework detects 64- vs 128-bit algorithms from the descriptor.
 TYPED_TEST(HashTest, BitWidthDetection) {

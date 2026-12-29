@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="560" font-family="sans-serif">
+<rect width="1080" height="560" fill="white"/>
+<text x="540" y="24" font-size="15" font-weight="bold" text-anchor="middle">Short bounded throughput - macOS / M5 Pro / Clang 23.1.5</text>
+<text x="540" y="44" font-size="12" fill="#6b7280" text-anchor="middle">Same recorded corpus and compiler; mean best 3 of 9; higher is better</text>
+<line x1="66" y1="508.0" x2="948.0" y2="508.0" stroke="#eee"/>
+<text x="60" y="511.0" font-size="10" text-anchor="end">0</text>
+<line x1="66" y1="396.5" x2="948.0" y2="396.5" stroke="#eee"/>
+<text x="60" y="399.5" font-size="10" text-anchor="end">2</text>
+<line x1="66" y1="285.0" x2="948.0" y2="285.0" stroke="#eee"/>
+<text x="60" y="288.0" font-size="10" text-anchor="end">4</text>
+<line x1="66" y1="173.5" x2="948.0" y2="173.5" stroke="#eee"/>
+<text x="60" y="176.5" font-size="10" text-anchor="end">6</text>
+<line x1="66" y1="62.0" x2="948.0" y2="62.0" stroke="#eee"/>
+<text x="60" y="65.0" font-size="10" text-anchor="end">8</text>
+<line x1="66.0" y1="62" x2="66.0" y2="508.0" stroke="#f3f4f6"/>
+<line x1="286.5" y1="62" x2="286.5" y2="508.0" stroke="#f3f4f6"/>
+<text x="286.5" y="524.0" font-size="10" text-anchor="middle">16 B</text>
+<line x1="507.0" y1="62" x2="507.0" y2="508.0" stroke="#f3f4f6"/>
+<line x1="727.5" y1="62" x2="727.5" y2="508.0" stroke="#f3f4f6"/>
+<text x="727.5" y="524.0" font-size="10" text-anchor="middle">64 B</text>
+<line x1="948.0" y1="62" x2="948.0" y2="508.0" stroke="#f3f4f6"/>
+<text x="507" y="548" font-size="12" text-anchor="middle">maximum key length (log scale)</text>
+<text x="18" y="285" font-size="12" transform="rotate(-90 18 285)" text-anchor="middle">GiB / s (linear scale)</text>
+<polyline points="66.0,436.2 195.0,371.3 286.5,278.6 401.9,242.0 496.9,190.3 561.7,192.8 667.5,168.3 798.5,178.3 948.0,187.5" fill="none" stroke="#2563eb" stroke-width="2"/>
+<line x1="962.0" y1="70.0" x2="978.0" y2="70.0" stroke="#2563eb" stroke-width="2"/>
+<text x="982.0" y="74.0" font-size="11" fill="#2563eb">Fambo before</text>
+<polyline points="66.0,436.7 195.0,368.6 286.5,279.0 401.9,244.6 496.9,191.5 561.7,196.0 667.5,185.2 798.5,181.5 948.0,186.2" fill="none" stroke="#dc2626" stroke-width="2"/>
+<line x1="962.0" y1="87.0" x2="978.0" y2="87.0" stroke="#dc2626" stroke-width="2"/>
+<text x="982.0" y="91.0" font-size="11" fill="#dc2626">Fambo after</text>
+<polyline points="66.0,409.8 195.0,354.9 286.5,301.9 401.9,268.3 496.9,230.5 561.7,233.9 667.5,214.3 798.5,213.8 948.0,215.7" fill="none" stroke="#059669" stroke-width="2"/>
+<line x1="962.0" y1="104.0" x2="978.0" y2="104.0" stroke="#059669" stroke-width="2"/>
+<text x="982.0" y="108.0" font-size="11" fill="#059669">dumbo</text>
+<polyline points="66.0,443.3 195.0,383.8 286.5,294.4 401.9,293.7 496.9,246.3 561.7,240.2 667.5,223.9 798.5,226.0 948.0,223.8" fill="none" stroke="#d97706" stroke-width="2"/>
+<line x1="962.0" y1="121.0" x2="978.0" y2="121.0" stroke="#d97706" stroke-width="2"/>
+<text x="982.0" y="125.0" font-size="11" fill="#d97706">mumbo</text>
+<polyline points="66.0,419.6 195.0,340.6 286.5,275.2 401.9,223.7 496.9,168.4 561.7,184.4 667.5,149.7 798.5,137.4 948.0,163.4" fill="none" stroke="#7c3aed" stroke-width="2"/>
+<line x1="962.0" y1="138.0" x2="978.0" y2="138.0" stroke="#7c3aed" stroke-width="2"/>
+<text x="982.0" y="142.0" font-size="11" fill="#7c3aed">rapidhash</text>
+<polyline points="66.0,441.0 195.0,377.6 286.5,285.0 401.9,254.5 496.9,199.9 561.7,197.5 667.5,188.4 798.5,186.6 948.0,190.2" fill="none" stroke="#0891b2" stroke-width="2"/>
+<line x1="962.0" y1="155.0" x2="978.0" y2="155.0" stroke="#0891b2" stroke-width="2"/>
+<text x="982.0" y="159.0" font-size="11" fill="#0891b2">tembo_3_4</text>
+<polyline points="66.0,435.2 195.0,362.7 286.5,272.4 401.9,228.8 496.9,162.1 561.7,183.3 667.5,148.4 798.5,154.3 948.0,164.1" fill="none" stroke="#be185d" stroke-width="2"/>
+<line x1="962.0" y1="172.0" x2="978.0" y2="172.0" stroke="#be185d" stroke-width="2"/>
+<text x="982.0" y="176.0" font-size="11" fill="#be185d">tembo_4_4</text>
+<polyline points="66.0,429.9 195.0,377.3 286.5,303.3 401.9,278.0 496.9,238.0 561.7,236.3 667.5,231.1 798.5,225.1 948.0,225.3" fill="none" stroke="#4b5563" stroke-width="2"/>
+<line x1="962.0" y1="189.0" x2="978.0" y2="189.0" stroke="#4b5563" stroke-width="2"/>
+<text x="982.0" y="193.0" font-size="11" fill="#4b5563">xxh3</text>
+</svg>

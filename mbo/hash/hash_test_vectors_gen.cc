@@ -49,9 +49,11 @@ std::string PatternBuffer(std::size_t len) {
   return result;
 }
 
-// Lengths span every dispatch tier: small-key (<=16), the sequential chain
-// (17..127), and the bulk window (>=128).
-constexpr std::array<std::size_t, 13> kLens = {0, 1, 3, 7, 8, 15, 16, 17, 32, 33, 64, 128, 256};
+// Cover both sides of the short-key and bulk boundaries, including complete
+// windows and nonempty tails after multiple bulk iterations.
+constexpr auto kLens = std::to_array<std::size_t>({
+    0, 1, 3, 7, 8, 15, 16, 17, 32, 33, 63, 64, 65, 127, 128, 129, 255, 256, 257, 511, 512, 513, 1'024,
+});
 constexpr std::array<std::uint64_t, 2> kSeeds = {0, 5'381};
 
 // Emits the rows for one algorithm (grouped, seed-outer / length-inner).

@@ -35,7 +35,7 @@ Three entry points, split by contract:
 - **`hash.h` / `:hash_cc` - deterministic hashing.** `GetHash64` /
   `GetHash128` / `GetHash32<Algo>`, the `Hasher<Algo>` container functor, and
   `Streamer<Algo>` incremental hashing - all `constexpr`-safe and fully
-  reproducible for a given library version. Designer for use in hash tables
+  reproducible for a given library version. Designed for use in hash tables
   (heterogeneous string lookup), tokenization/interning, compile-time hashing
   (`static_assert`, switch-on-hash), and cross-process consistency within one
   build. Values are not appropriate as a persistence mechanism or wire format.
@@ -46,11 +46,11 @@ Three entry points, split by contract:
   values, cross-build protocols) - the instability is the feature. While this is
   all still `constexpr` read up on semantics and design rationale in the below
   section on the build-seed mangling.
-- **`hash_extra.h` / `:hash_extra_cc` - NOTICE-brequiring algorithms.** These
-  canonical algorithms (rapidhash, xxh3, and xxh64) are completely verified and
-  ested transcriptions, for interoperability with externally defined values and
-  for comparison. Shipping a binary that links this target requires shipping the
-  repository-root [NOTICE](../../NOTICE).
+- **`hash_extra.h` / `:hash_extra_cc` - algorithms that require `NOTICE`.**
+  These verified and tested transcriptions of rapidhash, xxh3, and xxh64
+  support interoperability with externally defined values and comparisons
+  with other algorithms. If you ship a binary that links this target, include
+  the repository-root [NOTICE](../../NOTICE).
 
 ## Principles
 

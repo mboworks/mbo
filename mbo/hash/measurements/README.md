@@ -224,6 +224,11 @@ The same option accepts Tembo names such as `tembo_5_4` and applies to the
 available latency and Short/Web throughput sections. Original measured values,
 axis ranges, and relative-cost calculations remain unchanged.
 
+`MBO_HASH_BENCHMARK_TEMBO_REDUCTION=1` registers the 11 optional XOR-reduction
+configurations with `_X` suffixes, alongside the default multiply-reduction
+configurations. The length-mixing default remains the same for each pair.
+Combine this setting with `MBO_HASH_BENCHMARK_FULL=1` for the full size sweep.
+
 ### Configurable comparison
 
 The [Fambo visualizer](hash_visualizer.html) is a self-contained HTML file.

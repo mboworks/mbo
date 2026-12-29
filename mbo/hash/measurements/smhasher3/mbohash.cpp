@@ -61,6 +61,15 @@ static void TemboHash64(const void* in, const size_t len, const seed_t seed, voi
   PUT_U64<bswap>(h, (uint8_t*)out, 0);
 }
 
+template<bool bswap, uint64_t kNumLanes, uint64_t kNumConsts>
+static void TemboXorHash64(const void* in, const size_t len, const seed_t seed, void* out) {
+  const std::string_view data((const char*)in, len);
+  using Default = ::mbo::hash::tembo::Algorithm<kNumLanes, kNumConsts>;
+  using Xor = ::mbo::hash::tembo::Algorithm<
+      kNumLanes, kNumConsts, false, Default::kSeedLengthMixing, ::mbo::hash::tembo::LaneReduction::kXor>;
+  PUT_U64<bswap>(Xor::GetHash64(data, (uint64_t)seed), (uint8_t*)out, 0);
+}
+
 //------------------------------------------------------------
 REGISTER_FAMILY(mbo_hash, $.src_url = "https://github.com/mboworks/mbo", $.src_status = HashFamilyInfo::SRC_ACTIVE);
 
@@ -228,3 +237,124 @@ REGISTER_HASH(
     $.verification_BE = 0xC45E2AE4,
     $.hashfn_native = TemboHash64<false, 16, 8>,
     $.hashfn_bswap = TemboHash64<true, 16, 8>);
+
+REGISTER_HASH(
+    tembo_3_4_xor,
+    $.desc = "tembo_3_4: XOR bulk-lane reduction, existing tail and finalizer",
+    $.hash_flags = 0,
+    $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
+    $.bits = 64,
+    $.verification_LE = 0,
+    $.verification_BE = 0,
+    $.hashfn_native = TemboXorHash64<false, 3, 4>,
+    $.hashfn_bswap = TemboXorHash64<true, 3, 4>);
+
+REGISTER_HASH(
+    tembo_4_4_xor,
+    $.desc = "tembo_4_4: XOR bulk-lane reduction, existing tail and finalizer",
+    $.hash_flags = 0,
+    $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
+    $.bits = 64,
+    $.verification_LE = 0,
+    $.verification_BE = 0,
+    $.hashfn_native = TemboXorHash64<false, 4, 4>,
+    $.hashfn_bswap = TemboXorHash64<true, 4, 4>);
+
+REGISTER_HASH(
+    tembo_5_4_xor,
+    $.desc = "tembo_5_4: XOR bulk-lane reduction, existing tail and finalizer",
+    $.hash_flags = 0,
+    $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
+    $.bits = 64,
+    $.verification_LE = 0,
+    $.verification_BE = 0,
+    $.hashfn_native = TemboXorHash64<false, 5, 4>,
+    $.hashfn_bswap = TemboXorHash64<true, 5, 4>);
+
+REGISTER_HASH(
+    tembo_6_4_xor,
+    $.desc = "tembo_6_4: XOR bulk-lane reduction, existing tail and finalizer",
+    $.hash_flags = 0,
+    $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
+    $.bits = 64,
+    $.verification_LE = 0,
+    $.verification_BE = 0,
+    $.hashfn_native = TemboXorHash64<false, 6, 4>,
+    $.hashfn_bswap = TemboXorHash64<true, 6, 4>);
+
+REGISTER_HASH(
+    tembo_7_4_xor,
+    $.desc = "tembo_7_4: XOR bulk-lane reduction, existing tail and finalizer",
+    $.hash_flags = 0,
+    $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
+    $.bits = 64,
+    $.verification_LE = 0,
+    $.verification_BE = 0,
+    $.hashfn_native = TemboXorHash64<false, 7, 4>,
+    $.hashfn_bswap = TemboXorHash64<true, 7, 4>);
+
+REGISTER_HASH(
+    tembo_8_4_xor,
+    $.desc = "tembo_8_4: XOR bulk-lane reduction, existing tail and finalizer",
+    $.hash_flags = 0,
+    $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
+    $.bits = 64,
+    $.verification_LE = 0,
+    $.verification_BE = 0,
+    $.hashfn_native = TemboXorHash64<false, 8, 4>,
+    $.hashfn_bswap = TemboXorHash64<true, 8, 4>);
+
+REGISTER_HASH(
+    tembo_8_8_xor,
+    $.desc = "tembo_8_8: XOR bulk-lane reduction, existing tail and finalizer",
+    $.hash_flags = 0,
+    $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
+    $.bits = 64,
+    $.verification_LE = 0,
+    $.verification_BE = 0,
+    $.hashfn_native = TemboXorHash64<false, 8, 8>,
+    $.hashfn_bswap = TemboXorHash64<true, 8, 8>);
+
+REGISTER_HASH(
+    tembo_12_4_xor,
+    $.desc = "tembo_12_4: XOR bulk-lane reduction, existing tail and finalizer",
+    $.hash_flags = 0,
+    $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
+    $.bits = 64,
+    $.verification_LE = 0,
+    $.verification_BE = 0,
+    $.hashfn_native = TemboXorHash64<false, 12, 4>,
+    $.hashfn_bswap = TemboXorHash64<true, 12, 4>);
+
+REGISTER_HASH(
+    tembo_12_8_xor,
+    $.desc = "tembo_12_8: XOR bulk-lane reduction, existing tail and finalizer",
+    $.hash_flags = 0,
+    $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
+    $.bits = 64,
+    $.verification_LE = 0,
+    $.verification_BE = 0,
+    $.hashfn_native = TemboXorHash64<false, 12, 8>,
+    $.hashfn_bswap = TemboXorHash64<true, 12, 8>);
+
+REGISTER_HASH(
+    tembo_16_4_xor,
+    $.desc = "tembo_16_4: XOR bulk-lane reduction, existing tail and finalizer",
+    $.hash_flags = 0,
+    $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
+    $.bits = 64,
+    $.verification_LE = 0,
+    $.verification_BE = 0,
+    $.hashfn_native = TemboXorHash64<false, 16, 4>,
+    $.hashfn_bswap = TemboXorHash64<true, 16, 4>);
+
+REGISTER_HASH(
+    tembo_16_8_xor,
+    $.desc = "tembo_16_8: XOR bulk-lane reduction, existing tail and finalizer",
+    $.hash_flags = 0,
+    $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
+    $.bits = 64,
+    $.verification_LE = 0,
+    $.verification_BE = 0,
+    $.hashfn_native = TemboXorHash64<false, 16, 8>,
+    $.hashfn_bswap = TemboXorHash64<true, 16, 8>);

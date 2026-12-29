@@ -21,6 +21,20 @@ load("@mboworks_bashtest//bashtest:bashtest.bzl", "bashtest")
 
 package(default_visibility = ["//visibility:private"])
 
+bashtest(
+    name = "fambo_tuning_sh_test",
+    size = "small",
+    srcs = ["fambo_tuning_sh_test.sh"],
+    data = [
+        "fambo_tuning_20261228.md",
+        "hash_benchmark_report.py",
+    ] + glob([
+        "fambo_tuning_20261228/*.json.xz",
+        "fambo_tuning_20261228/*.py",
+        "fambo_tuning_20261228/*.svg",
+    ]),
+)
+
 # Guards the generated SMHasher3 quality tables in //mbo/hash/README.md (overview
 # + Results): `quality --check` (they match hash_algorithms.json x a measured
 # bundle) and `consistency` (all bundles agree). Uses the system python3 (the tool

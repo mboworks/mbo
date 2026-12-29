@@ -837,14 +837,12 @@ def _linear_ticks(vmax, target=6):
     raw = vmax / target
     mag = 10.0 ** math.floor(math.log10(raw))
     step = next(m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= raw)
-    ticks, tick = [], 0.0
-    while tick <= vmax + step * 1e-9:
-        ticks.append(tick)
-        tick += step
-    return ticks
+    # Include the first tick at or above the largest sample. Stopping below
+    # vmax made linear charts draw their largest values into the title area.
+    return [index * step for index in range(math.ceil(vmax / step) + 1)]
 
 
-def _svg_plot(*, data, algos, title, path, label_map=None, subtitle=None, linear_y=False, y_label="ns / op", x_label="key length", width=None, height=None):
+def _svg_plot(*, data, algos, title, path, label_map=None, subtitle=None, linear_y=False, y_label="ns / op", x_label="key length", width=None, height=None, marker_algos=()):
     """Dependency-free value-vs-length SVG, one line per algorithm (best-k mean).
 
     The x-axis (key length) is ALWAYS log-scaled: lengths are sampled
@@ -855,6 +853,8 @@ def _svg_plot(*, data, algos, title, path, label_map=None, subtitle=None, linear
     the y-axis to a 0-based linear scale (the `--scale linear-log` mode) to read
     absolute ns gaps within a narrow range. `subtitle` (the machine identifier) is
     drawn under the title so a chart is self-labeling.
+    `marker_algos` adds visible sample points to selected sparse series, such as
+    an independent confirmation sweep.
     """
     label_map = label_map or {}
     sizes = sorted({int(s) for a in data.values() for s in a})
@@ -933,6 +933,13 @@ def _svg_plot(*, data, algos, title, path, label_map=None, subtitle=None, linear
             if str(s) in data[algo] and _val(data[algo][str(s)]) > 0
         )
         svg.append(f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="2"/>')
+        if algo in marker_algos:
+            for size in sizes:
+                if str(size) in data[algo] and _val(data[algo][str(size)]) > 0:
+                    svg.append(
+                        f'<circle cx="{px(size):.1f}" cy="{py(_val(data[algo][str(size)])):.1f}" '
+                        f'r="2.5" fill="{color}"/>'
+                    )
         ly = pad_t + 8 + i * 17
         svg.append(f'<line x1="{pad_l + plot_w + 14:.1f}" y1="{ly:.1f}" x2="{pad_l + plot_w + 30:.1f}" y2="{ly:.1f}" stroke="{color}" stroke-width="2"/>')
         svg.append(f'<text x="{pad_l + plot_w + 34:.1f}" y="{ly + 4:.1f}" font-size="11" fill="{color}">{label_map.get(algo, algo)}</text>')

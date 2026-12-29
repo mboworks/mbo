@@ -18,7 +18,7 @@
 bazel_dep(name = "toolchains_llvm", version = "1.15.0")
 git_override(
     module_name = "toolchains_llvm",
-    commit = "990b8e660ea9bb5ccf76cf97e341e0b5b395bd62",
+    commit = "072d64c7172246112d3bfe78acc64f9667d70104",
     remote = "https://github.com/bazel-contrib/toolchains_llvm.git",
 )
 

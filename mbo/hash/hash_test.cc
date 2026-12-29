@@ -56,6 +56,7 @@ using ::testing::Eq;
 using ::testing::Gt;
 using ::testing::Le;
 using ::testing::Lt;
+using ::testing::Message;
 using ::testing::Ne;
 using ::testing::SizeIs;
 
@@ -1031,8 +1032,8 @@ void CheckTemboReductionAtRuntime() {
       const std::string_view data(pattern.data() + alignment, length);
       for (const std::uint64_t seed : kSeeds) {
         SCOPED_TRACE(
-            ::testing::Message() << "lanes: " << kNumLanes << ", constants: " << kNumConsts << ", length: " << length
-                                 << ", alignment: " << alignment << ", seed: " << seed);
+            Message() << "lanes: " << kNumLanes << ", constants: " << kNumConsts << ", length: " << length
+                      << ", alignment: " << alignment << ", seed: " << seed);
         EXPECT_THAT(Default::GetHash64(data, seed), Eq(Multiply::GetHash64(data, seed)));
         EXPECT_THAT(
             Xor::GetHash64(data, seed),

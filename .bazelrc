@@ -131,7 +131,7 @@ common:tsan --copt=-fno-omit-frame-pointer
 common:tsan --linkopt=-fsanitize=thread
 common:tsan --test_env=TSAN_OPTIONS=halt_on_error=1
 
-# MemorySanitizer: Linux x86_64 with the matching LLVM 22 compiler and libc++.
+# MemorySanitizer: Linux with the pre-instrumented LLVM 23 C++ runtime.
 # toolchains_llvm supplies the sanitizer compile/link flags and switches stdlib.
 common:msan --config=clang
 common:msan --config=symbolizer

@@ -124,10 +124,7 @@ bazel_dep(name = "${BAZELMOD_NAME}", version = "${TAG}")
 ### Using the provided LLVM
 
 Copy [llvm.MODULE.bazel](https://github.com/mboworks/${PACKAGE_NAME}/blob/${TAG}/bazelmod/llvm.MODULE.bazel)
-to your repository's root directory. Copy
-[rules_cc_macos.patch](https://github.com/mboworks/${PACKAGE_NAME}/blob/${TAG}/bazelmod/rules_cc_macos.patch)
-to \`bazelmod/rules_cc_macos.patch\` and create an empty \`bazelmod/BUILD.bazel\` if the package
-does not exist. Bazel reads the patch on all hosts, but it changes only the Darwin toolchain.
+to your repository's root directory. It pins toolchains_llvm with a Git override.
 Add the following to your \`MODULE.bazel\`:
 
 \`\`\`bzl

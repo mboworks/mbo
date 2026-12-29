@@ -159,7 +159,7 @@ class UbuntuClangTest(unittest.TestCase):
         self.assertIn(str(workspace), configuration)
         self.assertNotIn("*", configuration)
 
-    def test_hermetic_version_override_preserves_msan_compiler_pin(self):
+    def test_hermetic_setup_preserves_pinned_compiler_and_runtimes(self):
         module = self.root / "bazelmod/llvm.MODULE.bazel"
         module.parent.mkdir()
         module.write_text(
@@ -167,11 +167,11 @@ class UbuntuClangTest(unittest.TestCase):
                 Path(__file__).resolve().parents[1] / "bazelmod/llvm.MODULE.bazel"
             ).read_text()
         )
-        result = self.run_step("Setup", compiler="clang", version="23.1.5")
+        original = module.read_bytes()
+        result = self.run_step("Setup", compiler="clang", version="23.1.8")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('llvm_version = "23.1.5"', module.read_text())
-        self.assertIn('LLVM_VERSION_MSAN = "22.1.8"', module.read_text())
-        self.assertIn("llvm_version = LLVM_VERSION_MSAN", module.read_text())
+        self.assertEqual(module.read_bytes(), original)
+        self.assertIn('linux-glibc-2.28-23.1.8.json', module.read_text())
 
     def test_msan_selects_and_checks_matching_compiler(self):
         uname = self.root / "uname"
@@ -181,7 +181,6 @@ class UbuntuClangTest(unittest.TestCase):
         uname.chmod(0o755)
         module = self.root / "bazelmod/llvm.MODULE.bazel"
         module.parent.mkdir()
-        module.write_text('LLVM_VERSION_MSAN = "22.1.8"\n')
         result = self.run_step(
             "Setup", compiler="clang", version="", bazel_config="msan"
         )
@@ -190,12 +189,12 @@ class UbuntuClangTest(unittest.TestCase):
             key, value = line.split("=", 1)
             self.environment[key] = value
         self.assertIn("--config=msan", self.environment["BAZEL_ARGS"])
-        for version, succeeds in (("22.1.8", True), ("23.1.5", False)):
+        for version, succeeds in (("23.1.8", True), ("22.1.8", False)):
             with self.subTest(version=version):
                 result = self.run_step(
                     "Show compiler",
                     compiler="clang",
-                    version="23.1.5",
+                    version="23.1.8",
                     bazel_config="msan",
                     COMPILER_REPORT=f"Compiler: Clang\nCompiler version: {version}\n",
                 )

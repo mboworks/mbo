@@ -368,7 +368,7 @@ On macOS, consumers should select a deployment target of macOS 11 or newer, for 
 
 The project can be added to other Bazel projects through `MODULE.bazel`.
 
-The project is formatted with clang-format 23.1.5. Development builds fetch the matching hermetic
+The project is formatted with clang-format 23. Development builds fetch the matching hermetic
 tool through [`tools/clang_format.sh`](tools/clang_format.sh), also used by pre-commit.
 The wrapper builds only the formatter target when needed and uses no system or Python-package formatter.
 
@@ -379,10 +379,10 @@ and compilation database with `bazel build --config=clang-tidy //...` and
 `./compile_commands-update.sh`. See [STYLE_CPP.md](STYLE_CPP.md) and the
 [infrastructure guide](docs/infrastructure.md) for scope and concurrency requirements.
 
-Bazel development builds use LLVM 23.1.5 from the `toolchains_llvm` 1.14.0 release
-catalogue with `--config=clang`. On Linux x86_64, `bazel test --config=msan //...`
-selects LLVM 22.1.8 and its matching MemorySanitizer-instrumented libc++; build tools
-and formatting continue to use LLVM 23.1.5. See the
+With `--config=clang`, Linux development builds use hermetic-LLVM 23.1.8 and
+prebuilt C++ runtimes from a pinned `toolchains_llvm` Git commit. On Linux x86_64,
+`bazel test --config=msan //...` selects instrumented libc++ and libc++abi.
+macOS keeps LLVM 23.1.5 and the Apple linker. See the
 [infrastructure guide](docs/infrastructure.md) for toolchain and sanitizer details.
 
 ### Build configuration
@@ -456,7 +456,7 @@ Check [Releases](https://github.com/mboworks/mbo/releases) for details. All that
 bazel_dep(name = "mboworks_mbo", version = "0.16.0")
 ```
 
-The [Bazel-Central-Registry](https://registry.bazel.build/modules/mboworks_mbo) installation does not provide the LLVM tools and thus does not come with its own compiler - a restriction in how Bazel handles toolchains under bzlmod. To pull in the bundled toolchain, vendor `bazelmod/llvm.MODULE.bazel` and its `bazelmod/rules_cc_macos.patch` as described in the release notes. Current versions are tested with GCC 15+ and Clang 22+ on Ubuntu and macOS. Other platforms and compilers are likely to work as well. However, Windows lacks some of the necessary tools and the library as well as its build system mostly assume Unix-style file and path names. That unfortunately means that on Windows some code cannot even be built.
+The [Bazel-Central-Registry](https://registry.bazel.build/modules/mboworks_mbo) installation does not provide the LLVM tools and thus does not come with its own compiler - a restriction in how Bazel handles toolchains under bzlmod. To pull in the bundled toolchain, vendor `bazelmod/llvm.MODULE.bazel` as described in the release notes. Current versions are tested with GCC 15+ and Clang 22+ on Ubuntu and macOS. Other platforms and compilers are likely to work as well. However, Windows lacks some of the necessary tools and the library as well as its build system mostly assume Unix-style file and path names. That unfortunately means that on Windows some code cannot even be built.
 
 ## Presentations
 

@@ -13,45 +13,37 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""LLVM 23 by default; LLVM 22 with instrumented libc++ for MemorySanitizer."""
+"""Use hermetic-LLVM and standalone target runtimes on Linux."""
 
 bazel_dep(name = "toolchains_llvm", version = "1.15.0")
-
-# rules_cc 0.2.30 removed Darwin support from the Unix rule still used by
-# toolchains_llvm. Remove this patch when LLVM supplies its own Darwin config.
-single_version_override(
-    module_name = "rules_cc",
-    patch_strip = 1,
-    patches = ["//bazelmod:rules_cc_macos.patch"],
+git_override(
+    module_name = "toolchains_llvm",
+    commit = "95964cea46f06f1b3c03c18659b96828b20cb784",
+    remote = "https://github.com/bazel-contrib/toolchains_llvm.git",
 )
 
-LLVM_VERSION_MSAN = "22.1.8"
-
-MSAN_LIBCXX_URL = "https://github.com/RealtimeRoboticsGroup/toolchains/releases/download/{v}/libcxx-msan-{v}-x86_64-linux-gnu-ubuntu-22.04.tar.zst"
+# Linux compiler releases have a fourth component for the package revision.
+# Darwin still needs the full LLVM distribution for Apple-specific runtimes.
+LLVM_VERSIONS = {
+    "": "23.1.5",
+    "linux-aarch64": "23.1.8.1",
+    "linux-x86_64": "23.1.8.1",
+}
+RUNTIMES = "@toolchains_llvm//toolchain/distributions/runtimes:"
 
 llvm = use_extension("@toolchains_llvm//toolchain/extensions:llvm.bzl", "llvm", dev_dependency = True)
 llvm.toolchain(
     name = "llvm_toolchain_llvm",
-    # Select Apple's native linker and its capabilities together, rather than
-    # overriding LLD's executable while retaining LLD-specific feature flags.
-    # Unspecified platforms retain the toolchain's bundled LLD default.
+    extra_llvm_distribution_files = ["@toolchains_llvm//toolchain/distributions:hermetic_llvm.jsonc"],
     linker = {
         "darwin-aarch64": "auto",
         "darwin-x86_64": "auto",
     },
-    llvm_version = "23.1.5",
+    llvm_versions = LLVM_VERSIONS,
+    # The base catalogue selects ASan, MSan, TSan or UBSan by build feature.
+    runtime_catalog = RUNTIMES + "linux-glibc-2.28-23.1.8.json",
 )
 
-# MSan requires a matching compiler and instrumented C++ standard library.
-# Use the same runtime archive as toolchains_llvm's end-to-end MSan test.
-llvm.feature_override(
-    name = "llvm_toolchain_llvm",
-    features = ["msan"],
-    libcxx_sha256 = "fd1ac49eeda4edc6deeda2037998e558718a63a5054fff4fdace7751b270217a",
-    libcxx_url = MSAN_LIBCXX_URL.format(v = LLVM_VERSION_MSAN),
-    llvm_version = LLVM_VERSION_MSAN,
-    targets = ["linux-x86_64"],
-)
 use_repo(llvm, "llvm_toolchain_llvm")
 
 # NOTE: We deliberately do NOT `register_toolchains(...)` here. Bazel 9 always

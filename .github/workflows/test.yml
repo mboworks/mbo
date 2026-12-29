@@ -41,7 +41,7 @@ on:
         type: string
         default: clang
       llvm_version:
-        description: "The LLVM release for clang, or distribution Clang major version for clang-system."
+        description: "The expected LLVM release for clang, or distribution Clang major version for clang-system."
         type: string
         default: ""
       gcc_version:
@@ -192,13 +192,6 @@ jobs:
             # worse than leaving it absent.)
             BAZEL_ARGS+=("--config=clang")
             EXPECT="Compiler: Clang"
-            if [ -r "bazelmod/llvm.${{inputs.llvm_version}}.MODULE.bazel" ]; then
-              cp "bazelmod/llvm.${{inputs.llvm_version}}.MODULE.bazel" bazelmod/llvm.MODULE.bazel
-            elif [ -n "${{inputs.llvm_version}}" ]; then
-              CONTROL_FILE=bazelmod/llvm.MODULE.bazel
-              sed -e 's,llvm_version = ".*",llvm_version = "${{inputs.llvm_version}}",g' "${CONTROL_FILE}" > "${CONTROL_FILE}.new"
-              mv "${CONTROL_FILE}.new" "${CONTROL_FILE}"
-            fi
           elif [ "${{inputs.compiler}}" == "clang-system" ]; then
             echo "CC=/usr/bin/clang-${{inputs.llvm_version}}" >>"${GITHUB_ENV}"
             echo "CXX=/usr/bin/clang++-${{inputs.llvm_version}}" >>"${GITHUB_ENV}"
@@ -322,9 +315,6 @@ jobs:
           fi
           if [ "${{inputs.compiler}}" == "clang" ]; then
             EXPECT_LLVM="${{inputs.llvm_version}}"
-            if [ "${{inputs.bazel_config}}" == "msan" ]; then
-              EXPECT_LLVM="$(sed -n 's/^LLVM_VERSION_MSAN = "\(.*\)"/\1/p' bazelmod/llvm.MODULE.bazel)"
-            fi
             if [ -n "${EXPECT_LLVM}" ] && ! grep -qxF "Compiler version: ${EXPECT_LLVM}" <<<"${COMPILER}"; then
               echo "::error::Expected hermetic Clang version ${EXPECT_LLVM}."
               exit 1

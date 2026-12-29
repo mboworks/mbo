@@ -35,7 +35,7 @@ class ReleaseConfigurationTest(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/release.yml").read_text()
         coverage = workflow.split("  coverage:\n", 1)[1].split("\n  release:", 1)[0]
         module = (ROOT / "bazelmod/llvm.MODULE.bazel").read_text()
-        version = re.search(r'^    llvm_version = "([^"]+)"', module, re.MULTILINE)[1]
+        version = re.search(r'^    "linux-x86_64": "([0-9]+[.][0-9]+[.][0-9]+)[.][0-9]+"', module, re.MULTILINE)[1]
         self.assertIn("      compiler: clang\n", coverage)
         self.assertIn(f"      llvm_version: {version}\n", coverage)
 
@@ -134,11 +134,10 @@ class ReleasePreparationTest(unittest.TestCase):
         self.assertNotIn("/blob/main/", self.notes)
         self.assertIn(f'/blob/{self.version}/bazelmod/llvm.MODULE.bazel', self.notes)
         module = (ROOT / "bazelmod/llvm.MODULE.bazel").read_text()
-        patch = "bazelmod/rules_cc_macos.patch"
-        self.assertIn('"//bazelmod:rules_cc_macos.patch"', module)
-        self.assertTrue((ROOT / patch).is_file())
-        self.assertIn(f"/blob/{self.version}/{patch}", self.notes)
-        self.assertIn(f"`{patch}`", self.notes)
+        self.assertNotIn("rules_cc_macos.patch", module)
+        self.assertNotIn("rules_cc_macos.patch", self.notes)
+        self.assertIn('remote = "https://github.com/bazel-contrib/toolchains_llvm.git"', module)
+        self.assertRegex(module, r'commit = "[0-9a-f]{40}"')
         self.assertIn('include("//:llvm.MODULE.bazel")\n'
                       'register_toolchains("@llvm_toolchain_llvm//:all")', self.notes)
         self.assertIn("--extra_toolchains=@llvm_toolchain_llvm//:all", self.notes)

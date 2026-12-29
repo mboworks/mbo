@@ -13,35 +13,25 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Use hermetic-LLVM and standalone target runtimes on Linux."""
+"""Prefer hermetic LLVM with matching target runtimes."""
 
 bazel_dep(name = "toolchains_llvm", version = "1.15.0")
 git_override(
     module_name = "toolchains_llvm",
-    commit = "95964cea46f06f1b3c03c18659b96828b20cb784",
+    commit = "26a471c2fa5c9baaf080e8e5e827d2c4ef231f7d",
     remote = "https://github.com/bazel-contrib/toolchains_llvm.git",
 )
-
-# Linux compiler releases have a fourth component for the package revision.
-# Darwin still needs the full LLVM distribution for Apple-specific runtimes.
-LLVM_VERSIONS = {
-    "": "23.1.5",
-    "linux-aarch64": "23.1.8.1",
-    "linux-x86_64": "23.1.8.1",
-}
-RUNTIMES = "@toolchains_llvm//toolchain/distributions/runtimes:"
 
 llvm = use_extension("@toolchains_llvm//toolchain/extensions:llvm.bzl", "llvm", dev_dependency = True)
 llvm.toolchain(
     name = "llvm_toolchain_llvm",
-    extra_llvm_distribution_files = ["@toolchains_llvm//toolchain/distributions:hermetic_llvm.jsonc"],
+    glibc_version = "2.28",
     linker = {
         "darwin-aarch64": "auto",
         "darwin-x86_64": "auto",
     },
-    llvm_versions = LLVM_VERSIONS,
-    # The base catalogue selects ASan, MSan, TSan or UBSan by build feature.
-    runtime_catalog = RUNTIMES + "linux-glibc-2.28-23.1.8.json",
+    llvm_source = "prefer-hermetic",
+    llvm_version = "getenv(LLVM_VERSION,latest:major==23)",
 )
 
 use_repo(llvm, "llvm_toolchain_llvm")

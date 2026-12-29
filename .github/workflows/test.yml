@@ -41,7 +41,7 @@ on:
         type: string
         default: clang
       llvm_version:
-        description: "The expected LLVM release for clang, or distribution Clang major version for clang-system."
+        description: "The LLVM selector or exact release for clang, or distribution Clang major version for clang-system."
         type: string
         default: ""
       gcc_version:
@@ -191,6 +191,9 @@ jobs:
             # `@local_config_cc` autoconfig, so clearing it that way would be
             # worse than leaving it absent.)
             BAZEL_ARGS+=("--config=clang")
+            if [[ -n "${{inputs.llvm_version}}" ]]; then
+              BAZEL_ARGS+=("--repo_env=LLVM_VERSION=${{inputs.llvm_version}}")
+            fi
             EXPECT="Compiler: Clang"
           elif [ "${{inputs.compiler}}" == "clang-system" ]; then
             echo "CC=/usr/bin/clang-${{inputs.llvm_version}}" >>"${GITHUB_ENV}"
@@ -315,7 +318,12 @@ jobs:
           fi
           if [ "${{inputs.compiler}}" == "clang" ]; then
             EXPECT_LLVM="${{inputs.llvm_version}}"
-            if [ -n "${EXPECT_LLVM}" ] && ! grep -qxF "Compiler version: ${EXPECT_LLVM}" <<<"${COMPILER}"; then
+            if [[ "${EXPECT_LLVM}" =~ ^(first|latest):major==([0-9]+)$ ]]; then
+              if ! grep -qxE "Compiler version: ${BASH_REMATCH[2]}[.][0-9]+[.][0-9]+" <<<"${COMPILER}"; then
+                echo "::error::Selected Clang does not satisfy ${EXPECT_LLVM}."
+                exit 1
+              fi
+            elif [ -n "${EXPECT_LLVM}" ] && ! grep -qxF "Compiler version: ${EXPECT_LLVM}" <<<"${COMPILER}"; then
               echo "::error::Expected hermetic Clang version ${EXPECT_LLVM}."
               exit 1
             fi

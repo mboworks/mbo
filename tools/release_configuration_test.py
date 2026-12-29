@@ -35,9 +35,9 @@ class ReleaseConfigurationTest(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/release.yml").read_text()
         coverage = workflow.split("  coverage:\n", 1)[1].split("\n  release:", 1)[0]
         module = (ROOT / "bazelmod/llvm.MODULE.bazel").read_text()
-        version = re.search(r'^    "linux-x86_64": "([0-9]+[.][0-9]+[.][0-9]+)[.][0-9]+"', module, re.MULTILINE)[1]
+        version = re.search(r'getenv\(LLVM_VERSION,(latest:major==[0-9]+)\)', module)[1]
         self.assertIn("      compiler: clang\n", coverage)
-        self.assertIn(f"      llvm_version: {version}\n", coverage)
+        self.assertIn(f'      llvm_version: "{version}"\n', coverage)
 
     def test_registry_linux_uses_clang_with_matching_libcxx(self):
         presubmit = (ROOT / ".bcr/presubmit.yml").read_text()

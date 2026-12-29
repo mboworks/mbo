@@ -171,7 +171,8 @@ class UbuntuClangTest(unittest.TestCase):
         result = self.run_step("Setup", compiler="clang", version="23.1.8")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(module.read_bytes(), original)
-        self.assertIn('linux-glibc-2.28-23.1.8.json', module.read_text())
+        self.assertIn('glibc_version = "2.28"', module.read_text())
+        self.assertIn('llvm_source = "prefer-hermetic"', module.read_text())
 
     def test_msan_selects_and_checks_matching_compiler(self):
         uname = self.root / "uname"
@@ -199,6 +200,18 @@ class UbuntuClangTest(unittest.TestCase):
                     COMPILER_REPORT=f"Compiler: Clang\nCompiler version: {version}\n",
                 )
                 self.assertEqual(result.returncode == 0, succeeds, result.stdout)
+
+    def test_compiler_selector_checks_the_major(self):
+        for selection in ("first:major==23", "latest:major==23"):
+            result = self.run_step("Setup", compiler="clang", version=selection)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("--repo_env=LLVM_VERSION=" + selection, self.environment_file.read_text())
+            for version in ("23.1.8", "22.1.8", "230.1.8"):
+                result = self.run_step(
+                    "Show compiler", compiler="clang", version=selection,
+                    COMPILER_REPORT=f"Compiler: Clang\nCompiler version: {version}\n",
+                )
+                self.assertEqual(result.returncode == 0, version == "23.1.8", result.stdout)
 
     def test_msan_rejects_distribution_compiler(self):
         result = self.run_step("Setup", bazel_config="msan")

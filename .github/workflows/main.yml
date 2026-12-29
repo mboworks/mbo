@@ -495,7 +495,7 @@ jobs:
       continue-on-error: false
       os: ubuntu-24.04
       compiler: clang
-      llvm_version: 23.1.8
+      llvm_version: "latest:major==23"
       bazel_config: coverage
 
   test-bcr:
@@ -532,7 +532,7 @@ jobs:
       os: ${{ matrix.os }}
       compiler: ${{ matrix.compiler }}
       gcc_version: ${{ matrix.gcc_version }}
-      llvm_version: ${{ startsWith(matrix.os, 'macos') && '23.1.5' || '23.1.8' }}
+      llvm_version: ${{ matrix.bazel_version == '9.2.0' && 'first:major==23' || 'latest:major==23' }}
       bazel_config: ${{ matrix.bazel_config }}
       bazel_version: ${{ matrix.bazel_version }}
 
@@ -589,7 +589,7 @@ jobs:
       continue-on-error: false
       os: ${{ matrix.os }}
       compiler: ${{ matrix.compiler }}
-      llvm_version: ${{ startsWith(matrix.os, 'macos') && '23.1.5' || '23.1.8' }}
+      llvm_version: "latest:major==23"
       bazel_config: ${{ matrix.bazel_config }}
 
   test-ubuntu:

@@ -40,16 +40,16 @@ the toolchain's bundled LLD default. Both target and host configurations use Baz
 agree on the deployment target.
 
 The LLVM module uses a Git override while standalone runtime support awaits
-a toolchains_llvm release. On Linux x86-64 and AArch64, the hermetic-LLVM
-23.1.8.1 package provides the compiler, linker, formatter and symbolizer.
-Bazel downloads a glibc 2.28 sysroot and the LLVM 23.1.8 runtime for the
+a toolchains_llvm release. On Linux x86-64 and AArch64, the selected hermetic LLVM 23
+package provides the compiler, linker, formatter and symbolizer.
+Bazel downloads a glibc 2.28 sysroot and a compatible runtime for the
 selected configuration. This keeps the same glibc baseline on newer hosts.
-The base, ASan, TSan and MSan packages contain the corresponding prebuilt
+The base, ASan, UBSan, TSan and MSan packages contain the corresponding prebuilt
 libraries. Fresh CI runners download these archives outside the saved Bazel
 disk cache. Build tools use the base runtime.
 
-macOS uses the full LLVM 23.1.5 distribution for the Darwin runtime and
-ASan/UBSan. The pinned toolchain supplies its own Darwin configuration for
+The selector prefers compatible hermetic packages and falls back to official
+LLVM if the platform has no matching runtime. macOS uses the SDK libc++. The pinned toolchain supplies its own Darwin configuration for
 rules_cc. The packaged mbo module omits the development LLVM include, so
 consumers using their own compiler do not inherit the override.
 

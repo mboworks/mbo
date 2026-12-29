@@ -379,10 +379,10 @@ and compilation database with `bazel build --config=clang-tidy //...` and
 `./compile_commands-update.sh`. See [STYLE_CPP.md](STYLE_CPP.md) and the
 [infrastructure guide](docs/infrastructure.md) for scope and concurrency requirements.
 
-With `--config=clang`, Linux development builds use hermetic-LLVM 23.1.8 and
+With `--config=clang`, Linux development builds prefer hermetic LLVM 23 and
 prebuilt C++ runtimes from a pinned `toolchains_llvm` Git commit. On Linux x86_64,
 `bazel test --config=msan //...` selects instrumented libc++ and libc++abi.
-macOS keeps LLVM 23.1.5 and the Apple linker. See the
+macOS uses the Apple SDK and linker. See the
 [infrastructure guide](docs/infrastructure.md) for toolchain and sanitizer details.
 
 ### Build configuration

@@ -22,6 +22,23 @@ load("@mboworks_bashtest//bashtest:bashtest.bzl", "bashtest")
 package(default_visibility = ["//visibility:private"])
 
 bashtest(
+    name = "tembo_quality_sh_test",
+    size = "small",
+    srcs = ["tembo_quality_sh_test.sh"],
+    data = [
+        "hash_benchmark_report.py",
+        "tembo_quality_20261229.md",
+    ] + glob([
+        "tembo_quality_20261229/*.csv",
+        "tembo_quality_20261229/*.json",
+        "tembo_quality_20261229/*.json.xz",
+        "tembo_quality_20261229/*.log.xz",
+        "tembo_quality_20261229/*.py",
+        "tembo_quality_20261229/*.svg",
+    ]),
+)
+
+bashtest(
     name = "fambo_tuning_sh_test",
     size = "small",
     srcs = ["fambo_tuning_sh_test.sh"],
@@ -47,6 +64,7 @@ bashtest(
     data = [
         "hash_algorithms.json",
         "hash_benchmark_report.py",
+        "hash_benchmark_report_test.py",
         "//mbo/hash:README.md",
     ] + glob(["data/*.tgz"]),
     tags = ["lfs"],

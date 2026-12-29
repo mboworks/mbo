@@ -1,0 +1,68 @@
+{
+  "tembo_3_4": {
+    "lanes": 3,
+    "constants": 4,
+    "secret_loop_init": false,
+    "seed_length_mixing": false
+  },
+  "tembo_4_4": {
+    "lanes": 4,
+    "constants": 4,
+    "secret_loop_init": false,
+    "seed_length_mixing": false
+  },
+  "tembo_5_4": {
+    "lanes": 5,
+    "constants": 4,
+    "secret_loop_init": false,
+    "seed_length_mixing": false
+  },
+  "tembo_6_4": {
+    "lanes": 6,
+    "constants": 4,
+    "secret_loop_init": false,
+    "seed_length_mixing": true
+  },
+  "tembo_7_4": {
+    "lanes": 7,
+    "constants": 4,
+    "secret_loop_init": false,
+    "seed_length_mixing": true
+  },
+  "tembo_8_4": {
+    "lanes": 8,
+    "constants": 4,
+    "secret_loop_init": false,
+    "seed_length_mixing": true
+  },
+  "tembo_8_8": {
+    "lanes": 8,
+    "constants": 8,
+    "secret_loop_init": false,
+    "seed_length_mixing": true
+  },
+  "tembo_12_4": {
+    "lanes": 12,
+    "constants": 4,
+    "secret_loop_init": false,
+    "seed_length_mixing": true
+  },
+  "tembo_12_8": {
+    "lanes": 12,
+    "constants": 8,
+    "secret_loop_init": false,
+    "seed_length_mixing": true
+  },
+  "tembo_16_4": {
+    "lanes": 16,
+    "constants": 4,
+    "secret_loop_init": false,
+    "seed_length_mixing": true
+  },
+  "tembo_16_8": {
+    "lanes": 16,
+    "constants": 8,
+    "secret_loop_init": false,
+    "seed_length_mixing": true
+  }
+}

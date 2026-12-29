@@ -1,4 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="560" font-family="sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" class="hash-chart-6a0195e062a8" width="1080" height="560" font-family="sans-serif">
+<style>
+svg.hash-chart-6a0195e062a8 .focus-overlay { display: none; pointer-events: none; }
+svg.hash-chart-6a0195e062a8 .legend { text-decoration: none; cursor: pointer; }
+svg.hash-chart-6a0195e062a8:has(.legend:hover, .legend:focus, .focus-overlay:target) .series { stroke: #94a3b8; opacity: .25; }
+svg.hash-chart-6a0195e062a8:has(.legend:hover, .legend:focus, .focus-overlay:target) .legend { opacity: .4; }
+svg.hash-chart-6a0195e062a8:has(.legend:hover, .legend:focus, .focus-overlay:target) .legend text { font-weight: 400; }
+svg.hash-chart-6a0195e062a8:has(.legend-0:is(:hover, :focus)) .focus-0, svg.hash-chart-6a0195e062a8:has(.focus-0:target):not(:has(.legend:hover, .legend:focus)) .focus-0 { display: inline; }
+svg.hash-chart-6a0195e062a8:has(.legend-0:is(:hover, :focus)) .legend-0, svg.hash-chart-6a0195e062a8:has(.focus-0:target):not(:has(.legend:hover, .legend:focus)) .legend-0 { opacity: 1; }
+svg.hash-chart-6a0195e062a8:has(.legend-0:is(:hover, :focus)) .legend-0 text, svg.hash-chart-6a0195e062a8:has(.focus-0:target):not(:has(.legend:hover, .legend:focus)) .legend-0 text { font-weight: 700; }
+svg.hash-chart-6a0195e062a8:has(.legend-1:is(:hover, :focus)) .focus-1, svg.hash-chart-6a0195e062a8:has(.focus-1:target):not(:has(.legend:hover, .legend:focus)) .focus-1 { display: inline; }
+svg.hash-chart-6a0195e062a8:has(.legend-1:is(:hover, :focus)) .legend-1, svg.hash-chart-6a0195e062a8:has(.focus-1:target):not(:has(.legend:hover, .legend:focus)) .legend-1 { opacity: 1; }
+svg.hash-chart-6a0195e062a8:has(.legend-1:is(:hover, :focus)) .legend-1 text, svg.hash-chart-6a0195e062a8:has(.focus-1:target):not(:has(.legend:hover, .legend:focus)) .legend-1 text { font-weight: 700; }
+svg.hash-chart-6a0195e062a8:has(.legend-2:is(:hover, :focus)) .focus-2, svg.hash-chart-6a0195e062a8:has(.focus-2:target):not(:has(.legend:hover, .legend:focus)) .focus-2 { display: inline; }
+svg.hash-chart-6a0195e062a8:has(.legend-2:is(:hover, :focus)) .legend-2, svg.hash-chart-6a0195e062a8:has(.focus-2:target):not(:has(.legend:hover, .legend:focus)) .legend-2 { opacity: 1; }
+svg.hash-chart-6a0195e062a8:has(.legend-2:is(:hover, :focus)) .legend-2 text, svg.hash-chart-6a0195e062a8:has(.focus-2:target):not(:has(.legend:hover, .legend:focus)) .legend-2 text { font-weight: 700; }
+svg.hash-chart-6a0195e062a8:has(.legend-3:is(:hover, :focus)) .focus-3, svg.hash-chart-6a0195e062a8:has(.focus-3:target):not(:has(.legend:hover, .legend:focus)) .focus-3 { display: inline; }
+svg.hash-chart-6a0195e062a8:has(.legend-3:is(:hover, :focus)) .legend-3, svg.hash-chart-6a0195e062a8:has(.focus-3:target):not(:has(.legend:hover, .legend:focus)) .legend-3 { opacity: 1; }
+svg.hash-chart-6a0195e062a8:has(.legend-3:is(:hover, :focus)) .legend-3 text, svg.hash-chart-6a0195e062a8:has(.focus-3:target):not(:has(.legend:hover, .legend:focus)) .legend-3 text { font-weight: 700; }
+svg.hash-chart-6a0195e062a8:has(.legend-4:is(:hover, :focus)) .focus-4, svg.hash-chart-6a0195e062a8:has(.focus-4:target):not(:has(.legend:hover, .legend:focus)) .focus-4 { display: inline; }
+svg.hash-chart-6a0195e062a8:has(.legend-4:is(:hover, :focus)) .legend-4, svg.hash-chart-6a0195e062a8:has(.focus-4:target):not(:has(.legend:hover, .legend:focus)) .legend-4 { opacity: 1; }
+svg.hash-chart-6a0195e062a8:has(.legend-4:is(:hover, :focus)) .legend-4 text, svg.hash-chart-6a0195e062a8:has(.focus-4:target):not(:has(.legend:hover, .legend:focus)) .legend-4 text { font-weight: 700; }
+</style>
 <rect width="1080" height="560" fill="white"/>
 <text x="540" y="24" font-size="15" font-weight="bold" text-anchor="middle">Fambo relative CPU cost across all 64 exact sizes</text>
 <text x="540" y="44" font-size="12" fill="#6b7280" text-anchor="middle">After / before CPU cost: 1.0 is unchanged; below 1.0 is faster; mean best 3 of 9</text>
@@ -38,26 +60,71 @@
 <text x="948.0" y="524.0" font-size="10" text-anchor="middle">4 KiB</text>
 <text x="507" y="548" font-size="12" text-anchor="middle">key length (log scale)</text>
 <text x="18" y="285" font-size="12" transform="rotate(-90 18 285)" text-anchor="middle">After / before CPU cost (linear scale)</text>
-<polyline points="66.0,136.3 139.5,136.3 182.5,136.3 213.0,136.3 236.7,136.3 256.0,136.3 272.3,136.3 286.5,136.3 299.0,136.3 320.3,136.3 329.5,136.3 338.0,136.3 353.2,136.3 360.0,136.3 372.5,136.3 378.2,136.3 393.8,136.3 398.5,136.3 403.0,136.3 407.3,136.3 415.5,136.3 423.1,136.3 430.1,136.3 433.5,136.3 451.7,136.3 457.2,136.3 472.0,136.3 474.3,136.3 476.5,136.3 478.7,136.3 490.9,136.3 505.3,136.3 507.0,136.3 510.3,136.3 519.5,136.3 529.3,136.3 530.7,136.3 548.9,136.3 561.5,136.3 568.2,136.3 579.7,136.3 580.5,136.3 587.7,136.3 607.4,136.3 626.8,136.3 645.8,136.3 654.0,136.3 665.4,136.3 684.7,136.3 703.9,136.3 723.3,136.3 742.7,136.3 762.0,136.3 781.4,136.3 800.7,136.3 801.0,136.3 820.0,136.3 839.3,136.3 858.7,136.3 878.0,136.3 897.3,136.3 916.7,136.3 936.0,136.3 948.0,136.3" fill="none" stroke="#2563eb" stroke-width="2"/>
+<polyline class="series" data-algo="unchanged" points="66.0,136.3 139.5,136.3 182.5,136.3 213.0,136.3 236.7,136.3 256.0,136.3 272.3,136.3 286.5,136.3 299.0,136.3 320.3,136.3 329.5,136.3 338.0,136.3 353.2,136.3 360.0,136.3 372.5,136.3 378.2,136.3 393.8,136.3 398.5,136.3 403.0,136.3 407.3,136.3 415.5,136.3 423.1,136.3 430.1,136.3 433.5,136.3 451.7,136.3 457.2,136.3 472.0,136.3 474.3,136.3 476.5,136.3 478.7,136.3 490.9,136.3 505.3,136.3 507.0,136.3 510.3,136.3 519.5,136.3 529.3,136.3 530.7,136.3 548.9,136.3 561.5,136.3 568.2,136.3 579.7,136.3 580.5,136.3 587.7,136.3 607.4,136.3 626.8,136.3 645.8,136.3 654.0,136.3 665.4,136.3 684.7,136.3 703.9,136.3 723.3,136.3 742.7,136.3 762.0,136.3 781.4,136.3 800.7,136.3 801.0,136.3 820.0,136.3 839.3,136.3 858.7,136.3 878.0,136.3 897.3,136.3 916.7,136.3 936.0,136.3 948.0,136.3" fill="none" stroke="#2563eb" stroke-width="2" opacity="1"/>
+<a class="legend legend-0" href="#hash-chart-6a0195e062a8-0" tabindex="0" aria-label="Highlight Unchanged">
+<title>Highlight Unchanged</title>
+<rect x="960.0" y="61.0" width="116" height="17" fill="transparent"/>
 <line x1="962.0" y1="70.0" x2="978.0" y2="70.0" stroke="#2563eb" stroke-width="2"/>
-<text x="982.0" y="74.0" font-size="11" fill="#2563eb">Unchanged</text>
-<polyline points="66.0,131.2 139.5,140.6 182.5,132.9 213.0,136.5 236.7,136.3 256.0,139.8 272.3,136.6 286.5,124.6 299.0,137.1 320.3,137.0 329.5,137.1 338.0,137.2 353.2,138.5 360.0,137.2 372.5,129.0 378.2,115.2 393.8,131.6 398.5,151.5 403.0,153.7 407.3,147.0 415.5,142.4 423.1,128.6 430.1,128.3 433.5,141.7 451.7,136.9 457.2,143.8 472.0,143.5 474.3,132.7 476.5,139.7 478.7,133.3 490.9,137.6 505.3,138.4 507.0,209.0 510.3,134.8 519.5,142.6 529.3,134.8 530.7,135.0 548.9,136.1 561.5,137.9 568.2,134.9 579.7,133.6 580.5,135.5 587.7,134.8 607.4,130.7 626.8,135.9 645.8,133.9 654.0,137.0 665.4,134.2 684.7,136.6 703.9,137.0 723.3,135.7 742.7,137.5 762.0,137.3 781.4,136.5 800.7,136.3 801.0,136.4 820.0,136.4 839.3,136.1 858.7,136.5 878.0,135.3 897.3,135.8 916.7,135.7 936.0,136.4 948.0,136.5" fill="none" stroke="#dc2626" stroke-width="2"/>
+<text x="982.0" y="74.0" font-size="11" fill="#2563eb" font-weight="400">Unchanged</text>
+</a>
+<polyline class="series" data-algo="macos" points="66.0,131.2 139.5,140.6 182.5,132.9 213.0,136.5 236.7,136.3 256.0,139.8 272.3,136.6 286.5,124.6 299.0,137.1 320.3,137.0 329.5,137.1 338.0,137.2 353.2,138.5 360.0,137.2 372.5,129.0 378.2,115.2 393.8,131.6 398.5,151.5 403.0,153.7 407.3,147.0 415.5,142.4 423.1,128.6 430.1,128.3 433.5,141.7 451.7,136.9 457.2,143.8 472.0,143.5 474.3,132.7 476.5,139.7 478.7,133.3 490.9,137.6 505.3,138.4 507.0,209.0 510.3,134.8 519.5,142.6 529.3,134.8 530.7,135.0 548.9,136.1 561.5,137.9 568.2,134.9 579.7,133.6 580.5,135.5 587.7,134.8 607.4,130.7 626.8,135.9 645.8,133.9 654.0,137.0 665.4,134.2 684.7,136.6 703.9,137.0 723.3,135.7 742.7,137.5 762.0,137.3 781.4,136.5 800.7,136.3 801.0,136.4 820.0,136.4 839.3,136.1 858.7,136.5 878.0,135.3 897.3,135.8 916.7,135.7 936.0,136.4 948.0,136.5" fill="none" stroke="#dc2626" stroke-width="2" opacity="1"/>
+<a class="legend legend-1" href="#hash-chart-6a0195e062a8-1" tabindex="0" aria-label="Highlight macOS Clang">
+<title>Highlight macOS Clang</title>
+<rect x="960.0" y="78.0" width="116" height="17" fill="transparent"/>
 <line x1="962.0" y1="87.0" x2="978.0" y2="87.0" stroke="#dc2626" stroke-width="2"/>
-<text x="982.0" y="91.0" font-size="11" fill="#dc2626">macOS Clang</text>
-<polyline points="66.0,136.6 139.5,135.4 182.5,136.5 213.0,135.7 236.7,136.1 256.0,135.7 272.3,136.3 286.5,136.6 299.0,135.9 320.3,136.8 329.5,136.1 338.0,135.6 353.2,136.3 360.0,137.0 372.5,136.3 378.2,136.1 393.8,136.5 398.5,135.8 403.0,135.9 407.3,135.9 415.5,134.7 423.1,135.7 430.1,136.1 433.5,136.1 451.7,136.5 457.2,136.2 472.0,136.2 474.3,136.2 476.5,135.9 478.7,136.5 490.9,136.6 505.3,136.7 507.0,208.1 510.3,135.5 519.5,136.0 529.3,135.4 530.7,136.3 548.9,136.6 561.5,136.6 568.2,136.1 579.7,135.9 580.5,136.3 587.7,136.0 607.4,135.8 626.8,136.4 645.8,136.6 654.0,136.3 665.4,135.6 684.7,136.3 703.9,136.3 723.3,136.4 742.7,136.2 762.0,136.4 781.4,136.4 800.7,135.9 801.0,136.3 820.0,135.7 839.3,136.1 858.7,136.3 878.0,136.3 897.3,135.8 916.7,136.2 936.0,136.0 948.0,136.9" fill="none" stroke="#059669" stroke-width="2"/>
+<text x="982.0" y="91.0" font-size="11" fill="#dc2626" font-weight="400">macOS Clang</text>
+</a>
+<polyline class="series" data-algo="linux-clang" points="66.0,136.6 139.5,135.4 182.5,136.5 213.0,135.7 236.7,136.1 256.0,135.7 272.3,136.3 286.5,136.6 299.0,135.9 320.3,136.8 329.5,136.1 338.0,135.6 353.2,136.3 360.0,137.0 372.5,136.3 378.2,136.1 393.8,136.5 398.5,135.8 403.0,135.9 407.3,135.9 415.5,134.7 423.1,135.7 430.1,136.1 433.5,136.1 451.7,136.5 457.2,136.2 472.0,136.2 474.3,136.2 476.5,135.9 478.7,136.5 490.9,136.6 505.3,136.7 507.0,208.1 510.3,135.5 519.5,136.0 529.3,135.4 530.7,136.3 548.9,136.6 561.5,136.6 568.2,136.1 579.7,135.9 580.5,136.3 587.7,136.0 607.4,135.8 626.8,136.4 645.8,136.6 654.0,136.3 665.4,135.6 684.7,136.3 703.9,136.3 723.3,136.4 742.7,136.2 762.0,136.4 781.4,136.4 800.7,135.9 801.0,136.3 820.0,135.7 839.3,136.1 858.7,136.3 878.0,136.3 897.3,135.8 916.7,136.2 936.0,136.0 948.0,136.9" fill="none" stroke="#059669" stroke-width="2" opacity="1"/>
+<a class="legend legend-2" href="#hash-chart-6a0195e062a8-2" tabindex="0" aria-label="Highlight Linux Clang">
+<title>Highlight Linux Clang</title>
+<rect x="960.0" y="95.0" width="116" height="17" fill="transparent"/>
 <line x1="962.0" y1="104.0" x2="978.0" y2="104.0" stroke="#059669" stroke-width="2"/>
-<text x="982.0" y="108.0" font-size="11" fill="#059669">Linux Clang</text>
-<polyline points="66.0,136.5 139.5,136.8 182.5,135.6 213.0,136.0 236.7,132.5 256.0,135.8 272.3,137.1 286.5,136.6 299.0,136.9 320.3,136.6 329.5,136.0 338.0,137.0 353.2,136.3 360.0,135.8 372.5,136.5 378.2,136.1 393.8,136.3 398.5,136.7 403.0,136.8 407.3,136.7 415.5,136.6 423.1,136.7 430.1,136.0 433.5,136.6 451.7,136.4 457.2,136.5 472.0,136.2 474.3,136.7 476.5,136.3 478.7,136.2 490.9,136.3 505.3,136.5 507.0,234.7 510.3,136.8 519.5,136.1 529.3,136.4 530.7,136.6 548.9,136.7 561.5,136.9 568.2,136.1 579.7,136.0 580.5,136.5 587.7,136.8 607.4,136.8 626.8,134.9 645.8,137.1 654.0,138.1 665.4,135.8 684.7,135.5 703.9,136.3 723.3,136.9 742.7,144.8 762.0,138.7 781.4,156.7 800.7,150.7 801.0,138.9 820.0,136.8 839.3,142.5 858.7,150.8 878.0,153.8 897.3,152.5 916.7,126.8 936.0,136.2 948.0,135.6" fill="none" stroke="#d97706" stroke-width="2"/>
+<text x="982.0" y="108.0" font-size="11" fill="#059669" font-weight="400">Linux Clang</text>
+</a>
+<polyline class="series" data-algo="linux-gcc" points="66.0,136.5 139.5,136.8 182.5,135.6 213.0,136.0 236.7,132.5 256.0,135.8 272.3,137.1 286.5,136.6 299.0,136.9 320.3,136.6 329.5,136.0 338.0,137.0 353.2,136.3 360.0,135.8 372.5,136.5 378.2,136.1 393.8,136.3 398.5,136.7 403.0,136.8 407.3,136.7 415.5,136.6 423.1,136.7 430.1,136.0 433.5,136.6 451.7,136.4 457.2,136.5 472.0,136.2 474.3,136.7 476.5,136.3 478.7,136.2 490.9,136.3 505.3,136.5 507.0,234.7 510.3,136.8 519.5,136.1 529.3,136.4 530.7,136.6 548.9,136.7 561.5,136.9 568.2,136.1 579.7,136.0 580.5,136.5 587.7,136.8 607.4,136.8 626.8,134.9 645.8,137.1 654.0,138.1 665.4,135.8 684.7,135.5 703.9,136.3 723.3,136.9 742.7,144.8 762.0,138.7 781.4,156.7 800.7,150.7 801.0,138.9 820.0,136.8 839.3,142.5 858.7,150.8 878.0,153.8 897.3,152.5 916.7,126.8 936.0,136.2 948.0,135.6" fill="none" stroke="#d97706" stroke-width="2" opacity="1"/>
+<a class="legend legend-3" href="#hash-chart-6a0195e062a8-3" tabindex="0" aria-label="Highlight Linux GCC">
+<title>Highlight Linux GCC</title>
+<rect x="960.0" y="112.0" width="116" height="17" fill="transparent"/>
 <line x1="962.0" y1="121.0" x2="978.0" y2="121.0" stroke="#d97706" stroke-width="2"/>
-<text x="982.0" y="125.0" font-size="11" fill="#d97706">Linux GCC</text>
-<polyline points="507.0,234.7 781.4,138.9 801.0,135.9 858.7,127.4 878.0,143.8 897.3,140.5 948.0,137.9" fill="none" stroke="#7c3aed" stroke-width="2"/>
-<circle cx="507.0" cy="234.7" r="2.5" fill="#7c3aed"/>
-<circle cx="781.4" cy="138.9" r="2.5" fill="#7c3aed"/>
-<circle cx="801.0" cy="135.9" r="2.5" fill="#7c3aed"/>
-<circle cx="858.7" cy="127.4" r="2.5" fill="#7c3aed"/>
-<circle cx="878.0" cy="143.8" r="2.5" fill="#7c3aed"/>
-<circle cx="897.3" cy="140.5" r="2.5" fill="#7c3aed"/>
-<circle cx="948.0" cy="137.9" r="2.5" fill="#7c3aed"/>
+<text x="982.0" y="125.0" font-size="11" fill="#d97706" font-weight="400">Linux GCC</text>
+</a>
+<polyline class="series" data-algo="gcc-repeat" points="507.0,234.7 781.4,138.9 801.0,135.9 858.7,127.4 878.0,143.8 897.3,140.5 948.0,137.9" fill="none" stroke="#7c3aed" stroke-width="2" opacity="1"/>
+<circle class="series" cx="507.0" cy="234.7" r="2.5" fill="#7c3aed" opacity="1"/>
+<circle class="series" cx="781.4" cy="138.9" r="2.5" fill="#7c3aed" opacity="1"/>
+<circle class="series" cx="801.0" cy="135.9" r="2.5" fill="#7c3aed" opacity="1"/>
+<circle class="series" cx="858.7" cy="127.4" r="2.5" fill="#7c3aed" opacity="1"/>
+<circle class="series" cx="878.0" cy="143.8" r="2.5" fill="#7c3aed" opacity="1"/>
+<circle class="series" cx="897.3" cy="140.5" r="2.5" fill="#7c3aed" opacity="1"/>
+<circle class="series" cx="948.0" cy="137.9" r="2.5" fill="#7c3aed" opacity="1"/>
+<a class="legend legend-4" href="#hash-chart-6a0195e062a8-4" tabindex="0" aria-label="Highlight GCC repeat">
+<title>Highlight GCC repeat</title>
+<rect x="960.0" y="129.0" width="116" height="17" fill="transparent"/>
 <line x1="962.0" y1="138.0" x2="978.0" y2="138.0" stroke="#7c3aed" stroke-width="2"/>
-<text x="982.0" y="142.0" font-size="11" fill="#7c3aed">GCC repeat</text>
+<text x="982.0" y="142.0" font-size="11" fill="#7c3aed" font-weight="400">GCC repeat</text>
+</a>
+<a href="#" tabindex="0" aria-label="Reset focus">
+<text x="962.0" y="159.0" font-size="11" fill="#4b5563">Reset focus</text>
+</a>
+<g id="hash-chart-6a0195e062a8-0" class="focus-overlay focus-0" aria-hidden="true">
+<polyline points="66.0,136.3 139.5,136.3 182.5,136.3 213.0,136.3 236.7,136.3 256.0,136.3 272.3,136.3 286.5,136.3 299.0,136.3 320.3,136.3 329.5,136.3 338.0,136.3 353.2,136.3 360.0,136.3 372.5,136.3 378.2,136.3 393.8,136.3 398.5,136.3 403.0,136.3 407.3,136.3 415.5,136.3 423.1,136.3 430.1,136.3 433.5,136.3 451.7,136.3 457.2,136.3 472.0,136.3 474.3,136.3 476.5,136.3 478.7,136.3 490.9,136.3 505.3,136.3 507.0,136.3 510.3,136.3 519.5,136.3 529.3,136.3 530.7,136.3 548.9,136.3 561.5,136.3 568.2,136.3 579.7,136.3 580.5,136.3 587.7,136.3 607.4,136.3 626.8,136.3 645.8,136.3 654.0,136.3 665.4,136.3 684.7,136.3 703.9,136.3 723.3,136.3 742.7,136.3 762.0,136.3 781.4,136.3 800.7,136.3 801.0,136.3 820.0,136.3 839.3,136.3 858.7,136.3 878.0,136.3 897.3,136.3 916.7,136.3 936.0,136.3 948.0,136.3" fill="none" stroke="#2563eb" stroke-width="4"/>
+</g>
+<g id="hash-chart-6a0195e062a8-1" class="focus-overlay focus-1" aria-hidden="true">
+<polyline points="66.0,131.2 139.5,140.6 182.5,132.9 213.0,136.5 236.7,136.3 256.0,139.8 272.3,136.6 286.5,124.6 299.0,137.1 320.3,137.0 329.5,137.1 338.0,137.2 353.2,138.5 360.0,137.2 372.5,129.0 378.2,115.2 393.8,131.6 398.5,151.5 403.0,153.7 407.3,147.0 415.5,142.4 423.1,128.6 430.1,128.3 433.5,141.7 451.7,136.9 457.2,143.8 472.0,143.5 474.3,132.7 476.5,139.7 478.7,133.3 490.9,137.6 505.3,138.4 507.0,209.0 510.3,134.8 519.5,142.6 529.3,134.8 530.7,135.0 548.9,136.1 561.5,137.9 568.2,134.9 579.7,133.6 580.5,135.5 587.7,134.8 607.4,130.7 626.8,135.9 645.8,133.9 654.0,137.0 665.4,134.2 684.7,136.6 703.9,137.0 723.3,135.7 742.7,137.5 762.0,137.3 781.4,136.5 800.7,136.3 801.0,136.4 820.0,136.4 839.3,136.1 858.7,136.5 878.0,135.3 897.3,135.8 916.7,135.7 936.0,136.4 948.0,136.5" fill="none" stroke="#dc2626" stroke-width="4"/>
+</g>
+<g id="hash-chart-6a0195e062a8-2" class="focus-overlay focus-2" aria-hidden="true">
+<polyline points="66.0,136.6 139.5,135.4 182.5,136.5 213.0,135.7 236.7,136.1 256.0,135.7 272.3,136.3 286.5,136.6 299.0,135.9 320.3,136.8 329.5,136.1 338.0,135.6 353.2,136.3 360.0,137.0 372.5,136.3 378.2,136.1 393.8,136.5 398.5,135.8 403.0,135.9 407.3,135.9 415.5,134.7 423.1,135.7 430.1,136.1 433.5,136.1 451.7,136.5 457.2,136.2 472.0,136.2 474.3,136.2 476.5,135.9 478.7,136.5 490.9,136.6 505.3,136.7 507.0,208.1 510.3,135.5 519.5,136.0 529.3,135.4 530.7,136.3 548.9,136.6 561.5,136.6 568.2,136.1 579.7,135.9 580.5,136.3 587.7,136.0 607.4,135.8 626.8,136.4 645.8,136.6 654.0,136.3 665.4,135.6 684.7,136.3 703.9,136.3 723.3,136.4 742.7,136.2 762.0,136.4 781.4,136.4 800.7,135.9 801.0,136.3 820.0,135.7 839.3,136.1 858.7,136.3 878.0,136.3 897.3,135.8 916.7,136.2 936.0,136.0 948.0,136.9" fill="none" stroke="#059669" stroke-width="4"/>
+</g>
+<g id="hash-chart-6a0195e062a8-3" class="focus-overlay focus-3" aria-hidden="true">
+<polyline points="66.0,136.5 139.5,136.8 182.5,135.6 213.0,136.0 236.7,132.5 256.0,135.8 272.3,137.1 286.5,136.6 299.0,136.9 320.3,136.6 329.5,136.0 338.0,137.0 353.2,136.3 360.0,135.8 372.5,136.5 378.2,136.1 393.8,136.3 398.5,136.7 403.0,136.8 407.3,136.7 415.5,136.6 423.1,136.7 430.1,136.0 433.5,136.6 451.7,136.4 457.2,136.5 472.0,136.2 474.3,136.7 476.5,136.3 478.7,136.2 490.9,136.3 505.3,136.5 507.0,234.7 510.3,136.8 519.5,136.1 529.3,136.4 530.7,136.6 548.9,136.7 561.5,136.9 568.2,136.1 579.7,136.0 580.5,136.5 587.7,136.8 607.4,136.8 626.8,134.9 645.8,137.1 654.0,138.1 665.4,135.8 684.7,135.5 703.9,136.3 723.3,136.9 742.7,144.8 762.0,138.7 781.4,156.7 800.7,150.7 801.0,138.9 820.0,136.8 839.3,142.5 858.7,150.8 878.0,153.8 897.3,152.5 916.7,126.8 936.0,136.2 948.0,135.6" fill="none" stroke="#d97706" stroke-width="4"/>
+</g>
+<g id="hash-chart-6a0195e062a8-4" class="focus-overlay focus-4" aria-hidden="true">
+<polyline points="507.0,234.7 781.4,138.9 801.0,135.9 858.7,127.4 878.0,143.8 897.3,140.5 948.0,137.9" fill="none" stroke="#7c3aed" stroke-width="4"/>
+<circle cx="507.0" cy="234.7" r="3" fill="#7c3aed"/>
+<circle cx="781.4" cy="138.9" r="3" fill="#7c3aed"/>
+<circle cx="801.0" cy="135.9" r="3" fill="#7c3aed"/>
+<circle cx="858.7" cy="127.4" r="3" fill="#7c3aed"/>
+<circle cx="878.0" cy="143.8" r="3" fill="#7c3aed"/>
+<circle cx="897.3" cy="140.5" r="3" fill="#7c3aed"/>
+<circle cx="948.0" cy="137.9" r="3" fill="#7c3aed"/>
+</g>
 </svg>

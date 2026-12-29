@@ -136,8 +136,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0x9132741E,
-    $.verification_BE = 0x8C8BC6A6,
+    $.verification_LE = 0x609CCC01,
+    $.verification_BE = 0x1F75691F,
     $.hashfn_native = TemboHash64<false, 5, 4>,
     $.hashfn_bswap = TemboHash64<true, 5, 4>);
 
@@ -147,8 +147,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0x30434D3C,
-    $.verification_BE = 0x5EDB4BA3,
+    $.verification_LE = 0xB0DE7B08,
+    $.verification_BE = 0x93857A6E,
     $.hashfn_native = TemboHash64<false, 6, 4>,
     $.hashfn_bswap = TemboHash64<true, 6, 4>);
 
@@ -158,8 +158,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0x0F9938CC,
-    $.verification_BE = 0x0F8EB571,
+    $.verification_LE = 0x74266576,
+    $.verification_BE = 0xA9EA2829,
     $.hashfn_native = TemboHash64<false, 7, 4>,
     $.hashfn_bswap = TemboHash64<true, 7, 4>);
 
@@ -169,8 +169,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0x57AD94BE,
-    $.verification_BE = 0xF379E0EA,
+    $.verification_LE = 0x2DB25D28,
+    $.verification_BE = 0xD15180D6,
     $.hashfn_native = TemboHash64<false, 8, 4>,
     $.hashfn_bswap = TemboHash64<true, 8, 4>);
 
@@ -180,8 +180,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0xD9E7F32B,
-    $.verification_BE = 0x89FFB83A,
+    $.verification_LE = 0x78A409BD,
+    $.verification_BE = 0x91C77D32,
     $.hashfn_native = TemboHash64<false, 8, 8>,
     $.hashfn_bswap = TemboHash64<true, 8, 8>);
 
@@ -191,8 +191,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0x3407252B,
-    $.verification_BE = 0xC6E33B35,
+    $.verification_LE = 0x5117AF56,
+    $.verification_BE = 0xED24FCBF,
     $.hashfn_native = TemboHash64<false, 12, 4>,
     $.hashfn_bswap = TemboHash64<true, 12, 4>);
 
@@ -202,8 +202,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0x23385515,
-    $.verification_BE = 0xE8B10871,
+    $.verification_LE = 0x70C45665,
+    $.verification_BE = 0xA1C5DD39,
     $.hashfn_native = TemboHash64<false, 12, 8>,
     $.hashfn_bswap = TemboHash64<true, 12, 8>);
 
@@ -213,8 +213,8 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0xF8A4C7A5,
-    $.verification_BE = 0x6E7E4F4A,
+    $.verification_LE = 0xC14690C7,
+    $.verification_BE = 0x2C728F14,
     $.hashfn_native = TemboHash64<false, 16, 4>,
     $.hashfn_bswap = TemboHash64<true, 16, 4>);
 
@@ -224,7 +224,7 @@ REGISTER_HASH(
     $.hash_flags = 0,
     $.impl_flags = FLAG_IMPL_MULTIPLY_64_128 | FLAG_IMPL_CANONICAL_LE,
     $.bits = 64,
-    $.verification_LE = 0x8583841C,
-    $.verification_BE = 0x9694C3A1,
+    $.verification_LE = 0xD0E6DAA5,
+    $.verification_BE = 0xC45E2AE4,
     $.hashfn_native = TemboHash64<false, 16, 8>,
     $.hashfn_bswap = TemboHash64<true, 16, 8>);

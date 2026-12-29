@@ -4,6 +4,12 @@
 
 Baseline: [`9eb7ebfbe872df7132fbbb6e8b1dda9e812367f0`](https://github.com/mboworks/mbo/commit/9eb7ebfbe872df7132fbbb6e8b1dda9e812367f0).
 
+Download a chart SVG and open it in a browser to highlight a line through its
+legend by hovering, using Tab, or selecting an entry with a click or Enter.
+**Reset focus** restores the chart. Markdown image previews remain static;
+[chart export options](README.md#highlighting-one-algorithm) support a fixed
+highlighted algorithm.
+
 ## Result
 
 Exactly 64-byte inputs, CPU ns/hash; mean of the fastest three of nine paired rounds:

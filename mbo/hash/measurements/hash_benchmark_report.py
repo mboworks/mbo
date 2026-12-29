@@ -49,6 +49,7 @@ import concurrent.futures
 import datetime
 import filecmp
 import gzip
+import hashlib
 import html
 import json
 import math
@@ -413,7 +414,8 @@ _SMH_VERDICT_RE = re.compile(
 # One line of the Summary's "Failures:" block, the CLEAN machine-readable failure
 # list, e.g. "    BIC                 : [3, 8, 11]" (the scattered per-test
 # "!!!!!" lines above it are noise, not the family list).
-_SMH_FAILBLOCK_RE = re.compile(r"^\s+(?P<family>[A-Za-z][\w-]*)\s*:\s*\[(?P<idx>[^\]]*)\]\s*$")
+# Permutation indices contain nested brackets, e.g. [4-bytes [0, low bit; LE]].
+_SMH_FAILBLOCK_RE = re.compile(r"^\s+(?P<family>[A-Za-z][\w-]*)\s*:\s*\[(?P<idx>.*)\]\s*$")
 
 
 def _parse_smhasher(text, returncode=0):
@@ -842,7 +844,7 @@ def _linear_ticks(vmax, target=6):
     return [index * step for index in range(math.ceil(vmax / step) + 1)]
 
 
-def _svg_plot(*, data, algos, title, path, label_map=None, subtitle=None, linear_y=False, y_label="ns / op", x_label="key length", width=None, height=None, marker_algos=()):
+def _svg_plot(*, data, algos, title, path, label_map=None, subtitle=None, linear_y=False, y_label="ns / op", x_label="key length", width=None, height=None, marker_algos=(), palette=None, linear_y_min=0, highlight=None):
     """Dependency-free value-vs-length SVG, one line per algorithm (best-k mean).
 
     The x-axis (key length) is ALWAYS log-scaled: lengths are sampled
@@ -855,11 +857,17 @@ def _svg_plot(*, data, algos, title, path, label_map=None, subtitle=None, linear
     drawn under the title so a chart is self-labeling.
     `marker_algos` adds visible sample points to selected sparse series, such as
     an independent confirmation sweep.
+    `palette` supplies distinct colors for charts with more than eight series.
+    `linear_y_min` crops unused space below a relative-cost chart's range.
+    `highlight` exports one series in bold color and the others in gray. Open
+    the SVG directly to highlight any series through its legend without scripts.
     """
     label_map = label_map or {}
     sizes = sorted({int(s) for a in data.values() for s in a})
     if not sizes or not algos:
         return
+    if highlight is not None and highlight not in algos:
+        raise ValueError(f"highlight algorithm is absent from chart: {highlight}")
     pad_l, pad_r, pad_t, pad_b = 66, 132, 62, 52
     width = width or 900
     height = height or (536 + min(max(0, len(algos) - 5), 10) * 30)  # extra legend rows
@@ -868,17 +876,18 @@ def _svg_plot(*, data, algos, title, path, label_map=None, subtitle=None, linear
     x0, x1 = math.log10(sizes[0]), math.log10(sizes[-1])
     vals = [_val(data[a][str(s)]) for a in algos for s in sizes if str(s) in data[a] and _val(data[a][str(s)]) > 0]
     span_x = (x1 - x0) or 1.0
-    colors = ["#2563eb", "#dc2626", "#059669", "#d97706", "#7c3aed", "#0891b2", "#be185d", "#4b5563"]
+    colors = palette or ["#2563eb", "#dc2626", "#059669", "#d97706", "#7c3aed", "#0891b2", "#be185d", "#4b5563"]
 
     def px(size):
         return pad_l + (math.log10(size) - x0) / span_x * plot_w
 
-    if linear_y:  # 0-based linear y (span = y_top), gridlines at the nice ticks
-        y_ticks = _linear_ticks(max(vals))
-        y_top = y_ticks[-1] or 1.0
+    if linear_y:  # Linear y, optionally cropped to a meaningful ratio range.
+        span = max(vals) - linear_y_min
+        y_ticks = [linear_y_min + tick for tick in _linear_ticks(span if span > 0 else 1.0)]
+        y_top = y_ticks[-1]
 
         def py(ns):
-            return pad_t + (y_top - ns) / y_top * plot_h
+            return pad_t + (y_top - ns) / (y_top - linear_y_min) * plot_h
     else:  # log y (default): decade span, gridlines at each power of ten
         ly0, ly1 = math.log10(min(vals)), math.log10(max(vals))
         span_y = (ly1 - ly0) or 1.0
@@ -886,8 +895,27 @@ def _svg_plot(*, data, algos, title, path, label_map=None, subtitle=None, linear
         def py(ns):
             return pad_t + (ly1 - math.log10(ns)) / span_y * plot_h
 
+    chart_id = "hash-chart-" + hashlib.sha256((os.path.basename(path) + title).encode()).hexdigest()[:12]
+    scope = f"svg.{chart_id}"
+    active = ":has(.legend:hover, .legend:focus, .focus-overlay:target)"
+    style = [
+        f"{scope} .focus-overlay {{ display: none; pointer-events: none; }}",
+        f"{scope} .legend {{ text-decoration: none; cursor: pointer; }}",
+        f"{scope}{active} .series {{ stroke: #94a3b8; opacity: .25; }}",
+        f"{scope}{active} .legend {{ opacity: .4; }}",
+        f"{scope}{active} .legend text {{ font-weight: 400; }}",
+    ]
+    for index in range(len(algos)):
+        hovered = f"{scope}:has(.legend-{index}:is(:hover, :focus))"
+        selected = f"{scope}:has(.focus-{index}:target):not(:has(.legend:hover, .legend:focus))"
+        style += [
+            f"{hovered} .focus-{index}, {selected} .focus-{index} {{ display: inline; }}",
+            f"{hovered} .legend-{index}, {selected} .legend-{index} {{ opacity: 1; }}",
+            f"{hovered} .legend-{index} text, {selected} .legend-{index} text {{ font-weight: 700; }}",
+        ]
     svg = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" font-family="sans-serif">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" class="{chart_id}" width="{width}" height="{height}" font-family="sans-serif">',
+        "<style>\n" + "\n".join(style) + "\n</style>",
         f'<rect width="{width}" height="{height}" fill="white"/>',
         f'<text x="{width / 2:.0f}" y="24" font-size="15" font-weight="bold" text-anchor="middle">{title}</text>',
     ]
@@ -925,24 +953,43 @@ def _svg_plot(*, data, algos, title, path, label_map=None, subtitle=None, linear
         f'transform="rotate(-90 18 {pad_t + plot_h / 2:.0f})" text-anchor="middle">'
         f'{y_label} ({"linear" if linear_y else "log"} scale)</text>'
     )
-    for i, algo in enumerate(algos):  # one polyline + legend row per algorithm
+    overlays = []
+    ordered = sorted(enumerate(algos), key=lambda entry: entry[1] == highlight)
+    for i, algo in ordered:  # Draw a static highlight after all other series.
         color = colors[i % len(colors)]
+        focused = algo == highlight
+        stroke = color if highlight is None or focused else "#94a3b8"
+        weight = 4 if focused else 2
+        opacity = 1 if highlight is None or focused else .35
         pts = " ".join(
             f"{px(s):.1f},{py(_val(data[algo][str(s)])):.1f}"
             for s in sizes
             if str(s) in data[algo] and _val(data[algo][str(s)]) > 0
         )
-        svg.append(f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="2"/>')
+        svg.append(f'<polyline class="series" data-algo="{html.escape(algo, quote=True)}" points="{pts}" fill="none" stroke="{stroke}" stroke-width="{weight}" opacity="{opacity}"/>')
+        overlay = [f'<g id="{chart_id}-{i}" class="focus-overlay focus-{i}" aria-hidden="true">',
+                   f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="4"/>']
         if algo in marker_algos:
             for size in sizes:
                 if str(size) in data[algo] and _val(data[algo][str(size)]) > 0:
-                    svg.append(
-                        f'<circle cx="{px(size):.1f}" cy="{py(_val(data[algo][str(size)])):.1f}" '
-                        f'r="2.5" fill="{color}"/>'
-                    )
+                    coordinates = f'cx="{px(size):.1f}" cy="{py(_val(data[algo][str(size)])):.1f}"'
+                    svg.append(f'<circle class="series" {coordinates} r="2.5" fill="{stroke}" opacity="{opacity}"/>')
+                    overlay.append(f'<circle {coordinates} r="3" fill="{color}"/>')
+        overlays += overlay + ["</g>"]
         ly = pad_t + 8 + i * 17
-        svg.append(f'<line x1="{pad_l + plot_w + 14:.1f}" y1="{ly:.1f}" x2="{pad_l + plot_w + 30:.1f}" y2="{ly:.1f}" stroke="{color}" stroke-width="2"/>')
-        svg.append(f'<text x="{pad_l + plot_w + 34:.1f}" y="{ly + 4:.1f}" font-size="11" fill="{color}">{label_map.get(algo, algo)}</text>')
+        label = html.escape(str(label_map.get(algo, algo)))
+        svg += [
+            f'<a class="legend legend-{i}" href="#{chart_id}-{i}" tabindex="0" aria-label="Highlight {html.escape(str(label_map.get(algo, algo)), quote=True)}">',
+            f'<title>Highlight {label}</title>',
+            f'<rect x="{pad_l + plot_w + 12:.1f}" y="{ly - 9:.1f}" width="116" height="17" fill="transparent"/>',
+            f'<line x1="{pad_l + plot_w + 14:.1f}" y1="{ly:.1f}" x2="{pad_l + plot_w + 30:.1f}" y2="{ly:.1f}" stroke="{stroke}" stroke-width="{weight}"/>',
+            f'<text x="{pad_l + plot_w + 34:.1f}" y="{ly + 4:.1f}" font-size="11" fill="{stroke}" font-weight="{700 if focused else 400}">{label}</text>',
+            "</a>",
+        ]
+    ly = pad_t + 12 + len(algos) * 17
+    svg += ['<a href="#" tabindex="0" aria-label="Reset focus">',
+            f'<text x="{pad_l + plot_w + 14:.1f}" y="{ly:.1f}" font-size="11" fill="#4b5563">Reset focus</text>',
+            "</a>", *overlays]
     svg.append("</svg>")
     with open(path, "w") as handle:
         handle.write("\n".join(svg) + "\n")  # trailing newline: matches the end-of-file-fixer'd committed form (verify)
@@ -1240,10 +1287,15 @@ def dispatch_plot(args, stamp):
     results = _resolve_dataset(args)
     base, ext = os.path.splitext(_timestamped(args.out, stamp))
     linear_y = args.scale == "linear-log"
-    for section in _sections(results):
+    sections = [section for section in _sections(results)
+                if section["chart"] and (args.kind == "all" or section["kind"] == args.kind)]
+    highlight = getattr(args, "highlight", None)
+    if highlight is not None:
+        sections = [section for section in sections if highlight in section["chart"]]
+        if not sections:
+            raise SystemExit(f"highlight algorithm is absent from selected charts: {highlight}")
+    for section in sections:
         data = section["chart"]
-        if not data or (args.kind != "all" and section["kind"] != args.kind):
-            continue
         y_label, x_label = ("GiB / s", "max length") if section["kind"] == "throughput" else ("ns / op", "key length")
 
         # Determine direction suffix
@@ -1252,6 +1304,7 @@ def dispatch_plot(args, stamp):
         _svg_plot(
             data=data, algos=_order(list(data), section["order"]), title=f"mbo/hash - {section['title']}",
             path=f"{base}_{section['tag']}{ext}", label_map=section["relabel"], subtitle=better, linear_y=linear_y, y_label=y_label, x_label=x_label,
+            highlight=highlight,
         )
     return 0
 
@@ -1706,6 +1759,7 @@ def add_command_plot(sub):
     parser = sub.add_parser("plot", help="render SVG ns-vs-length curves from a dataset (results JSON or .tgz bundle)")
     _add_dataset_arg(parser)
     parser.add_argument("--out", required=True)
+    parser.add_argument("--highlight", metavar="ALGORITHM", help="keep one algorithm bold and colored; gray the others; render only sections containing it")
     parser.add_argument(
         "--kind",
         choices=["throughput", "latency", "all"],

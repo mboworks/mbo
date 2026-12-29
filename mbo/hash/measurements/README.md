@@ -14,6 +14,8 @@ This is a living design doc - update it when the layout or policy changes.
 
 ## Analysis reports
 
+- [Fambo comparisons](fambo_comparison_20261229.md): matched current Fambo,
+  Tembo, and reference measurements, with a configurable offline visualizer.
 - [Fambo tuning on macOS and Linux](fambo_tuning_20261228.md): size sweeps,
   comparative charts, raw measurements, and independent confirmation.
 - [Tembo variant selection and quality](tembo_quality_20261229.md): comparisons
@@ -221,6 +223,24 @@ python3 mbo/hash/measurements/hash_benchmark_report.py plot results.json \
 The same option accepts Tembo names such as `tembo_5_4` and applies to the
 available latency and Short/Web throughput sections. Original measured values,
 axis ranges, and relative-cost calculations remain unchanged.
+
+### Configurable comparison
+
+The [Fambo visualizer](hash_visualizer.html) is a self-contained HTML file.
+Download and open it locally, or use the copy in the release documentation.
+It embeds the complete matched dataset and needs no server or network access.
+
+Controls select the machine/compiler, algorithms, CPU time or throughput,
+absolute or relative values, reference algorithm, exact or mixed-length
+workload, size range, axis scale, and highlighted line. The current selection
+is stored in the URL fragment. SVG and CSV downloads contain the displayed
+algorithms and measured sizes.
+
+The dataset and static report derive from the raw captures under
+`fambo_comparison_20261229`. Run its `generate.py` to rebuild the report, SVGs,
+CSVs, JSON profiles, and HTML. The viewer source is under `visualizer`.
+The existing documentation browser job runs its model and Chromium tests
+through `tools/coverage_web`; no additional browser download is required.
 
 ## SMHasher3 quality (`smhasher`)
 

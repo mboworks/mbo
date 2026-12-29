@@ -328,6 +328,14 @@ The two frameworks compose rather than compete - pick by contract:
 
 ## Performance
 
+The [interactive Fambo comparison](measurements/hash_visualizer.html) includes
+matched measurements of Fambo, all 11 working Tembo defaults, and reference
+hashes on M5/Clang and Zen 5/GCC and Clang. Select algorithms, absolute or
+relative CPU time and throughput, workload, size range, and highlighted line.
+Download the self-contained HTML file for local use. The accompanying
+[comparison report](measurements/fambo_comparison_20261229.md) provides SVGs,
+range summaries, CSVs, and capture provenance.
+
 Measured with the tooling in [`mbo/hash/measurements/`](measurements/README.md)
 (`-c opt`). Each block below is one machine and compiler, generated from a
 committed data bundle. Numbers are the mean of the 3 best of 9 runs (with

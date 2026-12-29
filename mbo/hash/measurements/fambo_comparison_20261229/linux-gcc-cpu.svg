@@ -1,0 +1,263 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="hash-chart-8b0e27ab1d34" width="900" height="836" font-family="sans-serif">
+<style>
+svg.hash-chart-8b0e27ab1d34 .focus-overlay { display: none; pointer-events: none; }
+svg.hash-chart-8b0e27ab1d34 .legend { text-decoration: none; cursor: pointer; }
+svg.hash-chart-8b0e27ab1d34:has(.legend:hover, .legend:focus, .focus-overlay:target) .series { stroke: #94a3b8; opacity: .25; }
+svg.hash-chart-8b0e27ab1d34:has(.legend:hover, .legend:focus, .focus-overlay:target) .legend { opacity: .4; }
+svg.hash-chart-8b0e27ab1d34:has(.legend:hover, .legend:focus, .focus-overlay:target) .legend text { font-weight: 400; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-0:is(:hover, :focus)) .focus-0, svg.hash-chart-8b0e27ab1d34:has(.focus-0:target):not(:has(.legend:hover, .legend:focus)) .focus-0 { display: inline; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-0:is(:hover, :focus)) .legend-0, svg.hash-chart-8b0e27ab1d34:has(.focus-0:target):not(:has(.legend:hover, .legend:focus)) .legend-0 { opacity: 1; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-0:is(:hover, :focus)) .legend-0 text, svg.hash-chart-8b0e27ab1d34:has(.focus-0:target):not(:has(.legend:hover, .legend:focus)) .legend-0 text { font-weight: 700; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-1:is(:hover, :focus)) .focus-1, svg.hash-chart-8b0e27ab1d34:has(.focus-1:target):not(:has(.legend:hover, .legend:focus)) .focus-1 { display: inline; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-1:is(:hover, :focus)) .legend-1, svg.hash-chart-8b0e27ab1d34:has(.focus-1:target):not(:has(.legend:hover, .legend:focus)) .legend-1 { opacity: 1; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-1:is(:hover, :focus)) .legend-1 text, svg.hash-chart-8b0e27ab1d34:has(.focus-1:target):not(:has(.legend:hover, .legend:focus)) .legend-1 text { font-weight: 700; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-2:is(:hover, :focus)) .focus-2, svg.hash-chart-8b0e27ab1d34:has(.focus-2:target):not(:has(.legend:hover, .legend:focus)) .focus-2 { display: inline; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-2:is(:hover, :focus)) .legend-2, svg.hash-chart-8b0e27ab1d34:has(.focus-2:target):not(:has(.legend:hover, .legend:focus)) .legend-2 { opacity: 1; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-2:is(:hover, :focus)) .legend-2 text, svg.hash-chart-8b0e27ab1d34:has(.focus-2:target):not(:has(.legend:hover, .legend:focus)) .legend-2 text { font-weight: 700; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-3:is(:hover, :focus)) .focus-3, svg.hash-chart-8b0e27ab1d34:has(.focus-3:target):not(:has(.legend:hover, .legend:focus)) .focus-3 { display: inline; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-3:is(:hover, :focus)) .legend-3, svg.hash-chart-8b0e27ab1d34:has(.focus-3:target):not(:has(.legend:hover, .legend:focus)) .legend-3 { opacity: 1; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-3:is(:hover, :focus)) .legend-3 text, svg.hash-chart-8b0e27ab1d34:has(.focus-3:target):not(:has(.legend:hover, .legend:focus)) .legend-3 text { font-weight: 700; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-4:is(:hover, :focus)) .focus-4, svg.hash-chart-8b0e27ab1d34:has(.focus-4:target):not(:has(.legend:hover, .legend:focus)) .focus-4 { display: inline; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-4:is(:hover, :focus)) .legend-4, svg.hash-chart-8b0e27ab1d34:has(.focus-4:target):not(:has(.legend:hover, .legend:focus)) .legend-4 { opacity: 1; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-4:is(:hover, :focus)) .legend-4 text, svg.hash-chart-8b0e27ab1d34:has(.focus-4:target):not(:has(.legend:hover, .legend:focus)) .legend-4 text { font-weight: 700; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-5:is(:hover, :focus)) .focus-5, svg.hash-chart-8b0e27ab1d34:has(.focus-5:target):not(:has(.legend:hover, .legend:focus)) .focus-5 { display: inline; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-5:is(:hover, :focus)) .legend-5, svg.hash-chart-8b0e27ab1d34:has(.focus-5:target):not(:has(.legend:hover, .legend:focus)) .legend-5 { opacity: 1; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-5:is(:hover, :focus)) .legend-5 text, svg.hash-chart-8b0e27ab1d34:has(.focus-5:target):not(:has(.legend:hover, .legend:focus)) .legend-5 text { font-weight: 700; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-6:is(:hover, :focus)) .focus-6, svg.hash-chart-8b0e27ab1d34:has(.focus-6:target):not(:has(.legend:hover, .legend:focus)) .focus-6 { display: inline; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-6:is(:hover, :focus)) .legend-6, svg.hash-chart-8b0e27ab1d34:has(.focus-6:target):not(:has(.legend:hover, .legend:focus)) .legend-6 { opacity: 1; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-6:is(:hover, :focus)) .legend-6 text, svg.hash-chart-8b0e27ab1d34:has(.focus-6:target):not(:has(.legend:hover, .legend:focus)) .legend-6 text { font-weight: 700; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-7:is(:hover, :focus)) .focus-7, svg.hash-chart-8b0e27ab1d34:has(.focus-7:target):not(:has(.legend:hover, .legend:focus)) .focus-7 { display: inline; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-7:is(:hover, :focus)) .legend-7, svg.hash-chart-8b0e27ab1d34:has(.focus-7:target):not(:has(.legend:hover, .legend:focus)) .legend-7 { opacity: 1; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-7:is(:hover, :focus)) .legend-7 text, svg.hash-chart-8b0e27ab1d34:has(.focus-7:target):not(:has(.legend:hover, .legend:focus)) .legend-7 text { font-weight: 700; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-8:is(:hover, :focus)) .focus-8, svg.hash-chart-8b0e27ab1d34:has(.focus-8:target):not(:has(.legend:hover, .legend:focus)) .focus-8 { display: inline; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-8:is(:hover, :focus)) .legend-8, svg.hash-chart-8b0e27ab1d34:has(.focus-8:target):not(:has(.legend:hover, .legend:focus)) .legend-8 { opacity: 1; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-8:is(:hover, :focus)) .legend-8 text, svg.hash-chart-8b0e27ab1d34:has(.focus-8:target):not(:has(.legend:hover, .legend:focus)) .legend-8 text { font-weight: 700; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-9:is(:hover, :focus)) .focus-9, svg.hash-chart-8b0e27ab1d34:has(.focus-9:target):not(:has(.legend:hover, .legend:focus)) .focus-9 { display: inline; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-9:is(:hover, :focus)) .legend-9, svg.hash-chart-8b0e27ab1d34:has(.focus-9:target):not(:has(.legend:hover, .legend:focus)) .legend-9 { opacity: 1; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-9:is(:hover, :focus)) .legend-9 text, svg.hash-chart-8b0e27ab1d34:has(.focus-9:target):not(:has(.legend:hover, .legend:focus)) .legend-9 text { font-weight: 700; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-10:is(:hover, :focus)) .focus-10, svg.hash-chart-8b0e27ab1d34:has(.focus-10:target):not(:has(.legend:hover, .legend:focus)) .focus-10 { display: inline; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-10:is(:hover, :focus)) .legend-10, svg.hash-chart-8b0e27ab1d34:has(.focus-10:target):not(:has(.legend:hover, .legend:focus)) .legend-10 { opacity: 1; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-10:is(:hover, :focus)) .legend-10 text, svg.hash-chart-8b0e27ab1d34:has(.focus-10:target):not(:has(.legend:hover, .legend:focus)) .legend-10 text { font-weight: 700; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-11:is(:hover, :focus)) .focus-11, svg.hash-chart-8b0e27ab1d34:has(.focus-11:target):not(:has(.legend:hover, .legend:focus)) .focus-11 { display: inline; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-11:is(:hover, :focus)) .legend-11, svg.hash-chart-8b0e27ab1d34:has(.focus-11:target):not(:has(.legend:hover, .legend:focus)) .legend-11 { opacity: 1; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-11:is(:hover, :focus)) .legend-11 text, svg.hash-chart-8b0e27ab1d34:has(.focus-11:target):not(:has(.legend:hover, .legend:focus)) .legend-11 text { font-weight: 700; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-12:is(:hover, :focus)) .focus-12, svg.hash-chart-8b0e27ab1d34:has(.focus-12:target):not(:has(.legend:hover, .legend:focus)) .focus-12 { display: inline; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-12:is(:hover, :focus)) .legend-12, svg.hash-chart-8b0e27ab1d34:has(.focus-12:target):not(:has(.legend:hover, .legend:focus)) .legend-12 { opacity: 1; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-12:is(:hover, :focus)) .legend-12 text, svg.hash-chart-8b0e27ab1d34:has(.focus-12:target):not(:has(.legend:hover, .legend:focus)) .legend-12 text { font-weight: 700; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-13:is(:hover, :focus)) .focus-13, svg.hash-chart-8b0e27ab1d34:has(.focus-13:target):not(:has(.legend:hover, .legend:focus)) .focus-13 { display: inline; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-13:is(:hover, :focus)) .legend-13, svg.hash-chart-8b0e27ab1d34:has(.focus-13:target):not(:has(.legend:hover, .legend:focus)) .legend-13 { opacity: 1; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-13:is(:hover, :focus)) .legend-13 text, svg.hash-chart-8b0e27ab1d34:has(.focus-13:target):not(:has(.legend:hover, .legend:focus)) .legend-13 text { font-weight: 700; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-14:is(:hover, :focus)) .focus-14, svg.hash-chart-8b0e27ab1d34:has(.focus-14:target):not(:has(.legend:hover, .legend:focus)) .focus-14 { display: inline; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-14:is(:hover, :focus)) .legend-14, svg.hash-chart-8b0e27ab1d34:has(.focus-14:target):not(:has(.legend:hover, .legend:focus)) .legend-14 { opacity: 1; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-14:is(:hover, :focus)) .legend-14 text, svg.hash-chart-8b0e27ab1d34:has(.focus-14:target):not(:has(.legend:hover, .legend:focus)) .legend-14 text { font-weight: 700; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-15:is(:hover, :focus)) .focus-15, svg.hash-chart-8b0e27ab1d34:has(.focus-15:target):not(:has(.legend:hover, .legend:focus)) .focus-15 { display: inline; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-15:is(:hover, :focus)) .legend-15, svg.hash-chart-8b0e27ab1d34:has(.focus-15:target):not(:has(.legend:hover, .legend:focus)) .legend-15 { opacity: 1; }
+svg.hash-chart-8b0e27ab1d34:has(.legend-15:is(:hover, :focus)) .legend-15 text, svg.hash-chart-8b0e27ab1d34:has(.focus-15:target):not(:has(.legend:hover, .legend:focus)) .legend-15 text { font-weight: 700; }
+</style>
+<rect width="900" height="836" fill="white"/>
+<text x="450" y="24" font-size="15" font-weight="bold" text-anchor="middle">Fambo comparisons: cpu - Zen 5 / GCC 15.2.0</text>
+<text x="450" y="44" font-size="12" fill="#6b7280" text-anchor="middle">Lower is less CPU time</text>
+<line x1="66" y1="756.3" x2="768.0" y2="756.3" stroke="#eee"/>
+<text x="60" y="759.3" font-size="10" text-anchor="end">1</text>
+<line x1="66" y1="679.5" x2="768.0" y2="679.5" stroke="#eee"/>
+<text x="60" y="682.5" font-size="10" text-anchor="end">2</text>
+<line x1="66" y1="578.1" x2="768.0" y2="578.1" stroke="#eee"/>
+<text x="60" y="581.1" font-size="10" text-anchor="end">5</text>
+<line x1="66" y1="501.4" x2="768.0" y2="501.4" stroke="#eee"/>
+<text x="60" y="504.4" font-size="10" text-anchor="end">10</text>
+<line x1="66" y1="424.7" x2="768.0" y2="424.7" stroke="#eee"/>
+<text x="60" y="427.7" font-size="10" text-anchor="end">20</text>
+<line x1="66" y1="323.2" x2="768.0" y2="323.2" stroke="#eee"/>
+<text x="60" y="326.2" font-size="10" text-anchor="end">50</text>
+<line x1="66" y1="246.5" x2="768.0" y2="246.5" stroke="#eee"/>
+<text x="60" y="249.5" font-size="10" text-anchor="end">100</text>
+<line x1="66" y1="169.8" x2="768.0" y2="169.8" stroke="#eee"/>
+<text x="60" y="172.8" font-size="10" text-anchor="end">200</text>
+<line x1="66" y1="68.3" x2="768.0" y2="68.3" stroke="#eee"/>
+<text x="60" y="71.3" font-size="10" text-anchor="end">500</text>
+<line x1="66.0" y1="62" x2="66.0" y2="784.0" stroke="#f3f4f6"/>
+<text x="66.0" y="800.0" font-size="10" text-anchor="middle">1 B</text>
+<line x1="124.5" y1="62" x2="124.5" y2="784.0" stroke="#f3f4f6"/>
+<line x1="183.0" y1="62" x2="183.0" y2="784.0" stroke="#f3f4f6"/>
+<text x="183.0" y="800.0" font-size="10" text-anchor="middle">4 B</text>
+<line x1="241.5" y1="62" x2="241.5" y2="784.0" stroke="#f3f4f6"/>
+<line x1="300.0" y1="62" x2="300.0" y2="784.0" stroke="#f3f4f6"/>
+<text x="300.0" y="800.0" font-size="10" text-anchor="middle">16 B</text>
+<line x1="358.5" y1="62" x2="358.5" y2="784.0" stroke="#f3f4f6"/>
+<line x1="417.0" y1="62" x2="417.0" y2="784.0" stroke="#f3f4f6"/>
+<text x="417.0" y="800.0" font-size="10" text-anchor="middle">64 B</text>
+<line x1="475.5" y1="62" x2="475.5" y2="784.0" stroke="#f3f4f6"/>
+<line x1="534.0" y1="62" x2="534.0" y2="784.0" stroke="#f3f4f6"/>
+<text x="534.0" y="800.0" font-size="10" text-anchor="middle">256 B</text>
+<line x1="592.5" y1="62" x2="592.5" y2="784.0" stroke="#f3f4f6"/>
+<line x1="651.0" y1="62" x2="651.0" y2="784.0" stroke="#f3f4f6"/>
+<text x="651.0" y="800.0" font-size="10" text-anchor="middle">1 KiB</text>
+<line x1="709.5" y1="62" x2="709.5" y2="784.0" stroke="#f3f4f6"/>
+<line x1="768.0" y1="62" x2="768.0" y2="784.0" stroke="#f3f4f6"/>
+<text x="768.0" y="800.0" font-size="10" text-anchor="middle">4 KiB</text>
+<text x="417" y="824" font-size="12" text-anchor="middle">Key length (bytes) (log scale)</text>
+<text x="18" y="423" font-size="12" transform="rotate(-90 18 423)" text-anchor="middle">CPU ns / hash (log scale)</text>
+<polyline class="series" data-algo="dumbo" points="66.0,744.0 124.5,724.5 158.7,707.4 183.0,757.0 201.8,756.9 217.2,757.0 230.2,756.9 241.5,756.5 251.4,713.0 268.4,685.8 275.7,719.6 282.5,720.0 294.6,719.9 300.0,719.9 309.9,677.3 314.5,666.6 326.9,693.0 330.6,692.9 334.2,693.0 337.7,664.2 344.2,648.3 350.2,666.9 355.8,666.8 358.5,666.7 373.0,647.3 377.3,647.4 389.1,625.8 390.9,625.5 392.7,625.3 394.5,608.3 404.2,609.1 415.7,596.7 417.0,596.7 419.6,571.8 426.9,581.2 434.8,564.0 435.8,564.0 450.3,542.6 460.4,520.6 465.7,515.4 474.8,510.7 475.5,510.8 481.2,492.2 496.9,464.1 512.3,441.4 527.5,421.1 534.0,414.7 543.1,400.3 558.4,379.6 573.7,355.2 589.1,330.7 604.6,303.9 620.0,277.3 635.4,250.9 650.8,228.8 651.0,228.7 666.1,204.8 681.5,182.7 696.9,160.4 712.3,137.9 727.7,117.1 743.1,96.0 758.4,75.0 768.0,62.0" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+<a class="legend legend-1" href="#hash-chart-8b0e27ab1d34-1" tabindex="0" aria-label="Highlight dumbo">
+<title>Highlight dumbo</title>
+<rect x="780.0" y="78.0" width="116" height="17" fill="transparent"/>
+<line x1="782.0" y1="87.0" x2="798.0" y2="87.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="802.0" y="91.0" font-size="11" fill="#94a3b8" font-weight="400">dumbo</text>
+</a>
+<polyline class="series" data-algo="mumbo" points="66.0,714.1 124.5,713.4 158.7,712.3 183.0,721.3 201.8,721.4 217.2,721.4 230.2,720.8 241.5,727.4 251.4,728.4 268.4,728.5 275.7,728.3 282.5,728.4 294.6,728.5 300.0,728.4 309.9,701.2 314.5,701.3 326.9,701.4 330.6,701.3 334.2,700.9 337.7,700.7 344.2,700.7 350.2,700.6 355.8,700.3 358.5,701.0 373.0,681.3 377.3,681.3 389.1,681.1 390.9,681.0 392.7,681.3 394.5,661.9 404.2,661.5 415.7,661.9 417.0,661.8 419.6,644.8 426.9,645.0 434.8,644.9 435.8,645.0 450.3,627.1 460.4,610.4 465.7,598.0 474.8,598.0 475.5,586.5 481.2,586.1 496.9,571.6 512.3,553.1 527.5,532.0 534.0,550.4 543.1,543.7 558.4,509.8 573.7,515.0 589.1,481.9 604.6,477.5 620.0,459.7 635.4,438.2 650.8,414.5 651.0,436.2 666.1,412.4 681.5,398.5 696.9,371.6 712.3,359.9 727.7,337.6 743.1,319.8 758.4,305.0 768.0,295.6" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+<a class="legend legend-2" href="#hash-chart-8b0e27ab1d34-2" tabindex="0" aria-label="Highlight mumbo">
+<title>Highlight mumbo</title>
+<rect x="780.0" y="95.0" width="116" height="17" fill="transparent"/>
+<line x1="782.0" y1="104.0" x2="798.0" y2="104.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="802.0" y="108.0" font-size="11" fill="#94a3b8" font-weight="400">mumbo</text>
+</a>
+<polyline class="series" data-algo="rapidhash" points="66.0,713.7 124.5,713.7 158.7,713.6 183.0,721.1 201.8,721.1 217.2,721.0 230.2,721.0 241.5,714.8 251.4,714.6 268.4,714.8 275.7,714.9 282.5,715.0 294.6,714.8 300.0,714.8 309.9,705.1 314.5,705.0 326.9,705.1 330.6,704.9 334.2,704.8 337.7,704.1 344.2,704.4 350.2,704.8 355.8,704.7 358.5,704.9 373.0,687.7 377.3,687.6 389.1,687.5 390.9,687.0 392.7,687.6 394.5,669.4 404.2,669.6 415.7,670.0 417.0,670.0 419.6,652.5 426.9,652.8 434.8,652.3 435.8,652.8 450.3,637.0 460.4,623.6 465.7,607.8 474.8,607.8 475.5,607.9 481.2,599.1 496.9,581.8 512.3,560.9 527.5,568.1 534.0,561.4 543.1,545.3 558.4,531.1 573.7,504.2 589.1,499.1 604.6,483.0 620.0,464.7 635.4,437.4 650.8,429.7 651.0,429.6 666.1,396.6 681.5,392.0 696.9,364.9 712.3,344.7 727.7,331.3 743.1,314.7 758.4,293.1 768.0,282.5" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+<a class="legend legend-3" href="#hash-chart-8b0e27ab1d34-3" tabindex="0" aria-label="Highlight rapidhash">
+<title>Highlight rapidhash</title>
+<rect x="780.0" y="112.0" width="116" height="17" fill="transparent"/>
+<line x1="782.0" y1="121.0" x2="798.0" y2="121.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="802.0" y="125.0" font-size="11" fill="#94a3b8" font-weight="400">rapidhash</text>
+</a>
+<polyline class="series" data-algo="xxh3" points="66.0,748.5 124.5,748.5 158.7,748.5 183.0,748.8 201.8,748.8 217.2,748.7 230.2,748.9 241.5,748.6 251.4,783.8 268.4,784.0 275.7,783.7 282.5,784.0 294.6,783.8 300.0,783.9 309.9,703.5 314.5,704.1 326.9,704.0 330.6,704.4 334.2,704.2 337.7,703.5 344.2,702.2 350.2,703.7 355.8,703.9 358.5,704.1 373.0,654.6 377.3,655.7 389.1,655.4 390.9,654.8 392.7,655.5 394.5,654.0 404.2,654.2 415.7,655.4 417.0,655.5 419.6,620.1 426.9,620.9 434.8,620.1 435.8,621.0 450.3,619.9 460.4,594.1 465.7,594.5 474.8,594.5 475.5,595.5 481.2,564.5 496.9,547.7 512.3,532.8 527.5,520.2 534.0,314.4 543.1,307.3 558.4,300.5 573.7,294.1 589.1,288.5 604.6,277.3 620.0,266.8 635.4,258.2 650.8,249.4 651.0,249.5 666.1,225.8 681.5,213.3 696.9,201.1 712.3,179.2 727.7,167.0 743.1,151.5 758.4,129.3 768.0,120.8" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+<a class="legend legend-4" href="#hash-chart-8b0e27ab1d34-4" tabindex="0" aria-label="Highlight xxh3">
+<title>Highlight xxh3</title>
+<rect x="780.0" y="129.0" width="116" height="17" fill="transparent"/>
+<line x1="782.0" y1="138.0" x2="798.0" y2="138.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="802.0" y="142.0" font-size="11" fill="#94a3b8" font-weight="400">xxh3</text>
+</a>
+<polyline class="series" data-algo="tembo_3_4" points="66.0,718.9 124.5,714.2 158.7,714.6 183.0,728.9 201.8,729.3 217.2,729.0 230.2,729.2 241.5,729.0 251.4,729.0 268.4,728.8 275.7,728.8 282.5,728.9 294.6,728.8 300.0,728.5 309.9,713.5 314.5,713.6 326.9,713.6 330.6,713.5 334.2,713.3 337.7,713.4 344.2,713.0 350.2,712.4 355.8,713.1 358.5,713.5 373.0,695.9 377.3,695.7 389.1,695.7 390.9,695.5 392.7,668.3 394.5,668.2 404.2,668.4 415.7,668.3 417.0,668.1 419.6,652.0 426.9,652.2 434.8,651.9 435.8,652.2 450.3,636.3 460.4,632.8 465.7,620.3 474.8,620.0 475.5,620.3 481.2,607.2 496.9,593.3 512.3,580.9 527.5,561.4 534.0,563.9 543.1,545.8 558.4,533.3 573.7,507.9 589.1,492.2 604.6,474.7 620.0,451.0 635.4,432.2 650.8,415.1 651.0,415.1 666.1,392.2 681.5,371.0 696.9,347.5 712.3,327.6 727.7,305.7 743.1,285.5 758.4,264.7 768.0,252.1" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+<a class="legend legend-5" href="#hash-chart-8b0e27ab1d34-5" tabindex="0" aria-label="Highlight tembo_3_4">
+<title>Highlight tembo_3_4</title>
+<rect x="780.0" y="146.0" width="116" height="17" fill="transparent"/>
+<line x1="782.0" y1="155.0" x2="798.0" y2="155.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="802.0" y="159.0" font-size="11" fill="#94a3b8" font-weight="400">tembo_3_4</text>
+</a>
+<polyline class="series" data-algo="tembo_4_4" points="66.0,714.4 124.5,714.3 158.7,714.2 183.0,714.5 201.8,714.6 217.2,714.7 230.2,714.6 241.5,728.3 251.4,727.6 268.4,727.8 275.7,727.5 282.5,727.7 294.6,727.9 300.0,727.4 309.9,708.6 314.5,709.0 326.9,708.7 330.6,708.6 334.2,709.1 337.7,708.3 344.2,708.4 350.2,708.3 355.8,708.3 358.5,708.7 373.0,690.2 377.3,690.3 389.1,689.8 390.9,690.0 392.7,690.5 394.5,673.1 404.2,673.5 415.7,673.8 417.0,638.7 419.6,638.3 426.9,638.4 434.8,638.6 435.8,638.7 450.3,625.7 460.4,613.4 465.7,601.1 474.8,601.2 475.5,606.0 481.2,605.6 496.9,584.5 512.3,579.4 527.5,560.6 534.0,559.1 543.1,551.1 558.4,533.8 573.7,517.7 589.1,495.2 604.6,485.2 620.0,466.9 635.4,447.3 650.8,423.5 651.0,429.4 666.1,410.9 681.5,385.2 696.9,367.7 712.3,350.1 727.7,328.6 743.1,308.3 758.4,287.0 768.0,277.2" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+<a class="legend legend-6" href="#hash-chart-8b0e27ab1d34-6" tabindex="0" aria-label="Highlight tembo_4_4">
+<title>Highlight tembo_4_4</title>
+<rect x="780.0" y="163.0" width="116" height="17" fill="transparent"/>
+<line x1="782.0" y1="172.0" x2="798.0" y2="172.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="802.0" y="176.0" font-size="11" fill="#94a3b8" font-weight="400">tembo_4_4</text>
+</a>
+<polyline class="series" data-algo="tembo_5_4" points="66.0,719.3 124.5,713.2 158.7,718.4 183.0,729.1 201.8,729.0 217.2,729.3 230.2,729.2 241.5,728.2 251.4,728.4 268.4,728.2 275.7,728.3 282.5,728.2 294.6,728.5 300.0,728.3 309.9,710.4 314.5,710.3 326.9,710.5 330.6,710.5 334.2,710.4 337.7,710.2 344.2,710.3 350.2,709.9 355.8,709.6 358.5,710.6 373.0,689.3 377.3,689.9 389.1,688.9 390.9,689.8 392.7,690.0 394.5,671.8 404.2,671.8 415.7,671.8 417.0,671.9 419.6,655.6 426.9,656.0 434.8,655.9 435.8,632.2 450.3,631.8 460.4,619.0 465.7,607.0 474.8,606.9 475.5,607.0 481.2,594.3 496.9,594.8 512.3,571.4 527.5,552.5 534.0,566.2 543.1,546.5 558.4,535.3 573.7,525.6 589.1,508.1 604.6,488.2 620.0,451.8 635.4,440.9 650.8,425.5 651.0,425.7 666.1,417.4 681.5,399.9 696.9,383.4 712.3,359.3 727.7,338.7 743.1,325.8 758.4,301.5 768.0,294.3" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+<a class="legend legend-7" href="#hash-chart-8b0e27ab1d34-7" tabindex="0" aria-label="Highlight tembo_5_4">
+<title>Highlight tembo_5_4</title>
+<rect x="780.0" y="180.0" width="116" height="17" fill="transparent"/>
+<line x1="782.0" y1="189.0" x2="798.0" y2="189.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="802.0" y="193.0" font-size="11" fill="#94a3b8" font-weight="400">tembo_5_4</text>
+</a>
+<polyline class="series" data-algo="tembo_6_4" points="66.0,713.9 124.5,713.4 158.7,714.2 183.0,721.8 201.8,721.4 217.2,721.5 230.2,721.5 241.5,714.6 251.4,714.4 268.4,714.4 275.7,714.5 282.5,714.4 294.6,714.3 300.0,714.2 309.9,704.3 314.5,704.4 326.9,704.4 330.6,704.3 334.2,704.4 337.7,703.9 344.2,704.4 350.2,704.1 355.8,704.1 358.5,704.4 373.0,685.4 377.3,685.7 389.1,685.2 390.9,685.4 392.7,685.7 394.5,667.6 404.2,667.2 415.7,667.5 417.0,667.6 419.6,650.4 426.9,650.2 434.8,650.1 435.8,650.3 450.3,636.2 460.4,615.3 465.7,604.5 474.8,604.7 475.5,604.7 481.2,593.0 496.9,566.6 512.3,577.9 527.5,558.5 534.0,547.8 543.1,528.6 558.4,523.4 573.7,519.0 589.1,509.4 604.6,494.6 620.0,465.5 635.4,431.5 650.8,427.9 651.0,427.9 666.1,407.8 681.5,404.8 696.9,382.7 712.3,370.6 727.7,347.6 743.1,325.1 758.4,313.5 768.0,297.2" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+<a class="legend legend-8" href="#hash-chart-8b0e27ab1d34-8" tabindex="0" aria-label="Highlight tembo_6_4">
+<title>Highlight tembo_6_4</title>
+<rect x="780.0" y="197.0" width="116" height="17" fill="transparent"/>
+<line x1="782.0" y1="206.0" x2="798.0" y2="206.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="802.0" y="210.0" font-size="11" fill="#94a3b8" font-weight="400">tembo_6_4</text>
+</a>
+<polyline class="series" data-algo="tembo_7_4" points="66.0,714.3 124.5,701.1 158.7,713.7 183.0,721.5 201.8,721.3 217.2,721.5 230.2,721.3 241.5,714.3 251.4,714.5 268.4,714.5 275.7,714.3 282.5,713.9 294.6,714.3 300.0,714.1 309.9,705.8 314.5,705.8 326.9,705.8 330.6,705.9 334.2,705.7 337.7,705.3 344.2,705.2 350.2,705.7 355.8,705.2 358.5,705.5 373.0,686.1 377.3,685.8 389.1,685.8 390.9,686.0 392.7,686.1 394.5,667.8 404.2,667.8 415.7,667.5 417.0,667.4 419.6,649.8 426.9,650.0 434.8,649.2 435.8,649.4 450.3,635.6 460.4,622.8 465.7,604.2 474.8,604.1 475.5,604.3 481.2,593.0 496.9,568.2 512.3,550.1 527.5,564.9 534.0,554.9 543.1,534.5 558.4,537.6 573.7,500.5 589.1,497.0 604.6,486.7 620.0,464.2 635.4,435.2 650.8,442.5 651.0,442.5 666.1,399.4 681.5,407.4 696.9,372.9 712.3,354.1 727.7,342.4 743.1,330.3 758.4,306.6 768.0,296.8" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+<a class="legend legend-9" href="#hash-chart-8b0e27ab1d34-9" tabindex="0" aria-label="Highlight tembo_7_4">
+<title>Highlight tembo_7_4</title>
+<rect x="780.0" y="214.0" width="116" height="17" fill="transparent"/>
+<line x1="782.0" y1="223.0" x2="798.0" y2="223.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="802.0" y="227.0" font-size="11" fill="#94a3b8" font-weight="400">tembo_7_4</text>
+</a>
+<polyline class="series" data-algo="tembo_8_4" points="66.0,690.6 124.5,700.9 158.7,701.0 183.0,714.5 201.8,714.0 217.2,714.4 230.2,714.2 241.5,714.1 251.4,727.7 268.4,727.8 275.7,727.4 282.5,727.6 294.6,727.7 300.0,727.5 309.9,705.1 314.5,705.5 326.9,705.4 330.6,705.7 334.2,705.6 337.7,704.8 344.2,705.0 350.2,705.1 355.8,705.2 358.5,705.7 373.0,685.9 377.3,686.2 389.1,685.7 390.9,686.0 392.7,686.1 394.5,668.7 404.2,668.9 415.7,668.6 417.0,669.1 419.6,651.2 426.9,651.1 434.8,650.9 435.8,651.3 450.3,636.9 460.4,623.6 465.7,606.3 474.8,606.3 475.5,580.2 481.2,580.1 496.9,562.6 512.3,539.8 527.5,520.7 534.0,542.9 543.1,535.4 558.4,500.8 573.7,506.9 589.1,468.5 604.6,459.5 620.0,444.6 635.4,425.9 650.8,403.9 651.0,431.8 666.1,401.1 681.5,390.0 696.9,363.5 712.3,352.1 727.7,331.7 743.1,313.4 758.4,299.4 768.0,292.4" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+<a class="legend legend-10" href="#hash-chart-8b0e27ab1d34-10" tabindex="0" aria-label="Highlight tembo_8_4">
+<title>Highlight tembo_8_4</title>
+<rect x="780.0" y="231.0" width="116" height="17" fill="transparent"/>
+<line x1="782.0" y1="240.0" x2="798.0" y2="240.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="802.0" y="244.0" font-size="11" fill="#94a3b8" font-weight="400">tembo_8_4</text>
+</a>
+<polyline class="series" data-algo="tembo_8_8" points="66.0,713.8 124.5,713.2 158.7,713.5 183.0,713.8 201.8,713.9 217.2,713.8 230.2,714.1 241.5,726.2 251.4,727.9 268.4,728.1 275.7,728.1 282.5,727.8 294.6,728.0 300.0,727.5 309.9,703.6 314.5,703.6 326.9,703.6 330.6,703.5 334.2,703.8 337.7,703.5 344.2,703.4 350.2,703.2 355.8,703.1 358.5,703.6 373.0,685.7 377.3,685.9 389.1,685.7 390.9,685.6 392.7,686.0 394.5,668.4 404.2,668.4 415.7,668.3 417.0,668.5 419.6,652.4 426.9,652.0 434.8,652.0 435.8,652.5 450.3,637.0 460.4,623.2 465.7,606.2 474.8,606.3 475.5,589.4 481.2,588.9 496.9,568.2 512.3,549.6 527.5,529.0 534.0,550.3 543.1,541.9 558.4,506.8 573.7,513.9 589.1,476.1 604.6,465.4 620.0,449.4 635.4,430.3 650.8,407.7 651.0,436.4 666.1,405.7 681.5,393.9 696.9,367.1 712.3,356.2 727.7,334.9 743.1,317.6 758.4,302.7 768.0,296.2" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+<a class="legend legend-11" href="#hash-chart-8b0e27ab1d34-11" tabindex="0" aria-label="Highlight tembo_8_8">
+<title>Highlight tembo_8_8</title>
+<rect x="780.0" y="248.0" width="116" height="17" fill="transparent"/>
+<line x1="782.0" y1="257.0" x2="798.0" y2="257.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="802.0" y="261.0" font-size="11" fill="#94a3b8" font-weight="400">tembo_8_8</text>
+</a>
+<polyline class="series" data-algo="tembo_12_4" points="66.0,708.0 124.5,709.1 158.7,714.1 183.0,719.0 201.8,719.2 217.2,719.1 230.2,719.2 241.5,714.1 251.4,714.1 268.4,714.1 275.7,714.1 282.5,714.2 294.6,714.1 300.0,713.8 309.9,707.1 314.5,707.4 326.9,707.2 330.6,707.2 334.2,707.3 337.7,706.5 344.2,706.8 350.2,706.8 355.8,706.4 358.5,707.4 373.0,688.0 377.3,688.4 389.1,688.2 390.9,687.5 392.7,688.0 394.5,670.5 404.2,670.0 415.7,670.1 417.0,670.8 419.6,652.8 426.9,653.2 434.8,652.7 435.8,652.3 450.3,637.1 460.4,623.7 465.7,605.1 474.8,605.0 475.5,605.1 481.2,592.5 496.9,573.3 512.3,539.7 527.5,524.5 534.0,516.1 543.1,500.3 558.4,473.7 573.7,490.6 589.1,456.2 604.6,463.1 620.0,416.7 635.4,415.6 650.8,408.7 651.0,408.8 666.1,388.1 681.5,364.1 696.9,357.2 712.3,338.8 727.7,321.1 743.1,292.0 758.4,283.1 768.0,270.4" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+<a class="legend legend-12" href="#hash-chart-8b0e27ab1d34-12" tabindex="0" aria-label="Highlight tembo_12_4">
+<title>Highlight tembo_12_4</title>
+<rect x="780.0" y="265.0" width="116" height="17" fill="transparent"/>
+<line x1="782.0" y1="274.0" x2="798.0" y2="274.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="802.0" y="278.0" font-size="11" fill="#94a3b8" font-weight="400">tembo_12_4</text>
+</a>
+<polyline class="series" data-algo="tembo_12_8" points="66.0,708.2 124.5,702.1 158.7,714.2 183.0,719.3 201.8,719.5 217.2,719.4 230.2,719.4 241.5,714.8 251.4,714.3 268.4,714.4 275.7,714.3 282.5,714.5 294.6,714.4 300.0,714.4 309.9,707.7 314.5,707.6 326.9,707.5 330.6,707.5 334.2,707.6 337.7,707.4 344.2,707.1 350.2,707.2 355.8,707.3 358.5,707.7 373.0,688.4 377.3,688.5 389.1,688.6 390.9,688.1 392.7,688.0 394.5,670.6 404.2,670.3 415.7,670.6 417.0,670.6 419.6,652.6 426.9,653.4 434.8,653.0 435.8,652.8 450.3,637.4 460.4,623.8 465.7,605.3 474.8,605.0 475.5,605.3 481.2,592.8 496.9,573.3 512.3,540.2 527.5,527.2 534.0,519.1 543.1,502.6 558.4,474.5 573.7,490.5 589.1,462.3 604.6,462.6 620.0,416.9 635.4,416.1 650.8,409.4 651.0,409.2 666.1,388.8 681.5,364.0 696.9,356.7 712.3,338.4 727.7,319.8 743.1,291.3 758.4,281.8 768.0,269.0" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+<a class="legend legend-13" href="#hash-chart-8b0e27ab1d34-13" tabindex="0" aria-label="Highlight tembo_12_8">
+<title>Highlight tembo_12_8</title>
+<rect x="780.0" y="282.0" width="116" height="17" fill="transparent"/>
+<line x1="782.0" y1="291.0" x2="798.0" y2="291.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="802.0" y="295.0" font-size="11" fill="#94a3b8" font-weight="400">tembo_12_8</text>
+</a>
+<polyline class="series" data-algo="tembo_16_4" points="66.0,689.7 124.5,700.7 158.7,701.0 183.0,714.3 201.8,714.0 217.2,714.1 230.2,714.0 241.5,713.4 251.4,714.3 268.4,714.2 275.7,714.1 282.5,713.9 294.6,714.1 300.0,713.9 309.9,696.5 314.5,696.4 326.9,696.5 330.6,696.3 334.2,696.5 337.7,696.3 344.2,695.6 350.2,696.0 355.8,695.6 358.5,696.6 373.0,677.1 377.3,677.7 389.1,676.8 390.9,677.4 392.7,677.4 394.5,661.9 404.2,662.0 415.7,661.8 417.0,662.1 419.6,647.5 426.9,647.6 434.8,646.6 435.8,647.5 450.3,633.0 460.4,618.0 465.7,602.8 474.8,602.7 475.5,602.6 481.2,591.2 496.9,571.2 512.3,543.0 527.5,526.3 534.0,500.9 543.1,496.6 558.4,473.8 573.7,450.5 589.1,418.1 604.6,438.7 620.0,395.0 635.4,406.3 650.8,365.6 651.0,401.1 666.1,359.2 681.5,348.2 696.9,328.2 712.3,329.2 727.7,298.5 743.1,282.0 758.4,275.8 768.0,265.6" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+<a class="legend legend-14" href="#hash-chart-8b0e27ab1d34-14" tabindex="0" aria-label="Highlight tembo_16_4">
+<title>Highlight tembo_16_4</title>
+<rect x="780.0" y="299.0" width="116" height="17" fill="transparent"/>
+<line x1="782.0" y1="308.0" x2="798.0" y2="308.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="802.0" y="312.0" font-size="11" fill="#94a3b8" font-weight="400">tembo_16_4</text>
+</a>
+<polyline class="series" data-algo="tembo_16_8" points="66.0,701.0 124.5,700.9 158.7,700.8 183.0,714.1 201.8,714.1 217.2,713.9 230.2,714.1 241.5,714.2 251.4,714.0 268.4,714.1 275.7,714.1 282.5,714.1 294.6,714.1 300.0,714.0 309.9,695.1 314.5,695.0 326.9,695.2 330.6,695.0 334.2,695.2 337.7,694.8 344.2,694.9 350.2,695.0 355.8,694.6 358.5,695.0 373.0,676.9 377.3,677.3 389.1,677.2 390.9,676.5 392.7,677.2 394.5,661.2 404.2,660.9 415.7,660.9 417.0,661.1 419.6,646.2 426.9,646.4 434.8,645.9 435.8,646.1 450.3,632.0 460.4,615.9 465.7,600.9 474.8,601.0 475.5,601.0 481.2,589.8 496.9,570.0 512.3,542.4 527.5,525.7 534.0,490.4 543.1,484.9 558.4,465.7 573.7,444.4 589.1,411.9 604.6,430.4 620.0,389.1 635.4,396.7 650.8,359.0 651.0,386.5 666.1,350.7 681.5,338.1 696.9,318.0 712.3,315.5 727.7,286.6 743.1,269.7 758.4,260.6 768.0,249.1" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+<a class="legend legend-15" href="#hash-chart-8b0e27ab1d34-15" tabindex="0" aria-label="Highlight tembo_16_8">
+<title>Highlight tembo_16_8</title>
+<rect x="780.0" y="316.0" width="116" height="17" fill="transparent"/>
+<line x1="782.0" y1="325.0" x2="798.0" y2="325.0" stroke="#94a3b8" stroke-width="2"/>
+<text x="802.0" y="329.0" font-size="11" fill="#94a3b8" font-weight="400">tembo_16_8</text>
+</a>
+<polyline class="series" data-algo="fambo" points="66.0,671.8 124.5,702.4 158.7,690.8 183.0,714.6 201.8,714.2 217.2,714.4 230.2,714.7 241.5,714.6 251.4,714.8 268.4,714.7 275.7,714.9 282.5,714.9 294.6,714.9 300.0,714.6 309.9,689.8 314.5,689.9 326.9,690.1 330.6,690.2 334.2,690.1 337.7,689.6 344.2,690.0 350.2,689.8 355.8,689.9 358.5,690.1 373.0,679.6 377.3,679.4 389.1,679.2 390.9,679.6 392.7,679.4 394.5,674.5 404.2,674.3 415.7,674.8 417.0,674.7 419.6,638.2 426.9,638.6 434.8,638.2 435.8,638.4 450.3,625.2 460.4,613.0 465.7,601.6 474.8,601.5 475.5,605.8 481.2,605.6 496.9,583.6 512.3,579.4 527.5,560.2 534.0,559.1 543.1,550.2 558.4,533.7 573.7,517.8 589.1,495.1 604.6,485.7 620.0,467.2 635.4,447.4 650.8,423.8 651.0,429.1 666.1,410.7 681.5,385.2 696.9,368.0 712.3,350.1 727.7,328.7 743.1,308.6 758.4,286.7 768.0,277.0" fill="none" stroke="#245bd6" stroke-width="4" opacity="1"/>
+<a class="legend legend-0" href="#hash-chart-8b0e27ab1d34-0" tabindex="0" aria-label="Highlight fambo">
+<title>Highlight fambo</title>
+<rect x="780.0" y="61.0" width="116" height="17" fill="transparent"/>
+<line x1="782.0" y1="70.0" x2="798.0" y2="70.0" stroke="#245bd6" stroke-width="4"/>
+<text x="802.0" y="74.0" font-size="11" fill="#245bd6" font-weight="700">fambo</text>
+</a>
+<a href="#" tabindex="0" aria-label="Reset focus">
+<text x="782.0" y="346.0" font-size="11" fill="#4b5563">Reset focus</text>
+</a>
+<g id="hash-chart-8b0e27ab1d34-1" class="focus-overlay focus-1" aria-hidden="true">
+<polyline points="66.0,744.0 124.5,724.5 158.7,707.4 183.0,757.0 201.8,756.9 217.2,757.0 230.2,756.9 241.5,756.5 251.4,713.0 268.4,685.8 275.7,719.6 282.5,720.0 294.6,719.9 300.0,719.9 309.9,677.3 314.5,666.6 326.9,693.0 330.6,692.9 334.2,693.0 337.7,664.2 344.2,648.3 350.2,666.9 355.8,666.8 358.5,666.7 373.0,647.3 377.3,647.4 389.1,625.8 390.9,625.5 392.7,625.3 394.5,608.3 404.2,609.1 415.7,596.7 417.0,596.7 419.6,571.8 426.9,581.2 434.8,564.0 435.8,564.0 450.3,542.6 460.4,520.6 465.7,515.4 474.8,510.7 475.5,510.8 481.2,492.2 496.9,464.1 512.3,441.4 527.5,421.1 534.0,414.7 543.1,400.3 558.4,379.6 573.7,355.2 589.1,330.7 604.6,303.9 620.0,277.3 635.4,250.9 650.8,228.8 651.0,228.7 666.1,204.8 681.5,182.7 696.9,160.4 712.3,137.9 727.7,117.1 743.1,96.0 758.4,75.0 768.0,62.0" fill="none" stroke="#bf3e33" stroke-width="4"/>
+</g>
+<g id="hash-chart-8b0e27ab1d34-2" class="focus-overlay focus-2" aria-hidden="true">
+<polyline points="66.0,714.1 124.5,713.4 158.7,712.3 183.0,721.3 201.8,721.4 217.2,721.4 230.2,720.8 241.5,727.4 251.4,728.4 268.4,728.5 275.7,728.3 282.5,728.4 294.6,728.5 300.0,728.4 309.9,701.2 314.5,701.3 326.9,701.4 330.6,701.3 334.2,700.9 337.7,700.7 344.2,700.7 350.2,700.6 355.8,700.3 358.5,701.0 373.0,681.3 377.3,681.3 389.1,681.1 390.9,681.0 392.7,681.3 394.5,661.9 404.2,661.5 415.7,661.9 417.0,661.8 419.6,644.8 426.9,645.0 434.8,644.9 435.8,645.0 450.3,627.1 460.4,610.4 465.7,598.0 474.8,598.0 475.5,586.5 481.2,586.1 496.9,571.6 512.3,553.1 527.5,532.0 534.0,550.4 543.1,543.7 558.4,509.8 573.7,515.0 589.1,481.9 604.6,477.5 620.0,459.7 635.4,438.2 650.8,414.5 651.0,436.2 666.1,412.4 681.5,398.5 696.9,371.6 712.3,359.9 727.7,337.6 743.1,319.8 758.4,305.0 768.0,295.6" fill="none" stroke="#14806b" stroke-width="4"/>
+</g>
+<g id="hash-chart-8b0e27ab1d34-3" class="focus-overlay focus-3" aria-hidden="true">
+<polyline points="66.0,713.7 124.5,713.7 158.7,713.6 183.0,721.1 201.8,721.1 217.2,721.0 230.2,721.0 241.5,714.8 251.4,714.6 268.4,714.8 275.7,714.9 282.5,715.0 294.6,714.8 300.0,714.8 309.9,705.1 314.5,705.0 326.9,705.1 330.6,704.9 334.2,704.8 337.7,704.1 344.2,704.4 350.2,704.8 355.8,704.7 358.5,704.9 373.0,687.7 377.3,687.6 389.1,687.5 390.9,687.0 392.7,687.6 394.5,669.4 404.2,669.6 415.7,670.0 417.0,670.0 419.6,652.5 426.9,652.8 434.8,652.3 435.8,652.8 450.3,637.0 460.4,623.6 465.7,607.8 474.8,607.8 475.5,607.9 481.2,599.1 496.9,581.8 512.3,560.9 527.5,568.1 534.0,561.4 543.1,545.3 558.4,531.1 573.7,504.2 589.1,499.1 604.6,483.0 620.0,464.7 635.4,437.4 650.8,429.7 651.0,429.6 666.1,396.6 681.5,392.0 696.9,364.9 712.3,344.7 727.7,331.3 743.1,314.7 758.4,293.1 768.0,282.5" fill="none" stroke="#bd7800" stroke-width="4"/>
+</g>
+<g id="hash-chart-8b0e27ab1d34-4" class="focus-overlay focus-4" aria-hidden="true">
+<polyline points="66.0,748.5 124.5,748.5 158.7,748.5 183.0,748.8 201.8,748.8 217.2,748.7 230.2,748.9 241.5,748.6 251.4,783.8 268.4,784.0 275.7,783.7 282.5,784.0 294.6,783.8 300.0,783.9 309.9,703.5 314.5,704.1 326.9,704.0 330.6,704.4 334.2,704.2 337.7,703.5 344.2,702.2 350.2,703.7 355.8,703.9 358.5,704.1 373.0,654.6 377.3,655.7 389.1,655.4 390.9,654.8 392.7,655.5 394.5,654.0 404.2,654.2 415.7,655.4 417.0,655.5 419.6,620.1 426.9,620.9 434.8,620.1 435.8,621.0 450.3,619.9 460.4,594.1 465.7,594.5 474.8,594.5 475.5,595.5 481.2,564.5 496.9,547.7 512.3,532.8 527.5,520.2 534.0,314.4 543.1,307.3 558.4,300.5 573.7,294.1 589.1,288.5 604.6,277.3 620.0,266.8 635.4,258.2 650.8,249.4 651.0,249.5 666.1,225.8 681.5,213.3 696.9,201.1 712.3,179.2 727.7,167.0 743.1,151.5 758.4,129.3 768.0,120.8" fill="none" stroke="#7e4ec4" stroke-width="4"/>
+</g>
+<g id="hash-chart-8b0e27ab1d34-5" class="focus-overlay focus-5" aria-hidden="true">
+<polyline points="66.0,718.9 124.5,714.2 158.7,714.6 183.0,728.9 201.8,729.3 217.2,729.0 230.2,729.2 241.5,729.0 251.4,729.0 268.4,728.8 275.7,728.8 282.5,728.9 294.6,728.8 300.0,728.5 309.9,713.5 314.5,713.6 326.9,713.6 330.6,713.5 334.2,713.3 337.7,713.4 344.2,713.0 350.2,712.4 355.8,713.1 358.5,713.5 373.0,695.9 377.3,695.7 389.1,695.7 390.9,695.5 392.7,668.3 394.5,668.2 404.2,668.4 415.7,668.3 417.0,668.1 419.6,652.0 426.9,652.2 434.8,651.9 435.8,652.2 450.3,636.3 460.4,632.8 465.7,620.3 474.8,620.0 475.5,620.3 481.2,607.2 496.9,593.3 512.3,580.9 527.5,561.4 534.0,563.9 543.1,545.8 558.4,533.3 573.7,507.9 589.1,492.2 604.6,474.7 620.0,451.0 635.4,432.2 650.8,415.1 651.0,415.1 666.1,392.2 681.5,371.0 696.9,347.5 712.3,327.6 727.7,305.7 743.1,285.5 758.4,264.7 768.0,252.1" fill="none" stroke="#00879c" stroke-width="4"/>
+</g>
+<g id="hash-chart-8b0e27ab1d34-6" class="focus-overlay focus-6" aria-hidden="true">
+<polyline points="66.0,714.4 124.5,714.3 158.7,714.2 183.0,714.5 201.8,714.6 217.2,714.7 230.2,714.6 241.5,728.3 251.4,727.6 268.4,727.8 275.7,727.5 282.5,727.7 294.6,727.9 300.0,727.4 309.9,708.6 314.5,709.0 326.9,708.7 330.6,708.6 334.2,709.1 337.7,708.3 344.2,708.4 350.2,708.3 355.8,708.3 358.5,708.7 373.0,690.2 377.3,690.3 389.1,689.8 390.9,690.0 392.7,690.5 394.5,673.1 404.2,673.5 415.7,673.8 417.0,638.7 419.6,638.3 426.9,638.4 434.8,638.6 435.8,638.7 450.3,625.7 460.4,613.4 465.7,601.1 474.8,601.2 475.5,606.0 481.2,605.6 496.9,584.5 512.3,579.4 527.5,560.6 534.0,559.1 543.1,551.1 558.4,533.8 573.7,517.7 589.1,495.2 604.6,485.2 620.0,466.9 635.4,447.3 650.8,423.5 651.0,429.4 666.1,410.9 681.5,385.2 696.9,367.7 712.3,350.1 727.7,328.6 743.1,308.3 758.4,287.0 768.0,277.2" fill="none" stroke="#b83a81" stroke-width="4"/>
+</g>
+<g id="hash-chart-8b0e27ab1d34-7" class="focus-overlay focus-7" aria-hidden="true">
+<polyline points="66.0,719.3 124.5,713.2 158.7,718.4 183.0,729.1 201.8,729.0 217.2,729.3 230.2,729.2 241.5,728.2 251.4,728.4 268.4,728.2 275.7,728.3 282.5,728.2 294.6,728.5 300.0,728.3 309.9,710.4 314.5,710.3 326.9,710.5 330.6,710.5 334.2,710.4 337.7,710.2 344.2,710.3 350.2,709.9 355.8,709.6 358.5,710.6 373.0,689.3 377.3,689.9 389.1,688.9 390.9,689.8 392.7,690.0 394.5,671.8 404.2,671.8 415.7,671.8 417.0,671.9 419.6,655.6 426.9,656.0 434.8,655.9 435.8,632.2 450.3,631.8 460.4,619.0 465.7,607.0 474.8,606.9 475.5,607.0 481.2,594.3 496.9,594.8 512.3,571.4 527.5,552.5 534.0,566.2 543.1,546.5 558.4,535.3 573.7,525.6 589.1,508.1 604.6,488.2 620.0,451.8 635.4,440.9 650.8,425.5 651.0,425.7 666.1,417.4 681.5,399.9 696.9,383.4 712.3,359.3 727.7,338.7 743.1,325.8 758.4,301.5 768.0,294.3" fill="none" stroke="#516079" stroke-width="4"/>
+</g>
+<g id="hash-chart-8b0e27ab1d34-8" class="focus-overlay focus-8" aria-hidden="true">
+<polyline points="66.0,713.9 124.5,713.4 158.7,714.2 183.0,721.8 201.8,721.4 217.2,721.5 230.2,721.5 241.5,714.6 251.4,714.4 268.4,714.4 275.7,714.5 282.5,714.4 294.6,714.3 300.0,714.2 309.9,704.3 314.5,704.4 326.9,704.4 330.6,704.3 334.2,704.4 337.7,703.9 344.2,704.4 350.2,704.1 355.8,704.1 358.5,704.4 373.0,685.4 377.3,685.7 389.1,685.2 390.9,685.4 392.7,685.7 394.5,667.6 404.2,667.2 415.7,667.5 417.0,667.6 419.6,650.4 426.9,650.2 434.8,650.1 435.8,650.3 450.3,636.2 460.4,615.3 465.7,604.5 474.8,604.7 475.5,604.7 481.2,593.0 496.9,566.6 512.3,577.9 527.5,558.5 534.0,547.8 543.1,528.6 558.4,523.4 573.7,519.0 589.1,509.4 604.6,494.6 620.0,465.5 635.4,431.5 650.8,427.9 651.0,427.9 666.1,407.8 681.5,404.8 696.9,382.7 712.3,370.6 727.7,347.6 743.1,325.1 758.4,313.5 768.0,297.2" fill="none" stroke="#6e8c16" stroke-width="4"/>
+</g>
+<g id="hash-chart-8b0e27ab1d34-9" class="focus-overlay focus-9" aria-hidden="true">
+<polyline points="66.0,714.3 124.5,701.1 158.7,713.7 183.0,721.5 201.8,721.3 217.2,721.5 230.2,721.3 241.5,714.3 251.4,714.5 268.4,714.5 275.7,714.3 282.5,713.9 294.6,714.3 300.0,714.1 309.9,705.8 314.5,705.8 326.9,705.8 330.6,705.9 334.2,705.7 337.7,705.3 344.2,705.2 350.2,705.7 355.8,705.2 358.5,705.5 373.0,686.1 377.3,685.8 389.1,685.8 390.9,686.0 392.7,686.1 394.5,667.8 404.2,667.8 415.7,667.5 417.0,667.4 419.6,649.8 426.9,650.0 434.8,649.2 435.8,649.4 450.3,635.6 460.4,622.8 465.7,604.2 474.8,604.1 475.5,604.3 481.2,593.0 496.9,568.2 512.3,550.1 527.5,564.9 534.0,554.9 543.1,534.5 558.4,537.6 573.7,500.5 589.1,497.0 604.6,486.7 620.0,464.2 635.4,435.2 650.8,442.5 651.0,442.5 666.1,399.4 681.5,407.4 696.9,372.9 712.3,354.1 727.7,342.4 743.1,330.3 758.4,306.6 768.0,296.8" fill="none" stroke="#8e5a20" stroke-width="4"/>
+</g>
+<g id="hash-chart-8b0e27ab1d34-10" class="focus-overlay focus-10" aria-hidden="true">
+<polyline points="66.0,690.6 124.5,700.9 158.7,701.0 183.0,714.5 201.8,714.0 217.2,714.4 230.2,714.2 241.5,714.1 251.4,727.7 268.4,727.8 275.7,727.4 282.5,727.6 294.6,727.7 300.0,727.5 309.9,705.1 314.5,705.5 326.9,705.4 330.6,705.7 334.2,705.6 337.7,704.8 344.2,705.0 350.2,705.1 355.8,705.2 358.5,705.7 373.0,685.9 377.3,686.2 389.1,685.7 390.9,686.0 392.7,686.1 394.5,668.7 404.2,668.9 415.7,668.6 417.0,669.1 419.6,651.2 426.9,651.1 434.8,650.9 435.8,651.3 450.3,636.9 460.4,623.6 465.7,606.3 474.8,606.3 475.5,580.2 481.2,580.1 496.9,562.6 512.3,539.8 527.5,520.7 534.0,542.9 543.1,535.4 558.4,500.8 573.7,506.9 589.1,468.5 604.6,459.5 620.0,444.6 635.4,425.9 650.8,403.9 651.0,431.8 666.1,401.1 681.5,390.0 696.9,363.5 712.3,352.1 727.7,331.7 743.1,313.4 758.4,299.4 768.0,292.4" fill="none" stroke="#111827" stroke-width="4"/>
+</g>
+<g id="hash-chart-8b0e27ab1d34-11" class="focus-overlay focus-11" aria-hidden="true">
+<polyline points="66.0,713.8 124.5,713.2 158.7,713.5 183.0,713.8 201.8,713.9 217.2,713.8 230.2,714.1 241.5,726.2 251.4,727.9 268.4,728.1 275.7,728.1 282.5,727.8 294.6,728.0 300.0,727.5 309.9,703.6 314.5,703.6 326.9,703.6 330.6,703.5 334.2,703.8 337.7,703.5 344.2,703.4 350.2,703.2 355.8,703.1 358.5,703.6 373.0,685.7 377.3,685.9 389.1,685.7 390.9,685.6 392.7,686.0 394.5,668.4 404.2,668.4 415.7,668.3 417.0,668.5 419.6,652.4 426.9,652.0 434.8,652.0 435.8,652.5 450.3,637.0 460.4,623.2 465.7,606.2 474.8,606.3 475.5,589.4 481.2,588.9 496.9,568.2 512.3,549.6 527.5,529.0 534.0,550.3 543.1,541.9 558.4,506.8 573.7,513.9 589.1,476.1 604.6,465.4 620.0,449.4 635.4,430.3 650.8,407.7 651.0,436.4 666.1,405.7 681.5,393.9 696.9,367.1 712.3,356.2 727.7,334.9 743.1,317.6 758.4,302.7 768.0,296.2" fill="none" stroke="#a44b24" stroke-width="4"/>
+</g>
+<g id="hash-chart-8b0e27ab1d34-12" class="focus-overlay focus-12" aria-hidden="true">
+<polyline points="66.0,708.0 124.5,709.1 158.7,714.1 183.0,719.0 201.8,719.2 217.2,719.1 230.2,719.2 241.5,714.1 251.4,714.1 268.4,714.1 275.7,714.1 282.5,714.2 294.6,714.1 300.0,713.8 309.9,707.1 314.5,707.4 326.9,707.2 330.6,707.2 334.2,707.3 337.7,706.5 344.2,706.8 350.2,706.8 355.8,706.4 358.5,707.4 373.0,688.0 377.3,688.4 389.1,688.2 390.9,687.5 392.7,688.0 394.5,670.5 404.2,670.0 415.7,670.1 417.0,670.8 419.6,652.8 426.9,653.2 434.8,652.7 435.8,652.3 450.3,637.1 460.4,623.7 465.7,605.1 474.8,605.0 475.5,605.1 481.2,592.5 496.9,573.3 512.3,539.7 527.5,524.5 534.0,516.1 543.1,500.3 558.4,473.7 573.7,490.6 589.1,456.2 604.6,463.1 620.0,416.7 635.4,415.6 650.8,408.7 651.0,408.8 666.1,388.1 681.5,364.1 696.9,357.2 712.3,338.8 727.7,321.1 743.1,292.0 758.4,283.1 768.0,270.4" fill="none" stroke="#19704b" stroke-width="4"/>
+</g>
+<g id="hash-chart-8b0e27ab1d34-13" class="focus-overlay focus-13" aria-hidden="true">
+<polyline points="66.0,708.2 124.5,702.1 158.7,714.2 183.0,719.3 201.8,719.5 217.2,719.4 230.2,719.4 241.5,714.8 251.4,714.3 268.4,714.4 275.7,714.3 282.5,714.5 294.6,714.4 300.0,714.4 309.9,707.7 314.5,707.6 326.9,707.5 330.6,707.5 334.2,707.6 337.7,707.4 344.2,707.1 350.2,707.2 355.8,707.3 358.5,707.7 373.0,688.4 377.3,688.5 389.1,688.6 390.9,688.1 392.7,688.0 394.5,670.6 404.2,670.3 415.7,670.6 417.0,670.6 419.6,652.6 426.9,653.4 434.8,653.0 435.8,652.8 450.3,637.4 460.4,623.8 465.7,605.3 474.8,605.0 475.5,605.3 481.2,592.8 496.9,573.3 512.3,540.2 527.5,527.2 534.0,519.1 543.1,502.6 558.4,474.5 573.7,490.5 589.1,462.3 604.6,462.6 620.0,416.9 635.4,416.1 650.8,409.4 651.0,409.2 666.1,388.8 681.5,364.0 696.9,356.7 712.3,338.4 727.7,319.8 743.1,291.3 758.4,281.8 768.0,269.0" fill="none" stroke="#68569d" stroke-width="4"/>
+</g>
+<g id="hash-chart-8b0e27ab1d34-14" class="focus-overlay focus-14" aria-hidden="true">
+<polyline points="66.0,689.7 124.5,700.7 158.7,701.0 183.0,714.3 201.8,714.0 217.2,714.1 230.2,714.0 241.5,713.4 251.4,714.3 268.4,714.2 275.7,714.1 282.5,713.9 294.6,714.1 300.0,713.9 309.9,696.5 314.5,696.4 326.9,696.5 330.6,696.3 334.2,696.5 337.7,696.3 344.2,695.6 350.2,696.0 355.8,695.6 358.5,696.6 373.0,677.1 377.3,677.7 389.1,676.8 390.9,677.4 392.7,677.4 394.5,661.9 404.2,662.0 415.7,661.8 417.0,662.1 419.6,647.5 426.9,647.6 434.8,646.6 435.8,647.5 450.3,633.0 460.4,618.0 465.7,602.8 474.8,602.7 475.5,602.6 481.2,591.2 496.9,571.2 512.3,543.0 527.5,526.3 534.0,500.9 543.1,496.6 558.4,473.8 573.7,450.5 589.1,418.1 604.6,438.7 620.0,395.0 635.4,406.3 650.8,365.6 651.0,401.1 666.1,359.2 681.5,348.2 696.9,328.2 712.3,329.2 727.7,298.5 743.1,282.0 758.4,275.8 768.0,265.6" fill="none" stroke="#a22d55" stroke-width="4"/>
+</g>
+<g id="hash-chart-8b0e27ab1d34-15" class="focus-overlay focus-15" aria-hidden="true">
+<polyline points="66.0,701.0 124.5,700.9 158.7,700.8 183.0,714.1 201.8,714.1 217.2,713.9 230.2,714.1 241.5,714.2 251.4,714.0 268.4,714.1 275.7,714.1 282.5,714.1 294.6,714.1 300.0,714.0 309.9,695.1 314.5,695.0 326.9,695.2 330.6,695.0 334.2,695.2 337.7,694.8 344.2,694.9 350.2,695.0 355.8,694.6 358.5,695.0 373.0,676.9 377.3,677.3 389.1,677.2 390.9,676.5 392.7,677.2 394.5,661.2 404.2,660.9 415.7,660.9 417.0,661.1 419.6,646.2 426.9,646.4 434.8,645.9 435.8,646.1 450.3,632.0 460.4,615.9 465.7,600.9 474.8,601.0 475.5,601.0 481.2,589.8 496.9,570.0 512.3,542.4 527.5,525.7 534.0,490.4 543.1,484.9 558.4,465.7 573.7,444.4 589.1,411.9 604.6,430.4 620.0,389.1 635.4,396.7 650.8,359.0 651.0,386.5 666.1,350.7 681.5,338.1 696.9,318.0 712.3,315.5 727.7,286.6 743.1,269.7 758.4,260.6 768.0,249.1" fill="none" stroke="#246b80" stroke-width="4"/>
+</g>
+<g id="hash-chart-8b0e27ab1d34-0" class="focus-overlay focus-0" aria-hidden="true">
+<polyline points="66.0,671.8 124.5,702.4 158.7,690.8 183.0,714.6 201.8,714.2 217.2,714.4 230.2,714.7 241.5,714.6 251.4,714.8 268.4,714.7 275.7,714.9 282.5,714.9 294.6,714.9 300.0,714.6 309.9,689.8 314.5,689.9 326.9,690.1 330.6,690.2 334.2,690.1 337.7,689.6 344.2,690.0 350.2,689.8 355.8,689.9 358.5,690.1 373.0,679.6 377.3,679.4 389.1,679.2 390.9,679.6 392.7,679.4 394.5,674.5 404.2,674.3 415.7,674.8 417.0,674.7 419.6,638.2 426.9,638.6 434.8,638.2 435.8,638.4 450.3,625.2 460.4,613.0 465.7,601.6 474.8,601.5 475.5,605.8 481.2,605.6 496.9,583.6 512.3,579.4 527.5,560.2 534.0,559.1 543.1,550.2 558.4,533.7 573.7,517.8 589.1,495.1 604.6,485.7 620.0,467.2 635.4,447.4 650.8,423.8 651.0,429.1 666.1,410.7 681.5,385.2 696.9,368.0 712.3,350.1 727.7,328.7 743.1,308.6 758.4,286.7 768.0,277.0" fill="none" stroke="#245bd6" stroke-width="4"/>
+</g>
+</svg>

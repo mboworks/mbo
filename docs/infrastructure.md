@@ -236,6 +236,16 @@ Retained release snapshots remain unchanged. The README uses the shared logo at 
 Release tags remain numeric semantic versions and existing immutable release/BCR flows remain
 in place. No dependency or toolchain pins change as part of this infrastructure adaptation.
 
+## Documentation browser tests
+
+The release-site test job provisions Node 22 and the Playwright version pinned in
+`tools/coverage_web/package-lock.json`. One Chromium installation covers both the retained
+coverage viewer and the Fambo comparison visualizer. `npm test` checks the hash viewer's
+model, offline operation, hosted URLs, algorithm and metric controls, bookmarks, line
+highlighting, tooltips, and SVG/CSV exports. The Bazel measurement test independently checks
+raw capture completeness, source hashes, and regeneration of the report and standalone HTML.
+The visualizer adds no client library dependency or separate browser provisioning step.
+
 ## Contributor rules
 
 `AGENTS.md` describes contributor obligations; `GIT_RULES.md` owns branch and PR operations.

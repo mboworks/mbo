@@ -22,6 +22,22 @@ load("@mboworks_bashtest//bashtest:bashtest.bzl", "bashtest")
 package(default_visibility = ["//visibility:private"])
 
 bashtest(
+    name = "fambo_comparison_sh_test",
+    size = "small",
+    srcs = ["fambo_comparison_sh_test.sh"],
+    data = [
+        "fambo_comparison_20261229.md",
+        "hash_benchmark_report.py",
+        "hash_visualizer.html",
+    ] + glob([
+        "fambo_comparison_20261229/*",
+        "visualizer/*.css",
+        "visualizer/*.html",
+        "visualizer/*.mjs",
+    ]),
+)
+
+bashtest(
     name = "tembo_quality_sh_test",
     size = "small",
     srcs = ["tembo_quality_sh_test.sh"],

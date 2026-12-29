@@ -47,6 +47,7 @@ bashtest(
     data = [
         "hash_algorithms.json",
         "hash_benchmark_report.py",
+        "hash_benchmark_report_test.py",
         "//mbo/hash:README.md",
     ] + glob(["data/*.tgz"]),
     tags = ["lfs"],

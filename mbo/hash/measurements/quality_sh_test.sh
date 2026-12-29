@@ -54,6 +54,10 @@ function quality() {
   "${PYTHON}" "${REPORT}" quality "${BUNDLES[@]}" "$@"
 }
 
+function test::summary_parser_preserves_all_failure_families() {
+  "${PYTHON}" "${MEAS}/hash_benchmark_report_test.py" || die "SMHasher3 summary parser tests failed."
+}
+
 # The committed tables must match hash_algorithms.json x the bundle measurements.
 function test::committed_tables_are_in_sync() {
   quality --check --readme "${README}" \

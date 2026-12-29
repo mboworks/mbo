@@ -780,6 +780,32 @@ static_assert(
     tembo::GetHash64<7, 8, true>(std::string_view(kTemboKatPattern.data(), kTemboKatPattern.size()), 42)
     == 0xd2713e2ba0fdce94);
 
+// Reusing a bulk constant used to make these two distinct keys collide: the
+// reduction could exchange equal-seeded lanes without changing its result.
+template<std::size_t kNumLanes, std::size_t kNumConsts>
+constexpr bool TemboSeparatesWrappedLanes(uint64_t seed) {
+  std::array<char, kNumLanes * 16> first{};
+  std::array<char, kNumLanes * 16> second{};
+  first.at(16) = 1;
+  second.at((kNumConsts + 1) * 16) = 1;
+  return tembo::GetHash64<kNumLanes, kNumConsts, false>(std::string_view(first.data(), first.size()), seed)
+         != tembo::GetHash64<kNumLanes, kNumConsts, false>(std::string_view(second.data(), second.size()), seed);
+}
+
+static_assert(TemboSeparatesWrappedLanes<8, 4>(kSeed));
+static_assert(TemboSeparatesWrappedLanes<12, 4>(kSeed));
+static_assert(TemboSeparatesWrappedLanes<16, 4>(kSeed));
+static_assert(TemboSeparatesWrappedLanes<16, 8>(kSeed));
+
+TEST_F(KnownAnswerTest, TemboSeparatesWrappedBulkLanes) {
+  for (const uint64_t seed : {UINT64_C(0), kSeed, UINT64_C(0x123456789abcdef0)}) {
+    EXPECT_THAT((TemboSeparatesWrappedLanes<8, 4>(seed)), Eq(true)) << "seed: " << seed;
+    EXPECT_THAT((TemboSeparatesWrappedLanes<12, 4>(seed)), Eq(true)) << "seed: " << seed;
+    EXPECT_THAT((TemboSeparatesWrappedLanes<16, 4>(seed)), Eq(true)) << "seed: " << seed;
+    EXPECT_THAT((TemboSeparatesWrappedLanes<16, 8>(seed)), Eq(true)) << "seed: " << seed;
+  }
+}
+
 TEST_F(KnownAnswerTest, TemboMixesAllSupportedLargeLaneCountsAtRuntime) {
   const std::string data = PatternBuffer(256);
   EXPECT_THAT((tembo::GetHash64<10, 8, true>(data, 42)), Ne(tembo::GetHash64<10, 8, true>(data, 43)));

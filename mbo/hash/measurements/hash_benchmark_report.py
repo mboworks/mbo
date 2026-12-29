@@ -413,7 +413,8 @@ _SMH_VERDICT_RE = re.compile(
 # One line of the Summary's "Failures:" block, the CLEAN machine-readable failure
 # list, e.g. "    BIC                 : [3, 8, 11]" (the scattered per-test
 # "!!!!!" lines above it are noise, not the family list).
-_SMH_FAILBLOCK_RE = re.compile(r"^\s+(?P<family>[A-Za-z][\w-]*)\s*:\s*\[(?P<idx>[^\]]*)\]\s*$")
+# Permutation indices contain nested brackets, e.g. [4-bytes [0, low bit; LE]].
+_SMH_FAILBLOCK_RE = re.compile(r"^\s+(?P<family>[A-Za-z][\w-]*)\s*:\s*\[(?P<idx>.*)\]\s*$")
 
 
 def _parse_smhasher(text, returncode=0):

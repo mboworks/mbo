@@ -308,26 +308,43 @@ MBO_FORCE_INLINE constexpr uint64_t GetHash64(std::string_view str, uint64_t see
     return Mul128Fold64(product.h1 ^ kSecretCodes[3 % kNumConsts], product.h2 ^ len);
   }
 
+  // Longer chains need the key length in their initial state as well as the tail.
+  // Retain the established three- and four-lane outputs and explicit secret initialization.
+  if constexpr (kNumLanes > 4 && !kSecretLoopInit) {
+    seed += len;
+  }
+
   // Bulk tier entry
   if (len >= kBulkWindow) {
+    // Lanes that reuse a bulk constant need distinct initial states. Otherwise
+    // exchanging blocks between repeated lanes can cancel in the MUM reduction.
+    constexpr std::array<uint64_t, 16> kLaneSeedSalts = [] constexpr {
+      std::array<uint64_t, 16> salts{};
+      if constexpr (!kSecretLoopInit) {
+        for (std::size_t lane = kNumConsts; lane < kNumLanes; ++lane) {
+          salts[lane] = kSecretCodes[lane % kNumConsts] * (2 * lane + 1);
+        }
+      }
+      return salts;
+    }();
     // NOLINTBEGIN(misc-const-correctness): whether a lane is mutated depends on
     // kNumLanes per instantiation; lanes above kNumLanes stay untouched by design.
-    [[maybe_unused]] uint64_t lane_0 = seed ^ len;
-    [[maybe_unused]] uint64_t lane_1 = seed;
-    [[maybe_unused]] uint64_t lane_2 = seed;
-    [[maybe_unused]] uint64_t lane_3 = seed;
-    [[maybe_unused]] uint64_t lane_4 = seed;
-    [[maybe_unused]] uint64_t lane_5 = seed;
-    [[maybe_unused]] uint64_t lane_6 = seed;
-    [[maybe_unused]] uint64_t lane_7 = seed;
-    [[maybe_unused]] uint64_t lane_8 = seed;
-    [[maybe_unused]] uint64_t lane_9 = seed;
-    [[maybe_unused]] uint64_t lane_a = seed;
-    [[maybe_unused]] uint64_t lane_b = seed;
-    [[maybe_unused]] uint64_t lane_c = seed;
-    [[maybe_unused]] uint64_t lane_d = seed;
-    [[maybe_unused]] uint64_t lane_e = seed;
-    [[maybe_unused]] uint64_t lane_f = seed;
+    [[maybe_unused]] uint64_t lane_0 = seed ^ len ^ kLaneSeedSalts[0x00];
+    [[maybe_unused]] uint64_t lane_1 = seed ^ kLaneSeedSalts[0x01];
+    [[maybe_unused]] uint64_t lane_2 = seed ^ kLaneSeedSalts[0x02];
+    [[maybe_unused]] uint64_t lane_3 = seed ^ kLaneSeedSalts[0x03];
+    [[maybe_unused]] uint64_t lane_4 = seed ^ kLaneSeedSalts[0x04];
+    [[maybe_unused]] uint64_t lane_5 = seed ^ kLaneSeedSalts[0x05];
+    [[maybe_unused]] uint64_t lane_6 = seed ^ kLaneSeedSalts[0x06];
+    [[maybe_unused]] uint64_t lane_7 = seed ^ kLaneSeedSalts[0x07];
+    [[maybe_unused]] uint64_t lane_8 = seed ^ kLaneSeedSalts[0x08];
+    [[maybe_unused]] uint64_t lane_9 = seed ^ kLaneSeedSalts[0x09];
+    [[maybe_unused]] uint64_t lane_a = seed ^ kLaneSeedSalts[0x0a];
+    [[maybe_unused]] uint64_t lane_b = seed ^ kLaneSeedSalts[0x0b];
+    [[maybe_unused]] uint64_t lane_c = seed ^ kLaneSeedSalts[0x0c];
+    [[maybe_unused]] uint64_t lane_d = seed ^ kLaneSeedSalts[0x0d];
+    [[maybe_unused]] uint64_t lane_e = seed ^ kLaneSeedSalts[0x0e];
+    [[maybe_unused]] uint64_t lane_f = seed ^ kLaneSeedSalts[0x0f];
     // NOLINTEND(misc-const-correctness)
     // Each lane is independent, so the compiler can schedule the four Mul128Fold64 operations concurrently, allowing
     // for better instruction-level parallelism and throughput. This works due to the temp vars.

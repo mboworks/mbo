@@ -207,11 +207,14 @@ class UbuntuClangTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("--repo_env=LLVM_VERSION=" + selection, self.environment_file.read_text())
             for version in ("23.1.8", "22.1.8", "230.1.8"):
+                self.environment_file.write_text("")
                 result = self.run_step(
                     "Show compiler", compiler="clang", version=selection,
                     COMPILER_REPORT=f"Compiler: Clang\nCompiler version: {version}\n",
                 )
                 self.assertEqual(result.returncode == 0, version == "23.1.8", result.stdout)
+                expected = "CACHE_REPORT_CLANG=23.1.8\n" if version == "23.1.8" else ""
+                self.assertEqual(self.environment_file.read_text(), expected)
 
     def test_msan_rejects_distribution_compiler(self):
         result = self.run_step("Setup", bazel_config="msan")

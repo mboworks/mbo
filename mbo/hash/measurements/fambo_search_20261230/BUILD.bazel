@@ -72,3 +72,17 @@ cc_binary(
         "@com_github_google_benchmark//:benchmark",
     ],
 )
+
+cc_binary(
+    name = "all_hash_benchmark",
+    testonly = True,
+    srcs = [
+        "all_benchmark.cc",
+        "workloads.h",
+    ],
+    deps = [
+        ":fambo_candidate_cc",
+        "//mbo/hash:hash_test_util_cc",
+        "@com_github_google_benchmark//:benchmark",
+    ],
+)

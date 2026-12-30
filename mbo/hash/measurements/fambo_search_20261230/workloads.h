@@ -20,18 +20,28 @@ struct Distribution {
 };
 
 inline constexpr auto kDistributions = std::to_array<Distribution>({
-    {"Short",
-     {{{0.10, 8}, {0.25, 12}, {0.50, 16}, {0.75, 23}, {0.90, 31}, {0.95, 38}, {0.99, 53}, {0.999, 80}, {1.0, 128}}}},
-    {"Web",
-     {{{0.10, 15},
-       {0.25, 28},
-       {0.50, 45},
-       {0.75, 75},
-       {0.90, 120},
-       {0.95, 220},
-       {0.99, 512},
-       {0.999, 2'048},
-       {1.0, 4'096}}}},
+    {.name = "Short",
+     .points =
+         {{{0.10, 8},
+           {0.25, 12},
+           {0.50, 16},
+           {0.75, 23},
+           {0.90, 31},
+           {0.95, 38},
+           {0.99, 53},
+           {0.999, 80},
+           {1.0, 128}}}},
+    {.name = "Web",
+     .points =
+         {{{0.10, 15},
+           {0.25, 28},
+           {0.50, 45},
+           {0.75, 75},
+           {0.90, 120},
+           {0.95, 220},
+           {0.99, 512},
+           {0.999, 2'048},
+           {1.0, 4'096}}}},
 });
 
 inline std::string Bytes(std::mt19937_64& random, std::size_t size) {
@@ -69,7 +79,11 @@ inline std::vector<Workload> Workloads(std::span<const std::size_t> sizes) {
   std::vector<Workload> result;
   for (const std::size_t length : sizes) {
     std::mt19937_64 random(0x1234);
-    result.push_back({"exact", length, {Bytes(random, length)}, static_cast<double>(length)});
+    result.push_back(
+        {.name = "exact",
+         .bound = length,
+         .keys = {Bytes(random, length)},
+         .average_bytes = static_cast<double>(length)});
   }
   for (const auto& distribution : kDistributions) {
     for (const auto& [upper, bound] : distribution.points) {
@@ -83,7 +97,11 @@ inline std::vector<Workload> Workloads(std::span<const std::size_t> sizes) {
       }
       keys.push_back(Bytes(random, bound));
       total += bound;
-      result.push_back({distribution.name, bound, std::move(keys), static_cast<double>(total) / 1'024});
+      result.push_back(
+          {.name = distribution.name,
+           .bound = bound,
+           .keys = std::move(keys),
+           .average_bytes = static_cast<double>(total) / 1'024});
     }
   }
   return result;

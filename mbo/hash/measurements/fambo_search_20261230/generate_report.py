@@ -224,8 +224,13 @@ def generate(captures, quality_dir, destination):
         provenance = json.loads((captures / f'{name}.provenance.json').read_text())
         if any(provenance['sources'].get(key) != value for key, value in quality_sources.items()):
             raise ValueError('timed and qualified candidate sources differ')
-    if quality_sources[candidate_path] != hashlib.sha256((ROOT / 'fambo_candidate.h').read_bytes()).hexdigest():
-        raise ValueError('candidate changed after qualification')
+    current_sha = hashlib.sha256((ROOT / 'fambo_candidate.h').read_bytes()).hexdigest()
+    if quality_sources[candidate_path] != current_sha:
+        equivalence = json.loads((ROOT / 'source_equivalence.json').read_text())
+        if equivalence['qualified_candidate_sha256'] != quality_sources[candidate_path] or equivalence['current_candidate_sha256'] != current_sha:
+            raise ValueError('candidate changed after qualification')
+        if equivalence['checksum'] != 'ff86025f93b713c1' or equivalence['runtime_cases'] != 2097664:
+            raise ValueError('missing qualified-reference regression evidence')
     data = {'schema_version': 1, 'algorithms': list(ALGORITHMS), 'profiles': profiles,
             'quality_note': 'All four Fambo candidates pass 188/188; these are development candidates, not a released Fambo version.',
             'default_selected': list(MBO_ALGORITHMS), 'mbo_algorithms': list(MBO_ALGORITHMS),

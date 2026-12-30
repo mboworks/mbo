@@ -7,6 +7,8 @@
 #include <string_view>
 #include <vector>
 
+@ALL_INCLUDES@
+
 #include "benchmark/benchmark.h"
 #include "mbo/hash/hash_extra.h"
 #include "mbo/hash/measurements/fambo_search_20261230/fambo_candidate.h"
@@ -79,9 +81,17 @@ void BmHash64(benchmark::State& state) {
   benchmark::DoNotOptimize(data);  // Escape input metadata before timing; apply equally to every algorithm.
   for (const auto _ : state) {
     if constexpr (kRuntimeSeed) {
-      benchmark::DoNotOptimize(Algo::GetHash64(data, RuntimeSeed()));
+      if constexpr (Algo::kBits == 128) {
+        benchmark::DoNotOptimize(Algo::GetHash128(data, RuntimeSeed()));
+      } else {
+        benchmark::DoNotOptimize(Algo::GetHash64(data, RuntimeSeed()));
+      }
     } else {
-      benchmark::DoNotOptimize(Algo::GetHash64(data, kSeed));
+      if constexpr (Algo::kBits == 128) {
+        benchmark::DoNotOptimize(Algo::GetHash128(data, kSeed));
+      } else {
+        benchmark::DoNotOptimize(Algo::GetHash64(data, kSeed));
+      }
     }
   }
   state.SetBytesProcessed(state.iterations() * static_cast<std::int64_t>(length));
@@ -97,12 +107,19 @@ void BmHash64Throughput(benchmark::State& state, const Workload& input) {
   }
   std::size_t counter = 0;
   for (const auto _ : state) {
-    if constexpr (kRuntimeSeed) {
+    const auto seed = [&] {
+      if constexpr (kRuntimeSeed) {
+        return RuntimeSeed();
+      } else {
+        return kSeed;
+      }
+    }();
+    if constexpr (Algo::kBits == 128) {
       // NOLINTNEXTLINE(*-avoid-unchecked-container-access): the power-of-two mask bounds the timed lookup.
-      benchmark::DoNotOptimize(Algo::GetHash64(keys[counter++ & 1'023], RuntimeSeed()));
+      benchmark::DoNotOptimize(Algo::GetHash128(keys[counter++ & 1'023], seed));
     } else {
       // NOLINTNEXTLINE(*-avoid-unchecked-container-access): the power-of-two mask bounds the timed lookup.
-      benchmark::DoNotOptimize(Algo::GetHash64(keys[counter++ & 1'023], kSeed));
+      benchmark::DoNotOptimize(Algo::GetHash64(keys[counter++ & 1'023], seed));
     }
   }
   state.SetItemsProcessed(state.iterations());
@@ -113,7 +130,8 @@ void BmHash64Throughput(benchmark::State& state, const Workload& input) {
 template<typename Algo>
 void Register(const std::vector<Workload>& workloads) {
   const auto name = std::string(Algo::Name());
-  auto* exact = benchmark::RegisterBenchmark(("BmHash64<" + name + ">").c_str(), BmHash64<Algo>);
+  const auto prefix = "BmHash" + std::to_string(Algo::kBits);
+  auto* exact = benchmark::RegisterBenchmark(prefix + "<" + name + ">", BmHash64<Algo>);
   for (const auto size : search::kExactSizes) {
     exact->Arg(static_cast<std::int64_t>(size));
   }
@@ -122,17 +140,20 @@ void Register(const std::vector<Workload>& workloads) {
       continue;
     }
     const auto* input = &workload;
-    const auto label = "BmHash64Throughput<" + name + ">/" + workload.name + ":" + std::to_string(workload.bound);
+    const auto label = prefix + "Throughput<" + name + ">/" + workload.name + ":" + std::to_string(workload.bound);
     benchmark::RegisterBenchmark(
-        label.c_str(), [input](benchmark::State& state) { BmHash64Throughput<Algo>(state, *input); });
+        label, [input](benchmark::State& state) { BmHash64Throughput<Algo>(state, *input); });
   }
 }
 
 @DESCRIPTORS@
 
+@ALL_HELPERS@
+
 int main(int argc, char** argv) {
   const auto workloads = search::benchmark_internal::Workloads(search::kExactSizes);
 @REGISTRATIONS@
+@ALL_REGISTRATIONS@
 #if defined(__clang__)
   benchmark::AddCustomContext("compiler_name", "clang");
   benchmark::AddCustomContext("compiler_version", __clang_version__);

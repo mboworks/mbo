@@ -83,9 +83,17 @@ void BmHash64(benchmark::State& state) {
   benchmark::DoNotOptimize(data);  // Escape input metadata before timing; apply equally to every algorithm.
   for (const auto _ : state) {
     if constexpr (kRuntimeSeed) {
-      benchmark::DoNotOptimize(Algo::GetHash64(data, RuntimeSeed()));
+      if constexpr (Algo::kBits == 128) {
+        benchmark::DoNotOptimize(Algo::GetHash128(data, RuntimeSeed()));
+      } else {
+        benchmark::DoNotOptimize(Algo::GetHash64(data, RuntimeSeed()));
+      }
     } else {
-      benchmark::DoNotOptimize(Algo::GetHash64(data, kSeed));
+      if constexpr (Algo::kBits == 128) {
+        benchmark::DoNotOptimize(Algo::GetHash128(data, kSeed));
+      } else {
+        benchmark::DoNotOptimize(Algo::GetHash64(data, kSeed));
+      }
     }
   }
   state.SetBytesProcessed(state.iterations() * static_cast<std::int64_t>(length));
@@ -101,12 +109,19 @@ void BmHash64Throughput(benchmark::State& state, const Workload& input) {
   }
   std::size_t counter = 0;
   for (const auto _ : state) {
-    if constexpr (kRuntimeSeed) {
+    const auto seed = [&] {
+      if constexpr (kRuntimeSeed) {
+        return RuntimeSeed();
+      } else {
+        return kSeed;
+      }
+    }();
+    if constexpr (Algo::kBits == 128) {
       // NOLINTNEXTLINE(*-avoid-unchecked-container-access): the power-of-two mask bounds the timed lookup.
-      benchmark::DoNotOptimize(Algo::GetHash64(keys[counter++ & 1'023], RuntimeSeed()));
+      benchmark::DoNotOptimize(Algo::GetHash128(keys[counter++ & 1'023], seed));
     } else {
       // NOLINTNEXTLINE(*-avoid-unchecked-container-access): the power-of-two mask bounds the timed lookup.
-      benchmark::DoNotOptimize(Algo::GetHash64(keys[counter++ & 1'023], kSeed));
+      benchmark::DoNotOptimize(Algo::GetHash64(keys[counter++ & 1'023], seed));
     }
   }
   state.SetItemsProcessed(state.iterations());
@@ -117,7 +132,8 @@ void BmHash64Throughput(benchmark::State& state, const Workload& input) {
 template<typename Algo>
 void Register(const std::vector<Workload>& workloads) {
   const auto name = std::string(Algo::Name());
-  auto* exact = benchmark::RegisterBenchmark(("BmHash64<" + name + ">").c_str(), BmHash64<Algo>);
+  const auto prefix = "BmHash" + std::to_string(Algo::kBits);
+  auto* exact = benchmark::RegisterBenchmark(prefix + "<" + name + ">", BmHash64<Algo>);
   for (const auto size : search::kExactSizes) {
     exact->Arg(static_cast<std::int64_t>(size));
   }
@@ -126,53 +142,74 @@ void Register(const std::vector<Workload>& workloads) {
       continue;
     }
     const auto* input = &workload;
-    const auto label = "BmHash64Throughput<" + name + ">/" + workload.name + ":" + std::to_string(workload.bound);
-    benchmark::RegisterBenchmark(
-        label.c_str(), [input](benchmark::State& state) { BmHash64Throughput<Algo>(state, *input); });
+    const auto label = prefix + "Throughput<" + name + ">/" + workload.name + ":" + std::to_string(workload.bound);
+    benchmark::RegisterBenchmark(label, [input](benchmark::State& state) { BmHash64Throughput<Algo>(state, *input); });
   }
 }
 
 struct Desc0 : mbo::hash::rapidhash::Algorithm {
+  static constexpr int kBits = 64;
+
   static constexpr std::string_view Name() { return "rapidhash"; }
 };
 
 struct Desc1 : InlineRapidReference {
+  static constexpr int kBits = 64;
+
   static constexpr std::string_view Name() { return "rapid_inline"; }
 };
 
 struct Desc2 : mbo::hash::fambo::Algorithm {
+  static constexpr int kBits = 64;
+
   static constexpr std::string_view Name() { return "fambo"; }
 };
 
 struct Desc3 : InlineFamboReference {
+  static constexpr int kBits = 64;
+
   static constexpr std::string_view Name() { return "fambo_inline"; }
 };
 
 struct Desc4 : InlineTemboReference<4, 4, mbo::hash::tembo::LaneReduction::kXor> {
+  static constexpr int kBits = 64;
+
   static constexpr std::string_view Name() { return "tembo4_inline"; }
 };
 
 struct Desc5 : InlineTemboReference<5, 4, mbo::hash::tembo::LaneReduction::kMultiply> {
+  static constexpr int kBits = 64;
+
   static constexpr std::string_view Name() { return "tembo5_inline"; }
 };
 
 struct Desc6 : InlineTemboReference<7, 4, mbo::hash::tembo::LaneReduction::kXor> {
+  static constexpr int kBits = 64;
+
   static constexpr std::string_view Name() { return "tembo7_inline"; }
 };
 
 struct Desc7 : ::mbo::hash::measurements::fambo_search::FamboNext6 {
+  static constexpr int kBits = 64;
+
   static constexpr std::string_view Name() { return "fambo_next6"; }
 };
 
 struct Desc8 : ::mbo::hash::measurements::fambo_search::FamboNext7 {
+  static constexpr int kBits = 64;
+
   static constexpr std::string_view Name() { return "fambo_next7"; }
 };
 
 struct Desc9 : ::mbo::hash::measurements::fambo_search::FamboNext7Add {
+  static constexpr int kBits = 64;
+
   static constexpr std::string_view Name() { return "fambo_next7_add"; }
 };
 
 struct Desc10 : ::mbo::hash::measurements::fambo_search::FamboNext7Scale {
+  static constexpr int kBits = 64;
+
   static constexpr std::string_view Name() { return "fambo_next7_scale"; }
 };
 
@@ -189,6 +226,7 @@ int main(int argc, char** argv) {
   Register<Desc8>(workloads);
   Register<Desc9>(workloads);
   Register<Desc10>(workloads);
+
 #if defined(__clang__)
   benchmark::AddCustomContext("compiler_name", "clang");
   benchmark::AddCustomContext("compiler_version", __clang_version__);

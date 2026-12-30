@@ -47,10 +47,10 @@ MBO_PRIVATE_FAMBO_INLINE constexpr U64 Prepare(U64 seed) {
 
 MBO_PRIVATE_FAMBO_INLINE constexpr auto LoadSmall(const char* data, std::size_t size) {
   if (size >= 8) {
-    return hash_internal::SmallInput{Load64(data), Load64(data + size - 8)};
+    return hash_internal::SmallInput{.a = Load64(data), .b = Load64(data + size - 8)};
   }
   if (size >= 4) {
-    return hash_internal::SmallInput{hash_internal::Load32(data), hash_internal::Load32(data + size - 4)};
+    return hash_internal::SmallInput{.a = hash_internal::Load32(data), .b = hash_internal::Load32(data + size - 4)};
   }
   if (size == 0) {
     return hash_internal::SmallInput{};
@@ -60,51 +60,76 @@ MBO_PRIVATE_FAMBO_INLINE constexpr auto LoadSmall(const char* data, std::size_t 
   if (size != 1) {
     packed |= byte(data[size / 2]) << 8U;
   }
-  return hash_internal::SmallInput{packed, packed};
+  return hash_internal::SmallInput{.a = packed, .b = packed};
 }
 
 MBO_PRIVATE_FAMBO_INLINE constexpr U64 Small(std::string_view key, U64 seed) {
-  auto input = LoadSmall(key.data(), key.size());
+  const auto input = LoadSmall(key.data(), key.size());
   const auto product = Mult128(input.a ^ kSecrets[0], input.b ^ Prepare(seed));
   return Mul128Fold64(product.h1 ^ kSecrets[1], product.h2 ^ key.size());
 }
 
 template<Options kOptions, std::size_t kLane>
+MBO_PRIVATE_FAMBO_INLINE constexpr U64 PrefixLeft(const char* data) {
+  constexpr auto kSecretIndices = std::to_array<std::size_t>({2, 3, 1, 0});
+  const U64 left = Load64(data + (kLane * 16)) ^ kSecrets[kSecretIndices[kLane % 4]];
+  if constexpr ((kOptions.medium_mode > 0 && kOptions.medium_mode < 4) || kOptions.medium_mode == 6) {
+    return left + (kLane * 2);
+  } else {
+    return left;
+  }
+}
+
+template<std::size_t kLane>
+MBO_PRIVATE_FAMBO_INLINE constexpr U64 PrefixSalt() {
+  if constexpr (kLane < 4) {
+    constexpr auto kSalts = std::to_array<U64>({0, kSecrets[0], kSecrets[3], kSecrets[2]});
+    return kSalts[kLane];
+  } else {
+    return kSecrets[(kLane + 1) % 4] * ((2 * kLane) + 1);
+  }
+}
+
+template<Options kOptions, std::size_t kLane>
+MBO_PRIVATE_FAMBO_INLINE constexpr U64 PrefixRight(const char* data, U64 seed) {
+  const U64 loaded = Load64(data + (kLane * 16) + 8);
+  if constexpr (kOptions.medium_mode == 0) {
+    return loaded ^ seed ^ PrefixSalt<kLane>();
+  } else {
+    const U64 right = [&] {
+      if constexpr (kOptions.medium_mode == 2) {
+        return std::rotl(loaded, static_cast<int>((kLane * 13) % 64));
+      } else {
+        return loaded;
+      }
+    }();
+    const U64 seeded = [&] {
+      if constexpr (kOptions.medium_mode == 3) {
+        return right + seed;
+      } else {
+        return right ^ seed;
+      }
+    }();
+    if constexpr (kOptions.medium_mode == 4) {
+      return seeded * ((2 * kLane) + 1);
+    } else if constexpr (kOptions.medium_mode == 5) {
+      return (seeded * ((2 * kLane) + 1)) + kLane;
+    } else if constexpr (kOptions.medium_mode == 7) {
+      return seeded + kLane;
+    } else {
+      return seeded;
+    }
+  }
+}
+
+template<Options kOptions, std::size_t kLane>
 MBO_PRIVATE_FAMBO_INLINE constexpr void Prefix(const char* data, std::size_t size, U64 seed, U64& value) {
   if (size > (kLane * 16) + 16) {
-    constexpr auto kSecretIndices = std::to_array<std::size_t>({2, 3, 1, 0});
-    U64 left = Load64(data + (kLane * 16)) ^ kSecrets[kSecretIndices[kLane % 4]];
-    U64 right = Load64(data + (kLane * 16) + 8);
-    if constexpr (kOptions.medium_mode == 0) {
-      constexpr auto kSalts = std::to_array<U64>({0, kSecrets[0], kSecrets[3], kSecrets[2]});
-      constexpr auto kSalt = kLane < 4 ? kSalts[kLane] : kSecrets[(kLane + 1) % 4] * ((2 * kLane) + 1);
-      right ^= seed ^ kSalt;
-    } else {
-      if constexpr (kOptions.medium_mode < 4 || kOptions.medium_mode == 6) {
-        left += kLane * 2;
-      }
-      if constexpr (kOptions.medium_mode == 2) {
-        right = std::rotl(right, static_cast<int>((kLane * 13) % 64));
-      }
-      if constexpr (kOptions.medium_mode == 3) {
-        right += seed;
-      } else {
-        right ^= seed;
-      }
-      if constexpr (kOptions.medium_mode == 4 || kOptions.medium_mode == 5) {
-        right *= (2 * kLane) + 1;
-      }
-      if constexpr (kOptions.medium_mode == 5) {
-        right += kLane;
-      }
-      if constexpr (kOptions.medium_mode == 7) {
-        right += kLane;
-      }
-    }
+    const U64 mixed = Mul128Fold64(PrefixLeft<kOptions, kLane>(data), PrefixRight<kOptions, kLane>(data, seed));
     if constexpr (kOptions.medium_mode == 6) {
-      value += Mul128Fold64(left, right);
+      value += mixed;
     } else {
-      value ^= Mul128Fold64(left, right);
+      value ^= mixed;
     }
     if constexpr (kLane + 1 < (kOptions.medium_limit - 1) / 16) {
       Prefix<kOptions, kLane + 1>(data, size, seed, value);
@@ -115,7 +140,7 @@ MBO_PRIVATE_FAMBO_INLINE constexpr void Prefix(const char* data, std::size_t siz
 template<Options kOptions>
 MBO_PRIVATE_FAMBO_INLINE constexpr U64 Medium(std::string_view key, U64 seed) {
   const char* data = key.data();
-  std::size_t size = key.size();
+  const std::size_t size = key.size();
   if constexpr (kOptions.length_mode == 0) {
     seed += size;
   }
@@ -135,15 +160,24 @@ MBO_PRIVATE_FAMBO_INLINE constexpr U64 Medium(std::string_view key, U64 seed) {
   return Mul128Fold64(product.h1 ^ kSecrets[1], product.h2 ^ kSecrets[2] ^ size);
 }
 
+template<Options kOptions, std::size_t kLane>
+MBO_PRIVATE_FAMBO_INLINE constexpr U64 InitialLane(U64 seed, std::size_t size) {
+  if constexpr (kOptions.init_mode == 1 || kOptions.init_mode == 4) {
+    return seed ^ kSecrets[8 + kLane];
+  } else {
+    if constexpr ((kOptions.init_mode == 0 || kOptions.init_mode == 2) && kLane == 0) {
+      seed ^= size;
+    }
+    if constexpr (kLane >= kOptions.constants) {
+      seed ^= kSecrets[kLane % kOptions.constants] * ((2 * kLane) + 1);
+    }
+    return seed;
+  }
+}
+
 template<Options kOptions, std::size_t... kLane>
 MBO_PRIVATE_FAMBO_INLINE constexpr auto Initial(U64 seed, std::size_t size, std::index_sequence<kLane...> /*indices*/) {
-  if constexpr (kOptions.init_mode == 1 || kOptions.init_mode == 4) {
-    return std::array<U64, sizeof...(kLane)>{(seed ^ kSecrets[8 + kLane])...};
-  } else {
-    return std::array<U64, sizeof...(kLane)>{
-        (seed ^ ((kOptions.init_mode == 0 || kOptions.init_mode == 2) && kLane == 0 ? size : 0)
-         ^ (kLane >= kOptions.constants ? kSecrets[kLane % kOptions.constants] * ((2 * kLane) + 1) : 0))...};
-  }
+  return std::array<U64, sizeof...(kLane)>{InitialLane<kOptions, kLane>(seed, size)...};
 }
 
 template<Options kOptions, std::size_t... kLane>

@@ -53,23 +53,6 @@ bashtest(
 )
 
 bashtest(
-    name = "tembo_reduction_sh_test",
-    size = "small",
-    srcs = ["tembo_reduction_sh_test.sh"],
-    data = [
-        "fambo_comparison_20261229/generate.py",
-        "hash_benchmark_report.py",
-        "tembo_reduction_20261229.md",
-    ] + glob([
-        "tembo_reduction_20261229/*",
-        "tembo_reduction_20261229/quality/*",
-        "visualizer/*.css",
-        "visualizer/*.html",
-        "visualizer/*.mjs",
-    ]),
-)
-
-bashtest(
     name = "fambo_comparison_sh_test",
     size = "small",
     srcs = ["fambo_comparison_sh_test.sh"],

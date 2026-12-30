@@ -4,8 +4,11 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <random>
+#include <string>
 #include <string_view>
 
 #include "gmock/gmock.h"
@@ -77,6 +80,28 @@ TEST_F(FamboCandidateTest, ConstexprMatchesRuntime) {
       }
     }
   }
+}
+
+// This golden was recorded against the exact source qualified and timed in the
+// retained campaign; it protects those results across source-only refactoring.
+TEST_F(FamboCandidateTest, QualifiedReferenceDigest) {
+  std::mt19937_64 random(0x9955123);
+  std::string data(4'112, '\0');
+  for (char& value : data) {
+    value = static_cast<char>(random());
+  }
+  std::uint64_t checksum = 0;
+  for (std::size_t offset = 0; offset < 16; ++offset) {
+    for (std::size_t length = 0; length <= 4'096; ++length) {
+      const std::string_view key(data.data() + offset, length);
+      for (std::size_t repetition = 0; repetition < 8; ++repetition) {
+        for (const HashFn hash : kHashes) {
+          checksum = std::rotl(checksum, 7) ^ hash(key, random());
+        }
+      }
+    }
+  }
+  EXPECT_THAT(checksum, Eq(0xff86025f93b713c1ULL));
 }
 
 TEST_F(FamboCandidateTest, FixedBoundaryVectors) {
@@ -204,7 +229,7 @@ TEST_F(FamboCandidateTest, AlignmentPreservesValues) {
       const auto expected = hash(std::string_view(kPattern.data(), length), 5'381);
       for (std::size_t offset = 0; offset < 16; ++offset) {
         std::array<char, kPattern.size() + 16> data{};
-        std::copy(kPattern.begin(), kPattern.end(), data.begin() + static_cast<std::ptrdiff_t>(offset));
+        std::ranges::copy(kPattern, data.begin() + static_cast<std::ptrdiff_t>(offset));
         EXPECT_THAT(hash(std::string_view(data.data() + offset, length), 5'381), Eq(expected));
       }
     }

@@ -23,13 +23,14 @@ def capture(args):
     raw = prefix.with_suffix('.json')
     archive = prefix.with_suffix('.json.xz')
     provenance_file = prefix.with_suffix('.provenance.json')
-    if any(path.exists() for path in (raw, archive, provenance_file)):
+    if any(path.exists() for path in (raw, archive, provenance_file)) or list(prefix.parent.glob(prefix.name + '.part*.json.xz')):
         raise ValueError('refusing to overwrite an existing capture')
     prefix.parent.mkdir(parents=True, exist_ok=True)
     source_dir = repo / 'mbo/hash/measurements/fambo_search_20261230'
     files = sorted((repo / 'mbo/hash').glob('*.h'))
     files += [source_dir / name for name in (
-        'fambo_candidate.h', 'workloads.h', 'confirmation_benchmark.cc', 'confirmation-candidates.json')]
+        'fambo_candidate.h', 'workloads.h', args.source_file, 'confirmation-candidates.json')]
+    files += [repo / name for name in args.extra_source]
     files.append(repo / 'mbo/hash/hash_benchmark.cc')
     sources = {str(path.relative_to(repo)): path.read_text() for path in files}
     source_archive = prefix.with_suffix('.sources.json.xz')
@@ -72,17 +73,45 @@ def capture(args):
     if digest(binary) != provenance['binary_sha256'] or any(
             digest(repo / name) != value for name, value in provenance['sources'].items()):
         raise ValueError('implementation changed during capture')
+    archives = []
+    if args.split_archives:
+        chunks = []
+
+        def split(rows):
+            part = {**document, 'benchmarks': rows}
+            compressed = lzma.compress(json.dumps(part, sort_keys=True).encode())
+            if len(compressed) < 450 * 1024:
+                chunks.append(compressed)
+            else:
+                if len(rows) < 2:
+                    raise ValueError('single observation exceeds archive limit')
+                middle = len(rows) // 2
+                split(rows[:middle])
+                split(rows[middle:])
+
+        split(document['benchmarks'])
+        for index, compressed in enumerate(chunks):
+            part = prefix.with_name(prefix.name + f'.part{index:02}.json.xz')
+            part.write_bytes(compressed)
+            archives.append({'file': part.name, 'sha256': digest(part)})
+    else:
+        with lzma.open(archive, 'wt') as stream:
+            json.dump(document, stream, sort_keys=True)
+        archives.append({'file': archive.name, 'sha256': digest(archive)})
+    provenance['archives'] = archives
     provenance['completed'] = datetime.now(timezone.utc).isoformat()
     provenance_file.write_text(json.dumps(provenance, indent=2) + '\n')
-    with lzma.open(archive, 'wt') as stream:
-        json.dump(document, stream, sort_keys=True)
     raw.unlink()
     print(json.dumps({'profile': args.profile, 'cases': len(cases), 'repetitions': 9,
-                      'archive': str(archive), 'binary_sha256': provenance['binary_sha256']}), flush=True)
+                      'archives': archives, 'binary_sha256': provenance['binary_sha256']}), flush=True)
+
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source-file', default='confirmation_benchmark.cc')
+    parser.add_argument('--extra-source', action='append', default=[])
+    parser.add_argument('--split-archives', action='store_true')
     parser.add_argument('--repo', type=Path, required=True)
     parser.add_argument('--binary', type=Path, required=True)
     parser.add_argument('--compiler', type=Path, required=True)

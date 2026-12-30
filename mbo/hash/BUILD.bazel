@@ -146,6 +146,7 @@ cc_library(
     name = "hash_test_util_cc",
     testonly = True,
     hdrs = ["hash_test_util.h"],
+    visibility = ["//mbo/hash:__subpackages__"],
     deps = [
         ":hash_cc",
         ":hash_extra_cc",

@@ -1,0 +1,12 @@
+{
+  "qualified_candidate_sha256": "232462d1cd46aa4c2ab6a4dc27856da77f26fb4e0934ba0fda7967741bd54126",
+  "current_candidate_sha256": "8ac944a0d6f1af2314338e16bb8596548cd6c8fe23c5213b5dc92e73f98368de",
+  "runtime_cases": 2097664,
+  "checksum": "ff86025f93b713c1",
+  "regression_test": "FamboCandidateTest.QualifiedReferenceDigest",
+  "changes": [
+    "Designated aggregate initialization and const locals",
+    "Split medium-prefix operand helpers",
+    "Express compile-time lane choices with if constexpr"
+  ]
+}

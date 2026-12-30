@@ -49,6 +49,54 @@ struct FamboCandidateTest : ::testing::Test {
     return data;
   }();
 
+  // Together these alignment chunks cover the exact original 2,097,664-case
+  // qualification digest. Each chunk fits the existing MSan small-test timeout.
+  static constexpr auto kQualifiedDigests = std::to_array<std::uint64_t>({
+      0x6d0f40472e7ce458ULL,
+      0x87edf39997e258baULL,
+      0xa9b4e408c87d9f6eULL,
+      0x3abbe151ce9f9748ULL,
+      0xd29cd2e28740f3daULL,
+      0x12036982ef673eedULL,
+      0xfe692cc7562ca4ecULL,
+      0x1af856ca8c6c3c99ULL,
+      0x771053c7a5dc5101ULL,
+      0x4de6e1f8d5d93b2eULL,
+      0x14fa59a80902414fULL,
+      0xf70ced4f9c1a4aadULL,
+      0x2b4fdd22921a8226ULL,
+      0x4d9f94d91c813b9fULL,
+      0xe4f6f854b61f9dceULL,
+      0x02e89417b89ee128ULL,
+  });
+  static_assert([] {
+    std::uint64_t combined = 0;
+    for (const auto part : kQualifiedDigests) {
+      combined = std::rotl(combined, 32) ^ part;
+    }
+    return combined;
+  }() == 0xff86025f93b713c1ULL);
+
+  static void CheckQualifiedDigest(std::size_t offset) {
+    std::mt19937_64 random(0x9955123);
+    std::string data(4'112, '\0');
+    for (char& value : data) {
+      value = static_cast<char>(random());
+    }
+    constexpr auto kDrawsPerOffset = 4'097 * 8 * kHashes.size();
+    random.discard(offset * kDrawsPerOffset);
+    std::uint64_t checksum = 0;
+    for (std::size_t length = 0; length <= 4'096; ++length) {
+      const std::string_view key(data.data() + offset, length);
+      for (std::size_t repetition = 0; repetition < 8; ++repetition) {
+        for (const HashFn hash : kHashes) {
+          checksum = std::rotl(checksum, 7) ^ hash(key, random());
+        }
+      }
+    }
+    EXPECT_THAT(checksum, Eq(kQualifiedDigests.at(offset)));
+  }
+
   template<HashFn kHash>
   static constexpr auto Reference() {
     std::array<std::uint64_t, kLengths.size() * kSeeds.size()> result{};
@@ -82,26 +130,68 @@ TEST_F(FamboCandidateTest, ConstexprMatchesRuntime) {
   }
 }
 
-// This golden was recorded against the exact source qualified and timed in the
-// retained campaign; it protects those results across source-only refactoring.
-TEST_F(FamboCandidateTest, QualifiedReferenceDigest) {
-  std::mt19937_64 random(0x9955123);
-  std::string data(4'112, '\0');
-  for (char& value : data) {
-    value = static_cast<char>(random());
-  }
-  std::uint64_t checksum = 0;
-  for (std::size_t offset = 0; offset < 16; ++offset) {
-    for (std::size_t length = 0; length <= 4'096; ++length) {
-      const std::string_view key(data.data() + offset, length);
-      for (std::size_t repetition = 0; repetition < 8; ++repetition) {
-        for (const HashFn hash : kHashes) {
-          checksum = std::rotl(checksum, 7) ^ hash(key, random());
-        }
-      }
-    }
-  }
-  EXPECT_THAT(checksum, Eq(0xff86025f93b713c1ULL));
+TEST_F(FamboCandidateTest, QualifiedReferenceDigestOffsetZero) {
+  CheckQualifiedDigest(0);
+}
+
+TEST_F(FamboCandidateTest, QualifiedReferenceDigestOffsetOne) {
+  CheckQualifiedDigest(1);
+}
+
+TEST_F(FamboCandidateTest, QualifiedReferenceDigestOffsetTwo) {
+  CheckQualifiedDigest(2);
+}
+
+TEST_F(FamboCandidateTest, QualifiedReferenceDigestOffsetThree) {
+  CheckQualifiedDigest(3);
+}
+
+TEST_F(FamboCandidateTest, QualifiedReferenceDigestOffsetFour) {
+  CheckQualifiedDigest(4);
+}
+
+TEST_F(FamboCandidateTest, QualifiedReferenceDigestOffsetFive) {
+  CheckQualifiedDigest(5);
+}
+
+TEST_F(FamboCandidateTest, QualifiedReferenceDigestOffsetSix) {
+  CheckQualifiedDigest(6);
+}
+
+TEST_F(FamboCandidateTest, QualifiedReferenceDigestOffsetSeven) {
+  CheckQualifiedDigest(7);
+}
+
+TEST_F(FamboCandidateTest, QualifiedReferenceDigestOffsetEight) {
+  CheckQualifiedDigest(8);
+}
+
+TEST_F(FamboCandidateTest, QualifiedReferenceDigestOffsetNine) {
+  CheckQualifiedDigest(9);
+}
+
+TEST_F(FamboCandidateTest, QualifiedReferenceDigestOffsetTen) {
+  CheckQualifiedDigest(10);
+}
+
+TEST_F(FamboCandidateTest, QualifiedReferenceDigestOffsetEleven) {
+  CheckQualifiedDigest(11);
+}
+
+TEST_F(FamboCandidateTest, QualifiedReferenceDigestOffsetTwelve) {
+  CheckQualifiedDigest(12);
+}
+
+TEST_F(FamboCandidateTest, QualifiedReferenceDigestOffsetThirteen) {
+  CheckQualifiedDigest(13);
+}
+
+TEST_F(FamboCandidateTest, QualifiedReferenceDigestOffsetFourteen) {
+  CheckQualifiedDigest(14);
+}
+
+TEST_F(FamboCandidateTest, QualifiedReferenceDigestOffsetFifteen) {
+  CheckQualifiedDigest(15);
 }
 
 TEST_F(FamboCandidateTest, FixedBoundaryVectors) {

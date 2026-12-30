@@ -94,6 +94,10 @@ version, build configuration, dependency hash, run, and attempt. Only main saves
 PRs and releases restore main caches. Legacy main prefixes provide a migration fallback.
 Do not upload extracted LLVM distributions or downloaded module repositories.
 
+The development Fambo reference-digest test uses sixteen alignment chunks and
+sixteen Bazel shards. All 2,097,664 original cases still run; the existing small-test
+timeout stays unchanged under MSan.
+
 The default Bazel version is 9.3.2; the minimum supported release and compatibility rung is
 Bazel 9.2.0. Bazel 8's dependency-metadata patches and root-only compatibility overrides are
 removed, so development and downstream builds resolve the same published dependency metadata.

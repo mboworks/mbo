@@ -36,6 +36,7 @@ cc_library(
 cc_test(
     name = "fambo_candidate_test",
     size = "small",
+    shard_count = 16,
     srcs = ["fambo_candidate_test.cc"],
     deps = [
         ":fambo_candidate_cc",

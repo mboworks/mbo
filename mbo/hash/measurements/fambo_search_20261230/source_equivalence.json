@@ -3,10 +3,11 @@
   "current_candidate_sha256": "8ac944a0d6f1af2314338e16bb8596548cd6c8fe23c5213b5dc92e73f98368de",
   "runtime_cases": 2097664,
   "checksum": "ff86025f93b713c1",
-  "regression_test": "FamboCandidateTest.QualifiedReferenceDigest",
+  "regression_test": "FamboCandidateTest.QualifiedReferenceDigestOffset*",
   "changes": [
     "Designated aggregate initialization and const locals",
     "Split medium-prefix operand helpers",
     "Express compile-time lane choices with if constexpr"
-  ]
+  ],
+  "alignment_chunks": 16
 }

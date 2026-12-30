@@ -86,6 +86,11 @@ identical fingerprints for eight- and twelve-lane outputs across all three compi
 These differential checks use one deterministic byte pattern; the full SMHasher battery is separate.
 The [probe](verify_layouts.py) retains exact compiler commands and source/binary hashes.
 
+The [current-source checks](proofs/current-index.json) retain the same layout and bulk fingerprints
+with bounds-safe constant-table access and explicit binary-load pointers. Captured timings and
+full qualification logs retain their original source hashes. Verification executables are byte-identical
+to the original builds on all three compilers.
+
 ## Measurements
 
 `tembo4_inline` uses four lanes with XOR reduction; `tembo5_inline` uses five lanes with multiply

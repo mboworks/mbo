@@ -11,6 +11,7 @@ import re
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('finalist_report', ROOT / 'generate_report.py')
@@ -55,6 +56,36 @@ class FamboFinalistReportTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256((ROOT / 'proofs' / entry['file']).read_bytes()).hexdigest(), entry['sha256'])
             with lzma.open(ROOT / 'proofs' / entry['file'], 'rb') as stream:
                 self.assertEqual(hashlib.sha256(stream.read()).hexdigest(), entry['source_sha256'])
+
+    def test_changed_sources_and_equivalence_evidence_are_rejected(self):
+        original = json.loads((ROOT / 'proofs/index.json').read_text())
+        qualified = original['macos']['candidate_sources']
+        keys = tuple(qualified)
+        repo = ROOT.parents[3]
+        with tempfile.TemporaryDirectory() as directory:
+            checkout = Path(directory)
+            for key in keys:
+                destination = checkout / key
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes((repo / key).read_bytes())
+            cloned_root = checkout / ROOT.relative_to(repo)
+            (cloned_root / 'proofs').mkdir()
+            for name in ('index.json', 'current-index.json', 'verify-layouts.cc.xz'):
+                (cloned_root / 'proofs' / name).write_bytes((ROOT / 'proofs' / name).read_bytes())
+            with mock.patch.object(report, 'ROOT', cloned_root):
+                report.validate_current_sources(qualified, keys)
+                header = cloned_root / 'fambo_finalist.h'
+                expected = header.read_bytes()
+                header.write_bytes(expected + b'// unverified change\n')
+                with self.assertRaisesRegex(ValueError, 'current candidate differs'):
+                    report.validate_current_sources(qualified, keys)
+                header.write_bytes(expected)
+                path = cloned_root / 'proofs/current-index.json'
+                evidence = json.loads(path.read_text())
+                evidence['linux-gcc']['checksum'] = 'changed'
+                path.write_text(json.dumps(evidence))
+                with self.assertRaisesRegex(ValueError, 'current candidate differs'):
+                    report.validate_current_sources(qualified, keys)
 
     def test_actual_api_and_reference_entries_inline(self):
         for profile in report.PRIMARY:

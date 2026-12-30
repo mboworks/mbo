@@ -33,14 +33,15 @@ constexpr std::uint64_t Medium(
     std::uint64_t seed,
     std::index_sequence<kLane...> /*indices*/) {
   constexpr auto kOptions = Options(6, 2, false);
+  // The prefix helpers consume fixed-width binary words, not C strings.
+  const char* const data = key.data();
   const auto first =
-      (source::Mul128Fold64(
-           source::PrefixLeft<kOptions, kLane>(key.data()), source::PrefixRight<kOptions, kLane>(key.data(), seed))
+      (source::Mul128Fold64(source::PrefixLeft<kOptions, kLane>(data), source::PrefixRight<kOptions, kLane>(data, seed))
        ^ ...);
   const auto product = source::Mult128(
-      source::Load64(key.data() + key.size() - 16) ^ source::kSecrets[0] ^ key.size(),
-      source::Load64(key.data() + key.size() - 8) ^ first);
-  return source::Mul128Fold64(product.h1 ^ source::kSecrets[1], product.h2 ^ source::kSecrets[2] ^ key.size());
+      source::Load64(data + key.size() - 16) ^ source::kSecrets.at(0) ^ key.size(),
+      source::Load64(data + key.size() - 8) ^ first);
+  return source::Mul128Fold64(product.h1 ^ source::kSecrets.at(1), product.h2 ^ source::kSecrets.at(2) ^ key.size());
 }
 
 template<std::size_t kLanes>

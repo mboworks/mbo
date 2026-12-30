@@ -99,6 +99,27 @@ def quality():
     return result
 
 
+def validate_current_sources(qualified, keys):
+    repo = ROOT.parents[3]
+    current_sources = {key: hashlib.sha256((repo / key).read_bytes()).hexdigest() for key in keys}
+    qualified_sources = {key: qualified[key] for key in keys}
+    if current_sources == qualified_sources:
+        return
+    previous = json.loads((ROOT / 'proofs/index.json').read_text())
+    current = json.loads((ROOT / 'proofs/current-index.json').read_text())
+    probe_sha = hashlib.sha256(lzma.decompress((ROOT / 'proofs/verify-layouts.cc.xz').read_bytes())).hexdigest()
+    if set(current) != set(MACHINES) or set(previous) != set(MACHINES):
+        raise ValueError('incomplete current-source equivalence evidence')
+    for name, evidence in current.items():
+        original = previous[name]
+        if (evidence['candidate_sources'] != current_sources or original['candidate_sources'] != qualified_sources
+                or evidence['source_sha256'] != probe_sha or original['source_sha256'] != probe_sha
+                or any(evidence[key] != original[key] for key in
+                       ('comparisons', 'checksum', 'bulk8_checksum', 'bulk12_checksum',
+                        'compiler_sha256', 'binary_sha256'))):
+            raise ValueError('current candidate differs from verified measured and qualified source')
+
+
 def load_profiles():
     profiles = {}
     for name, label in PROFILES.items():
@@ -114,9 +135,7 @@ def load_profiles():
         sources = json.loads((ROOT / 'captures' / (name + '.provenance.json')).read_text())['sources']
         if any(sources.get(key) != qualification.get(key) for qualification in qualifications for key in keys):
             raise ValueError('measured and qualified implementations differ')
-    repo = ROOT.parents[3]
-    if any(hashlib.sha256((repo / key).read_bytes()).hexdigest() != qualifications[0][key] for key in keys):
-        raise ValueError('current candidate differs from measured and qualified source')
+    validate_current_sources(qualifications[0], keys)
     return profiles
 
 
@@ -267,6 +286,10 @@ def generate(destination):
         'identical fingerprints for eight- and twelve-lane outputs across all three compilers.',
         'These differential checks use one deterministic byte pattern; the full SMHasher battery is separate.',
         'The [probe](verify_layouts.py) retains exact compiler commands and source/binary hashes.', '',
+        'The [current-source checks](proofs/current-index.json) retain the same layout and bulk fingerprints',
+        'with bounds-safe constant-table access and explicit binary-load pointers. Captured timings and',
+        'full qualification logs retain their original source hashes. Verification executables are byte-identical',
+        'to the original builds on all three compilers.', '',
         '## Measurements', '',
         '`tembo4_inline` uses four lanes with XOR reduction; `tembo5_inline` uses five lanes with multiply',
         'reduction. Both call the existing Tembo kernels with forced inlining. Current Fambo is measured',

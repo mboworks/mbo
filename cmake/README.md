@@ -74,6 +74,10 @@ Command-line programs and developer tools require `MBO_BUILD_BINARIES`; benchmar
 | `diff`                                     | `mbo/diff`                   | `MBO_BUILD_BINARIES`   |
 | `diff_benchmark`                           | `mbo/diff`                   | `MBO_BUILD_BENCHMARKS` |
 | `digest`                                   | `mbo/digest`                 | `MBO_BUILD_BINARIES`   |
+| `fambo_finalist_fixed_benchmark`           | `mbo/hash`                   | `MBO_BUILD_BENCHMARKS` |
+| `fambo_finalist_reverse_benchmark`         | `mbo/hash`                   | `MBO_BUILD_BENCHMARKS` |
+| `fambo_finalist_runtime_benchmark`         | `mbo/hash`                   | `MBO_BUILD_BENCHMARKS` |
+| `fambo_finalist_zero_benchmark`            | `mbo/hash`                   | `MBO_BUILD_BENCHMARKS` |
 | `frozen_benchmark`                         | `mbo/container/experimental` | `MBO_BUILD_BENCHMARKS` |
 | `frozen_probe`                             | `mbo/container/experimental` | `MBO_BUILD_BINARIES`   |
 | `glob`                                     | `mbo/file`                   | `MBO_BUILD_BINARIES`   |
@@ -167,6 +171,9 @@ for upload bounds, retirement, and measurements.
 `versions.cmake`, and the generated configuration/hash headers into `mbo-generated/` in the
 build tree. These generated files are not committed. No separate CMake source list or dependency
 version list needs updating when a supported Bazel C++ declaration changes.
+
+Source lists resolve bare filenames, local file labels such as `:file.cc`, and
+cross-package file labels such as `//package:file.h` from their Bazel declarations.
 
 ```sh
 # Configure or regenerate after editing a BUILD.bazel file or MODULE.bazel.

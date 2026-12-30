@@ -24,6 +24,8 @@ def verify(repo, compiler, output, flags):
     result = json.loads(subprocess.check_output([str(binary)], text=True))
     if result['comparisons'] != 2097664 or result['checksum'] != 'f0e856d0848108c1':
         raise ValueError('exhaustive layout equivalence failed')
+    if result['bulk8_checksum'] != '551ce0c507840ccc' or result['bulk12_checksum'] != 'd433d4bc28ab7c4a':
+        raise ValueError('cross-compiler bulk fingerprints changed')
     sources = [repo / 'mbo/hash/measurements/fambo_search_20261230/fambo_candidate.h',
                ROOT / 'fambo_finalist.h', ROOT / 'fambo_split.h']
     result.update({

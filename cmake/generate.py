@@ -97,6 +97,14 @@ def normalize(label, package):
     return label
 
 
+def source_file(root, package, source):
+    label = normalize(source, package)
+    if not label.startswith("//") or ":" not in label:
+        raise ValueError("unsupported source label: " + source)
+    source_package, name = label.removeprefix("//").split(":", 1)
+    return (root / source_package / name).as_posix()
+
+
 def dependency(label):
     if label.startswith("//mbo/"):
         return "mbo::" + label.removeprefix("//mbo/").split("/")[0].split(":")[0]
@@ -141,7 +149,7 @@ def manifest(root, targets):
         group = target["package"].split("/")[1]
         library = libraries.setdefault(group, {"SOURCES": [], "DEPS": []})
         library["SOURCES"].extend(
-            (root / target["package"] / src).as_posix()
+            source_file(root, target["package"], src)
             for src in target.get("srcs", [])
             if src.endswith(".cc")
         )
@@ -194,7 +202,7 @@ def manifest(root, targets):
             KIND=[kind],
             OUTPUT=[target["name"]],
             SOURCES=[
-                (root / target["package"] / src).as_posix()
+                source_file(root, target["package"], src)
                 for src in target.get("srcs", [])
             ],
             DEPS=list(deps),

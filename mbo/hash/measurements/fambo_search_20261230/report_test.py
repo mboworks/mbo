@@ -28,7 +28,10 @@ class FamboResearchTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(plugin.encode()).hexdigest(), provenance['plugin_sha256'])
         for name in report.PROFILES:
             with self.subTest(profile=name):
-                profile = report.load_profile(report.ROOT / 'captures', name)
+                # Regeneration independently validates raw captures and compares
+                # these distilled profiles byte for byte. Avoid parsing raw data twice.
+                with lzma.open(report.ROOT / f'{name}-data.json.xz', 'rt') as stream:
+                    profile = json.load(stream)
                 self.assertEqual(set(profile['algorithms']), set(report.ALGORITHMS))
                 self.assertEqual(sum(len(points) for workloads in profile['algorithms'].values()
                                      for points in workloads.values()), 902)
@@ -59,7 +62,8 @@ class FamboResearchTest(unittest.TestCase):
         entries = json.loads((report.ROOT / 'all_algorithms.json').read_text())
         names = [entry['name'] for entry in entries]
         for name in ('macos-all', 'linux-gcc-all', 'linux-clang-all'):
-            profile = report.load_profile(report.ROOT / 'captures-all', name, names, name)
+            with lzma.open(report.ROOT / f'{name}-data.json.xz', 'rt') as stream:
+                profile = json.load(stream)
             self.assertEqual(set(profile['algorithms']), set(names))
             self.assertEqual(sum(len(points) for cases in profile['algorithms'].values() for points in cases.values()), 3772)
         metadata = json.loads((report.ROOT / 'algorithm_metadata.json').read_text())['algorithms']
@@ -87,7 +91,7 @@ class FamboResearchTest(unittest.TestCase):
             with lzma.open(output / (name + '.json.xz'), 'rt') as stream:
                 data = json.load(stream)
             data['benchmarks'].pop(0)
-            with lzma.open(output / (name + '.json.xz'), 'wt') as stream:
+            with lzma.open(output / (name + '.json.xz'), 'wt', preset=0) as stream:
                 stream.write(json.dumps(data))
             with self.assertRaisesRegex(ValueError, 'nine complete repetitions'):
                 report.load_profile(output, name)

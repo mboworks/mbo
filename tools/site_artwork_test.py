@@ -1,15 +1,17 @@
 # SPDX-FileCopyrightText: Copyright (c) M. Boerger, the MBO Works authors
 # SPDX-License-Identifier: Apache-2.0
-"""Verify favicons across nested release, reference, and coverage pages."""
+"""Verify live hash viewers and shared favicons in the Pages deployment."""
 
 from pathlib import Path
 import gzip
+import json
 import shutil
 import tempfile
 import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).parent))
+import hash_viewers
 import site_artwork
 
 
@@ -19,10 +21,32 @@ class SiteArtworkTest(unittest.TestCase):
         for name in ("pages", "coverage_pages"):
             workflow = (root / f".github/workflows/{name}.yml").read_text()
             stage = workflow.index("rsync --archive --exclude='.git' site/ public/")
+            viewers = workflow.index("python3 source/tools/hash_viewers.py public")
             decorate = workflow.index("python3 source/tools/site_artwork.py source/docs/assets public")
             upload = workflow.index("uses: actions/upload-pages-artifact@")
-            self.assertLess(stage, decorate)
+            self.assertLess(stage, viewers)
+            self.assertLess(viewers, decorate)
             self.assertLess(decorate, upload)
+
+    def test_live_viewers_use_current_html_and_leave_tagged_files_alone(self):
+        repo = Path(__file__).resolve().parent.parent
+        files = json.loads((repo / "release-site.json").read_text())["files"]
+        for readme in ("README.md", "mbo/hash/README.md", "mbo/hash/measurements/README.md"):
+            self.assertIn("](https://mboworks.github.io/mbo/hash/)", (repo / readme).read_text())
+        with tempfile.TemporaryDirectory() as temporary:
+            public = Path(temporary)
+            release = public / "site/tag/1.2.3"
+            for route, name in hash_viewers.VIEWERS.items():
+                live = public / route / "index.html"
+                live.parent.mkdir(parents=True, exist_ok=True)
+                live.write_text("old viewer")
+                snapshot = release / files[name]
+                snapshot.parent.mkdir(parents=True, exist_ok=True)
+                snapshot.write_text("release viewer")
+            hash_viewers.stage(public)
+            for route, name in hash_viewers.VIEWERS.items():
+                self.assertEqual((public / route / "index.html").read_bytes(), (repo / name).read_bytes())
+                self.assertEqual((release / files[name]).read_text(), "release viewer")
 
     def test_nested_pages_and_idempotence(self):
         with tempfile.TemporaryDirectory() as temporary:

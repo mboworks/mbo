@@ -21,7 +21,7 @@ optimizations and rejections. These candidates do not replace the released Fambo
 
 The subsequent [comparison](fambo_comparison_20261230.md) evaluates the candidates against
 other algorithms with equal entry-point controls. Open the
-[standalone visualizer](fambo_search_20261230/visualizer.html) to select algorithms,
+[interactive visualizer](https://mboworks.github.io/mbo/hash/) to select algorithms,
 highlight a line, compare absolute/relative CPU time or throughput, and export SVG/CSV.
 
 ## Analysis reports
@@ -245,7 +245,7 @@ Combine this setting with `MBO_HASH_BENCHMARK_FULL=1` for the full size sweep.
 
 ### Configurable comparison
 
-The [hash comparison viewer](hash_visualizer.html) includes all 46 registered
+The [hash comparison viewer](https://mboworks.github.io/mbo/hash/) includes all 46 registered
 algorithms and variants, with fresh M5 and Zen5 GCC/Clang measurements. It also
 retains the nine focused Fambo candidate profiles. The
 [complete comparison report](hash_comparison_20261230.md) provides precise CSVs,
@@ -258,7 +258,7 @@ Algorithm groups remain distinct. Hidden selections survive width and capability
 changes. CPU/throughput, absolute/relative values, highlighting, bookmarks, and
 SVG/CSV exports remain available.
 
-The HTML embeds compressed measurements and opens offline without a server or
+The [standalone HTML](hash_visualizer.html) embeds the data and opens offline without a server or
 client-library download. It uses the browser's native gzip decompression. The
 [source generator](fambo_search_20261230/generate_report.py) rebuilds the report
 and viewer from retained captures and existing capability/quality records.
@@ -266,8 +266,8 @@ Full statistical campaigns stay offline; routine candidate CI uses twenty
 representative inputs. The existing browser job verifies controls and exports
 through `tools/coverage_web` using its existing Chromium installation.
 
-The [earlier focused comparison](fambo_comparison_20261229/visualizer.html) and
-[Tembo reduction comparison](tembo_reduction_20261229/visualizer.html) retain
+The [earlier focused comparison](https://mboworks.github.io/mbo/hash/fambo-20261229/) and
+[Tembo reduction comparison](https://mboworks.github.io/mbo/hash/tembo-20261229/) retain
 independent datasets.
 
 ## SMHasher3 quality (`smhasher`)

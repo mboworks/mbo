@@ -4,8 +4,8 @@ Matched measurements of Fambo, all 11 working Tembo defaults, Dumbo, Mumbo, rapi
 
 ## Interactive comparison
 
-[Open the visualizer](fambo_comparison_20261229/visualizer.html) in the release documentation, or download that self-contained
-HTML file and open it locally. It needs no server, network connection, or external assets.
+[Open the visualizer](https://mboworks.github.io/mbo/hash/fambo-20261229/) or save the
+[standalone HTML](fambo_comparison_20261229/visualizer.html) for offline use.
 
 - Select a machine/compiler and any subset of algorithms.
 - Compare absolute CPU time or throughput, or values relative to a chosen algorithm or the fastest selected variant.

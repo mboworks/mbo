@@ -309,5 +309,5 @@ Small M5 margins should be read alongside this table and the per-case variation 
 
 The implementation comparison is documented in [COMPARISON.md](fambo_search_20261230/COMPARISON.md).
 
-[Interactive comparison](fambo_search_20261230/visualizer.html). Full commands and raw measurements are
+[Interactive comparison](https://mboworks.github.io/mbo/hash/). Full commands and raw measurements are
 retained with the [candidate analysis](fambo_search_20261230.md#reproduction).

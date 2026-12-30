@@ -10,6 +10,7 @@ import unittest
 from unittest import mock
 
 import release_site as site
+import hash_viewers
 
 
 class ReleaseSiteTest(unittest.TestCase):
@@ -148,6 +149,25 @@ class ReleaseSiteTest(unittest.TestCase):
         home = (output / "index.html").read_text()
         self.assertIn('href="/mbo/coverage/tag/1.2.3/"', home)
         self.assertNotIn('/coverage/main/', home)
+
+    def test_live_hash_links_open_the_tagged_copy_from_nested_pages(self):
+        self.config["files"] = {}
+        links = []
+        for route, name in hash_viewers.VIEWERS.items():
+            self.write(name, "tagged data")
+            self.config["files"][name] = f"charts/{route}index.html"
+            links.append(f'<a href="https://mboworks.github.io/mbo/{route}">Compare</a>')
+        self.write("release-site.json", json.dumps(self.config))
+        site.git(self.source, "add", "mbo")
+        output = self.build(renderer=lambda *_: "".join(links))
+        page = (output / "guide/start.html").read_text()
+        for target in self.config["files"].values():
+            self.assertIn(f'href="../{target}"', page)
+            self.assertEqual((output / target).read_text(), "tagged data")
+
+    def test_missing_viewer_mapping_cannot_silently_link_a_release_to_live_data(self):
+        with self.assertRaisesRegex(ValueError, "missing release viewer mapping"):
+            self.build(renderer=lambda *_: '<a href="https://mboworks.github.io/mbo/hash/">View</a>')
 
     def test_heading_suffix_collisions_get_unique_anchors(self):
         rendered = site.headings("<h1>Title</h1><h1>Title</h1><h1>Title-1</h1>")

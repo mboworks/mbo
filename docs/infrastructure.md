@@ -39,34 +39,25 @@ the toolchain's bundled LLD default. Both target and host configurations use Baz
 `--macos_minimum_os=11.0` settings so Apple platform metadata and compile/link actions
 agree on the deployment target.
 
-The hermetic LLVM toolchain still calls the Unix configuration rule from `rules_cc`.
-[Upstream removed its Darwin defaults](https://github.com/bazelbuild/rules_cc/pull/1010)
-in 0.2.30. The LLVM module applies [a compatibility patch](../bazelmod/rules_cc_macos.patch)
-for macOS targets to select libtool archive flags, Apple linker arguments, loader-relative
-runtime paths and the configured deployment target. The packaged module omits the LLVM
-include, so consumers using their own compiler do not inherit this override.
+The LLVM module uses a Git override while standalone runtime support awaits
+a toolchains_llvm release. On Linux x86-64 and AArch64, the selected hermetic LLVM 23
+package provides the compiler, linker, formatter and symbolizer.
+Bazel downloads a glibc 2.28 sysroot and a compatible runtime for the
+selected configuration. This keeps the same glibc baseline on newer hosts.
+The base, ASan, UBSan, TSan and MSan packages contain the corresponding prebuilt
+libraries. Fresh CI runners download these archives outside the saved Bazel
+disk cache. Build tools use the base runtime.
 
-The default compiler and formatter are LLVM 23.1.5 from the `toolchains_llvm` 1.14.0 release
-catalogue. No supplemental LLVM distribution catalogue or Git override is required. Normal
-builds fetch only that LLVM distribution; GCC and distribution Clang share its formatter.
-The pre-commit formatter invokes `tools/clang_format.sh`, which builds and resolves the public
-Bazel formatter target without compiling mbo or downloading a separate formatter package.
+The selector prefers compatible hermetic packages and falls back to official
+LLVM if the platform has no matching runtime. macOS uses the SDK libc++. The pinned toolchain supplies its own Darwin configuration for
+rules_cc. The packaged mbo module omits the development LLVM include, so
+consumers using their own compiler do not inherit the override.
 
-`bazel test --config=msan //...` enables MemorySanitizer on Linux x86_64. A feature override
-selects LLVM 22.1.8 and its matching instrumented libc++ archive, following
-[xff's LLVM module](https://github.com/mboworks/xff/blob/main/bazelmod/llvm.MODULE.bazel).
-The instrumented libc++ comes from the same checksum-pinned third-party archive as
-[toolchains_llvm's MSan test](https://github.com/bazel-contrib/toolchains_llvm/blob/v1.14.0/tests/MODULE.bazel).
-The toolchain replaces standard-library headers, libraries, and sanitizer flags together.
-Bazel's execution configuration keeps build tools uninstrumented on LLVM 23; formatting and
-symbolization use that same LLVM 23 distribution. Only MSan builds additionally fetch LLVM 22
-and the instrumented libc++ overlay. No sanitizer suppressions are configured. Linux jobs that fetch LLVM first remove the unused
-Android and .NET SDKs from their disposable runners to provide archive-extraction space.
-
-Linux LLVM jobs and the Bazel compatibility matrix use `ubuntu-24.04`; the MSan cell requires
-LLVM 22's `libxml2.so.2` runtime dependency, which Ubuntu 26.04 replaces with `libxml2.so.16`.
-Regular GCC and CMake jobs continue to use `ubuntu-latest`. The Linux Clang sanitizer matrix
-covers both ASan/UBSan on LLVM 23 and MSan on LLVM 22; macOS retains ASan/UBSan coverage.
+`bazel test --config=msan //...` enables MemorySanitizer on Linux x86_64.
+The feature override selects instrumented libc++ and libc++abi with the same
+LLVM 23 compiler used by the other sanitizer jobs. No sanitizer suppressions
+are configured. Linux LLVM jobs and the Bazel compatibility matrix use
+`ubuntu-24.04`. Regular GCC and CMake jobs continue to use `ubuntu-latest`.
 The digest unit-test target uses four shards so its million-byte vectors retain the existing
 small-test timeout under MSan. Every test case still runs; the timeout and sanitizer checks
 are unchanged.

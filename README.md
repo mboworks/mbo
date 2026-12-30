@@ -141,7 +141,7 @@ The C++ library is organized in functional groups each residing in their own dir
   - mbo/log:demangle_cc, mbo/log/demangle.h
     - functions `Demangle` to log de-mangled typeid names.
   - mbo/log:log_timing_cc, mbo/log/log_timing.h
-    - functoin `LogTiming([args])` a simple timing logger.
+    - function `LogTiming([args])` a simple timing logger.
   - mbo/log:scoped_stream_cc, mbo/log/scoped_stream.h
     - struct `VoidStream`: A suppressing output stream.
     - template struct `ScopedStream`: A scoped output stream for function location logging.
@@ -178,7 +178,7 @@ The C++ library is organized in functional groups each residing in their own dir
   - mbo/status:status_macros_cc, mbo/status/status_macros.h
     - macro `MBO_ASSIGN_OR_RETURN`: Macro that simplifies handling functions returning `absl::StatusOr<T>`.
     - macro `MBO_MOVE_TO_OR_RETURN`: Macro that simplifies handling functions returning `absl::StatusOr<T>` where the result requires commas, in particular structured bindings.
-    - macro `MBO_RETURN_IF_ERROR`: Macro that simplifies handling functions returning `absl::Status` or `absl::StausOr<T>`.
+    - macro `MBO_RETURN_IF_ERROR`: Macro that simplifies handling functions returning `absl::Status` or `absl::StatusOr<T>`.
 - [Strings](mbo/strings/README.md)
   - `namespace mbo::strings`
   - mbo/strings:contains_cc, mbo/strings/contains.h
@@ -188,7 +188,7 @@ The C++ library is organized in functional groups each residing in their own dir
     - function `DropIndentAndSplit`: Variant of `DropIndent` that returns the result as lines.
   - mbo/strings:numbers_cc, mbo/strings/numbers.h
     - function `BigNumber`: Convert integral number to string with thousands separator.
-    - function `BigNumberLen`: Calculate required string length for `BigNumer`.
+    - function `BigNumberLen`: Calculate required string length for `BigNumber`.
   - mbo/strings:parse_cc, mbo/strings/parse.h
     - function `ParseString`: Parses strings respecting C++ and custom escapes as well as quotes (all configurable).
     - function `ParseStringList`: Parses and splits strings respecting C++ and custom escapes as well as quotes (all configurable).
@@ -238,7 +238,7 @@ The C++ library is organized in functional groups each residing in their own dir
     - meta-type `IfFalseThenVoid`: Helper type that can be used to skip a case.
     - meta-type `IfTrueThenVoid`: Helper type to inject default cases and to ensure the required type expansion is always possible.
   - mbo/types:compare_cc, mbo/types/compare.h
-    - function `CompareArithmetic` which cmpares two values that are scalar-numbers (including foat/double, excluding pointers and references).
+    - function `CompareArithmetic` which compares two values that are scalar-numbers (including float/double, excluding pointers and references).
     - function `CompareFloat` which can compare two `float`, `double` or `long double` values returning `std::strong_ordering`.
     - function `CompareIntegral` which compares two values that are integral-numbers (no float/double, no pointers, no references).
     - comparator `CompareLess` which is compatible to std::Less but allows container optimizations.
@@ -301,16 +301,16 @@ The C++ library is organized in functional groups each residing in their own dir
     - API extension point type `MboTypesStringifyDoNotPrintFieldNames` which if present disables field names in `Stringify`.
     - API extension point function `MboTypesStringifyFieldNames` which adds field names to `Stringify`.
     - API extension point function `MboTypesStringifyOptions` which adds full format control to `Stringify`.
-    - API extension point functoin `MboTypesStringifyValueAccess` which allows to replace a struct with a single value in `Stringify` processing.
+    - API extension point function `MboTypesStringifyValueAccess` which allows to replace a struct with a single value in `Stringify` processing.
   - mbo/types:stringify_ostream_cc, mbo/types/stringify_ostream.h
-    - operator `std::ostream& operator<<(std::ostream&, const MboTypesStringifySupport auto& v)` - conditioanl automatic ostream support for structs using `Stringify`.
+    - operator `std::ostream& operator<<(std::ostream&, const MboTypesStringifySupport auto& v)` - conditional automatic ostream support for structs using `Stringify`.
     - function `SetStringifyOstreamOutputMode` which sets global Stringify stream options by mode.
     - function `SetStringifyOstreamOptions` which sets global Stringify stream options.
   - mbo/types:traits_cc, mbo/types/traits.h
     - concept `ConstructibleFrom` implements a variant of `std::constructible_from` that works around its limitations to deal with array args.
     - concept `ConstructibleInto` determines whether one type can be constructed from another. Similar to `std::convertible_to` but with the argument order of `std::constructible_from`.
     - type alias `ContainerConstIteratorValueType` returned the value-type of the const_iterator of a container.
-    - concept `ContainerIsForwardIteratable` determines whether a types can be used in forward iteration.
+    - concept `ContainerIsForwardIteratable` determines whether a type can be used in forward iteration.
     - concept `ContainerHasEmplace` determines whether a container has `emplace`.
     - concept `ContainerHasEmplaceBack` determines whether a container has `emplace_back`.
     - concept `ContainerHasInsert` determines whether a container has `insert`.
@@ -368,7 +368,7 @@ On macOS, consumers should select a deployment target of macOS 11 or newer, for 
 
 The project can be added to other Bazel projects through `MODULE.bazel`.
 
-The project is formatted with clang-format 23.1.5. Development builds fetch the matching hermetic
+The project is formatted with clang-format 23. Development builds fetch the matching hermetic
 tool through [`tools/clang_format.sh`](tools/clang_format.sh), also used by pre-commit.
 The wrapper builds only the formatter target when needed and uses no system or Python-package formatter.
 
@@ -379,10 +379,10 @@ and compilation database with `bazel build --config=clang-tidy //...` and
 `./compile_commands-update.sh`. See [STYLE_CPP.md](STYLE_CPP.md) and the
 [infrastructure guide](docs/infrastructure.md) for scope and concurrency requirements.
 
-Bazel development builds use LLVM 23.1.5 from the `toolchains_llvm` 1.14.0 release
-catalogue with `--config=clang`. On Linux x86_64, `bazel test --config=msan //...`
-selects LLVM 22.1.8 and its matching MemorySanitizer-instrumented libc++; build tools
-and formatting continue to use LLVM 23.1.5. See the
+With `--config=clang`, Linux development builds prefer hermetic LLVM 23 and
+prebuilt C++ runtimes from a pinned `toolchains_llvm` Git commit. On Linux x86_64,
+`bazel test --config=msan //...` selects instrumented libc++ and libc++abi.
+macOS uses the Apple SDK and linker. See the
 [infrastructure guide](docs/infrastructure.md) for toolchain and sanitizer details.
 
 ### Build configuration
@@ -456,7 +456,7 @@ Check [Releases](https://github.com/mboworks/mbo/releases) for details. All that
 bazel_dep(name = "mboworks_mbo", version = "0.16.0")
 ```
 
-The [Bazel-Central-Registry](https://registry.bazel.build/modules/mboworks_mbo) installation does not provide the LLVM tools and thus does not come with its own compiler - a restriction in how Bazel handles toolchains under bzlmod. To pull in the bundled toolchain, vendor `bazelmod/llvm.MODULE.bazel` and its `bazelmod/rules_cc_macos.patch` as described in the release notes. Current versions are tested with GCC 15+ and Clang 22+ on Ubuntu and macOS. Other platforms and compilers are likely to work as well. However, Windows lacks some of the necessary tools and the library as well as its build system mostly assume Unix-style file and path names. That unfortunately means that on Windows some code cannot even be built.
+The [Bazel-Central-Registry](https://registry.bazel.build/modules/mboworks_mbo) installation does not provide the LLVM tools and thus does not come with its own compiler - a restriction in how Bazel handles toolchains under bzlmod. To pull in the bundled toolchain, vendor `bazelmod/llvm.MODULE.bazel` as described in the release notes. Current versions are tested with GCC 15+ and Clang 22+ on Ubuntu and macOS. Other platforms and compilers are likely to work as well. However, Windows lacks some of the necessary tools and the library as well as its build system mostly assume Unix-style file and path names. That unfortunately means that on Windows some code cannot even be built.
 
 ## Presentations
 

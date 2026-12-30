@@ -3,7 +3,7 @@
 This breakdown follows [Fambo/Tembo candidate construction and qualification](DESIGN.md).
 The [generated comparison report](../fambo_comparison_20261230.md) contains the measured
 aggregates, losing size ranges, charts, and median sensitivity. The
-[standalone visualizer](visualizer.html) provides all nine profiles and eleven algorithms.
+[hash speed viewer](https://mboworks.github.io/mbo/hash/) includes all nine focused profiles and eleven algorithms.
 
 ## Comparison controls
 

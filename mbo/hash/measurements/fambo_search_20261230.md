@@ -2,7 +2,7 @@
 
 [Design and experiments](fambo_search_20261230/DESIGN.md).
 
-[Interactive measurements](fambo_search_20261230/visualizer.html): select profiles, algorithms, absolute CPU,
+[Open the viewer](https://mboworks.github.io/mbo/hash/) to select profiles, algorithms, absolute CPU,
 relative CPU, throughput, size ranges, and a highlighted line. SVG and CSV exports are available.
 
 ## Qualification

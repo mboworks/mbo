@@ -1,6 +1,6 @@
 # Hash algorithm comparison
 
-[Open the complete interactive viewer](hash_visualizer.html).
+[Open the interactive viewer](https://mboworks.github.io/mbo/hash/) or save the [standalone HTML](hash_visualizer.html) for offline use.
 
 The complete-registry profiles contain **46 algorithms and variants**: the public 64-bit hashes,
 three native 128-bit outputs, all eleven Tembo multiply variants, their eleven XOR counterparts,

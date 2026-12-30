@@ -30,8 +30,8 @@ disabled. Its performance measurements describe that exact failing configuration
 
 ## Interactive comparison
 
-[Open the reduction visualizer](tembo_reduction_20261229/visualizer.html) in the release documentation,
-or download the standalone HTML and open it locally. Select either reduction and the references,
+[Open the reduction visualizer](https://mboworks.github.io/mbo/hash/tembo-20261229/) or save the
+[standalone HTML](tembo_reduction_20261229/visualizer.html) for offline use. Select a reduction,
 switch between CPU time and throughput, choose an absolute or relative scale, and highlight a line.
 
 Unsuffixed Tembo names are grouped under Multiply reduction; `_X` names are grouped under XOR reduction.

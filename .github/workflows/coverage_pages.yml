@@ -164,6 +164,7 @@ jobs:
           fi
           mkdir -p public
           rsync --archive --exclude='.git' site/ public/
+          python3 source/tools/hash_viewers.py public
           python3 source/tools/site_artwork.py source/docs/assets public
           python3 source/tools/compact_site.py public
       - uses: actions/upload-pages-artifact@v5

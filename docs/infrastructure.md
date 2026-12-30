@@ -229,6 +229,12 @@ payload guard stops packaging. The supported Pages site limit remains 1 GB. Publ
 are fetched shallowly, source ancestry uses `blob:none`, and historical Git objects are not rewritten.
 See [published site storage](site-storage.md) for retention, browser requirements, and validation.
 
+Both Pages publishers copy the [hash speed viewer](https://mboworks.github.io/mbo/hash/) and the
+earlier Fambo and Tembo comparisons from their trusted `main` checkout into the deployment copy.
+Every Pages refresh picks up the current measurements without a release. The release builder
+resolves these live links to the standalone HTML files from the tag, so a release keeps its own
+measurements. The live paths and corresponding files are listed in `tools/hash_viewers.py`.
+
 Both full-site publishers add shared MBO Works favicons to the staged deployment copy only.
 Retained release snapshots remain unchanged. The README uses the shared logo at 64 by 64 pixels.
 Release tags remain numeric semantic versions and existing immutable release/BCR flows remain

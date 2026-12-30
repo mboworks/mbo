@@ -291,7 +291,7 @@ using XorReduction = mbo::hash::tembo::Algorithm<
 
 The [lane-reduction report](measurements/tembo_reduction_20261229.md) provides
 separate XOR quality results and matched macOS/Linux performance charts, with an
-[interactive comparison](measurements/tembo_reduction_20261229/visualizer.html).
+[interactive comparison](https://mboworks.github.io/mbo/hash/tembo-20261229/).
 
 The quality table measures the default configurations with `kSecretLoopInit=false`.
 The [Tembo variant report](measurements/tembo_quality_20261229.md) compares all
@@ -344,13 +344,15 @@ The two frameworks compose rather than compete - pick by contract:
 
 ## Performance
 
-The [interactive hash comparison](measurements/hash_visualizer.html) includes
+The [interactive hash comparison](https://mboworks.github.io/mbo/hash/) includes
 all 46 registered algorithms and variants, including native 128-bit hashes.
 Filter by width, recorded SMHasher result, Starlark, streaming, constexpr support,
 seed/key mode, license, and additional notice requirements. Select algorithm
 groups, highlight a line, and compare absolute/relative CPU time or throughput.
 The [complete report](measurements/hash_comparison_20261230.md) contains the
-matched M5/Zen5 measurements and capability details.
+matched M5/Zen5 measurements and capability details. For offline use, save the
+[standalone HTML](measurements/hash_visualizer.html) and open it in a browser.
+On GitHub, choose **Download raw file** from the file toolbar.
 
 Measured with the tooling in [`mbo/hash/measurements/`](measurements/README.md)
 (`-c opt`). Each block below is one machine and compiler, generated from a
@@ -785,7 +787,7 @@ performance. A timing change near 1 KiB does not establish an L1/L2 cache transi
 
 The [Fambo/Tembo candidate report](measurements/fambo_search_20261230.md) documents four
 new development candidates, all **188/188**, with a full M5/Zen5 size sweep and charts.
-The [interactive measurements](measurements/fambo_search_20261230/visualizer.html) support
+The [interactive measurements](https://mboworks.github.io/mbo/hash/) support
 algorithm selection, line highlighting, absolute/relative CPU time, and throughput.
 The subsequent [comparison breakdown](measurements/fambo_comparison_20261230.md) includes
 matched entry-point controls and the size ranges where each candidate loses.

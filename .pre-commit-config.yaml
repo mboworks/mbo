@@ -270,7 +270,7 @@ repos:
         name: Test cache management and site artwork
         language: system
         entry: python3 -m unittest tools/bazel_cache_test.py tools/cache_cleanup_test.py tools/cache_report_test.py tools/site_artwork_test.py
-        files: ^(\.github/(actions|workflows)/|tools/(bazel_cache|cache_cleanup|cache_report|site_artwork)(_test)?\.py$)
+        files: ^(\.github/(actions|workflows)/|tools/(bazel_cache|cache_cleanup|cache_report|site_artwork|hash_viewers)(_test)?\.py$)
         pass_filenames: false
       - id: release-configuration-tests
         name: Test release compiler and module templates

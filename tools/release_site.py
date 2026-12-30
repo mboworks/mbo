@@ -16,6 +16,8 @@ import tempfile
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
 from urllib.request import urlopen
 
+import hash_viewers
+
 
 STYLE = """
 :root { color-scheme: light dark; font: 17px/1.6 system-ui, sans-serif; }
@@ -119,6 +121,13 @@ class Links(HTMLParser):
 
     def local(self, value):
         parsed = urlsplit(value)
+        owner, repo = self.repository.split("/")
+        if parsed.scheme == "https" and parsed.netloc == f"{owner}.github.io" and parsed.path.startswith(f"/{repo}/"):
+            viewer = hash_viewers.VIEWERS.get(parsed.path.removeprefix(f"/{repo}/"))
+            if viewer:
+                if viewer not in self.documents:
+                    raise ValueError(f"{self.document}: missing release viewer mapping: {viewer}")
+                return viewer
         prefix = f"https://github.com/{self.repository}/"
         if value.startswith(prefix):
             rest = value[len(prefix):]

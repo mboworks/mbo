@@ -262,7 +262,7 @@ def generate(captures, quality_dir, destination):
     (destination / 'quality.json').write_text(pretty_json(qualified))
     (destination / 'visualizer.html').write_text(visualizer(data))
     candidate_doc = ['# Fambo/Tembo candidates', '', '[Design and experiments](fambo_search_20261230/DESIGN.md).', '',
-        '[Interactive measurements](fambo_search_20261230/visualizer.html): select profiles, algorithms, absolute CPU,',
+        '[Open the viewer](https://mboworks.github.io/mbo/hash/) to select profiles, algorithms, absolute CPU,',
         'relative CPU, throughput, size ranges, and a highlighted line. SVG and CSV exports are available.', '',
         '## Qualification', '', table(['Candidate', 'Passed', 'LE verification', 'BE verification'],
         [[f'`{name}`', '188/188', f"`{qualified[name]['verification']['LE']}`", f"`{qualified[name]['verification']['BE']}`"]
@@ -353,7 +353,7 @@ def generate(captures, quality_dir, destination):
         '  --candidates fambo_next6,fambo_next7,fambo_next7_add,fambo_next7_scale', '```', '']
     comparison_doc += ['## Implementation breakdown', '',
         'The implementation comparison is documented in [COMPARISON.md](fambo_search_20261230/COMPARISON.md).', '',
-        '[Interactive comparison](fambo_search_20261230/visualizer.html). Full commands and raw measurements are',
+        '[Interactive comparison](https://mboworks.github.io/mbo/hash/). Full commands and raw measurements are',
         'retained with the [candidate analysis](fambo_search_20261230.md#reproduction).', '']
     (destination.parent / 'fambo_search_20261230.md').write_text('\n'.join(candidate_doc))
     (destination.parent / 'fambo_comparison_20261230.md').write_text('\n'.join(comparison_doc))

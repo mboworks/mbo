@@ -67,9 +67,9 @@ else
   export MSAN_SYMBOLIZER_PATH="${LLVM_SYMBOLIZER_PATH}"
 fi
 
-BIN="$(realpath "${PWD}/${1}")"
-
 if [[ -x "$(command -v dsymutil 2>/dev/null)" ]]; then
+  # Bazel can supply an absolute path under bazel run.
+  BIN="$(realpath "$1")" || exit 1
   dsymutil "${BIN}"
 fi
 

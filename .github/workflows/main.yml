@@ -495,7 +495,7 @@ jobs:
       continue-on-error: false
       os: ubuntu-24.04
       compiler: clang
-      llvm_version: 23.1.5
+      llvm_version: "latest:major==23"
       bazel_config: coverage
 
   test-bcr:
@@ -506,8 +506,6 @@ jobs:
         os: [ubuntu-24.04, macos-26]
         compiler: [gcc, native, clang]
         gcc_version: [15]
-        # The pinned default toolchain (see bazelmod/llvm.MODULE.bazel).
-        llvm_version: [23.1.5]
         bazel_config: [opt]
         # Bazel-version compatibility rungs: the minimum supported release and
         # the latest stable release, crossed with the os/compiler combos below.
@@ -534,7 +532,7 @@ jobs:
       os: ${{ matrix.os }}
       compiler: ${{ matrix.compiler }}
       gcc_version: ${{ matrix.gcc_version }}
-      llvm_version: ${{ matrix.llvm_version }}
+      llvm_version: ${{ matrix.bazel_version == '9.2.0' && 'first:major==23' || 'latest:major==23' }}
       bazel_config: ${{ matrix.bazel_config }}
       bazel_version: ${{ matrix.bazel_version }}
 
@@ -580,12 +578,10 @@ jobs:
         # Hermetic toolchains_llvm clang (independent of the runner's Apple clang).
         # Optimized LLVM 23 builds run in test-bcr with explicit Bazel versions;
         # this job owns the sanitizer coverage without duplicating them.
-        llvm_version: [23.1.5]
         bazel_config: [asan]
         include:
           - os: ubuntu-24.04
             compiler: clang
-            llvm_version: 23.1.5
             bazel_config: msan
 
     uses: ./.github/workflows/test.yml
@@ -593,7 +589,7 @@ jobs:
       continue-on-error: false
       os: ${{ matrix.os }}
       compiler: ${{ matrix.compiler }}
-      llvm_version: ${{ matrix.llvm_version }}
+      llvm_version: "latest:major==23"
       bazel_config: ${{ matrix.bazel_config }}
 
   test-ubuntu:

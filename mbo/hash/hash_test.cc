@@ -949,9 +949,9 @@ constexpr bool TemboReductionConstexprChecks() {
   using Default = tembo::Algorithm<kNumLanes, kNumConsts>;
   using Multiply = tembo::Algorithm<kNumLanes, kNumConsts, false, Default::kSeedLengthMixing, LaneReduction::kMultiply>;
   using Xor = tembo::Algorithm<kNumLanes, kNumConsts, false, Default::kSeedLengthMixing, LaneReduction::kXor>;
-  constexpr auto kPattern = TemboBytePattern<kNumLanes * 32 + 17>();
+  constexpr auto kPattern = TemboBytePattern<(kNumLanes * 32) + 17>();
   const std::string_view data(kPattern.data(), kPattern.size());
-  const std::string_view before_bulk = data.substr(0, kNumLanes * 16 - 1);
+  const std::string_view before_bulk = data.substr(0, (kNumLanes * 16) - 1);
   return Default::kLaneReduction == LaneReduction::kMultiply && Xor::kLaneReduction == LaneReduction::kXor
          && Default::GetHash64(data, kSeed) == Multiply::GetHash64(data, kSeed)
          && Default::GetHash64(before_bulk, kSeed) == Xor::GetHash64(before_bulk, kSeed)
@@ -961,7 +961,7 @@ constexpr bool TemboReductionConstexprChecks() {
 }
 
 template<std::size_t... kIndex>
-constexpr bool AllTemboReductionConstexprChecks(std::index_sequence<kIndex...>) {
+constexpr bool AllTemboReductionConstexprChecks(std::index_sequence<kIndex...> /*indices*/) {
   return (TemboReductionConstexprChecks<kIndex + 2, 4>() && ...);
 }
 
@@ -1014,11 +1014,11 @@ void CheckTemboReductionAtRuntime() {
       1,
       16,
       17,
-      kNumLanes * 16 - 1,
+      (kNumLanes * 16) - 1,
       kNumLanes * 16,
-      kNumLanes * 16 + 1,
+      (kNumLanes * 16) + 1,
       kNumLanes * 32,
-      kNumLanes * 32 + 17,
+      (kNumLanes * 32) + 17,
       1'024,
   });
   static constexpr auto kSeeds = std::to_array<std::uint64_t>({
@@ -1048,7 +1048,7 @@ void CheckTemboReductionAtRuntime() {
 }
 
 template<std::size_t... kIndex>
-void CheckAllTemboReductionsAtRuntime(std::index_sequence<kIndex...>) {
+void CheckAllTemboReductionsAtRuntime(std::index_sequence<kIndex...> /*indices*/) {
   (CheckTemboReductionAtRuntime<kIndex + 2, 4>(), ...);
 }
 

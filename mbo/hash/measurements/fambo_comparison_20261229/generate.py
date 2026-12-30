@@ -184,7 +184,7 @@ def report_text(data):
     parts = ["# Fambo comparisons", "",
              "Matched measurements of Fambo, all 11 working Tembo defaults, Dumbo, Mumbo, rapidhash, and XXH3.", "",
              "## Interactive comparison", "",
-             "[Open the visualizer](hash_visualizer.html) in the release documentation, or download that self-contained",
+             "[Open the visualizer](fambo_comparison_20261229/visualizer.html) in the release documentation, or download that self-contained",
              "HTML file and open it locally. It needs no server, network connection, or external assets.", "",
              "- Select a machine/compiler and any subset of algorithms.",
              "- Compare absolute CPU time or throughput, or values relative to a chosen algorithm or the fastest selected variant.",
@@ -242,7 +242,7 @@ def generate(destination=ROOT, document=None, viewer=None):
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
     document = Path(document) if document else destination.with_suffix(".md")
-    viewer = Path(viewer) if viewer else destination.parent / "hash_visualizer.html"
+    viewer = Path(viewer) if viewer else destination / "visualizer.html"
     data = payload()
     manifest = {**data, "profiles": {platform: f"{platform}-data.json" for platform in data["profiles"]}}
     (destination / "data.json").write_text(pretty_json(manifest))

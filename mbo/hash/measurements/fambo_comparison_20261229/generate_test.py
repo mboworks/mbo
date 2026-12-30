@@ -79,7 +79,7 @@ class ComparisonTest(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()):
                 generate.generate(output, document, viewer)
             self.assertEqual(document.read_bytes(), generate.ROOT.with_suffix(".md").read_bytes())
-            self.assertEqual(viewer.read_bytes(), (generate.MEASUREMENTS / viewer.name).read_bytes())
+            self.assertEqual(viewer.read_bytes(), (generate.ROOT / "visualizer.html").read_bytes())
             files = list(output.iterdir())
             self.assertEqual(sum(path.suffix == ".svg" for path in files), 12)
             self.assertEqual(sum(path.suffix == ".csv" for path in files), 3)
@@ -114,7 +114,7 @@ class ComparisonTest(unittest.TestCase):
                     self.payload.append(text)
 
         parser = Assets()
-        parser.feed((generate.MEASUREMENTS / "hash_visualizer.html").read_text())
+        parser.feed((generate.ROOT / "visualizer.html").read_text())
         self.assertEqual(parser.assets, [])
         self.assertEqual(json.loads("".join(parser.payload)), generate.payload())
 

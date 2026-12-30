@@ -344,13 +344,13 @@ The two frameworks compose rather than compete - pick by contract:
 
 ## Performance
 
-The [interactive Fambo comparison](measurements/hash_visualizer.html) includes
-matched measurements of Fambo, all 11 working Tembo defaults, and reference
-hashes on M5/Clang and Zen 5/GCC and Clang. Select algorithms, absolute or
-relative CPU time and throughput, workload, size range, and highlighted line.
-Download the self-contained HTML file for local use. The accompanying
-[comparison report](measurements/fambo_comparison_20261229.md) provides SVGs,
-range summaries, CSVs, and capture provenance.
+The [interactive hash comparison](measurements/hash_visualizer.html) includes
+all 46 registered algorithms and variants, including native 128-bit hashes.
+Filter by width, recorded SMHasher result, Starlark, streaming, constexpr support,
+seed/key mode, license, and additional notice requirements. Select algorithm
+groups, highlight a line, and compare absolute/relative CPU time or throughput.
+The [complete report](measurements/hash_comparison_20261230.md) contains the
+matched M5/Zen5 measurements and capability details.
 
 Measured with the tooling in [`mbo/hash/measurements/`](measurements/README.md)
 (`-c opt`). Each block below is one machine and compiler, generated from a
@@ -773,46 +773,23 @@ benchmark plus both SMHasher3 batteries):
 
 ### fambo: the fast mumbo
 
-The issue with `mumbo` is that its concrete implementation needs too many CPU
-registers and thus ILP does not work out as expected. This is due to its use of
-8 lanes. But together with its finalization it has a very good distribution. So
-in order to develop a faster algorithm we need to sacrifice some of the `mumbo`
-advantages. So `fambo` is derived from `mumbo` with the primary difference being
-its restriction to 4 lanes.
+`fambo` provides a constexpr-compatible, seeded 64-bit noncryptographic hash. Its bulk
+path has four independent multiply-fold lanes and a 64-byte window. A separate
+small-key path handles inputs of at most 16 bytes. The remainder chain and finalizer
+mix loaded words with the existing MBO constants and the remaining length.
 
-- **The Architecture: 8 Lanes vs. 4 Lanes**
+The implementation passes the complete SMHasher3 battery. That result establishes the
+recorded statistical tests; it does not make the algorithm suitable for cryptographic use.
+Lane count, entry-point inlining, tail dependencies, and compiler scheduling affect
+performance. A timing change near 1 KiB does not establish an L1/L2 cache transition.
 
-  - **mumbo (The High-Quality Heavyweight)**: Natively relies on an 8-lane parallel bulk ingestion tier (a 128-byte window). While this provides exceptional diffusion and statistical guarantees, it demands more architectural registers than a standard x86-64 or ARM64 CPU can comfortably provide without spilling state to the stack (rsp/rbp thrashing). This register starvation effectively stalls the CPU's out-of-order execution engine, limiting the real-world instruction-level parallelism (ILP) you can achieve. The best measured algorithm in the mid/long term
-    usually is `rapidhash` which uses 7 lanes. Conventional wisdom suggests that this is not optimal in many ways (due to
-    compute-engine layout in concrete CPU architectures) and that it should be possible to take advantage of AVX registers
-    and heavy register renaming capabilities. Nonetheless, empirically `rapidhash` demonstrates 7 as a sweet spot.
-
-  - **fambo (The Lean Speed Demon)**: In the first generation `fambo` intentionally scales the core loop tier down to 4 completely independent lanes, shrinking the bulk window to 64 bytes. This matches standard CPU L1 cache line boundaries perfectly and frees up critical hardware registers. Combined with an explicit read-before-write temporary variable layout, it gives the compiler full clearance to schedule all four Mul128Fold64 pipelines concurrently, maximizing ILP and matching the throughput of ultra-fast hashes like `rapidhash`. However, measurement shows that after 1 KiB of input both `mumbo` and `rapidhash` win. Presumably this is the switch from L1 to L2 cache where data fetching takes longer and the higher parallelism wins out. Below 1 KiB `fambo` 1st gen sits between the two, and for some sizes is outright slower anyway. This indicates that a flexible and compile-time-configurable approach is needed.
-
-  - **tail if-ladder and small finalizer**: At the end of the block we have at most one byte less than the block size to process. And have at least the tiny size (16 bytes) to process. So we can use an if-ladder (block count - 1)
-    before the final read (backtracked using remaining length). And finally we do an actual finalizer that uses the remainder (instead of size, after bulk processing).
-
-  - **further potential**: While 4 lanes provably allow for full ILP, it remains to be proven what maximum
-    lane count is that modern CPUs can handle (4, 5, 6, or 7). However, this is a compromise:
-    - More lanes in the bulk block, means faster bulk processing.
-    - More lanes also have the potential for slower processing of the non-tiny, non-bulk range `[17, N * 64]`.
-    - More lanes likely mean fewer mix-in constants can be used (otherwise they would constantly need to be fetched from L1 cache).
-
-- **The Finalization & Distribution Trade-off**
-
-  - **Quality Matrix**: mumbo uses a strict, multi-multiply finalizer tree that mixes both halves of widening 128-bit products back against each other. This heavy mathematical overhead ensures it easily passes 188/188 tests in the SMHasher3 battery, making it highly resilient against worst-case, sparse, or structured data distributions.
-
-  - **Streamlined Finalization**: fambo optimizes the latency of small keys (≤16 bytes) by dropping to a streamlined, high-efficiency mixing step. While its raw speed is dramatically higher, early iterations risked structural symmetry issues (like the Sanity and Zeroes failures in SMHasher3). By isolating seed transformations from length injection and isolating lane variables using distinct secret primes, fambo maintains its hardware-sympathetic speed edge without dropping its guard on distribution quality.
-
-- **Bottom Line**
-
-  | Metric / Feature  | mumbo                                | fambo                                |
-  | ----------------- | ------------------------------------ | ------------------------------------ |
-  | Bulk Window Size  | 128 Bytes                            | 64 Bytes                             |
-  | Register Pressure | High (Potential stack spilling)      | Low (Pure register execution)        |
-  | ILP Efficiency    | Restricted by register availability  | Maximum (Concurrent lane dispatch)   |
-  | Small Key Latency | Higher cycle overhead                | Ultra-low cycle overhead             |
-  | Primary Target    | General-purpose safety & strict maps | Hot execution paths & data pipelines |
+The [Fambo/Tembo candidate report](measurements/fambo_search_20261230.md) documents four
+new development candidates, all **188/188**, with a full M5/Zen5 size sweep and charts.
+The [interactive measurements](measurements/fambo_search_20261230/visualizer.html) support
+algorithm selection, line highlighting, absolute/relative CPU time, and throughput.
+The subsequent [comparison breakdown](measurements/fambo_comparison_20261230.md) includes
+matched entry-point controls and the size ranges where each candidate loses.
+These experiments do not change the released Fambo algorithm or its output values.
 
 ### dumbo: the measured design iterations
 

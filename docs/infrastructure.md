@@ -94,6 +94,13 @@ version, build configuration, dependency hash, run, and attempt. Only main saves
 PRs and releases restore main caches. Legacy main prefixes provide a migration fallback.
 Do not upload extracted LLVM distributions or downloaded module repositories.
 
+The development Fambo candidate test uses twenty representative length/seed/alignment
+inputs across the four fixed candidates in normal CI. These cover dispatch and bulk
+boundaries, constexpr/runtime agreement, and unaligned loads. Full SMHasher3 and the
+2,097,664-case differential campaign remain offline measurement evidence; they are
+not repeated in routine CI. The existing sanitizer configurations and test timeout
+remain unchanged.
+
 The default Bazel version is 9.3.2; the minimum supported release and compatibility rung is
 Bazel 9.2.0. Bazel 8's dependency-metadata patches and root-only compatibility overrides are
 removed, so development and downstream builds resolve the same published dependency metadata.

@@ -21,6 +21,35 @@ load("@mboworks_bashtest//bashtest:bashtest.bzl", "bashtest")
 
 package(default_visibility = ["//visibility:private"])
 
+filegroup(
+    name = "fambo_search_report_data",
+    srcs = [
+        "fambo_comparison_20261230.md",
+        "fambo_search_20261230.md",
+        "hash_benchmark_report.py",
+        "hash_comparison_20261230.md",
+        "hash_visualizer.html",
+    ] + glob([
+        "visualizer/*.css",
+        "visualizer/*.html",
+        "visualizer/*.mjs",
+    ]),
+    visibility = ["//mbo/hash/measurements/fambo_search_20261230:__pkg__"],
+)
+
+filegroup(
+    name = "hash_viewer_metadata_sources",
+    srcs = [
+        "hash_algorithms.json",
+        "tembo_quality_20261229/quality.json",
+        "tembo_reduction_20261229/quality/results.json",
+    ] + glob([
+        "data/*.tgz",
+        "tembo_reduction_20261229/quality/*.log.xz",
+    ]),
+    visibility = ["//mbo/hash/measurements/fambo_search_20261230:__pkg__"],
+)
+
 bashtest(
     name = "tembo_reduction_sh_test",
     size = "small",
@@ -45,7 +74,6 @@ bashtest(
     data = [
         "fambo_comparison_20261229.md",
         "hash_benchmark_report.py",
-        "hash_visualizer.html",
     ] + glob([
         "fambo_comparison_20261229/*",
         "visualizer/*.css",

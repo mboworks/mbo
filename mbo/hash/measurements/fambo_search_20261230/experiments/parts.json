@@ -1,0 +1,28 @@
+[
+  {
+    "original": "canonical9-linux-clang.json",
+    "sha256": "a120d00ac60d5a25ea1247cd7775f4f332d9c2682ed3db8dca28795a3634b064",
+    "parts": [
+      "canonical9-linux-clang.json.part00.xz",
+      "canonical9-linux-clang.json.part01.xz",
+      "canonical9-linux-clang.json.part02.xz",
+      "canonical9-linux-clang.json.part03.xz",
+      "canonical9-linux-clang.json.part04.xz",
+      "canonical9-linux-clang.json.part05.xz",
+      "canonical9-linux-clang.json.part06.xz"
+    ]
+  },
+  {
+    "original": "canonical9-linux-gcc.json",
+    "sha256": "a99e1d8beb3df3995dd1b88f84a20970a229854ef5ba1e86ef863386ff206d4e",
+    "parts": [
+      "canonical9-linux-gcc.json.part00.xz",
+      "canonical9-linux-gcc.json.part01.xz",
+      "canonical9-linux-gcc.json.part02.xz",
+      "canonical9-linux-gcc.json.part03.xz",
+      "canonical9-linux-gcc.json.part04.xz",
+      "canonical9-linux-gcc.json.part05.xz",
+      "canonical9-linux-gcc.json.part06.xz"
+    ]
+  }
+]

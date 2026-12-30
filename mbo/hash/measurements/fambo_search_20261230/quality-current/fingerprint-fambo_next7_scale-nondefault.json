@@ -1,0 +1,16 @@
+{
+  "candidate": "fambo_next7_scale",
+  "phase": "fingerprint",
+  "endian": "nondefault",
+  "returncode": 0,
+  "seconds": 0.28656544117257,
+  "command": [
+    "/tmp/mbo-fambo-search-20261230/quality-viewer-current2/SMHasher3",
+    "--test=Sanity",
+    "--ncpu=2",
+    "--exit-code-on-failure",
+    "--endian=nondefault",
+    "fambo-search-fambo-next7-scale"
+  ],
+  "log": "fingerprint-fambo_next7_scale-nondefault.log"
+}

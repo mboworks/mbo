@@ -1,0 +1,62 @@
+[
+  {
+    "candidate": "fambo_next6",
+    "phase": "full",
+    "endian": "default",
+    "returncode": 0,
+    "seconds": 360.9656312838197,
+    "command": [
+      "/tmp/mbo-fambo-search-20261230/quality-published/SMHasher3",
+      "--ncpu=2",
+      "--exit-code-on-failure",
+      "--endian=default",
+      "fambo-search-fambo-next6"
+    ],
+    "log": "full-fambo_next6-default.log"
+  },
+  {
+    "candidate": "fambo_next7",
+    "phase": "full",
+    "endian": "default",
+    "returncode": 0,
+    "seconds": 361.01251040166244,
+    "command": [
+      "/tmp/mbo-fambo-search-20261230/quality-published/SMHasher3",
+      "--ncpu=2",
+      "--exit-code-on-failure",
+      "--endian=default",
+      "fambo-search-fambo-next7"
+    ],
+    "log": "full-fambo_next7-default.log"
+  },
+  {
+    "candidate": "fambo_next7_add",
+    "phase": "full",
+    "endian": "default",
+    "returncode": 0,
+    "seconds": 360.9676555278711,
+    "command": [
+      "/tmp/mbo-fambo-search-20261230/quality-published/SMHasher3",
+      "--ncpu=2",
+      "--exit-code-on-failure",
+      "--endian=default",
+      "fambo-search-fambo-next7-add"
+    ],
+    "log": "full-fambo_next7_add-default.log"
+  },
+  {
+    "candidate": "fambo_next7_scale",
+    "phase": "full",
+    "endian": "default",
+    "returncode": 0,
+    "seconds": 360.89536140020937,
+    "command": [
+      "/tmp/mbo-fambo-search-20261230/quality-published/SMHasher3",
+      "--ncpu=2",
+      "--exit-code-on-failure",
+      "--endian=default",
+      "fambo-search-fambo-next7-scale"
+    ],
+    "log": "full-fambo_next7_scale-default.log"
+  }
+]

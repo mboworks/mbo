@@ -1,0 +1,232 @@
+[
+  {
+    "name": "rapidhash",
+    "bits": 64,
+    "group": "references"
+  },
+  {
+    "name": "rapid_inline",
+    "bits": 64,
+    "group": "inlining"
+  },
+  {
+    "name": "fambo",
+    "bits": 64,
+    "group": "mbo"
+  },
+  {
+    "name": "fambo_inline",
+    "bits": 64,
+    "group": "inlining"
+  },
+  {
+    "name": "tembo4_inline",
+    "bits": 64,
+    "group": "inlining"
+  },
+  {
+    "name": "tembo5_inline",
+    "bits": 64,
+    "group": "inlining"
+  },
+  {
+    "name": "tembo7_inline",
+    "bits": 64,
+    "group": "inlining"
+  },
+  {
+    "name": "fambo_next6",
+    "bits": 64,
+    "group": "candidates"
+  },
+  {
+    "name": "fambo_next7",
+    "bits": 64,
+    "group": "candidates"
+  },
+  {
+    "name": "fambo_next7_add",
+    "bits": 64,
+    "group": "candidates"
+  },
+  {
+    "name": "fambo_next7_scale",
+    "bits": 64,
+    "group": "candidates"
+  },
+  {
+    "name": "dumbo",
+    "bits": 64,
+    "group": "mbo"
+  },
+  {
+    "name": "mumbo",
+    "bits": 64,
+    "group": "mbo"
+  },
+  {
+    "name": "jumbo",
+    "bits": 128,
+    "group": "native128"
+  },
+  {
+    "name": "fnv1a",
+    "bits": 64,
+    "group": "references"
+  },
+  {
+    "name": "xxh64",
+    "bits": 64,
+    "group": "references"
+  },
+  {
+    "name": "xxh3",
+    "bits": 64,
+    "group": "references"
+  },
+  {
+    "name": "xxh3_128",
+    "bits": 128,
+    "group": "native128"
+  },
+  {
+    "name": "siphash24",
+    "bits": 64,
+    "group": "references"
+  },
+  {
+    "name": "murmur3",
+    "bits": 64,
+    "group": "references"
+  },
+  {
+    "name": "murmur3_128",
+    "bits": 128,
+    "group": "native128"
+  },
+  {
+    "name": "tembo_3_4",
+    "bits": 64,
+    "group": "tembo_multiply"
+  },
+  {
+    "name": "tembo_4_4",
+    "bits": 64,
+    "group": "tembo_multiply"
+  },
+  {
+    "name": "tembo_5_4",
+    "bits": 64,
+    "group": "tembo_multiply"
+  },
+  {
+    "name": "tembo_6_4",
+    "bits": 64,
+    "group": "tembo_multiply"
+  },
+  {
+    "name": "tembo_7_4",
+    "bits": 64,
+    "group": "tembo_multiply"
+  },
+  {
+    "name": "tembo_8_4",
+    "bits": 64,
+    "group": "tembo_multiply"
+  },
+  {
+    "name": "tembo_12_4",
+    "bits": 64,
+    "group": "tembo_multiply"
+  },
+  {
+    "name": "tembo_16_4",
+    "bits": 64,
+    "group": "tembo_multiply"
+  },
+  {
+    "name": "tembo_8_8",
+    "bits": 64,
+    "group": "tembo_multiply"
+  },
+  {
+    "name": "tembo_12_8",
+    "bits": 64,
+    "group": "tembo_multiply"
+  },
+  {
+    "name": "tembo_16_8",
+    "bits": 64,
+    "group": "tembo_multiply"
+  },
+  {
+    "name": "tembo_3_4_X",
+    "bits": 64,
+    "group": "tembo_xor"
+  },
+  {
+    "name": "tembo_4_4_X",
+    "bits": 64,
+    "group": "tembo_xor"
+  },
+  {
+    "name": "tembo_5_4_X",
+    "bits": 64,
+    "group": "tembo_xor"
+  },
+  {
+    "name": "tembo_6_4_X",
+    "bits": 64,
+    "group": "tembo_xor"
+  },
+  {
+    "name": "tembo_7_4_X",
+    "bits": 64,
+    "group": "tembo_xor"
+  },
+  {
+    "name": "tembo_8_4_X",
+    "bits": 64,
+    "group": "tembo_xor"
+  },
+  {
+    "name": "tembo_8_8_X",
+    "bits": 64,
+    "group": "tembo_xor"
+  },
+  {
+    "name": "tembo_12_4_X",
+    "bits": 64,
+    "group": "tembo_xor"
+  },
+  {
+    "name": "tembo_12_8_X",
+    "bits": 64,
+    "group": "tembo_xor"
+  },
+  {
+    "name": "tembo_16_4_X",
+    "bits": 64,
+    "group": "tembo_xor"
+  },
+  {
+    "name": "tembo_16_8_X",
+    "bits": 64,
+    "group": "tembo_xor"
+  },
+  {
+    "name": "tembo_3_4_L",
+    "bits": 64,
+    "group": "tembo_length"
+  },
+  {
+    "name": "tembo_4_4_L",
+    "bits": 64,
+    "group": "tembo_length"
+  },
+  {
+    "name": "tembo_5_4_L",
+    "bits": 64,
+    "group": "tembo_length"
+  }
+]

@@ -6,10 +6,13 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import {
+  availableNames,
   buildView,
+  decodePayload,
   chartGeometry,
   csvText,
   decodeState,
@@ -39,6 +42,240 @@ const fixture = {
     },
   },
 };
+
+const capabilityFixture = {
+  ...fixture,
+  algorithms: ["mumbo", "jumbo", "rapid_inline", "tembo_5_4_X", "unknown"],
+  default_selected: [
+    "mumbo",
+    "jumbo",
+    "rapid_inline",
+    "tembo_5_4_X",
+    "unknown",
+  ],
+  algorithm_metadata: {
+    mumbo: {
+      bits: 64,
+      quality: "pass",
+      starlark: true,
+      streaming: true,
+      streaming_bits: 64,
+      constexpr: true,
+      license: "Apache-2.0",
+      notice_required: false,
+      seeded: "yes",
+    },
+    jumbo: {
+      bits: 128,
+      quality: "pass",
+      starlark: false,
+      streaming: true,
+      streaming_bits: 64,
+      constexpr: true,
+      license: "Apache-2.0",
+      notice_required: false,
+      seeded: "yes",
+    },
+    rapid_inline: {
+      bits: 64,
+      quality: "pass",
+      starlark: false,
+      streaming: false,
+      constexpr: true,
+      license: "MIT",
+      notice_required: true,
+      seeded: "yes",
+    },
+    tembo_5_4_X: {
+      bits: 64,
+      quality: "fail",
+      starlark: false,
+      streaming: false,
+      constexpr: true,
+      license: "Apache-2.0",
+      notice_required: false,
+      seeded: "yes",
+    },
+  },
+  profiles: {
+    test: {
+      ...fixture.profiles.test,
+      algorithms: Object.fromEntries(
+        ["mumbo", "jumbo", "rapid_inline", "tembo_5_4_X", "unknown"].map(
+          (name) => [
+            name,
+            { exact: cases(2, 4), short: cases(2, 4), web: cases(2, 4) },
+          ],
+        ),
+      ),
+    },
+  },
+};
+
+test("output width switches preserve selection and reject incompatible references", () => {
+  const initial = normalizeState(capabilityFixture);
+  assert.deepEqual(
+    buildView(capabilityFixture, initial).series.map((line) => line.bits),
+    [64, 64, 64, 64],
+  );
+  const wide = normalizeState(capabilityFixture, {
+    ...initial,
+    bits: "128",
+    baseline: "rapid_inline",
+  });
+  assert.deepEqual(
+    buildView(capabilityFixture, wide).series.map((line) => line.name),
+    ["jumbo"],
+  );
+  assert.equal(wide.baseline, "jumbo");
+  assert.deepEqual(wide.selected, initial.selected);
+  const both = normalizeState(capabilityFixture, { ...wide, bits: "all" });
+  assert.equal(buildView(capabilityFixture, both).series.length, 5);
+  assert.deepEqual(
+    decodeState(capabilityFixture, "#" + encodeState(both)),
+    both,
+  );
+  assert(
+    csvText(buildView(capabilityFixture, wide)).includes("jumbo,128,exact"),
+  );
+});
+
+test("capability, quality and license filters compose without treating unknown as false", () => {
+  const names = (filters) =>
+    availableNames(
+      capabilityFixture,
+      normalizeState(capabilityFixture, filters),
+    );
+  assert.deepEqual(
+    names({
+      quality: "pass",
+      starlark: "yes",
+      streaming: "yes",
+      constexpr: "yes",
+      license: "Apache-2.0",
+      notice: "no",
+    }),
+    ["mumbo"],
+  );
+  assert.deepEqual(names({ bits: "all", license: "MIT", notice: "yes" }), [
+    "rapid_inline",
+  ]);
+  assert.deepEqual(names({ quality: "unknown" }), ["unknown"]);
+  assert.deepEqual(names({ quality: "fail" }), ["tembo_5_4_X"]);
+  assert(!names({ starlark: "no" }).includes("unknown"));
+  assert.deepEqual(names({ bits: "128", streaming: "yes" }), ["jumbo"]);
+  assert.deepEqual(names({ bits: "128", streaming: "native" }), []);
+  const view = buildView(capabilityFixture, {
+    bits: "all",
+    quality: "pass",
+    starlark: "yes",
+    mode: "relative",
+    baseline: "rapid_inline",
+  });
+  assert.equal(view.state.baseline, "mumbo");
+  assert.equal(view.series[0].points[0].value, 100);
+  const hidden = normalizeState(capabilityFixture, {
+    bits: "all",
+    license: "MIT",
+    starlark: "yes",
+  });
+  assert.equal(buildView(capabilityFixture, hidden).series.length, 0);
+  assert.equal(
+    buildView(capabilityFixture, { ...hidden, license: "any", starlark: "any" })
+      .series.length,
+    5,
+  );
+});
+
+test("embedded gzip measurements decode offline with the same model", async () => {
+  const encoded = gzipSync(JSON.stringify(capabilityFixture)).toString(
+    "base64",
+  );
+  assert.deepEqual(
+    await decodePayload(encoded, "gzip-base64"),
+    capabilityFixture,
+  );
+  assert.deepEqual(await decodePayload(JSON.stringify(fixture)), fixture);
+});
+
+test("complete hash viewer filters widths, capabilities, licenses and notices offline", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    const failures = [];
+    const external = [];
+    page.on("pageerror", (error) => failures.push(error.message));
+    page.on("request", (request) => {
+      if (/^https?:/.test(request.url())) external.push(request.url());
+    });
+    await page.goto(
+      new URL(
+        "../../mbo/hash/measurements/hash_visualizer.html",
+        import.meta.url,
+      ).href,
+    );
+    await page.locator("#chart svg").waitFor();
+    assert.equal(await page.locator("#profile option").count(), 12);
+    assert.equal(await page.locator("#algorithms input").count(), 43);
+    await page.locator("#bits").selectOption("all");
+    assert.equal(await page.locator("#algorithms input").count(), 46);
+    await page.locator('[data-group="all"]').click();
+    assert.equal(await page.locator("polyline[data-algorithm]").count(), 46);
+    await page.locator("#bits").selectOption("128");
+    assert.equal(await page.locator("#algorithms input").count(), 3);
+    assert.equal(await page.locator("polyline[data-algorithm]").count(), 3);
+    assert.match(
+      await page.locator("#algorithm-details").textContent(),
+      /64-bit output/,
+    );
+    await page.locator("#bits").selectOption("64");
+    assert.equal(await page.locator("polyline[data-algorithm]").count(), 43);
+    await page.locator("#quality").selectOption("pass");
+    await page.locator("#starlark").selectOption("yes");
+    await page.locator("#streaming").selectOption("yes");
+    await page.locator("#constexpr").selectOption("yes");
+    await page.locator("#license").selectOption("Apache-2.0");
+    await page.locator("#notice").selectOption("no");
+    assert.equal(await page.locator("#algorithms input").count(), 1);
+    assert.equal(await page.locator("#algorithms input").inputValue(), "mumbo");
+    await page.locator("#bits").selectOption("128");
+    assert.match(
+      await page.locator("#message").textContent(),
+      /No measured algorithms match/,
+    );
+    await page.locator("#quality").selectOption("fail");
+    await page.locator("#starlark").selectOption("any");
+    await page.locator("#streaming").selectOption("any");
+    await page.locator("#license").selectOption("BSD-2-Clause");
+    await page.locator("#notice").selectOption("yes");
+    assert.equal(await page.locator("#algorithms input").count(), 1);
+    assert.equal(
+      await page.locator("#algorithms input").inputValue(),
+      "xxh3_128",
+    );
+    const bookmark = new URL(page.url()).hash;
+    await page.reload();
+    await page.locator("#chart svg").waitFor();
+    assert.equal(new URL(page.url()).hash, bookmark);
+    await page.locator("#reset").click();
+    await page.locator('[data-group="references"]').click();
+    await page.locator("#profile").selectOption("linux-clang-runtime");
+    await page.locator("#metric").selectOption("throughput");
+    await page.locator("#mode").selectOption("relative");
+    await page.locator("#baseline").selectOption("rapid_inline");
+    await page.locator("#workload").selectOption("web");
+    await page.locator("#highlight").selectOption("fambo_next6");
+    assert.match(await page.locator("#ranking").textContent(), /fambo_next6/);
+    assert.doesNotMatch(
+      await page.locator("#chart").innerHTML(),
+      /NaN|Infinity/,
+    );
+    assert.deepEqual(failures, []);
+    assert.deepEqual(external, []);
+  } finally {
+    await browser.close();
+  }
+});
 
 test("relative CPU and throughput retain their independent directions", () => {
   const cpu = buildView(fixture, { mode: "relative", baseline: "fambo" });
@@ -172,14 +409,14 @@ test("focused exports preserve source values and draw the selected series last",
   );
   assert(svg.includes('stroke="#94a3b8" opacity="0.3"'));
   const csv = csvText(view);
-  assert(csv.includes("fambo,exact,16,2,4,100,%"));
-  assert(csv.includes("tembo_3_4,exact,16,4,8,200,%"));
+  assert(csv.includes("fambo,64,exact,16,2,4,100,%"));
+  assert(csv.includes("tembo_3_4,64,exact,16,4,8,200,%"));
 });
 
 test("Fambo viewer: offline controls, bookmarks, focus, tooltips and exports", async () => {
   const path = fileURLToPath(
     new URL(
-      "../../mbo/hash/measurements/hash_visualizer.html",
+      "../../mbo/hash/measurements/fambo_comparison_20261229/visualizer.html",
       import.meta.url,
     ),
   );
@@ -203,7 +440,7 @@ test("Fambo viewer: offline controls, bookmarks, focus, tooltips and exports", a
     });
     await page.goto(
       new URL(
-        "../../mbo/hash/measurements/hash_visualizer.html",
+        "../../mbo/hash/measurements/fambo_comparison_20261229/visualizer.html",
         import.meta.url,
       ).href,
     );

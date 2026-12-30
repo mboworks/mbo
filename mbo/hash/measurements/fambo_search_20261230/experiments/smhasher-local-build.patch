@@ -1,0 +1,49 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 89bb4a00..d66487d7 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -18,7 +18,7 @@ if(POLICY CMP0069) # Honor IPO setting for all supported compilers, not just icc
+   cmake_policy(SET CMP0069 NEW) # since 3.9
+ endif()
+ 
+-set(CMAKE_CXX_STANDARD 11)
++set(CMAKE_CXX_STANDARD 20)
+ set(CXX_STANDARD_REQUIRED ON)
+ set(CMAKE_CXX_EXTENSIONS OFF)
+ 
+@@ -69,7 +69,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL GNU
+      OR (CMAKE_CXX_COMPILER_ID STREQUAL Intel))
+ 
+   if(NOT CMAKE_CROSSCOMPILING)
+-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -march=native")
++    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -march=x86-64-v2")
+   endif()
+ 
+   # For clang-cl, CMAKE_CXX_COMPILER_ID is Clang but MSVC is set to true
+@@ -144,6 +144,7 @@ include(${DETECT_DIR}/timing.cmake)
+ configure_file(${DETECT_DIR}/Timing.h.in ${CMAKE_BINARY_DIR}/include/Timing.h)
+ configure_file(${DETECT_DIR}/Platform.h.in ${CMAKE_BINARY_DIR}/include/Platform.h)
+ include_directories(${CMAKE_BINARY_DIR}/include)
++include_directories(${CMAKE_SOURCE_DIR}/mbo_include)
+ 
+ ########################################
+ # Specific source file requirements :-/
+diff --git a/hashes/Hashsrc.cmake b/hashes/Hashsrc.cmake
+index aa8166d7..d69049ab 100644
+--- a/hashes/Hashsrc.cmake
++++ b/hashes/Hashsrc.cmake
+@@ -1,4 +1,5 @@
+ set(HASH_SRC_FILES
++  hashes/mbohash.cpp
+   hashes/donothing.cpp
+   hashes/badhash.cpp
+   hashes/aesrng.cpp
+diff --git a/lib/AEStest.cpp b/lib/AEStest.cpp
+index f829130f..9d83e755 100644
+--- a/lib/AEStest.cpp
++++ b/lib/AEStest.cpp
+@@ -1,3 +1,4 @@
++#include <cstdlib>
+ /*
+  * AES hashlib wrapper tests
+  * Copyright (C) 2021-2022  Frank J. T. Wojcik

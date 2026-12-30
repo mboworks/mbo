@@ -4,7 +4,7 @@ Matched measurements of Fambo, all 11 working Tembo defaults, Dumbo, Mumbo, rapi
 
 ## Interactive comparison
 
-[Open the visualizer](hash_visualizer.html) in the release documentation, or download that self-contained
+[Open the visualizer](fambo_comparison_20261229/visualizer.html) in the release documentation, or download that self-contained
 HTML file and open it locally. It needs no server, network connection, or external assets.
 
 - Select a machine/compiler and any subset of algorithms.

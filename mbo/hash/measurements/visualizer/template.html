@@ -27,6 +27,68 @@
           <form id="controls" aria-label="Comparison settings">
             <label>Machine and compiler<select id="profile"></select></label>
             <label
+              >Output width<select id="bits">
+                <option value="64">64-bit only</option>
+                <option value="128">128-bit only</option>
+                <option value="all">Both</option>
+              </select></label
+            >
+            <label
+              >SMHasher<select id="quality">
+                <option value="any">Any result</option>
+                <option value="pass">PASS only</option>
+                <option value="fail">FAIL only</option>
+                <option value="unknown">Unknown / untested</option>
+              </select></label
+            >
+            <label
+              >Starlark<select id="starlark">
+                <option value="any">Any</option>
+                <option value="yes">Supported</option>
+                <option value="no">Not supported</option>
+                <option value="unknown">Unknown</option>
+              </select></label
+            >
+            <label
+              >Streaming<select id="streaming">
+                <option value="any">Any</option>
+                <option value="yes">Available (any width)</option>
+                <option value="native">Matches output width</option>
+                <option value="no">Not supported</option>
+                <option value="unknown">Unknown</option>
+              </select></label
+            >
+            <label
+              >Constant evaluation<select id="constexpr">
+                <option value="any">Any</option>
+                <option value="yes">Supported</option>
+                <option value="no">Not supported</option>
+                <option value="unknown">Unknown</option>
+              </select></label
+            >
+            <label
+              >Algorithm license<select id="license">
+                <option value="any">Any</option>
+              </select></label
+            >
+            <label
+              >Additional notice<select id="notice">
+                <option value="any">Any</option>
+                <option value="yes">Required</option>
+                <option value="no">None additional</option>
+                <option value="unknown">Unknown</option>
+              </select></label
+            >
+            <label
+              >Seed / key<select id="seeded">
+                <option value="any">Any</option>
+                <option value="yes">Seeded</option>
+                <option value="keyed">Keyed</option>
+                <option value="no">Unseeded</option>
+                <option value="unknown">Unknown</option>
+              </select></label
+            >
+            <label
               >Measure<select id="metric">
                 <option value="cpu">CPU time</option>
                 <option value="throughput">Throughput</option>
@@ -124,6 +186,45 @@
               </table>
             </div>
           </section>
+          <details id="algorithm-details">
+            <summary>Algorithm capabilities, licenses, and notices</summary>
+            <p class="muted">
+              Metadata follows the repository's recorded results and
+              documentation. Unknown or untested results remain separate from
+              failures.
+            </p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Algorithm</th>
+                    <th>Bits</th>
+                    <th>SMHasher</th>
+                    <th>Starlark</th>
+                    <th>Streaming</th>
+                    <th>Constant evaluation</th>
+                    <th>Algorithm license</th>
+                    <th>Additional notice</th>
+                    <th>Seed / key</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="muted">
+              The license column records algorithm/reference provenance; MBO’s
+              project license applies separately. The notice column records
+              additional third-party notices. See the project's
+              <a href="https://github.com/mboworks/mbo/blob/main/LICENSE"
+                >LICENSE</a
+              >
+              and
+              <a href="https://github.com/mboworks/mbo/blob/main/NOTICE"
+                >NOTICE</a
+              >
+              for license and notice details.
+            </p>
+          </details>
         </div>
       </div>
       <footer>

@@ -1,0 +1,61 @@
+{
+  "profile": "linux-gcc-generic",
+  "started": "2026-12-30T03:43:39.449575+00:00",
+  "base_revision": "b7c1e20c6e4f3e4119d2c1ced08e6443394d8e04",
+  "binary_sha256": "e4ccb8ded5bb28168d99a32715ff66966a1dffb7089f557e701af15e98c5311b",
+  "compiler_path": "/usr/bin/x86_64-linux-gnu-g++-15",
+  "compiler_sha256": "e6718f7e0c7d057c3ff77b550c603da9bc4030e3ede3c053705acce1293dbe4d",
+  "compiler_version": "x86_64-linux-gnu-g++-15 (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "compile_command": [
+    "/usr/bin/g++",
+    "-std=c++23",
+    "-O2",
+    "-DNDEBUG",
+    "-fno-exceptions",
+    "-I/tmp/mbo-fambo-search-20261230/repo",
+    "-I/tmp/mbo-fambo-bazel-20261228/external/google_benchmark+/include",
+    "/tmp/mbo-fambo-search-20261230/repo/mbo/hash/measurements/fambo_search_20261230/confirmation_benchmark.cc",
+    "/tmp/mbo-fambo-bazel-20261228/execroot/_main/bazel-out/k8-opt/bin/external/google_benchmark+/libbenchmark.a",
+    "-lpthread",
+    "-o",
+    "/tmp/mbo-fambo-search-20261230/confirmation-final-linux-gcc-generic"
+  ],
+  "benchmark_command": [
+    "/tmp/mbo-fambo-search-20261230/confirmation-final-linux-gcc-generic",
+    "--benchmark_min_time=0.01s",
+    "--benchmark_repetitions=9",
+    "--benchmark_enable_random_interleaving=true",
+    "--benchmark_out=/tmp/mbo-fambo-search-20261230/confirmation-final-final/linux-gcc-generic.json",
+    "--benchmark_out_format=json"
+  ],
+  "link_inputs": {
+    "/tmp/mbo-fambo-bazel-20261228/execroot/_main/bazel-out/k8-opt/bin/external/google_benchmark+/libbenchmark.a": "a5a37742f95a43b1bdcb21c7701193814acf97e0ae914b70711e13650b8002ba"
+  },
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+  "machine": "x86_64",
+  "sources": {
+    "mbo/hash/hash.h": "56348ea404b64f40da7b43f7f3cab552e17cdc8e1a1ec329ae8cc033c7bf0530",
+    "mbo/hash/hash_dumbo.h": "fadfd97923bb68af888b44f1d9a6985dfc177574a2223c251f96f68e3e3106da",
+    "mbo/hash/hash_extra.h": "385a7550cec56d0fc4270ed691dc3efbb0852f99be093a371a8e72a01ae14a3e",
+    "mbo/hash/hash_fambo.h": "b7f931a310e67512d98832fb3bc9262ff3e0df3de6c2ebffc7f34931e6edf8e7",
+    "mbo/hash/hash_fnv1a.h": "15d72a2ff843165aa816542b635a52b54b3a2128f4b894c2b43e174d56b1e260",
+    "mbo/hash/hash_internal_util.h": "a6d25e1c4d1f9e608e60d396cefefbcb73176fe7d1b09346b3ff9b26cc638306",
+    "mbo/hash/hash_mangle.h": "80b444a7934a846ae827bdbde83ee5436ded2f6bf96819e0946d022b878bb7c6",
+    "mbo/hash/hash_mumbo.h": "12c9498b87739edb8c0e102b4eec4786942f57da0d7a398428e225b965ef47c4",
+    "mbo/hash/hash_murmur3.h": "4f2a992a0901003994102c146824a94e66aa10c3e5c8d4477b86cd8b70fbb3a6",
+    "mbo/hash/hash_rapidhash.h": "5aa6bf806c7db36fda46ece097cefd520a7ef0941f0677c48f3a419129544838",
+    "mbo/hash/hash_siphash.h": "6641366a0575c90c4c99d96de9b44b50bfa84b5bd818f93d74cba3b2593272d3",
+    "mbo/hash/hash_tembo.h": "b1449c54522d8348c8cc5a306721190ab6530b2bce0010e5e8374c7a0e85ada3",
+    "mbo/hash/hash_test_util.h": "dc78b1ac130437711f010f92427bfaea0bc2f10e1a6bfaf1a5453ee1e731afc7",
+    "mbo/hash/hash_types.h": "0283903a29da96d954c144e5edbf64d1abf73b159383f5c0f5cc218cf574617e",
+    "mbo/hash/hash_xxh3.h": "31554e9e8d1ee42e838128cdd6aafda11920bf4f034b0563638e2296d6e87594",
+    "mbo/hash/hash_xxh64.h": "17c1442cfa675f3d535f87d8bc325ee59127758919ecc167095a9229c71e47c8",
+    "mbo/hash/measurements/fambo_search_20261230/fambo_candidate.h": "232462d1cd46aa4c2ab6a4dc27856da77f26fb4e0934ba0fda7967741bd54126",
+    "mbo/hash/measurements/fambo_search_20261230/workloads.h": "367062edf5dd18d32bf0f6085d97325f865109e6eba38b1fea500fb22c5e5aca",
+    "mbo/hash/measurements/fambo_search_20261230/confirmation_benchmark.cc": "c106a85258d226862bc46b963309bede494c14f53344fed232b6640307348a03",
+    "mbo/hash/measurements/fambo_search_20261230/confirmation-candidates.json": "ac69fbb8fb67625d49943b086b5b0f9566113a81276b0f78d8d169b0b0cdaa1b",
+    "mbo/hash/hash_benchmark.cc": "1637ae2d306fb7cda782a62afbd6016766b1f86d42d375f7d704e3fb2ac3b67b"
+  },
+  "source_archive": "linux-gcc-generic.sources.json.xz",
+  "completed": "2026-12-30T03:45:37.130036+00:00"
+}

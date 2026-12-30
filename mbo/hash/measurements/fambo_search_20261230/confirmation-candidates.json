@@ -1,0 +1,18 @@
+[
+  {
+    "name": "fambo_next6",
+    "cpp_type": "::mbo::hash::measurements::fambo_search::FamboNext6"
+  },
+  {
+    "name": "fambo_next7",
+    "cpp_type": "::mbo::hash::measurements::fambo_search::FamboNext7"
+  },
+  {
+    "name": "fambo_next7_add",
+    "cpp_type": "::mbo::hash::measurements::fambo_search::FamboNext7Add"
+  },
+  {
+    "name": "fambo_next7_scale",
+    "cpp_type": "::mbo::hash::measurements::fambo_search::FamboNext7Scale"
+  }
+]

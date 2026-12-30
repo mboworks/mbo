@@ -136,7 +136,9 @@ template<typename Algo>
 void Register(const std::vector<Workload>& workloads) {
   const auto name = std::string(Algo::Name());
   const auto prefix = "BmHash" + std::to_string(Algo::kBits);
-  auto* exact = benchmark::RegisterBenchmark(prefix + "<" + name + ">", BmHash64<Algo>);
+  auto exact_name = prefix;
+  exact_name.append("<").append(name).append(">");
+  auto* exact = benchmark::RegisterBenchmark(exact_name, BmHash64<Algo>);
   for (const auto size : search::kExactSizes) {
     exact->Arg(static_cast<std::int64_t>(size));
   }
@@ -145,7 +147,9 @@ void Register(const std::vector<Workload>& workloads) {
       continue;
     }
     const auto* input = &workload;
-    const auto label = prefix + "Throughput<" + name + ">/" + workload.name + ":" + std::to_string(workload.bound);
+    auto label = prefix;
+    label.append("Throughput<").append(name).append(">/");
+    label.append(workload.name).append(":").append(std::to_string(workload.bound));
     benchmark::RegisterBenchmark(label, [input](benchmark::State& state) { BmHash64Throughput<Algo>(state, *input); });
   }
 }
@@ -235,7 +239,7 @@ struct WidthDescriptor : Algo {
 
 template<typename... Algos>
 void RegisterAvailable(const std::vector<Workload>& workloads, std::tuple<Algos...> /*algorithms*/) {
-  const auto register_one = [&]<typename Algo>() {
+  const auto register_one = [&]<typename Algo> {
     // The original entries already include these two APIs.
     if (Algo::Name() != "fambo" && Algo::Name() != "rapidhash") {
       Register<WidthDescriptor<Algo, 64>>(workloads);

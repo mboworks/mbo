@@ -57,7 +57,7 @@ struct WidthDescriptor: Algo {
 };
 template<typename... Algos>
 void RegisterAvailable(const std::vector<Workload>& workloads, std::tuple<Algos...> /*algorithms*/) {
-  const auto register_one = [&]<typename Algo>() {
+  const auto register_one = [&]<typename Algo> {
     // The original entries already include these two APIs.
     if (Algo::Name() != "fambo" && Algo::Name() != "rapidhash") {
       Register<WidthDescriptor<Algo,64>>(workloads);

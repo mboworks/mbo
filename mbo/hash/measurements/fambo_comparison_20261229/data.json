@@ -23,6 +23,7 @@
     "linux-gcc": "linux-gcc-data.json",
     "linux-clang": "linux-clang-data.json"
   },
+  "quality_note": "Tembo entries use the current defaults that pass 188/188 quality tests.",
   "groups": [
     {
       "label": "Fambo",

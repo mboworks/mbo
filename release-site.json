@@ -22,6 +22,7 @@
     "mbo/hash/measurements/fambo_tuning_20261228.md": "mbo/hash/measurements/fambo_tuning_20261228.html",
     "mbo/hash/measurements/fambo_comparison_20261229.md": "mbo/hash/measurements/fambo_comparison_20261229.html",
     "mbo/hash/measurements/tembo_quality_20261229.md": "mbo/hash/measurements/tembo_quality_20261229.html",
+    "mbo/hash/measurements/tembo_reduction_20261229.md": "mbo/hash/measurements/tembo_reduction_20261229.html",
     "mbo/config/README.md": "mbo/config/README.html",
     "mbo/json/README.md": "mbo/json/README.html",
     "mbo/log/README.md": "mbo/log/README.html",
@@ -73,6 +74,7 @@
   ],
   "files": {
     "mbo/hash/measurements/hash_visualizer.html": "mbo/hash/measurements/hash_visualizer.html",
+    "mbo/hash/measurements/tembo_reduction_20261229/visualizer.html": "mbo/hash/measurements/tembo_reduction_20261229/visualizer.html",
     "mbo/container/experimental/measurements/2026-10-04-apple-m5-pro/hash-raw.json.gz": "mbo/container/experimental/measurements/2026-10-04-apple-m5-pro/hash-raw.json.gz",
     "mbo/container/experimental/measurements/2026-10-04-apple-m5-pro/hash-source.patch": "mbo/container/experimental/measurements/2026-10-04-apple-m5-pro/hash-source.patch",
     "mbo/container/experimental/measurements/2026-10-04-apple-m5-pro/hash-summary.csv": "mbo/container/experimental/measurements/2026-10-04-apple-m5-pro/hash-summary.csv",

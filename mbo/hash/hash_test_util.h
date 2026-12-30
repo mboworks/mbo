@@ -114,8 +114,9 @@ template<
     uint64_t kNumConsts,
     bool kSecretLoopInit = false,
     tembo::SeedLengthMixing kLengthMixing =
-        tembo::tembo_internal::DefaultSeedLengthMixing(kNumLanes, kNumConsts, kSecretLoopInit)>
-struct TemboHash : ::mbo::hash::tembo::Algorithm<kNumLanes, kNumConsts, kSecretLoopInit, kLengthMixing> {
+        tembo::tembo_internal::DefaultSeedLengthMixing(kNumLanes, kNumConsts, kSecretLoopInit),
+    tembo::LaneReduction kReduction = tembo::LaneReduction::kMultiply>
+struct TemboHash : ::mbo::hash::tembo::Algorithm<kNumLanes, kNumConsts, kSecretLoopInit, kLengthMixing, kReduction> {
   static constexpr bool kStrongAvalanche = true;
   static constexpr bool kSeeded = true;
 
@@ -140,14 +141,47 @@ struct TemboHash : ::mbo::hash::tembo::Algorithm<kNumLanes, kNumConsts, kSecretL
         kLengthMixing != tembo::tembo_internal::DefaultSeedLengthMixing(kNumLanes, kNumConsts, kSecretLoopInit)) {
       name += kLengthMixing == tembo::SeedLengthMixing::kEnabled ? "_L" : "_NL";
     }
+    if constexpr (kReduction == tembo::LaneReduction::kXor) {
+      name += "_X";
+    }
     return name;
   }
 
+  // Fixed storage also supports option names longer than a standard library's
+  // small-string buffer during constant evaluation.
+  static constexpr auto kNameStorage = [] {
+    std::array<char, 32> storage{};
+    const std::string name = GetName();
+    std::ranges::copy(name, storage.begin());
+    return storage;
+  }();
+
  public:
-  static constexpr std::string kName = GetName();
+  static constexpr std::string_view kName{kNameStorage.data()};
 
   static constexpr std::string_view Name() { return kName; }
 };
+
+template<uint64_t kNumLanes, uint64_t kNumConsts>
+using TemboXorHash = TemboHash<
+    kNumLanes,
+    kNumConsts,
+    false,
+    tembo::Algorithm<kNumLanes, kNumConsts>::kSeedLengthMixing,
+    tembo::LaneReduction::kXor>;
+
+using TemboXorAlgorithms = std::tuple<
+    TemboXorHash<3, 4>,
+    TemboXorHash<4, 4>,
+    TemboXorHash<5, 4>,
+    TemboXorHash<6, 4>,
+    TemboXorHash<7, 4>,
+    TemboXorHash<8, 4>,
+    TemboXorHash<8, 8>,
+    TemboXorHash<12, 4>,
+    TemboXorHash<12, 8>,
+    TemboXorHash<16, 4>,
+    TemboXorHash<16, 8>>;
 
 // All registered algorithm descriptors. The typed tests and the benchmark both
 // derive their coverage from this single list, so adding a descriptor here is

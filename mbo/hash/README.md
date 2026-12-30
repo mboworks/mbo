@@ -258,7 +258,7 @@ fallback constant under `-DIS_CLANGD` purely so the editor can parse it.
 
 ### Tembo templates
 
-`tembo::Algorithm<kNumLanes, kNumConsts, kSecretLoopInit, kLengthMixing>` selects
+`tembo::Algorithm<kNumLanes, kNumConsts, kSecretLoopInit, kLengthMixing, kReduction>` selects
 2–16 lanes of 16 bytes and 3–40 constants. `kSecretLoopInit` defaults to `false`;
 `true` initializes the bulk lanes with additional constants.
 
@@ -270,12 +270,28 @@ the original input length to the initial state for inputs longer than 16 bytes.
 `Algorithm::kSeedLengthMixing` exposes the selected value. The free
 `tembo::GetHash64` template accepts the same fourth argument.
 
+`kReduction` selects `tembo::LaneReduction::kMultiply` (the default) or `kXor`.
+It combines the active bulk-lane states before the existing tail and finalizer.
+`kMultiply` uses the established MUM reduction; `kXor` XORs the lane states.
+`Algorithm::kLaneReduction` exposes the selected value. The free
+`tembo::GetHash64` template accepts the same fifth argument. Reduction changes
+apply only when a bulk window is processed. Quality results apply to each
+complete configuration; an XOR configuration does not inherit the default's
+SMHasher3 result.
+
 ```cpp
 using WithInitialLength = mbo::hash::tembo::Algorithm<
     3, 4, false, mbo::hash::tembo::SeedLengthMixing::kEnabled>;
 using WithoutInitialLength = mbo::hash::tembo::Algorithm<
     5, 4, false, mbo::hash::tembo::SeedLengthMixing::kDisabled>;
+using XorReduction = mbo::hash::tembo::Algorithm<
+    4, 4, false, mbo::hash::tembo::SeedLengthMixing::kDisabled,
+    mbo::hash::tembo::LaneReduction::kXor>;
 ```
+
+The [lane-reduction report](measurements/tembo_reduction_20261229.md) provides
+separate XOR quality results and matched macOS/Linux performance charts, with an
+[interactive comparison](measurements/tembo_reduction_20261229/visualizer.html).
 
 The quality table measures the default configurations with `kSecretLoopInit=false`.
 The [Tembo variant report](measurements/tembo_quality_20261229.md) compares all

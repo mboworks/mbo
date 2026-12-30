@@ -1,0 +1,15 @@
+{
+  "configuration": "tembo_16_8_X",
+  "phase": "full",
+  "endian": "default",
+  "returncode": 0,
+  "seconds": 346.45467953616753,
+  "command": [
+    "/tmp/mbo-tembo-reduction-20261229/quality/SMHasher3",
+    "--ncpu=2",
+    "--exit-code-on-failure",
+    "--endian=default",
+    "tembo-16-8-xor"
+  ],
+  "log": "full-16_8-default.log"
+}

@@ -18,6 +18,8 @@ This is a living design doc - update it when the layout or policy changes.
   Tembo, and reference measurements, with a configurable offline visualizer.
 - [Fambo tuning on macOS and Linux](fambo_tuning_20261228.md): size sweeps,
   comparative charts, raw measurements, and independent confirmation.
+- [Tembo lane reduction](tembo_reduction_20261229.md): paired multiply/XOR
+  performance charts, separate quality results, and Fambo/rapidhash references.
 - [Tembo variant selection and quality](tembo_quality_20261229.md): comparisons
   among all working defaults, rankings by key-length range and workload, and
   length-enabled/disabled measurements on macOS and Linux.
@@ -223,6 +225,11 @@ python3 mbo/hash/measurements/hash_benchmark_report.py plot results.json \
 The same option accepts Tembo names such as `tembo_5_4` and applies to the
 available latency and Short/Web throughput sections. Original measured values,
 axis ranges, and relative-cost calculations remain unchanged.
+
+`MBO_HASH_BENCHMARK_TEMBO_REDUCTION=1` registers the 11 optional XOR-reduction
+configurations with `_X` suffixes, alongside the default multiply-reduction
+configurations. The length-mixing default remains the same for each pair.
+Combine this setting with `MBO_HASH_BENCHMARK_FULL=1` for the full size sweep.
 
 ### Configurable comparison
 

@@ -37,6 +37,12 @@ enum class SeedLengthMixing : std::uint8_t {
   kEnabled,
 };
 
+// Combines bulk-lane states before the existing tail and finalizer.
+enum class LaneReduction : std::uint8_t {
+  kMultiply,
+  kXor,
+};
+
 namespace tembo_internal {
 
 using hash_internal::Load64;
@@ -291,10 +297,12 @@ template<
     uint64_t kNumLanes,
     uint64_t kNumConsts,
     bool kSecretLoopInit,
-    SeedLengthMixing kLengthMixing = tembo_internal::DefaultSeedLengthMixing(kNumLanes, kNumConsts, kSecretLoopInit)>
+    SeedLengthMixing kLengthMixing = tembo_internal::DefaultSeedLengthMixing(kNumLanes, kNumConsts, kSecretLoopInit),
+    LaneReduction kReduction = LaneReduction::kMultiply>
 requires(
     tembo_internal::NumLanesInRangeInclusive<kNumLanes, 2, 16>
-    && tembo_internal::NumConstsInRangeInclusive<kNumConsts, 3, tembo_internal::kSecretCodes.size()>)
+    && tembo_internal::NumConstsInRangeInclusive<kNumConsts, 3, tembo_internal::kSecretCodes.size()>
+    && (kReduction == LaneReduction::kMultiply || kReduction == LaneReduction::kXor))
 // NOLINTNEXTLINE(readability-function-cognitive-complexity)
 MBO_FORCE_INLINE constexpr uint64_t GetHash64(std::string_view str, uint64_t seed = kDefaultSeed) noexcept {
   using namespace tembo_internal;
@@ -523,7 +531,51 @@ MBO_FORCE_INLINE constexpr uint64_t GetHash64(std::string_view str, uint64_t see
       ptr += kBulkWindow;
       len -= kBulkWindow;
     } while (len >= kBulkWindow);
-    if constexpr (kNumLanes == 0x01) {
+    if constexpr (kReduction == LaneReduction::kXor) {
+      seed = lane_0 ^ lane_1;
+      if constexpr (kNumLanes > 0x02) {
+        seed ^= lane_2;
+      }
+      if constexpr (kNumLanes > 0x03) {
+        seed ^= lane_3;
+      }
+      if constexpr (kNumLanes > 0x04) {
+        seed ^= lane_4;
+      }
+      if constexpr (kNumLanes > 0x05) {
+        seed ^= lane_5;
+      }
+      if constexpr (kNumLanes > 0x06) {
+        seed ^= lane_6;
+      }
+      if constexpr (kNumLanes > 0x07) {
+        seed ^= lane_7;
+      }
+      if constexpr (kNumLanes > 0x08) {
+        seed ^= lane_8;
+      }
+      if constexpr (kNumLanes > 0x09) {
+        seed ^= lane_9;
+      }
+      if constexpr (kNumLanes > 0x0a) {
+        seed ^= lane_a;
+      }
+      if constexpr (kNumLanes > 0x0b) {
+        seed ^= lane_b;
+      }
+      if constexpr (kNumLanes > 0x0c) {
+        seed ^= lane_c;
+      }
+      if constexpr (kNumLanes > 0x0d) {
+        seed ^= lane_d;
+      }
+      if constexpr (kNumLanes > 0x0e) {
+        seed ^= lane_e;
+      }
+      if constexpr (kNumLanes > 0x0f) {
+        seed ^= lane_f;
+      }
+    } else if constexpr (kNumLanes == 0x01) {
       seed = lane_0;
     } else if constexpr (kNumLanes == 0x02) {
       seed = MUM2(lane_0, lane_1);
@@ -717,15 +769,18 @@ template<
     uint64_t kNumLanes,
     uint64_t kNumConsts,
     bool kSecretLoopInit = false,
-    SeedLengthMixing kLengthMixing = tembo_internal::DefaultSeedLengthMixing(kNumLanes, kNumConsts, kSecretLoopInit)>
+    SeedLengthMixing kLengthMixing = tembo_internal::DefaultSeedLengthMixing(kNumLanes, kNumConsts, kSecretLoopInit),
+    LaneReduction kReduction = LaneReduction::kMultiply>
 requires(
     tembo_internal::NumLanesInRangeInclusive<kNumLanes, 2, 16>
-    && tembo_internal::NumConstsInRangeInclusive<kNumConsts, 3, tembo_internal::kSecretCodes.size()>)
+    && tembo_internal::NumConstsInRangeInclusive<kNumConsts, 3, tembo_internal::kSecretCodes.size()>
+    && (kReduction == LaneReduction::kMultiply || kReduction == LaneReduction::kXor))
 struct Algorithm {
+  static constexpr LaneReduction kLaneReduction = kReduction;
   static constexpr SeedLengthMixing kSeedLengthMixing = kLengthMixing;
 
   static constexpr uint64_t GetHash64(std::string_view data, uint64_t seed = 0) noexcept {
-    return mbo::hash::tembo::GetHash64<kNumLanes, kNumConsts, kSecretLoopInit, kLengthMixing>(data, seed);
+    return mbo::hash::tembo::GetHash64<kNumLanes, kNumConsts, kSecretLoopInit, kLengthMixing, kReduction>(data, seed);
   }
 };
 

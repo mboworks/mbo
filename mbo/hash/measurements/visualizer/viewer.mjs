@@ -18,6 +18,14 @@ export const COLORS = [
   "#68569d",
   "#a22d55",
   "#246b80",
+  "#286d80",
+  "#816e16",
+  "#a3486a",
+  "#25714e",
+  "#664d91",
+  "#a06930",
+  "#395fa5",
+  "#805f50",
 ];
 
 export function normalizeState(data, input = {}) {
@@ -25,9 +33,9 @@ export function normalizeState(data, input = {}) {
     ? input.profile
     : Object.keys(data.profiles)[0];
   const names = Object.keys(data.profiles[profile].algorithms);
-  const defaults = names.filter(
-    (name) => name === "fambo" || name.startsWith("tembo_"),
-  );
+  const defaults =
+    data.default_selected ||
+    names.filter((name) => name === "fambo" || name.startsWith("tembo_"));
   const selected = names.filter((name) =>
     (Array.isArray(input.selected) ? input.selected : defaults).includes(name),
   );
@@ -137,6 +145,7 @@ export function buildView(data, input) {
   const unit = state.metric === "cpu" ? "CPU ns / hash" : "GiB / second";
   return {
     state,
+    title: data.title,
     profile,
     series,
     rankings,
@@ -233,7 +242,7 @@ export function chartGeometry(view) {
   const pixel = (value) => Number(value.toFixed(3));
   return {
     width: 1000,
-    height: 540,
+    height: Math.max(540, 90 + view.series.length * 21),
     left: 76,
     right: 804,
     top: 64,
@@ -273,7 +282,7 @@ export function renderSvg(view) {
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="system-ui,sans-serif" role="img" aria-label="${escapeHtml(view.yLabel)}">`,
     `<rect width="${width}" height="${height}" fill="white"/>`,
-    `<text x="500" y="23" text-anchor="middle" font-size="14" font-weight="650" fill="#18263a">Fambo comparisons / ${escapeHtml(view.profile.label)}</text>`,
+    `<text x="500" y="23" text-anchor="middle" font-size="14" font-weight="650" fill="#18263a">${escapeHtml(view.title || "Fambo comparisons")} / ${escapeHtml(view.profile.label)}</text>`,
     `<text x="500" y="44" text-anchor="middle" font-size="11" fill="#607087">${escapeHtml(view.direction)} ${escapeHtml(view.state.workload)} workload; nine rounds.</text>`,
   ];
   for (const tick of geometry.ticks) {
@@ -337,6 +346,11 @@ export function renderSvg(view) {
 
 function startVisualizer(data) {
   const element = (id) => document.getElementById(id);
+  if (data.title) {
+    document.title = data.title;
+    document.querySelector("h1").textContent = data.title;
+  }
+  element("quality-note").textContent = data.quality_note || "";
   const fields = [
     "profile",
     "metric",

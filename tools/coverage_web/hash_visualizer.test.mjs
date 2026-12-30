@@ -98,6 +98,71 @@ test("bookmarks round-trip selections and ignore unknown settings", () => {
   assert.equal(invalid.maximum, 4096);
 });
 
+test("reduction viewer labels quality and accommodates all 24 legend entries", async () => {
+  const options = { headless: true };
+  if (process.env.CHROME_PATH) options.executablePath = process.env.CHROME_PATH;
+  const browser = await chromium.launch(options);
+  try {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(
+      new URL(
+        "../../mbo/hash/measurements/tembo_reduction_20261229/visualizer.html",
+        import.meta.url,
+      ).href,
+    );
+    await page.waitForSelector("#chart svg");
+    assert.equal(await page.title(), "Tembo lane reduction");
+    assert.match(
+      await page.locator("#quality-note").textContent(),
+      /tembo_5_4_X fails SeedZeroes/,
+    );
+    assert.equal(
+      await page
+        .locator('input[name="algorithm"][value="tembo_5_4_X"]')
+        .isChecked(),
+      false,
+    );
+    await page.locator('[data-group="all"]').click();
+    assert.equal(await page.locator("polyline[data-algorithm]").count(), 24);
+    const clipped = await page
+      .locator("g[data-highlight] text")
+      .evaluateAll((nodes) =>
+        nodes
+          .filter((node) => {
+            const box = node.getBBox();
+            return (
+              box.y + box.height > node.ownerSVGElement.viewBox.baseVal.height
+            );
+          })
+          .map((node) => node.textContent),
+      );
+    assert.deepEqual(clipped, []);
+    await page.locator('[data-group="none"]').click();
+    await page.locator('input[name="algorithm"][value="tembo_4_4"]').check();
+    await page.locator('input[name="algorithm"][value="tembo_4_4_X"]').check();
+    await page.locator("#mode").selectOption("relative");
+    await page.locator("#baseline").selectOption("tembo_4_4");
+    await page.locator("#highlight").selectOption("tembo_4_4_X");
+    assert.equal(await page.locator("polyline[data-algorithm]").count(), 2);
+    assert.equal(
+      await page
+        .locator("polyline[data-algorithm]")
+        .last()
+        .getAttribute("data-algorithm"),
+      "tembo_4_4_X",
+    );
+    assert.match(
+      await page.locator("#chart svg").textContent(),
+      /Tembo lane reduction/,
+    );
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
 test("focused exports preserve source values and draw the selected series last", () => {
   const view = buildView(fixture, { mode: "relative", highlight: "fambo" });
   const svg = renderSvg(view);

@@ -84,7 +84,7 @@ def generate(focused, destination, load_profile, report, table, pretty_json):
             raise ValueError('current candidate failed full qualification')
     for name, profile in profiles.items():
         with lzma.open(destination / f'{name}-data.json.xz', 'wt') as stream:
-            json.dump(profile, stream, sort_keys=True, separators=(',', ':'))
+            stream.write(json.dumps(profile, sort_keys=True, separators=(',', ':')))
         output = io.StringIO(newline='')
         writer = csv.writer(output, lineterminator='\n')
         writer.writerow(['algorithm', 'bits', 'workload', 'bytes', 'cpu_ns', 'gib_per_second', 'median_cpu_ns', 'cpu_cv'])

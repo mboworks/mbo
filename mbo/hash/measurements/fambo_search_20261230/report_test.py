@@ -82,7 +82,7 @@ class FamboResearchTest(unittest.TestCase):
                 data = json.load(stream)
             data['benchmarks'].pop(0)
             with lzma.open(output / (name + '.json.xz'), 'wt') as stream:
-                json.dump(data, stream)
+                stream.write(json.dumps(data))
             with self.assertRaisesRegex(ValueError, 'nine complete repetitions'):
                 report.load_profile(output, name)
             path = output / (name + '.provenance.json')

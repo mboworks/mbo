@@ -82,10 +82,14 @@ def load_profile(captures, name, algorithms=None, label=None):
             raise ValueError('expected nine complete repetitions')
         times = [value[0] for value in values.values()]
         speeds = [value[1] for value in values.values()]
+        # Centered, compensated variance avoids exact rational accumulation
+        # while preserving the report's nine-decimal precision.
+        mean = statistics.fmean(times)
+        variance = math.fsum((value - mean)**2 for value in times) / (len(times) - 1)
         algorithms[algorithm][workload].append({
             'bytes': size, 'cpu_ns': round(statistics.fmean(sorted(times)[:3]), 9),
             'gib_per_second': round(statistics.fmean(sorted(speeds, reverse=True)[:3]) / 1024**3, 9),
-            'median_cpu_ns': round(statistics.median(times), 9), 'cpu_cv': round(statistics.stdev(times) / statistics.fmean(times), 9),
+            'median_cpu_ns': round(statistics.median(times), 9), 'cpu_cv': round(math.sqrt(variance) / mean, 9),
         })
     for algorithm, workloads in algorithms.items():
         for workload, expected in (('exact', 64), ('short', 9), ('web', 9)):
@@ -254,7 +258,7 @@ def generate(captures, quality_dir, destination):
     (destination / 'data.json').write_text(pretty_json(manifest))
     for name, profile in profiles.items():
         with lzma.open(destination / f'{name}-data.json.xz', 'wt') as stream:
-            json.dump(profile, stream, sort_keys=True, separators=(',', ':'))
+            stream.write(json.dumps(profile, sort_keys=True, separators=(',', ':')))
     (destination / 'quality.json').write_text(pretty_json(qualified))
     (destination / 'visualizer.html').write_text(visualizer(data))
     candidate_doc = ['# Fambo/Tembo candidates', '', '[Design and experiments](fambo_search_20261230/DESIGN.md).', '',

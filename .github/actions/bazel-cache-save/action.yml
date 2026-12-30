@@ -27,8 +27,12 @@ runs:
           startup+=(--output_user_root="${BAZEL_OUTPUT_USER_ROOT}")
         fi
         bazel "${startup[@]}" shutdown
+        # LLVM selectors contain colons, which GitHub rejects in artifact names.
+        # Keep the exact key in the JSON for inventory matching and cache cleanup.
+        report_id="$(python3 -c 'import hashlib, os; print(hashlib.sha256(os.environ["CACHE_KEY"].encode()).hexdigest())')"
+        echo "report_id=${report_id}" >>"${GITHUB_OUTPUT}"
         python3 tools/bazel_cache.py "${HOME}/.cache/bazel_disk-cache" --max-bytes="${CACHE_MAX_BYTES}" \
-          --key="${CACHE_KEY}" --report="${RUNNER_TEMP}/${CACHE_KEY}.json"
+          --key="${CACHE_KEY}" --report="${RUNNER_TEMP}/${report_id}.json"
     - uses: actions/cache/save@v6
       if: github.ref == 'refs/heads/main'
       with:
@@ -41,12 +45,13 @@ runs:
         GH_TOKEN: ${{ github.token }}
         GH_REPO: ${{ github.repository }}
         REPLACEMENT_KEY: ${{ inputs.key }}
+        REPORT_ID: ${{ steps.bound.outputs.report_id }}
       run: |
         if ! cache_json=$(gh cache list --ref refs/heads/main --limit 10000 --json id,key,ref,sizeInBytes,createdAt); then
           echo "::warning::Cache inventory unavailable; retaining previous generations"
           exit 0
         fi
-        printf '%s' "${cache_json}" | python3 tools/cache_report.py --record "${RUNNER_TEMP}/${REPLACEMENT_KEY}.json"
+        printf '%s' "${cache_json}" | python3 tools/cache_report.py --record "${RUNNER_TEMP}/${REPORT_ID}.json"
         obsolete=$(printf '%s' "${cache_json}" | python3 tools/cache_cleanup.py --replacement-key "${REPLACEMENT_KEY}")
         for cache_id in ${obsolete}; do
           if ! gh cache delete "${cache_id}"; then
@@ -57,7 +62,7 @@ runs:
       if: always() && steps.bound.outcome == 'success' && github.ref == 'refs/heads/main'
       uses: actions/upload-artifact@v7
       with:
-        name: cache-metrics-${{ inputs.key }}
-        path: ${{ runner.temp }}/${{ inputs.key }}.json
+        name: cache-metrics-${{ steps.bound.outputs.report_id }}
+        path: ${{ runner.temp }}/${{ steps.bound.outputs.report_id }}.json
         retention-days: 1
         if-no-files-found: error

@@ -3,11 +3,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Regression checks for disk eviction and immutable GitHub cache lifecycle."""
 
+import json
 import os
 import subprocess
 import sys
 from pathlib import Path
 import tempfile
+import textwrap
 import unittest
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -86,6 +88,37 @@ class BazelCacheTest(unittest.TestCase):
             (cache / "cas").symlink_to(outside, target_is_directory=True)
             self.assertEqual(bazel_cache.trim(cache, 0), (0, 0, 0))
             self.assertEqual((outside / "keep").read_bytes(), b"untouched")
+
+    def test_cache_metrics_use_portable_names_and_preserve_llvm_selectors(self):
+        root = Path(__file__).resolve().parent.parent
+        save = (root / ".github/actions/bazel-cache-save/action.yml").read_text()
+        bound, record = (textwrap.dedent(step.split("\n    - ", 1)[0])
+                         for step in save.split("      run: |\n")[1:])
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            output = directory / "output"
+            names = set()
+            for selector in ("first:major==23", "latest:major==23"):
+                key = f"bazel-actions-v2-Linux-X64-clang_{selector}__coverage_bazel-{'a' * 64}-123-1"
+                output.write_text("")
+                env = dict(os.environ, HOME=temporary, RUNNER_TEMP=temporary, GITHUB_OUTPUT=str(output),
+                           CACHE_KEY=key, CACHE_MAX_BYTES="600000000", BAZEL_OUTPUT_USER_ROOT="")
+                subprocess.run(["bash", "-eo", "pipefail", "-c", "bazel() { :; }\n" + bound],
+                               cwd=root, env=env, check=True, stdout=subprocess.PIPE)
+                report_id = output.read_text().strip().removeprefix("report_id=")
+                self.assertRegex(report_id, "^[a-f0-9]{64}$")
+                names.add(report_id)
+                inventory = [{"id": 1, "key": key, "ref": "refs/heads/main",
+                              "sizeInBytes": 42, "createdAt": "2026-12-30T00:00:00Z"}]
+                env.update(REPLACEMENT_KEY=key, REPORT_ID=report_id, INVENTORY=json.dumps(inventory))
+                mock = 'gh() { [[ "$1 $2" == "cache list" ]] && echo "$INVENTORY"; }\n'
+                subprocess.run(["bash", "-eo", "pipefail", "-c", mock + record],
+                               cwd=root, env=env, check=True, stdout=subprocess.PIPE)
+                metric = json.loads((directory / f"{report_id}.json").read_text())
+                self.assertEqual((metric["key"], metric["compressed"]), (key, 42))
+            self.assertEqual(len(names), 2)
+        self.assertIn("name: cache-metrics-${{ steps.bound.outputs.report_id }}", save)
+        self.assertIn("path: ${{ runner.temp }}/${{ steps.bound.outputs.report_id }}.json", save)
 
     def test_workflows_refresh_only_main_and_release_only_restores(self):
         root = Path(__file__).resolve().parent.parent

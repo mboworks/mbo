@@ -1,0 +1,17 @@
+[
+  {
+    "file": "verify.cc.xz",
+    "sha256": "0f16017cc38b904668138541aa41c8f9fda8558d498f75edd3d5c78fb555919f",
+    "source_sha256": "b320242c5168c273980dd14e3c51a22ce60f45d0a588a8e96c8045918025987e"
+  },
+  {
+    "file": "verify-split.cc.xz",
+    "sha256": "859c238bda40aefcc973913242412f65408e0aa82bf9ab1b6e6f2ee172021d37",
+    "source_sha256": "72a235b8f7745dd741e8aac1d04ad250bedb74a8a7ee3b0dfe9b3b89f4f756a4"
+  },
+  {
+    "file": "verify-layouts.cc.xz",
+    "sha256": "9fe3714c3034454b32a96712dcc612e2b92a6d907e2b1749944af20d770f922d",
+    "source_sha256": "2ec20afcbc4fead75a2333807a3010c61c7a9353aaa163dbfc35fa4e6d27c342"
+  }
+]

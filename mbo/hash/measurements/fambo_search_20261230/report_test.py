@@ -28,7 +28,10 @@ class FamboResearchTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(plugin.encode()).hexdigest(), provenance['plugin_sha256'])
         for name in report.PROFILES:
             with self.subTest(profile=name):
-                profile = report.load_profile(report.ROOT / 'captures', name)
+                # Regeneration independently validates raw captures and compares
+                # these distilled profiles byte for byte. Avoid parsing raw data twice.
+                with lzma.open(report.ROOT / f'{name}-data.json.xz', 'rt') as stream:
+                    profile = json.load(stream)
                 self.assertEqual(set(profile['algorithms']), set(report.ALGORITHMS))
                 self.assertEqual(sum(len(points) for workloads in profile['algorithms'].values()
                                      for points in workloads.values()), 902)
@@ -59,7 +62,8 @@ class FamboResearchTest(unittest.TestCase):
         entries = json.loads((report.ROOT / 'all_algorithms.json').read_text())
         names = [entry['name'] for entry in entries]
         for name in ('macos-all', 'linux-gcc-all', 'linux-clang-all'):
-            profile = report.load_profile(report.ROOT / 'captures-all', name, names, name)
+            with lzma.open(report.ROOT / f'{name}-data.json.xz', 'rt') as stream:
+                profile = json.load(stream)
             self.assertEqual(set(profile['algorithms']), set(names))
             self.assertEqual(sum(len(points) for cases in profile['algorithms'].values() for points in cases.values()), 3772)
         metadata = json.loads((report.ROOT / 'algorithm_metadata.json').read_text())['algorithms']
@@ -71,6 +75,12 @@ class FamboResearchTest(unittest.TestCase):
         self.assertEqual(metadata['rapid_inline']['license'], 'MIT')
         self.assertEqual(metadata['rapid_inline']['notice_required'], True)
         self.assertEqual(metadata['fambo_next6']['notice_required'], False)
+        self.assertEqual(metadata['siphash24']['quality'], 'pass')
+        self.assertEqual(metadata['siphash24']['quality_label'], 'PASS 186/186')
+        self.assertEqual(metadata['siphash24']['license'], 'CC0-1.0')
+        self.assertEqual(metadata['siphash24']['streaming'], True)
+        self.assertEqual(metadata['siphash24']['streaming_bits'], 64)
+        self.assertEqual(metadata['siphash24']['seeded'], 'keyed')
 
     def test_incomplete_or_changed_capture_is_rejected(self):
         name = 'macos-generic'
@@ -81,7 +91,7 @@ class FamboResearchTest(unittest.TestCase):
             with lzma.open(output / (name + '.json.xz'), 'rt') as stream:
                 data = json.load(stream)
             data['benchmarks'].pop(0)
-            with lzma.open(output / (name + '.json.xz'), 'wt') as stream:
+            with lzma.open(output / (name + '.json.xz'), 'wt', preset=0) as stream:
                 stream.write(json.dumps(data))
             with self.assertRaisesRegex(ValueError, 'nine complete repetitions'):
                 report.load_profile(output, name)
@@ -161,11 +171,17 @@ class FamboResearchTest(unittest.TestCase):
         if parser.encoding == 'gzip-base64':
             payload = gzip.decompress(base64.b64decode(payload)).decode()
         data = json.loads(payload)
-        self.assertEqual(set(data['profiles']), set(report.PROFILES) | {'macos-all', 'linux-gcc-all', 'linux-clang-all'})
-        self.assertEqual(set(data['algorithms']), {entry['name'] for entry in json.loads((report.ROOT / 'all_algorithms.json').read_text())})
-        for profile in data['profiles'].values():
+        original_profiles = set(report.PROFILES) | {'macos-all', 'linux-gcc-all', 'linux-clang-all'}
+        self.assertEqual(len(data['profiles']), 24)
+        self.assertTrue(original_profiles.issubset(data['profiles']))
+        original_names = {entry['name'] for entry in json.loads((report.ROOT / 'all_algorithms.json').read_text())}
+        self.assertTrue(original_names.issubset(data['algorithms']))
+        for key in original_profiles:
+            profile = data['profiles'][key]
             for name in report.CANDIDATES:
                 self.assertEqual(len(profile['algorithms'][name]['exact']), 64)
+        self.assertEqual(data['maximum_bytes'], 1048576)
+        self.assertEqual(len(data['profiles']['finalists-macos-generic']['algorithms']['fambo_next6']['exact']), 72)
 
 
 if __name__ == '__main__':

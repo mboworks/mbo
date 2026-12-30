@@ -137,6 +137,19 @@ fieldset {
 fieldset.wide {
   grid-column: 1 / -1;
 }
+.group-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  font-weight: 650;
+  color: #18263a;
+}
+.group-toggle.partial {
+  color: #607087;
+}
+.group-toggle input:indeterminate {
+  accent-color: #8290a5;
+}
 fieldset.wide .choices {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -290,11 +303,6 @@ footer {
   }
 }
 
-fieldset legend button {
-  margin-left: 8px;
-  padding: 2px 5px;
-  font-size: 10px;
-}
 #algorithm-details {
   margin-top: 18px;
   padding: 20px;

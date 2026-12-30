@@ -1,0 +1,79 @@
+{
+  "profile": "macos-runtime",
+  "started": "2026-12-30T15:37:45.757763+00:00",
+  "base_revision": "22f04730801d1c0d33076582c2ba175aff60d3ed",
+  "binary_sha256": "4809c782b53596d7aea3b6a9bd18193a24cbc8d4422bf81d5851bdc6c4cf3b90",
+  "compiler_path": "/Users/marcus/Library/Caches/bazel/_bazel_marcus/cache/repos/v1/contents/b0631c6ab94bbf3f7cf0dbaf26ff07af0eadd6b4e33018a4f2e13191d636bcac/a8ca8fe0-754c-4b02-98cf-07eb903e6296/bin/clang-23",
+  "compiler_sha256": "a22ab66d53cf70dfee8544eabdeb36f075bf942861cb8d59f98a3fadc7a65c26",
+  "compiler_version": "clang version 23.1.5 (https://github.com/llvm/llvm-project 392dfff97d29b59d77e5cac6d4b6ef2585fe7117)\nTarget: arm64-apple-darwin27.3.0\nThread model: posix\nInstalledDir: /Users/marcus/Library/Caches/bazel/_bazel_marcus/cache/repos/v1/contents/b0631c6ab94bbf3f7cf0dbaf26ff07af0eadd6b4e33018a4f2e13191d636bcac/a8ca8fe0-754c-4b02-98cf-07eb903e6296/bin\n",
+  "compile_command": [
+    "/Users/marcus/Library/Caches/bazel/_bazel_marcus/4985d6e41c497980ace43028085587d8/external/toolchains_llvm++llvm+llvm_toolchain_llvm_llvm/bin/clang++",
+    "-std=c++23",
+    "-O2",
+    "-DNDEBUG",
+    "-fno-exceptions",
+    "-DMBO_FAMBO_RUNTIME_SEED=1",
+    "-I.",
+    "-isysroot",
+    "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+    "-mmacosx-version-min=11.0",
+    "-I/Users/marcus/Library/Caches/bazel/_bazel_marcus/6fe6dc125fe5dd25ec49e607fd159e35/external/google_benchmark+/include",
+    "mbo/hash/measurements/fambo_finalists_20261230/confirmation_benchmark.cc",
+    "/private/tmp/mbo-fambo-opt-20261228/bazel-out/darwin_arm64-opt/bin/external/google_benchmark+/libbenchmark.a",
+    "-lpthread",
+    "-o",
+    "/private/tmp/mbo-fambo-finalists-20261230/confirm-macos-runtime"
+  ],
+  "benchmark_command": [
+    "/private/tmp/mbo-fambo-finalists-20261230/confirm-macos-runtime",
+    "--benchmark_min_time=0.01s",
+    "--benchmark_repetitions=9",
+    "--benchmark_enable_random_interleaving=true",
+    "--benchmark_out=/private/tmp/mbo-fambo-finalists-20261230/captures/macos-runtime.json",
+    "--benchmark_out_format=json"
+  ],
+  "link_inputs": {
+    "/private/tmp/mbo-fambo-opt-20261228/bazel-out/darwin_arm64-opt/bin/external/google_benchmark+/libbenchmark.a": "0dea157cab4642935f8ca1377eabfc4e22159b588439e1f3e32514bbc649ed42"
+  },
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "machine": "arm64",
+  "sources": {
+    "mbo/hash/hash.h": "56348ea404b64f40da7b43f7f3cab552e17cdc8e1a1ec329ae8cc033c7bf0530",
+    "mbo/hash/hash_dumbo.h": "fadfd97923bb68af888b44f1d9a6985dfc177574a2223c251f96f68e3e3106da",
+    "mbo/hash/hash_extra.h": "385a7550cec56d0fc4270ed691dc3efbb0852f99be093a371a8e72a01ae14a3e",
+    "mbo/hash/hash_fambo.h": "249a3dd3cc6b1b77a42ff5a91fb2d80f69c6cecdc6ec8e284fa340d6f15c38e3",
+    "mbo/hash/hash_fnv1a.h": "15d72a2ff843165aa816542b635a52b54b3a2128f4b894c2b43e174d56b1e260",
+    "mbo/hash/hash_internal_util.h": "a6d25e1c4d1f9e608e60d396cefefbcb73176fe7d1b09346b3ff9b26cc638306",
+    "mbo/hash/hash_mangle.h": "80b444a7934a846ae827bdbde83ee5436ded2f6bf96819e0946d022b878bb7c6",
+    "mbo/hash/hash_mumbo.h": "12c9498b87739edb8c0e102b4eec4786942f57da0d7a398428e225b965ef47c4",
+    "mbo/hash/hash_murmur3.h": "4f2a992a0901003994102c146824a94e66aa10c3e5c8d4477b86cd8b70fbb3a6",
+    "mbo/hash/hash_rapidhash.h": "5aa6bf806c7db36fda46ece097cefd520a7ef0941f0677c48f3a419129544838",
+    "mbo/hash/hash_siphash.h": "6641366a0575c90c4c99d96de9b44b50bfa84b5bd818f93d74cba3b2593272d3",
+    "mbo/hash/hash_tembo.h": "b1449c54522d8348c8cc5a306721190ab6530b2bce0010e5e8374c7a0e85ada3",
+    "mbo/hash/hash_test_util.h": "dc78b1ac130437711f010f92427bfaea0bc2f10e1a6bfaf1a5453ee1e731afc7",
+    "mbo/hash/hash_types.h": "0283903a29da96d954c144e5edbf64d1abf73b159383f5c0f5cc218cf574617e",
+    "mbo/hash/hash_xxh3.h": "31554e9e8d1ee42e838128cdd6aafda11920bf4f034b0563638e2296d6e87594",
+    "mbo/hash/hash_xxh64.h": "17c1442cfa675f3d535f87d8bc325ee59127758919ecc167095a9229c71e47c8",
+    "mbo/hash/measurements/fambo_search_20261230/fambo_candidate.h": "8ac944a0d6f1af2314338e16bb8596548cd6c8fe23c5213b5dc92e73f98368de",
+    "mbo/hash/measurements/fambo_search_20261230/workloads.h": "abe3d0f5080785e0e159fe4c674405b3ccd1a106e94fd1a0164da43934d36c03",
+    "mbo/hash/measurements/fambo_finalists_20261230/confirmation_benchmark.cc": "3bc923dd8fa2405ed79e9c40aee0e00f79093bc022fdac30d42ee8d5395f6dd7",
+    "mbo/hash/measurements/fambo_search_20261230/confirmation-candidates.json": "ac69fbb8fb67625d49943b086b5b0f9566113a81276b0f78d8d169b0b0cdaa1b",
+    "mbo/hash/measurements/fambo_finalists_20261230/fambo_finalist.h": "27e9d66533a6f31ea835ffd2426b8850ee53e0b27e2c93d691ef624b6a9f85bf",
+    "mbo/hash/measurements/fambo_finalists_20261230/fambo_split.h": "045baba3785c94fc8d2a3d30b7f582f091cff128ea9bb2f52d6e78ba1d65e9de",
+    "mbo/hash/measurements/fambo_finalists_20261230/generate_benchmark.py": "2bc26fc71274f6cf0c8eb826cd3b8900953d85007264f68d943b56498a18c055",
+    "mbo/hash/measurements/fambo_finalists_20261230/confirmation_benchmark.algorithms.json": "3bacdcd79fd5003a8f6d9afe27475d5c6da37cbc7cd07809cc6580890d1cc213",
+    "mbo/hash/hash_benchmark.cc": "1637ae2d306fb7cda782a62afbd6016766b1f86d42d375f7d704e3fb2ac3b67b"
+  },
+  "source_archive": "macos-runtime.sources.json.xz",
+  "archives": [
+    {
+      "file": "macos-runtime.part00.json.xz",
+      "sha256": "d50805cd0e50cfeec0571489eed4632cd2ab08ef12682cfdea0c6b8909168531"
+    },
+    {
+      "file": "macos-runtime.part01.json.xz",
+      "sha256": "2e1c722cdcf96b3d3401363eb534f4f1c9923033a819a6524a8f4acaf4b89085"
+    }
+  ],
+  "completed": "2026-12-30T15:40:10.762526+00:00"
+}

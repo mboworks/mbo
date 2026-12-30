@@ -1,0 +1,147 @@
+{
+  "algorithms": [
+    "fambo_api",
+    "fambo_facade_control",
+    "fambo_inline",
+    "rapid_inline",
+    "tembo4_inline",
+    "tembo5_inline",
+    "fambo_next6",
+    "fambo_next7",
+    "fambo6_u1",
+    "fambo6_dispatch",
+    "fambo8_bulk",
+    "fambo12_bulk"
+  ],
+  "profiles": {
+    "macos-generic": "macos-generic-data.json.xz",
+    "macos-zero": "macos-zero-data.json.xz",
+    "macos-runtime": "macos-runtime-data.json.xz",
+    "macos-reverse": "macos-reverse-data.json.xz",
+    "linux-gcc-generic": "linux-gcc-generic-data.json.xz",
+    "linux-gcc-zero": "linux-gcc-zero-data.json.xz",
+    "linux-gcc-runtime": "linux-gcc-runtime-data.json.xz",
+    "linux-gcc-reverse": "linux-gcc-reverse-data.json.xz",
+    "linux-clang-generic": "linux-clang-generic-data.json.xz",
+    "linux-clang-zero": "linux-clang-zero-data.json.xz",
+    "linux-clang-runtime": "linux-clang-runtime-data.json.xz",
+    "linux-clang-reverse": "linux-clang-reverse-data.json.xz"
+  },
+  "quality": {
+    "fambo_next6": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "verification": {
+        "LE": "963E8F95",
+        "BE": "1B1FD9F6"
+      },
+      "log": "fambo_search_20261230/quality-current/full-fambo_next6-default.log.xz"
+    },
+    "fambo_next7": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "verification": {
+        "LE": "A4560A7D",
+        "BE": "8521574E"
+      },
+      "log": "fambo_search_20261230/quality-current/full-fambo_next7-default.log.xz"
+    },
+    "fambo_next7_add": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "verification": {
+        "LE": "58A4DD75",
+        "BE": "B105C1D3"
+      },
+      "log": "fambo_search_20261230/quality-current/full-fambo_next7_add-default.log.xz"
+    },
+    "fambo_next7_scale": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "verification": {
+        "LE": "CEB39526",
+        "BE": "E41ADD18"
+      },
+      "log": "fambo_search_20261230/quality-current/full-fambo_next7_scale-default.log.xz"
+    },
+    "fambo8_bulk": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "verification": {
+        "LE": "2D299501",
+        "BE": "831E87D9"
+      },
+      "log": "fambo_finalists_20261230/quality/full-fambo8_bulk-default.log.xz"
+    },
+    "fambo12_bulk": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "verification": {
+        "LE": "FC5AE984",
+        "BE": "7BCF7C40"
+      },
+      "log": "fambo_finalists_20261230/quality/full-fambo12_bulk-default.log.xz"
+    },
+    "fambo6_u1": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "verification": {
+        "LE": "963E8F95",
+        "BE": "1B1FD9F6"
+      },
+      "log": "fambo_finalists_20261230/quality-backends/full-fambo6_u1-default.log.xz",
+      "equivalent_to": "fambo_next6"
+    },
+    "fambo6_dispatch": {
+      "verdict": "PASS",
+      "score": "188 / 188",
+      "passed": 188,
+      "total": 188,
+      "failures": [],
+      "returncode": 0,
+      "error": null,
+      "verification": {
+        "LE": "963E8F95",
+        "BE": "1B1FD9F6"
+      },
+      "log": "fambo_finalists_20261230/quality-backends/full-fambo6_dispatch-default.log.xz",
+      "equivalent_to": "fambo_next6"
+    }
+  },
+  "maximum_bytes": 1048576
+}

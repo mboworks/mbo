@@ -14,6 +14,7 @@ import {
   buildView,
   decodePayload,
   chartGeometry,
+  completeViewerHref,
   csvText,
   decodeState,
   encodeState,
@@ -111,6 +112,53 @@ const capabilityFixture = {
     },
   },
 };
+
+test("large-input profiles retain their measured range through bookmarks and exports", () => {
+  const large = structuredClone(fixture);
+  large.maximum_bytes = 1048576;
+  large.profiles.test.maximum_bytes = 1048576;
+  for (const workloads of Object.values(large.profiles.test.algorithms)) {
+    workloads.exact.push({ bytes: 1048576, cpu_ns: 20000, gib_per_second: 50 });
+  }
+  const state = normalizeState(large, { minimum: 8192 });
+  assert.equal(state.maximum, 1048576);
+  assert.deepEqual(decodeState(large, encodeState(state)), state);
+  const view = buildView(large, state);
+  assert(view.series.every((series) => series.points.length === 1));
+  assert(csvText(view).includes("1048576"));
+  assert(renderSvg(view).includes("1,048,576"));
+  assert.equal(normalizeState(fixture).maximum, 4096);
+});
+
+test("focused viewers link the matching complete profile and retain release snapshots", () => {
+  const data = {
+    complete_profile_map: { test: "linux-clang-all" },
+    complete_viewer_path: "../hash_visualizer.html",
+  };
+  const state = normalizeState(fixture, { workload: "web", mode: "relative" });
+  for (const href of [
+    "https://mboworks.github.io/mbo/hash/tembo-20261229/",
+    "file:///tmp/tembo/visualizer.html",
+  ]) {
+    const target = new URL(completeViewerHref(data, state, href));
+    assert.equal(target.pathname, "/mbo/hash/");
+    const bookmark = new URLSearchParams(target.hash.slice(1));
+    assert.equal(bookmark.get("profile"), "linux-clang-all");
+    assert.equal(bookmark.get("workload"), "web");
+    assert.equal(bookmark.get("selected"), state.selected.join(","));
+  }
+  const retained = new URL(
+    completeViewerHref(
+      data,
+      state,
+      "https://mboworks.github.io/mbo/site/tag/v1.2.3/mbo/hash/measurements/tembo_reduction_20261229/visualizer.html",
+    ),
+  );
+  assert.equal(
+    retained.pathname,
+    "/mbo/site/tag/v1.2.3/mbo/hash/measurements/hash_visualizer.html",
+  );
+});
 
 test("output width switches preserve selection and reject incompatible references", () => {
   const initial = normalizeState(capabilityFixture);
@@ -215,14 +263,68 @@ test("complete hash viewer filters widths, capabilities, licenses and notices of
       ).href,
     );
     await page.locator("#chart svg").waitFor();
-    assert.equal(await page.locator("#profile option").count(), 12);
-    assert.equal(await page.locator("#algorithms input").count(), 43);
+    const candidates = page.locator(
+      'input[name="algorithm-group"][data-group-toggle="candidates"]',
+    );
+    const candidateAlgorithms = page
+      .locator("fieldset")
+      .filter({ has: candidates })
+      .locator('input[name="algorithm"]');
+    assert(await candidates.evaluate((input) => input.indeterminate));
+    assert.equal(
+      await candidates.evaluate(
+        (input) => input.parentElement.firstChild.tagName,
+      ),
+      "INPUT",
+    );
+    await candidates.check();
+    assert.equal(await candidateAlgorithms.count(), 4);
+    assert(
+      await candidateAlgorithms.evaluateAll((inputs) =>
+        inputs.every((input) => input.checked),
+      ),
+    );
+    assert(
+      await page
+        .locator('input[name="algorithm"][value="rapid_inline"]')
+        .isChecked(),
+    );
+    await candidates.uncheck();
+    assert(
+      await candidateAlgorithms.evaluateAll((inputs) =>
+        inputs.every((input) => !input.checked),
+      ),
+    );
+    await page.locator('input[name="algorithm"][value="fambo_next6"]').check();
+    assert(await candidates.evaluate((input) => input.indeterminate));
+    assert.equal(
+      await candidates.locator("..").getAttribute("class"),
+      "group-toggle partial",
+    );
+    await page.locator("#bits").selectOption("128");
+    assert.equal(await candidates.count(), 0);
+    await page.locator("#bits").selectOption("64");
+    assert(await candidates.evaluate((input) => input.indeterminate));
+    await candidates.press("Space");
+    assert(await candidates.isChecked());
+    await page.locator("#reset").click();
+    assert.equal(await page.locator("#profile option").count(), 24);
+    assert.equal(
+      await page.locator('#algorithms input[name="algorithm"]').count(),
+      43,
+    );
     await page.locator("#bits").selectOption("all");
-    assert.equal(await page.locator("#algorithms input").count(), 46);
+    assert.equal(
+      await page.locator('#algorithms input[name="algorithm"]').count(),
+      46,
+    );
     await page.locator('[data-group="all"]').click();
     assert.equal(await page.locator("polyline[data-algorithm]").count(), 46);
     await page.locator("#bits").selectOption("128");
-    assert.equal(await page.locator("#algorithms input").count(), 3);
+    assert.equal(
+      await page.locator('#algorithms input[name="algorithm"]').count(),
+      3,
+    );
     assert.equal(await page.locator("polyline[data-algorithm]").count(), 3);
     assert.match(
       await page.locator("#algorithm-details").textContent(),
@@ -236,8 +338,14 @@ test("complete hash viewer filters widths, capabilities, licenses and notices of
     await page.locator("#constexpr").selectOption("yes");
     await page.locator("#license").selectOption("Apache-2.0");
     await page.locator("#notice").selectOption("no");
-    assert.equal(await page.locator("#algorithms input").count(), 1);
-    assert.equal(await page.locator("#algorithms input").inputValue(), "mumbo");
+    assert.equal(
+      await page.locator('#algorithms input[name="algorithm"]').count(),
+      1,
+    );
+    assert.equal(
+      await page.locator('#algorithms input[name="algorithm"]').inputValue(),
+      "mumbo",
+    );
     await page.locator("#bits").selectOption("128");
     assert.match(
       await page.locator("#message").textContent(),
@@ -248,15 +356,35 @@ test("complete hash viewer filters widths, capabilities, licenses and notices of
     await page.locator("#streaming").selectOption("any");
     await page.locator("#license").selectOption("BSD-2-Clause");
     await page.locator("#notice").selectOption("yes");
-    assert.equal(await page.locator("#algorithms input").count(), 1);
     assert.equal(
-      await page.locator("#algorithms input").inputValue(),
+      await page.locator('#algorithms input[name="algorithm"]').count(),
+      1,
+    );
+    assert.equal(
+      await page.locator('#algorithms input[name="algorithm"]').inputValue(),
       "xxh3_128",
     );
     const bookmark = new URL(page.url()).hash;
     await page.reload();
     await page.locator("#chart svg").waitFor();
     assert.equal(new URL(page.url()).hash, bookmark);
+    await page.locator("#reset").click();
+    await page.locator("#license").selectOption("CC0-1.0");
+    await page.locator("#streaming").selectOption("yes");
+    await page.locator("#quality").selectOption("pass");
+    assert.equal(
+      await page.locator('#algorithms input[name="algorithm"]').count(),
+      1,
+    );
+    assert.equal(
+      await page.locator('#algorithms input[name="algorithm"]').inputValue(),
+      "siphash24",
+    );
+    await page.locator('#algorithms input[name="algorithm"]').check();
+    assert.match(
+      await page.locator("#algorithm-details").textContent(),
+      /PASS 186\/186/,
+    );
     await page.locator("#reset").click();
     await page.locator('[data-group="references"]').click();
     await page.locator("#profile").selectOption("linux-clang-runtime");
@@ -270,6 +398,39 @@ test("complete hash viewer filters widths, capabilities, licenses and notices of
       await page.locator("#chart").innerHTML(),
       /NaN|Infinity/,
     );
+    await page.locator("#reset").click();
+    await page.locator("#profile").selectOption("finalists-macos-generic");
+    assert.equal(await page.locator("#maximum").inputValue(), "1048576");
+    await page.locator('[data-group="all"]').click();
+    assert.equal(
+      await page.locator('#algorithms input[name="algorithm"]').count(),
+      12,
+    );
+    await page.locator("#highlight").selectOption("fambo12_bulk");
+    await page.locator("#minimum").fill("8192");
+    await page.locator("#minimum").press("Tab");
+    assert.match(await page.locator("#chart svg").textContent(), /1,048,576/);
+    const [csvDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#export-csv").click(),
+    ]);
+    const exportedCsv = readFileSync(await csvDownload.path(), "utf8");
+    assert.match(exportedCsv, /fambo12_bulk/);
+    assert.match(exportedCsv, /1048576/);
+    const [svgDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#export-svg").click(),
+    ]);
+    assert.match(readFileSync(await svgDownload.path(), "utf8"), /1,048,576/);
+    const finalistBookmark = new URL(page.url()).hash;
+    await page.reload();
+    await page.locator("#chart svg").waitFor();
+    assert.equal(new URL(page.url()).hash, finalistBookmark);
+    assert.equal(await page.locator("#maximum").inputValue(), "1048576");
+    await page.locator("#minimum").fill("1");
+    await page.locator("#minimum").press("Tab");
+    await page.locator("#profile").selectOption("macos-all");
+    assert.equal(await page.locator("#maximum").inputValue(), "4096");
     assert.deepEqual(failures, []);
     assert.deepEqual(external, []);
   } finally {
@@ -376,6 +537,39 @@ test("reduction viewer labels quality and accommodates all 24 legend entries", a
           .map((node) => node.textContent),
       );
     assert.deepEqual(clipped, []);
+    await page.locator("#quality").selectOption("pass");
+    assert.equal(await page.locator('input[name="algorithm"]').count(), 23);
+    assert.equal(await page.locator("polyline[data-algorithm]").count(), 23);
+    await page.locator("#quality").selectOption("fail");
+    assert.equal(await page.locator('input[name="algorithm"]').count(), 1);
+    assert.equal(
+      await page.locator('input[name="algorithm"]').inputValue(),
+      "tembo_5_4_X",
+    );
+    await page
+      .getByRole("checkbox", {
+        name: "Toggle XOR reduction (5/4 fails SeedZeroes)",
+        exact: true,
+      })
+      .uncheck();
+    await page.locator("#quality").selectOption("any");
+    assert.equal(
+      await page.locator('input[name="algorithm"]:checked').count(),
+      23,
+    );
+    await page.locator("#profile").selectOption("linux-clang");
+    assert.match(
+      await page.locator("#dataset-scope").textContent(),
+      /24 algorithms/,
+    );
+    const complete = new URL(
+      await page.locator("#all-algorithms").getAttribute("href"),
+    );
+    assert.equal(complete.pathname, "/mbo/hash/");
+    assert.equal(
+      new URLSearchParams(complete.hash.slice(1)).get("profile"),
+      "linux-clang-all",
+    );
     await page.locator('[data-group="none"]').click();
     await page.locator('input[name="algorithm"][value="tembo_4_4"]').check();
     await page.locator('input[name="algorithm"][value="tembo_4_4_X"]').check();
@@ -486,7 +680,10 @@ test("Fambo viewer: offline controls, bookmarks, focus, tooltips and exports", a
     await page
       .getByRole("button", { name: "Fambo + references", exact: true })
       .click();
-    assert.equal(await page.locator("#algorithms input:checked").count(), 5);
+    assert.equal(
+      await page.locator('#algorithms input[name="algorithm"]:checked').count(),
+      5,
+    );
     await page.locator("#highlight").selectOption("rapidhash");
     assert.equal(
       await page

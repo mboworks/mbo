@@ -6,9 +6,9 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
+import lzma
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import time
 
@@ -23,10 +23,9 @@ def build(repo, smhasher, output, plugin):
     for path in (cache / "include", repo, smhasher / "include/hashlib", smhasher / "include/common"):
         args.append(f"-I{path}")
     subprocess.run([*args, "-c", str(output / "mbohash.cpp"), "-o", str(output / "mbohash.cpp.o")], check=True)
-    shutil.copyfile(cache / "libSMHasher3Hashlib.a", output / "libSMHasher3Hashlib.a")
-    subprocess.run(["ar", "r", str(output / "libSMHasher3Hashlib.a"), str(output / "mbohash.cpp.o")], check=True)
     subprocess.run(["g++", "-no-pie", str(cache / "CMakeFiles/SMHasher3.dir/main.cpp.o"),
-                    str(cache / "libSMHasher3Tests.a"), str(output / "libSMHasher3Hashlib.a"),
+                    str(cache / "libSMHasher3Tests.a"), str(output / "mbohash.cpp.o"),
+                    str(cache / "libSMHasher3Hashlib.a"),
                     "-o", str(output / "SMHasher3")], check=True)
 
 
@@ -51,7 +50,7 @@ def run(output, name, phase, endian="default"):
     return entry
 
 
-def prepare(repo, smhasher, output, jobs, manifest=None, header=None):
+def prepare(repo, smhasher, output, jobs, manifest=None, header=None, base_revision=None, extra_source=()):
     output.mkdir(parents=True, exist_ok=False)
     revision = subprocess.check_output(["git", "-C", str(smhasher), "rev-parse", "HEAD"], text=True).strip()
     if revision != SMHASHER_REVISION:
@@ -112,12 +111,17 @@ REGISTER_HASH(fambo_search_{name},
     (output / "verification.json").write_text(json.dumps(verification, indent=2) + "\n")
     files = sorted((repo / "mbo/hash").glob("*.h"))
     files += [repo / header, manifest or source / "confirmation-candidates.json"]
-    provenance = {"smhasher_revision": revision, "base_revision": subprocess.check_output(
+    files += [repo / name for name in extra_source]
+    files = sorted(set(path.resolve() for path in files))
+    with lzma.open(output / "candidate-sources.json.xz", "wt") as stream:
+        stream.write(json.dumps({str(path.relative_to(repo)): path.read_text() for path in files}, sort_keys=True))
+    provenance = {"smhasher_revision": revision, "base_revision": base_revision or subprocess.check_output(
         ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip(),
         "compiler": subprocess.check_output(["g++", "--version"], text=True),
         "candidate_sources": {str(path.relative_to(repo)): hashlib.sha256(path.read_bytes()).hexdigest() for path in files},
         "plugin_sha256": hashlib.sha256(plugin.encode()).hexdigest(), "binary_sha256": hashlib.sha256((output / "SMHasher3").read_bytes()).hexdigest(), "jobs": jobs,
         "test_library_sha256": hashlib.sha256((smhasher / "build/libSMHasher3Tests.a").read_bytes()).hexdigest(),
+        "hash_library_sha256": hashlib.sha256((smhasher / "build/libSMHasher3Hashlib.a").read_bytes()).hexdigest(),
         "test_main_sha256": hashlib.sha256((smhasher / "build/CMakeFiles/SMHasher3.dir/main.cpp.o").read_bytes()).hexdigest(),
         "flags": ["-std=c++23", "-O3", "-march=x86-64-v2", "-DNDEBUG", "-DHAVE_THREADS"]}
     (output / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
@@ -134,9 +138,12 @@ if __name__ == "__main__":
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--header", default="mbo/hash/measurements/fambo_search_20261230/fambo_candidate.h")
+    parser.add_argument("--base-revision", help="base commit for an archived source-only checkout")
+    parser.add_argument("--extra-source", action="append", default=[], help="additional transitive source to retain")
     args = parser.parse_args()
     if args.phase == "prepare":
-        prepare(args.repo.resolve(), args.smhasher.resolve(), args.output.resolve(), args.jobs, args.manifest, args.header)
+        prepare(args.repo.resolve(), args.smhasher.resolve(), args.output.resolve(), args.jobs, args.manifest, args.header,
+                args.base_revision, args.extra_source)
     else:
         if not args.candidates:
             parser.error("testing phases require an explicit candidate list")

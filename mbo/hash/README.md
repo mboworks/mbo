@@ -793,6 +793,13 @@ The subsequent [comparison breakdown](measurements/fambo_comparison_20261230.md)
 matched entry-point controls and the size ranges where each candidate loses.
 These experiments do not change the released Fambo algorithm or its output values.
 
+The [Fambo finalist decision study](measurements/fambo_finalists_20261230/README.md) extends
+the exact-size sweep to **1 MiB** and includes `tembo4_inline`, normal Fambo API access,
+constant and runtime seeds, independent registration-order checks, and wider bulk candidates.
+Its [comparison tables and charts](measurements/fambo_finalists_20261230/COMPARISON.md)
+separate general-purpose and bulk tradeoffs on M5 and Zen5. The existing Fambo facade now
+forces its unchanged kernel inline; all hash values and the default seed remain the same.
+
 ### dumbo: the measured design iterations
 
 `dumbo` was rebuilt from the legacy hash the same measured way (each step:

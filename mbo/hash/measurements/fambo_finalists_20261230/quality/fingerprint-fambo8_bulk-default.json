@@ -1,0 +1,16 @@
+{
+  "candidate": "fambo8_bulk",
+  "phase": "fingerprint",
+  "endian": "default",
+  "returncode": 0,
+  "seconds": 0.2819941551424563,
+  "command": [
+    "/tmp/mbo-fambo-finalists-20261230/quality-bulk-screen-retry/SMHasher3",
+    "--test=Sanity",
+    "--ncpu=2",
+    "--exit-code-on-failure",
+    "--endian=default",
+    "fambo-search-fambo8-bulk"
+  ],
+  "log": "fingerprint-fambo8_bulk-default.log"
+}

@@ -39,7 +39,7 @@ RANGES = ((1, 16), (17, 32), (33, 64), (65, 128), (129, 256), (257, 512), (513, 
 COLORS = ('#245bd6', '#bf3e33', '#14806b', '#bd7800', '#7e4ec4', '#00879c', '#b83a81', '#516079', '#111827')
 
 
-def load_profile(captures, name, algorithms=None, label=None):
+def load_profile(captures, name, algorithms=None, label=None, exact_count=64):
     algorithms = tuple(algorithms or ALGORITHMS)
     prefix = captures / name
     provenance = json.loads(prefix.with_suffix('.provenance.json').read_text())
@@ -92,7 +92,7 @@ def load_profile(captures, name, algorithms=None, label=None):
             'median_cpu_ns': round(statistics.median(times), 9), 'cpu_cv': round(math.sqrt(variance) / mean, 9),
         })
     for algorithm, workloads in algorithms.items():
-        for workload, expected in (('exact', 64), ('short', 9), ('web', 9)):
+        for workload, expected in (('exact', exact_count), ('short', 9), ('web', 9)):
             workloads[workload].sort(key=lambda point: point['bytes'])
             if len(workloads[workload]) != expected:
                 raise ValueError(f'{name}/{algorithm}/{workload}: incomplete matrix')

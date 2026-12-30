@@ -1,0 +1,15 @@
+{
+  "candidate": "fambo8_bulk",
+  "phase": "full",
+  "endian": "default",
+  "returncode": 0,
+  "seconds": 353.34711283864453,
+  "command": [
+    "/tmp/mbo-fambo-finalists-20261230/quality-bulk-screen-retry/SMHasher3",
+    "--ncpu=2",
+    "--exit-code-on-failure",
+    "--endian=default",
+    "fambo-search-fambo8-bulk"
+  ],
+  "log": "full-fambo8_bulk-default.log"
+}

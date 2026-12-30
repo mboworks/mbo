@@ -32,16 +32,17 @@ def capture(args):
         'fambo_candidate.h', 'workloads.h', args.source_file, 'confirmation-candidates.json')]
     files += [repo / name for name in args.extra_source]
     files.append(repo / 'mbo/hash/hash_benchmark.cc')
+    files = [path.resolve() for path in files]
     sources = {str(path.relative_to(repo)): path.read_text() for path in files}
     source_archive = prefix.with_suffix('.sources.json.xz')
-    command = [str(binary), '--benchmark_min_time=0.01s', '--benchmark_repetitions=9',
+    command = [str(binary), '--benchmark_min_time=' + args.minimum_time, '--benchmark_repetitions=9',
                '--benchmark_enable_random_interleaving=true', f'--benchmark_out={raw}',
                '--benchmark_out_format=json']
     compiler = args.compiler.resolve()
     compile_command = json.loads(args.compile_command)
     provenance = {
         'profile': args.profile, 'started': datetime.now(timezone.utc).isoformat(),
-        'base_revision': subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD'], text=True).strip(),
+        'base_revision': args.base_revision or subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD'], text=True).strip(),
         'binary_sha256': digest(binary), 'compiler_path': str(compiler), 'compiler_sha256': digest(compiler),
         'compiler_version': subprocess.check_output([str(compiler), '--version'], text=True),
         'compile_command': compile_command, 'benchmark_command': command,
@@ -112,6 +113,8 @@ if __name__ == '__main__':
     parser.add_argument('--source-file', default='confirmation_benchmark.cc')
     parser.add_argument('--extra-source', action='append', default=[])
     parser.add_argument('--split-archives', action='store_true')
+    parser.add_argument('--minimum-time', default='0.01s', help='Google Benchmark minimum sample time')
+    parser.add_argument('--base-revision', help='explicit base for an archived source-only measurement checkout')
     parser.add_argument('--repo', type=Path, required=True)
     parser.add_argument('--binary', type=Path, required=True)
     parser.add_argument('--compiler', type=Path, required=True)

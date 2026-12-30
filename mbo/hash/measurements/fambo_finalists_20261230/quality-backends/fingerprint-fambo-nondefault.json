@@ -1,0 +1,16 @@
+{
+  "candidate": "fambo",
+  "phase": "fingerprint",
+  "endian": "nondefault",
+  "returncode": 0,
+  "seconds": 0.2862152187153697,
+  "command": [
+    "/home/marcus/.cache/mbo-fambo-finalists-20261230/quality-backends/SMHasher3",
+    "--test=Sanity",
+    "--ncpu=2",
+    "--exit-code-on-failure",
+    "--endian=nondefault",
+    "fambo-search-fambo"
+  ],
+  "log": "fingerprint-fambo-nondefault.log"
+}

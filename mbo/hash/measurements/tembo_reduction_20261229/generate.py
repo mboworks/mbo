@@ -40,11 +40,16 @@ def payload():
     profiles = {name: COMPARISON.load_profile(name) for name in COMPARISON.PLATFORMS}
     if len({profile["revision"] for profile in profiles.values()}) != 1:
         raise ValueError("profiles must measure the same implementation revision")
+    metadata = json.loads((ROOT.parent / 'fambo_search_20261230/algorithm_metadata.json').read_text())['algorithms']
     return {
         "schema_version": 1,
         "title": "Tembo lane reduction",
         "algorithms": list(ALGORITHMS),
         "profiles": profiles,
+        'algorithm_metadata': {name: metadata[name] for name in ALGORITHMS},
+        'scope_note': f'Focused Tembo reduction comparison: {len(ALGORITHMS)} algorithms and variants. Open All hash algorithms for the complete registry.',
+        'complete_profile_map': {'macos': 'macos-all', 'linux-gcc': 'linux-gcc-all', 'linux-clang': 'linux-clang-all'},
+        'complete_viewer_path': '../hash_visualizer.html',
         "default_selected": [name for name in ALGORITHMS if name not in ("rapidhash", "tembo_5_4_X")],
         "quality_note": (
             "_X selects XOR reduction. Ten XOR configurations pass 188/188; "

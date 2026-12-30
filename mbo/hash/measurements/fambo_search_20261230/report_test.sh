@@ -13,7 +13,7 @@ command -v python3 >/dev/null || die "python3 not found on PATH."
 
 function test::qualified_fambo_research_reproduces() {
   local directory="${TEST_SRCDIR}/${TEST_WORKSPACE}/mbo/hash/measurements/fambo_search_20261230"
-  python3 -m unittest discover -s "${directory}" -p '*_test.py' \
+  python3 -m unittest discover -v -s "${directory}" -p '*_test.py' \
     || die "Fambo qualification, captures, or generated documentation failed verification."
 }
 

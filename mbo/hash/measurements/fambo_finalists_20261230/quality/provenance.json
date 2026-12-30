@@ -1,0 +1,40 @@
+{
+  "smhasher_revision": "6ab4343396fbe0f7a1c7ac4f01d0eb9acffe4202",
+  "base_revision": "22f04730801d1c0d33076582c2ba175aff60d3ed",
+  "compiler": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "candidate_sources": {
+    "mbo/hash/hash.h": "56348ea404b64f40da7b43f7f3cab552e17cdc8e1a1ec329ae8cc033c7bf0530",
+    "mbo/hash/hash_dumbo.h": "fadfd97923bb68af888b44f1d9a6985dfc177574a2223c251f96f68e3e3106da",
+    "mbo/hash/hash_extra.h": "385a7550cec56d0fc4270ed691dc3efbb0852f99be093a371a8e72a01ae14a3e",
+    "mbo/hash/hash_fambo.h": "249a3dd3cc6b1b77a42ff5a91fb2d80f69c6cecdc6ec8e284fa340d6f15c38e3",
+    "mbo/hash/hash_fnv1a.h": "15d72a2ff843165aa816542b635a52b54b3a2128f4b894c2b43e174d56b1e260",
+    "mbo/hash/hash_internal_util.h": "a6d25e1c4d1f9e608e60d396cefefbcb73176fe7d1b09346b3ff9b26cc638306",
+    "mbo/hash/hash_mangle.h": "80b444a7934a846ae827bdbde83ee5436ded2f6bf96819e0946d022b878bb7c6",
+    "mbo/hash/hash_mumbo.h": "12c9498b87739edb8c0e102b4eec4786942f57da0d7a398428e225b965ef47c4",
+    "mbo/hash/hash_murmur3.h": "4f2a992a0901003994102c146824a94e66aa10c3e5c8d4477b86cd8b70fbb3a6",
+    "mbo/hash/hash_rapidhash.h": "5aa6bf806c7db36fda46ece097cefd520a7ef0941f0677c48f3a419129544838",
+    "mbo/hash/hash_siphash.h": "6641366a0575c90c4c99d96de9b44b50bfa84b5bd818f93d74cba3b2593272d3",
+    "mbo/hash/hash_tembo.h": "b1449c54522d8348c8cc5a306721190ab6530b2bce0010e5e8374c7a0e85ada3",
+    "mbo/hash/hash_test_util.h": "dc78b1ac130437711f010f92427bfaea0bc2f10e1a6bfaf1a5453ee1e731afc7",
+    "mbo/hash/hash_types.h": "0283903a29da96d954c144e5edbf64d1abf73b159383f5c0f5cc218cf574617e",
+    "mbo/hash/hash_xxh3.h": "31554e9e8d1ee42e838128cdd6aafda11920bf4f034b0563638e2296d6e87594",
+    "mbo/hash/hash_xxh64.h": "17c1442cfa675f3d535f87d8bc325ee59127758919ecc167095a9229c71e47c8",
+    "mbo/hash/measurements/fambo_finalists_20261230/bulk-quality-candidates.json": "4d78f4abba97439d9c9e5a6074c3b88d801e79a4d194e2c3a32bccff57d5129f",
+    "mbo/hash/measurements/fambo_finalists_20261230/fambo_finalist.h": "27e9d66533a6f31ea835ffd2426b8850ee53e0b27e2c93d691ef624b6a9f85bf",
+    "mbo/hash/measurements/fambo_finalists_20261230/fambo_split.h": "045baba3785c94fc8d2a3d30b7f582f091cff128ea9bb2f52d6e78ba1d65e9de",
+    "mbo/hash/measurements/fambo_search_20261230/fambo_candidate.h": "8ac944a0d6f1af2314338e16bb8596548cd6c8fe23c5213b5dc92e73f98368de"
+  },
+  "plugin_sha256": "108001caacbd12b3c86f1ac4b9d3b99f00c6d3878068089634415aab72a76c68",
+  "binary_sha256": "1ccf25e0ea04be872ea689f1d8a5bfa8b05e04cdaac9a8db469098157e19bda8",
+  "jobs": 2,
+  "test_library_sha256": "a31fb1c2b53edb036762ae24fe527756276b411a9f4776488b348d1933c6f3c0",
+  "hash_library_sha256": "4729b4dd6051945d1bdf243740d01482701524cf1c5edc42dbc3fa313895852a",
+  "test_main_sha256": "64ee45013a49377921879ab57ba4b9afffdbf5474e2f8e7dc656605f26e171b8",
+  "flags": [
+    "-std=c++23",
+    "-O3",
+    "-march=x86-64-v2",
+    "-DNDEBUG",
+    "-DHAVE_THREADS"
+  ]
+}

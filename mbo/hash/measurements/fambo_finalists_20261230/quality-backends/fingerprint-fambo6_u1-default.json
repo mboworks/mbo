@@ -1,0 +1,16 @@
+{
+  "candidate": "fambo6_u1",
+  "phase": "fingerprint",
+  "endian": "default",
+  "returncode": 0,
+  "seconds": 0.2785490960814059,
+  "command": [
+    "/home/marcus/.cache/mbo-fambo-finalists-20261230/quality-backends/SMHasher3",
+    "--test=Sanity",
+    "--ncpu=2",
+    "--exit-code-on-failure",
+    "--endian=default",
+    "fambo-search-fambo6-u1"
+  ],
+  "log": "fingerprint-fambo6_u1-default.log"
+}

@@ -10,12 +10,18 @@ Three fresh generic `-O2` profiles cover M5 Clang and Zen5 GCC/Clang. Each has 3
 randomized repetitions across 64 exact lengths and 18 mixed workloads. The nine focused candidate
 profiles remain available separately; algorithms absent from a focused profile are not mixed into it.
 
+The [Fambo finalist study](fambo_finalists_20261230/README.md) adds twelve confirmation profiles
+with normal API, old facade, seed and registration-order controls, extending exact sizes to 1 MiB.
+Its additional algorithms appear only in those profiles; the original complete-registry measurements
+remain available with their recorded source versions.
+
 ## Viewer controls
 
 - Output width: 64-bit only, 128-bit only, or both. Only native 128-bit implementations are measured.
 - SMHasher: any result, PASS, FAIL, or unknown/untested. Scores retain their actual battery size.
 - Starlark, streaming, constexpr support, seed/key handling, algorithm license, and additional notices.
-- Family groups, algorithm selection, highlighting, exact/mixed workloads, CPU/throughput, and absolute/relative values.
+- Family group checkboxes select or clear visible members; a gray mixed state marks partial selection.
+- Algorithm selection, highlighting, exact/mixed workloads, CPU/throughput, and absolute/relative values.
 - URL bookmarks and SVG/CSV exports. Hidden selections survive width and capability changes.
 
 Unknown status is not failure or lack of support. A 128-bit SMHasher result does not qualify a separate
@@ -49,7 +55,7 @@ source snapshots, compiler/binary hashes, and current Fambo qualification are re
 | `murmur3_128`       |  128 |          FAIL 123/188 |       no |            no | Public domain |              none |
 | `rapid_inline`      |   64 |          PASS 188/188 |       no |            no |           MIT |          required |
 | `rapidhash`         |   64 |          PASS 188/188 |       no |            no |           MIT |          required |
-| `siphash24`         |   64 |               Unknown |       no |            no |          None |              none |
+| `siphash24`         |   64 |          PASS 186/186 |       no |           yes |       CC0-1.0 |              none |
 | `tembo4_inline`     |   64 |          PASS 188/188 |       no |            no |    Apache-2.0 |              none |
 | `tembo5_inline`     |   64 |          PASS 188/188 |       no |            no |    Apache-2.0 |              none |
 | `tembo7_inline`     |   64 |          PASS 188/188 |       no |            no |    Apache-2.0 |              none |

@@ -116,11 +116,19 @@ export function normalizeState(data, input = {}) {
     (Array.isArray(input.selected) ? input.selected : defaults).includes(name),
   );
   const visible = selected.filter((name) => names.includes(name));
-  let minimum = Math.max(1, Math.min(4096, Number(input.minimum) || 1));
-  let maximum = Math.max(1, Math.min(4096, Number(input.maximum) || 4096));
+  const maximumBytes = data.maximum_bytes || 4096;
+  const profileMaximum = Math.min(
+    maximumBytes,
+    data.profiles[profile].maximum_bytes || 4096,
+  );
+  let minimum = Math.max(1, Math.min(maximumBytes, Number(input.minimum) || 1));
+  let maximum = Math.max(
+    1,
+    Math.min(maximumBytes, Number(input.maximum) || profileMaximum),
+  );
   if (minimum > maximum) {
     minimum = 1;
-    maximum = 4096;
+    maximum = profileMaximum;
   }
   const baseline = names.includes(data.default_baseline)
     ? data.default_baseline
@@ -383,7 +391,7 @@ export function renderSvg(view) {
   const xTicks = [
     ...new Set([
       geometry.xMin,
-      ...[1, 4, 16, 64, 256, 1024, 4096].filter(
+      ...[1, 4, 16, 64, 256, 1024, 4096, 16384, 65536, 262144, 1048576].filter(
         (value) =>
           value > geometry.xMin &&
           value < geometry.xMax &&
@@ -396,7 +404,7 @@ export function renderSvg(view) {
   for (const tick of xTicks) {
     svg.push(
       `<line x1="${x(tick)}" y1="${top}" x2="${x(tick)}" y2="${bottom}" stroke="#f0f3f8"/>`,
-      `<text x="${x(tick)}" y="${bottom + 20}" text-anchor="middle" font-size="10" fill="#607087">${format(tick)}</text>`,
+      `<text x="${x(tick)}" y="${bottom + 20}" text-anchor="middle" font-size="10" fill="#607087">${Number(tick).toLocaleString("en")}</text>`,
     );
   }
   if (view.state.mode === "relative")
@@ -433,12 +441,30 @@ export function renderSvg(view) {
   return svg.join("\n");
 }
 
+export function completeViewerHref(data, state, href) {
+  const current = new URL(href);
+  const target =
+    current.pathname.includes("/site/tag/") && data.complete_viewer_path
+      ? new URL(data.complete_viewer_path, current)
+      : new URL("https://mboworks.github.io/mbo/hash/");
+  const profile = data.complete_profile_map?.[state.profile];
+  if (profile) target.hash = encodeState({ ...state, profile });
+  return target.href;
+}
+
 function startVisualizer(data) {
   const element = (id) => document.getElementById(id);
+  for (const id of ["minimum", "maximum"]) {
+    element(id).max = String(data.maximum_bytes || 4096);
+  }
   if (data.title) {
     document.title = data.title;
     document.querySelector("h1").textContent = data.title;
   }
+  element("dataset-scope").textContent =
+    data.scope_note ||
+    "Compare hash algorithms measured together in each machine and compiler profile.";
+  element("all-algorithms").hidden = !data.complete_profile_map;
   element("quality-note").textContent = data.quality_note || "";
   const fields = [
     "profile",
@@ -514,20 +540,31 @@ function startVisualizer(data) {
       const choices = document.createElement("div");
       choices.className = "choices";
       if (members.length > 3) fieldset.className = "wide";
-      legend.textContent = group.label;
-      if (group.id) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = "Select group";
-        button.setAttribute("aria-label", `Select ${group.label}`);
-        button.addEventListener("click", () =>
-          update({
-            ...state,
-            selected: [...new Set([...state.selected, ...members])],
-          }),
-        );
-        legend.append(button);
-      }
+      const groupLabel = document.createElement("label"),
+        groupToggle = document.createElement("input");
+      groupLabel.className = "group-toggle";
+      groupToggle.type = "checkbox";
+      groupToggle.name = "algorithm-group";
+      groupToggle.dataset.groupToggle = group.id || group.label;
+      groupToggle.setAttribute("aria-label", `Toggle ${group.label}`);
+      const selectedCount = members.filter((name) =>
+        state.selected.includes(name),
+      ).length;
+      groupToggle.checked = selectedCount === members.length;
+      groupToggle.indeterminate =
+        selectedCount > 0 && selectedCount < members.length;
+      groupLabel.classList.toggle("partial", groupToggle.indeterminate);
+      groupToggle.addEventListener("change", (event) => {
+        event.stopPropagation();
+        update({
+          ...state,
+          selected: groupToggle.checked
+            ? [...new Set([...state.selected, ...members])]
+            : state.selected.filter((name) => !members.includes(name)),
+        });
+      });
+      groupLabel.append(groupToggle, document.createTextNode(group.label));
+      legend.append(groupLabel);
       fieldset.append(legend, choices);
       for (const name of members) {
         const label = document.createElement("label"),
@@ -564,7 +601,9 @@ function startVisualizer(data) {
         control.title = control.selectedOptions[0]?.textContent || "";
     }
     element("baseline").disabled = state.mode !== "relative";
-    for (const checkbox of element("algorithms").querySelectorAll("input"))
+    for (const checkbox of element("algorithms").querySelectorAll(
+      'input[name="algorithm"]',
+    ))
       checkbox.checked = state.selected.includes(checkbox.value);
     const pointCount = view.series[0]?.points.length || 0;
     element("message").textContent = !names.length
@@ -588,6 +627,11 @@ function startVisualizer(data) {
       `${view.profile.label} / ${names.length} matching algorithms / ${Object.keys(view.profile.algorithms).length} measured / nine rounds`;
     element("source").textContent =
       `Measured ${view.profile.measured.slice(0, 10)} from revision ${view.profile.revision.slice(0, 12)}. Captures and source hashes are retained in the comparison report.`;
+    element("all-algorithms").href = completeViewerHref(
+      data,
+      state,
+      location.href,
+    );
     const headers = [
       "Algorithm",
       "Bits",
@@ -675,11 +719,20 @@ function startVisualizer(data) {
         ...state.selected.filter(
           (name) => !availableNames(data, state).includes(name),
         ),
-        ...[...element("algorithms").querySelectorAll("input:checked")].map(
-          (input) => input.value,
-        ),
+        ...[
+          ...element("algorithms").querySelectorAll(
+            'input[name="algorithm"]:checked',
+          ),
+        ].map((input) => input.value),
       ],
     };
+    if (event.target.id === "profile") {
+      const previousMaximum =
+        data.profiles[state.profile].maximum_bytes || 4096;
+      if (state.maximum === previousMaximum) {
+        next.maximum = data.profiles[next.profile].maximum_bytes || 4096;
+      }
+    }
     if (event.target.id === "bits") {
       const normalized = normalizeState(data, next);
       const names = availableNames(data, normalized);

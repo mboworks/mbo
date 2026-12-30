@@ -258,6 +258,11 @@ Algorithm groups remain distinct. Hidden selections survive width and capability
 changes. CPU/throughput, absolute/relative values, highlighting, bookmarks, and
 SVG/CSV exports remain available.
 
+Each group checkbox enables or disables its visible algorithms. A gray mixed
+state marks a partially selected group. Filtered-out selections are preserved.
+The focused Fambo and Tembo viewers include the recorded capability and quality
+metadata and link to the complete viewer with the machine and selection retained.
+
 The [standalone HTML](hash_visualizer.html) embeds the data and opens offline without a server or
 client-library download. It uses the browser's native gzip decompression. The
 [source generator](fambo_search_20261230/generate_report.py) rebuilds the report
@@ -269,6 +274,14 @@ through `tools/coverage_web` using its existing Chromium installation.
 The [earlier focused comparison](https://mboworks.github.io/mbo/hash/fambo-20261229/) and
 [Tembo reduction comparison](https://mboworks.github.io/mbo/hash/tembo-20261229/) retain
 independent datasets.
+
+The [Fambo finalist decision study](fambo_finalists_20261230/README.md) adds twelve
+confirmation profiles with **72 exact sizes through 1 MiB**, plus Short/Web workloads.
+Select the **Fambo finalists** profile group to compare current Fambo, Tembo4/5, the
+six/seven-lane candidates, output-preserving backend alternatives, and wider bulk
+candidates. Seed zero, opaque seed and independent registration-order profiles remain
+separate. The [comparison report](fambo_finalists_20261230/COMPARISON.md) includes the
+facade-inlining measurements, qualification, size bands, charts and precise CSVs.
 
 ## SMHasher3 quality (`smhasher`)
 

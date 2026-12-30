@@ -1,0 +1,77 @@
+{
+  "macos": {
+    "comparisons": 2097664,
+    "checksum": "f0e856d0848108c1",
+    "bulk8_checksum": "551ce0c507840ccc",
+    "bulk12_checksum": "d433d4bc28ab7c4a",
+    "compiler": "clang version 23.1.5 (https://github.com/llvm/llvm-project 392dfff97d29b59d77e5cac6d4b6ef2585fe7117)\nTarget: arm64-apple-darwin27.3.0\nThread model: posix\nInstalledDir: /Users/marcus/Library/Caches/bazel/_bazel_marcus/cache/repos/v1/contents/b0631c6ab94bbf3f7cf0dbaf26ff07af0eadd6b4e33018a4f2e13191d636bcac/a8ca8fe0-754c-4b02-98cf-07eb903e6296/bin\n",
+    "compiler_sha256": "a22ab66d53cf70dfee8544eabdeb36f075bf942861cb8d59f98a3fadc7a65c26",
+    "compile_command": [
+      "/Users/marcus/Library/Caches/bazel/_bazel_marcus/4985d6e41c497980ace43028085587d8/external/toolchains_llvm++llvm+llvm_toolchain_llvm_llvm/bin/clang++",
+      "-std=c++23",
+      "-O2",
+      "-I/private/tmp/mbo-fambo-search-20261230/repo",
+      "-isysroot",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+      "-mmacosx-version-min=11.0",
+      "/private/tmp/mbo-fambo-finalists-20261230/proof-ci-fix-macos/verify.cc",
+      "-o",
+      "/private/tmp/mbo-fambo-finalists-20261230/proof-ci-fix-macos/verify"
+    ],
+    "source_sha256": "2ec20afcbc4fead75a2333807a3010c61c7a9353aaa163dbfc35fa4e6d27c342",
+    "binary_sha256": "6e50505f57f025db2e15dde273246ac05d99822431f37447ae866914440cfd96",
+    "candidate_sources": {
+      "mbo/hash/measurements/fambo_search_20261230/fambo_candidate.h": "8ac944a0d6f1af2314338e16bb8596548cd6c8fe23c5213b5dc92e73f98368de",
+      "mbo/hash/measurements/fambo_finalists_20261230/fambo_finalist.h": "55f0b28c3eaa772b063353fe353eecf803117543473aee7807204b864d3911c1",
+      "mbo/hash/measurements/fambo_finalists_20261230/fambo_split.h": "045baba3785c94fc8d2a3d30b7f582f091cff128ea9bb2f52d6e78ba1d65e9de"
+    }
+  },
+  "linux-gcc": {
+    "comparisons": 2097664,
+    "checksum": "f0e856d0848108c1",
+    "bulk8_checksum": "551ce0c507840ccc",
+    "bulk12_checksum": "d433d4bc28ab7c4a",
+    "compiler": "g++-15 (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+    "compiler_sha256": "e6718f7e0c7d057c3ff77b550c603da9bc4030e3ede3c053705acce1293dbe4d",
+    "compile_command": [
+      "/usr/bin/g++-15",
+      "-std=c++23",
+      "-O2",
+      "-I/tmp/mbo-fambo-finalists-20261230/repo",
+      "/home/marcus/.cache/mbo-fambo-finalists-20261230/proof-ci-fix-linux-gcc/verify.cc",
+      "-o",
+      "/home/marcus/.cache/mbo-fambo-finalists-20261230/proof-ci-fix-linux-gcc/verify"
+    ],
+    "source_sha256": "2ec20afcbc4fead75a2333807a3010c61c7a9353aaa163dbfc35fa4e6d27c342",
+    "binary_sha256": "647ab2bdcc53daf3de285497834f578d6d50a81d025573b71106e89866ff1123",
+    "candidate_sources": {
+      "mbo/hash/measurements/fambo_search_20261230/fambo_candidate.h": "8ac944a0d6f1af2314338e16bb8596548cd6c8fe23c5213b5dc92e73f98368de",
+      "mbo/hash/measurements/fambo_finalists_20261230/fambo_finalist.h": "55f0b28c3eaa772b063353fe353eecf803117543473aee7807204b864d3911c1",
+      "mbo/hash/measurements/fambo_finalists_20261230/fambo_split.h": "045baba3785c94fc8d2a3d30b7f582f091cff128ea9bb2f52d6e78ba1d65e9de"
+    }
+  },
+  "linux-clang": {
+    "comparisons": 2097664,
+    "checksum": "f0e856d0848108c1",
+    "bulk8_checksum": "551ce0c507840ccc",
+    "bulk12_checksum": "d433d4bc28ab7c4a",
+    "compiler": "clang version 23.1.7 (https://github.com/llvm/llvm-project 6532c21545b74e8dbc62183785d397da73e2442e)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /home/marcus/.cache/bazel/_bazel_marcus/cache/repos/v1/contents/0c81150af5b4cc02f1e74fe8b9e91b6198d043856d6a12d850c2e45f97bbe3b8/d6460cd0-1d0b-4d29-b0fb-6f516c4c5628/bin\n",
+    "compiler_sha256": "b0cf2d916e613e3124365d6ccfedab404333c2c07f5767d8a1156192ce876b2e",
+    "compile_command": [
+      "/home/marcus/.cache/bazel/_bazel_marcus/acef64e04ad63ad2e44a45461b986a2c/external/toolchains_llvm++llvm+llvm_toolchain_llvm_llvm/bin/clang++",
+      "-std=c++23",
+      "-O2",
+      "-I/tmp/mbo-fambo-finalists-20261230/repo",
+      "/home/marcus/.cache/mbo-fambo-finalists-20261230/proof-ci-fix-linux-clang/verify.cc",
+      "-o",
+      "/home/marcus/.cache/mbo-fambo-finalists-20261230/proof-ci-fix-linux-clang/verify"
+    ],
+    "source_sha256": "2ec20afcbc4fead75a2333807a3010c61c7a9353aaa163dbfc35fa4e6d27c342",
+    "binary_sha256": "6ebe344bf5777de1b6ea17fef2d8b29830faeb07fa5cc2b1b0627e2fbb9d477c",
+    "candidate_sources": {
+      "mbo/hash/measurements/fambo_search_20261230/fambo_candidate.h": "8ac944a0d6f1af2314338e16bb8596548cd6c8fe23c5213b5dc92e73f98368de",
+      "mbo/hash/measurements/fambo_finalists_20261230/fambo_finalist.h": "55f0b28c3eaa772b063353fe353eecf803117543473aee7807204b864d3911c1",
+      "mbo/hash/measurements/fambo_finalists_20261230/fambo_split.h": "045baba3785c94fc8d2a3d30b7f582f091cff128ea9bb2f52d6e78ba1d65e9de"
+    }
+  }
+}

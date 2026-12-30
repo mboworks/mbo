@@ -1,0 +1,24 @@
+{
+  "comparisons": 2097664,
+  "checksum": "f0e856d0848108c1",
+  "bulk8_checksum": "551ce0c507840ccc",
+  "bulk12_checksum": "d433d4bc28ab7c4a",
+  "compiler": "clang version 23.1.7 (https://github.com/llvm/llvm-project 6532c21545b74e8dbc62183785d397da73e2442e)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /home/marcus/.cache/bazel/_bazel_marcus/cache/repos/v1/contents/0c81150af5b4cc02f1e74fe8b9e91b6198d043856d6a12d850c2e45f97bbe3b8/d6460cd0-1d0b-4d29-b0fb-6f516c4c5628/bin\n",
+  "compiler_sha256": "b0cf2d916e613e3124365d6ccfedab404333c2c07f5767d8a1156192ce876b2e",
+  "compile_command": [
+    "/home/marcus/.cache/bazel/_bazel_marcus/acef64e04ad63ad2e44a45461b986a2c/external/toolchains_llvm++llvm+llvm_toolchain_llvm_llvm/bin/clang++",
+    "-std=c++23",
+    "-O2",
+    "-I/tmp/mbo-fambo-finalists-20261230/repo",
+    "/home/marcus/.cache/mbo-fambo-finalists-20261230/proof-linux-clang/verify.cc",
+    "-o",
+    "/home/marcus/.cache/mbo-fambo-finalists-20261230/proof-linux-clang/verify"
+  ],
+  "source_sha256": "2ec20afcbc4fead75a2333807a3010c61c7a9353aaa163dbfc35fa4e6d27c342",
+  "binary_sha256": "6ebe344bf5777de1b6ea17fef2d8b29830faeb07fa5cc2b1b0627e2fbb9d477c",
+  "candidate_sources": {
+    "mbo/hash/measurements/fambo_search_20261230/fambo_candidate.h": "8ac944a0d6f1af2314338e16bb8596548cd6c8fe23c5213b5dc92e73f98368de",
+    "mbo/hash/measurements/fambo_finalists_20261230/fambo_finalist.h": "27e9d66533a6f31ea835ffd2426b8850ee53e0b27e2c93d691ef624b6a9f85bf",
+    "mbo/hash/measurements/fambo_finalists_20261230/fambo_split.h": "045baba3785c94fc8d2a3d30b7f582f091cff128ea9bb2f52d6e78ba1d65e9de"
+  }
+}

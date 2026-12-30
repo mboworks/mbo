@@ -1,0 +1,24 @@
+{
+  "comparisons": 2097664,
+  "checksum": "f0e856d0848108c1",
+  "bulk8_checksum": "551ce0c507840ccc",
+  "bulk12_checksum": "d433d4bc28ab7c4a",
+  "compiler": "g++-15 (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "compiler_sha256": "e6718f7e0c7d057c3ff77b550c603da9bc4030e3ede3c053705acce1293dbe4d",
+  "compile_command": [
+    "/usr/bin/g++-15",
+    "-std=c++23",
+    "-O2",
+    "-I/tmp/mbo-fambo-finalists-20261230/repo",
+    "/home/marcus/.cache/mbo-fambo-finalists-20261230/proof-linux-gcc/verify.cc",
+    "-o",
+    "/home/marcus/.cache/mbo-fambo-finalists-20261230/proof-linux-gcc/verify"
+  ],
+  "source_sha256": "2ec20afcbc4fead75a2333807a3010c61c7a9353aaa163dbfc35fa4e6d27c342",
+  "binary_sha256": "647ab2bdcc53daf3de285497834f578d6d50a81d025573b71106e89866ff1123",
+  "candidate_sources": {
+    "mbo/hash/measurements/fambo_search_20261230/fambo_candidate.h": "8ac944a0d6f1af2314338e16bb8596548cd6c8fe23c5213b5dc92e73f98368de",
+    "mbo/hash/measurements/fambo_finalists_20261230/fambo_finalist.h": "27e9d66533a6f31ea835ffd2426b8850ee53e0b27e2c93d691ef624b6a9f85bf",
+    "mbo/hash/measurements/fambo_finalists_20261230/fambo_split.h": "045baba3785c94fc8d2a3d30b7f582f091cff128ea9bb2f52d6e78ba1d65e9de"
+  }
+}

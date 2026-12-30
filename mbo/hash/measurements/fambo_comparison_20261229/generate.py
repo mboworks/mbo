@@ -114,7 +114,12 @@ def payload():
     profiles = {platform: load_profile(platform) for platform in PLATFORMS}
     if len({profile["revision"] for profile in profiles.values()}) != 1:
         raise ValueError("profiles must measure the same implementation revision")
+    metadata = json.loads((MEASUREMENTS / 'fambo_search_20261230/algorithm_metadata.json').read_text())['algorithms']
     return {"schema_version": 1, "algorithms": list(ALGORITHMS), "profiles": profiles,
+            'algorithm_metadata': {name: metadata[name] for name in ALGORITHMS},
+            'scope_note': f'Focused Fambo comparison: {len(ALGORITHMS)} algorithms and variants. Open All hash algorithms for the complete registry.',
+            'complete_profile_map': {'macos': 'macos-all', 'linux-gcc': 'linux-gcc-all', 'linux-clang': 'linux-clang-all'},
+            'complete_viewer_path': '../hash_visualizer.html',
             "quality_note": "Tembo entries use the current defaults that pass 188/188 quality tests.", "groups": [
         {"label": "Fambo", "algorithms": ["fambo"]},
         {"label": "MBO references", "algorithms": ["dumbo", "mumbo"]},

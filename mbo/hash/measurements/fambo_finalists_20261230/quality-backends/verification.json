@@ -1,0 +1,18 @@
+{
+  "rapid": {
+    "LE": "1FDC65EE",
+    "BE": "B2DB16B5"
+  },
+  "fambo": {
+    "LE": "21DDC79E",
+    "BE": "E761621E"
+  },
+  "fambo6_u1": {
+    "LE": "963E8F95",
+    "BE": "1B1FD9F6"
+  },
+  "fambo6_dispatch": {
+    "LE": "963E8F95",
+    "BE": "1B1FD9F6"
+  }
+}

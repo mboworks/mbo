@@ -1,0 +1,16 @@
+{
+  "candidate": "fambo6_dispatch",
+  "phase": "verify",
+  "endian": "nondefault",
+  "returncode": 0,
+  "seconds": 0.31182124791666865,
+  "command": [
+    "/home/marcus/.cache/mbo-fambo-finalists-20261230/quality-backends/SMHasher3",
+    "--test=Sanity",
+    "--ncpu=2",
+    "--exit-code-on-failure",
+    "--endian=nondefault",
+    "fambo-search-fambo6-dispatch"
+  ],
+  "log": "verify-fambo6_dispatch-nondefault.log"
+}

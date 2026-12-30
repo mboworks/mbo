@@ -50,6 +50,30 @@ class GenerateTest(unittest.TestCase):
             [],
         )
 
+    def test_source_labels_resolve_in_libraries_and_binaries(self):
+        root = Path("/source tree")
+        targets = {
+            "//mbo/sample:sample_cc": {
+                "kind": "cc_library", "package": "mbo/sample", "name": "sample_cc",
+                "srcs": [":local.cc", "//mbo/shared:shared.cc"],
+            },
+            "//mbo/sample:sample": {
+                "kind": "cc_binary", "package": "mbo/sample", "name": "sample",
+                "srcs": ["main.cc", ":local.h", "//mbo/shared:workloads.h"],
+                "deps": [":sample_cc"],
+            },
+        }
+        result = generate.manifest(root, targets)
+        for source in ("mbo/sample/local.cc", "mbo/shared/shared.cc", "mbo/sample/main.cc",
+                       "mbo/sample/local.h", "mbo/shared/workloads.h"):
+            with self.subTest(source=source):
+                self.assertIn("[==[" + (root / source).as_posix() + "]==]", result)
+        self.assertNotIn("[==[//mbo/", result)
+
+        targets["//mbo/sample:sample"]["srcs"] = ["@external//package:source.cc"]
+        with self.assertRaisesRegex(ValueError, "unsupported source label"):
+            generate.manifest(root, targets)
+
     def test_unsupported_expressions_fail(self):
         expression = ast.parse("unknown_macro(['input.cc'])", mode="eval").body
         with self.assertRaises(ValueError):

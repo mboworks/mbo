@@ -165,6 +165,27 @@ class ReleaseSiteTest(unittest.TestCase):
             self.assertIn(f'href="../{target}"', page)
             self.assertEqual((output / target).read_text(), "tagged data")
 
+    def test_live_hash_bookmarks_preserve_application_state(self):
+        viewer = hash_viewers.VIEWERS['hash/']
+        self.config['files'] = {viewer: 'charts/hash.html'}
+        self.write(viewer, '<html><body><select id="profile"></select></body></html>')
+        self.write('release-site.json', json.dumps(self.config))
+        site.git(self.source, 'add', 'mbo')
+        output = self.build(renderer=lambda *_:
+            '<a href="https://mboworks.github.io/mbo/hash/#profile=finalists-macos-generic">Compare</a>')
+        self.assertIn('href="../charts/hash.html#profile=finalists-macos-generic"',
+                      (output / 'guide/start.html').read_text())
+
+    def test_viewer_bookmarks_do_not_disable_ordinary_anchor_validation(self):
+        viewer = hash_viewers.VIEWERS['hash/']
+        self.config['files'] = {viewer: 'charts/hash.html'}
+        self.write(viewer, '<html><body><select id="profile"></select></body></html>')
+        self.write('release-site.json', json.dumps(self.config))
+        site.git(self.source, 'add', 'mbo')
+        for link in ('https://mboworks.github.io/mbo/hash/#missing', '/docs/guide.md#profile=missing'):
+            with self.subTest(link=link), self.assertRaisesRegex(ValueError, 'missing generated anchor'):
+                self.build(renderer=lambda *_: f'<a href="{link}">Missing</a>')
+
     def test_missing_viewer_mapping_cannot_silently_link_a_release_to_live_data(self):
         with self.assertRaisesRegex(ValueError, "missing release viewer mapping"):
             self.build(renderer=lambda *_: '<a href="https://mboworks.github.io/mbo/hash/">View</a>')

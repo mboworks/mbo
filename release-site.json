@@ -69,7 +69,8 @@
     "mbo/hash/measurements/fambo_comparison_20261230.md": "mbo/hash/measurements/fambo_comparison_20261230.html",
     "mbo/hash/measurements/fambo_search_20261230/DESIGN.md": "mbo/hash/measurements/fambo_search_20261230/DESIGN.html",
     "mbo/hash/measurements/fambo_search_20261230/COMPARISON.md": "mbo/hash/measurements/fambo_search_20261230/COMPARISON.html",
-    "mbo/hash/measurements/fambo_search_20261230/experiments/README.md": "mbo/hash/measurements/fambo_search_20261230/experiments/README.html"
+    "mbo/hash/measurements/fambo_search_20261230/experiments/README.md": "mbo/hash/measurements/fambo_search_20261230/experiments/README.html",
+    "mbo/hash/measurements/hash_comparison_20261230.md": "mbo/hash/measurements/hash_comparison_20261230.html"
   },
   "links": [
     {
@@ -93,6 +94,7 @@
     "mbo/container/experimental/measurements/2026-10-04-apple-m5-pro-fambo-default/read.json.xz": "mbo/container/experimental/measurements/2026-10-04-apple-m5-pro-fambo-default/read.json.xz",
     "mbo/container/experimental/measurements/2026-10-04-apple-m5-pro-fambo-default/summary.csv": "mbo/container/experimental/measurements/2026-10-04-apple-m5-pro-fambo-default/summary.csv",
     "mbo/container/experimental/measurements/2026-10-04-apple-m5-pro-fambo-default/provenance.json": "mbo/container/experimental/measurements/2026-10-04-apple-m5-pro-fambo-default/provenance.json",
-    "mbo/hash/measurements/fambo_search_20261230/visualizer.html": "mbo/hash/measurements/fambo_search_20261230/visualizer.html"
+    "mbo/hash/measurements/fambo_search_20261230/visualizer.html": "mbo/hash/measurements/fambo_search_20261230/visualizer.html",
+    "mbo/hash/measurements/fambo_comparison_20261229/visualizer.html": "mbo/hash/measurements/fambo_comparison_20261229/visualizer.html"
   }
 }

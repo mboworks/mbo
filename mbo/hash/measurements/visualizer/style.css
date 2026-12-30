@@ -289,3 +289,20 @@ footer {
     padding: 14px;
   }
 }
+
+fieldset legend button {
+  margin-left: 8px;
+  padding: 2px 5px;
+  font-size: 10px;
+}
+#algorithm-details {
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid #d9e2ef;
+  border-radius: 10px;
+  background: white;
+}
+#algorithm-details summary {
+  cursor: pointer;
+  font-weight: 600;
+}

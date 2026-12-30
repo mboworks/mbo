@@ -245,21 +245,30 @@ Combine this setting with `MBO_HASH_BENCHMARK_FULL=1` for the full size sweep.
 
 ### Configurable comparison
 
-The [Fambo visualizer](hash_visualizer.html) is a self-contained HTML file.
-Download and open it locally, or use the copy in the release documentation.
-It embeds the complete matched dataset and needs no server or network access.
+The [hash comparison viewer](hash_visualizer.html) includes all 46 registered
+algorithms and variants, with fresh M5 and Zen5 GCC/Clang measurements. It also
+retains the nine focused Fambo candidate profiles. The
+[complete comparison report](hash_comparison_20261230.md) provides precise CSVs,
+capability metadata, and reproduction commands.
 
-Controls select the machine/compiler, algorithms, CPU time or throughput,
-absolute or relative values, reference algorithm, exact or mixed-length
-workload, size range, axis scale, and highlighted line. The current selection
-is stored in the URL fragment. SVG and CSV downloads contain the displayed
-algorithms and measured sizes.
+Controls select 64-bit only, 128-bit only, or both; recorded SMHasher PASS/FAIL or
+unknown results; Starlark, streaming and constexpr support; seed/key mode;
+algorithm/reference license; and additional third-party notice requirements.
+Algorithm groups remain distinct. Hidden selections survive width and capability
+changes. CPU/throughput, absolute/relative values, highlighting, bookmarks, and
+SVG/CSV exports remain available.
 
-The dataset and static report derive from the raw captures under
-`fambo_comparison_20261229`. Run its `generate.py` to rebuild the report, SVGs,
-CSVs, JSON profiles, and HTML. The viewer source is under `visualizer`.
-The existing documentation browser job runs its model and Chromium tests
-through `tools/coverage_web`; no additional browser download is required.
+The HTML embeds compressed measurements and opens offline without a server or
+client-library download. It uses the browser's native gzip decompression. The
+[source generator](fambo_search_20261230/generate_report.py) rebuilds the report
+and viewer from retained captures and existing capability/quality records.
+Full statistical campaigns stay offline; routine candidate CI uses twenty
+representative inputs. The existing browser job verifies controls and exports
+through `tools/coverage_web` using its existing Chromium installation.
+
+The [earlier focused comparison](fambo_comparison_20261229/visualizer.html) and
+[Tembo reduction comparison](tembo_reduction_20261229/visualizer.html) retain
+independent datasets.
 
 ## SMHasher3 quality (`smhasher`)
 

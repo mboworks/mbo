@@ -28,27 +28,112 @@ export const COLORS = [
   "#805f50",
 ];
 
+export function algorithmBits(data, name) {
+  return (
+    data.algorithm_metadata?.[name]?.bits ??
+    (name === "jumbo" || name.endsWith("_128") ? 128 : 64)
+  );
+}
+
+export function availableNames(data, state) {
+  return Object.keys(data.profiles[state.profile].algorithms).filter((name) => {
+    const meta = data.algorithm_metadata?.[name] || {};
+    if (
+      state.bits !== "all" &&
+      algorithmBits(data, name) !== Number(state.bits)
+    )
+      return false;
+    if (
+      state.quality !== "any" &&
+      (meta.quality || "unknown") !== state.quality
+    )
+      return false;
+    if (
+      state.license !== "any" &&
+      (meta.license || "unknown") !== state.license
+    )
+      return false;
+    if (state.seeded !== "any" && (meta.seeded || "unknown") !== state.seeded)
+      return false;
+    for (const field of ["starlark", "streaming", "constexpr", "notice"]) {
+      const value = meta[field === "notice" ? "notice_required" : field];
+      const status =
+        value === true ? "yes" : value === false ? "no" : "unknown";
+      if (field === "streaming" && state.streaming === "native") {
+        if (value !== true || meta.streaming_bits !== algorithmBits(data, name))
+          return false;
+      } else if (state[field] !== "any" && state[field] !== status)
+        return false;
+    }
+    return true;
+  });
+}
+
 export function normalizeState(data, input = {}) {
+  const choose = (value, choices, fallback) =>
+    choices.includes(value) ? value : fallback;
   const profile = Object.hasOwn(data.profiles, input.profile)
     ? input.profile
-    : Object.keys(data.profiles)[0];
-  const names = Object.keys(data.profiles[profile].algorithms);
+    : data.default_profile || Object.keys(data.profiles)[0];
+  const filters = {
+    profile,
+    bits: choose(input.bits, ["64", "128", "all"], data.default_bits || "64"),
+    quality: choose(input.quality, ["any", "pass", "fail", "unknown"], "any"),
+    license: choose(
+      input.license,
+      [
+        "any",
+        "unknown",
+        ...Object.values(data.algorithm_metadata || {}).map(
+          (meta) => meta.license,
+        ),
+      ],
+      "any",
+    ),
+    seeded: choose(
+      input.seeded,
+      ["any", "yes", "keyed", "no", "unknown"],
+      "any",
+    ),
+  };
+  for (const field of ["starlark", "streaming", "constexpr", "notice"]) {
+    filters[field] = choose(
+      input[field],
+      field === "streaming"
+        ? ["any", "yes", "native", "no", "unknown"]
+        : ["any", "yes", "no", "unknown"],
+      "any",
+    );
+  }
+  const names = availableNames(data, filters);
   const defaults =
     data.default_selected ||
-    names.filter((name) => name === "fambo" || name.startsWith("tembo_"));
-  const selected = names.filter((name) =>
+    data.algorithms.filter(
+      (name) => name === "fambo" || name.startsWith("tembo_"),
+    );
+  // Keep hidden selections so changing width, profile, or capabilities is reversible.
+  const selected = data.algorithms.filter((name) =>
     (Array.isArray(input.selected) ? input.selected : defaults).includes(name),
   );
+  const visible = selected.filter((name) => names.includes(name));
   let minimum = Math.max(1, Math.min(4096, Number(input.minimum) || 1));
   let maximum = Math.max(1, Math.min(4096, Number(input.maximum) || 4096));
   if (minimum > maximum) {
     minimum = 1;
     maximum = 4096;
   }
-  const choose = (value, choices, fallback) =>
-    choices.includes(value) ? value : fallback;
+  const baseline = names.includes(data.default_baseline)
+    ? data.default_baseline
+    : names.includes("fambo")
+      ? "fambo"
+      : names[0] || "fastest";
+  const highlight = visible.includes(data.default_highlight)
+    ? data.default_highlight
+    : visible.includes("fambo")
+      ? "fambo"
+      : "none";
   return {
-    profile,
+    ...filters,
     selected,
     minimum,
     maximum,
@@ -56,12 +141,8 @@ export function normalizeState(data, input = {}) {
     mode: choose(input.mode, ["absolute", "relative"], "absolute"),
     workload: choose(input.workload, ["exact", "short", "web"], "exact"),
     scale: choose(input.scale, ["auto", "linear", "log"], "auto"),
-    baseline: choose(input.baseline, [...names, "fastest"], "fambo"),
-    highlight: choose(
-      input.highlight,
-      [...selected, "none"],
-      selected.includes("fambo") ? "fambo" : "none",
-    ),
+    baseline: choose(input.baseline, [...names, "fastest"], baseline),
+    highlight: choose(input.highlight, [...visible, "none"], highlight),
   };
 }
 
@@ -89,20 +170,24 @@ export function buildView(data, input) {
   const state = normalizeState(data, input);
   const profile = data.profiles[state.profile];
   const metricKey = state.metric === "cpu" ? "cpu_ns" : "gib_per_second";
-  const series = state.selected.map((name) => ({
-    name,
-    color:
-      COLORS[Object.keys(profile.algorithms).indexOf(name) % COLORS.length],
-    points: profile.algorithms[name][state.workload]
-      .filter(
-        (point) => point.bytes >= state.minimum && point.bytes <= state.maximum,
-      )
-      .map((point) => ({
-        ...point,
-        raw: point[metricKey],
-        value: point[metricKey],
-      })),
-  }));
+  const names = availableNames(data, state);
+  const series = state.selected
+    .filter((name) => names.includes(name))
+    .map((name) => ({
+      bits: algorithmBits(data, name),
+      name,
+      color: COLORS[data.algorithms.indexOf(name) % COLORS.length],
+      points: profile.algorithms[name][state.workload]
+        .filter(
+          (point) =>
+            point.bytes >= state.minimum && point.bytes <= state.maximum,
+        )
+        .map((point) => ({
+          ...point,
+          raw: point[metricKey],
+          value: point[metricKey],
+        })),
+    }));
   const reference = new Map(
     (profile.algorithms[state.baseline]?.[state.workload] || []).map(
       (point) => [point.bytes, point[metricKey]],
@@ -135,6 +220,7 @@ export function buildView(data, input) {
     .filter((line) => line.points.length)
     .map((line) => ({
       name: line.name,
+      bits: line.bits,
       mean: geometricMean(line.points.map((point) => point.value)),
       rawMean: geometricMean(line.points.map((point) => point.raw)),
       count: line.points.length,
@@ -145,6 +231,7 @@ export function buildView(data, input) {
   const unit = state.metric === "cpu" ? "CPU ns / hash" : "GiB / second";
   return {
     state,
+    metadata: data.algorithm_metadata || {},
     title: data.title,
     profile,
     series,
@@ -169,6 +256,7 @@ export function csvText(view) {
   const rows = [
     [
       "algorithm",
+      "bits",
       "workload",
       "bytes",
       "cpu_ns",
@@ -181,6 +269,7 @@ export function csvText(view) {
     for (const point of line.points) {
       rows.push([
         line.name,
+        line.bits,
         view.state.workload,
         point.bytes,
         point.cpu_ns,
@@ -353,6 +442,14 @@ function startVisualizer(data) {
   element("quality-note").textContent = data.quality_note || "";
   const fields = [
     "profile",
+    "bits",
+    "quality",
+    "starlark",
+    "streaming",
+    "constexpr",
+    "license",
+    "notice",
+    "seeded",
     "metric",
     "mode",
     "workload",
@@ -371,43 +468,94 @@ function startVisualizer(data) {
         return option;
       }),
     );
-  options(
-    element("profile"),
-    Object.entries(data.profiles).map(([id, profile]) => [id, profile.label]),
-  );
-  for (const group of data.groups) {
-    const fieldset = document.createElement("fieldset"),
-      legend = document.createElement("legend");
-    const choices = document.createElement("div");
-    choices.className = "choices";
-    if (group.algorithms.length > 3) fieldset.className = "wide";
-    legend.textContent = group.label;
-    fieldset.append(legend, choices);
-    for (const name of group.algorithms) {
-      const label = document.createElement("label"),
-        checkbox = document.createElement("input");
-      checkbox.type = "checkbox";
-      checkbox.value = name;
-      checkbox.name = "algorithm";
-      label.append(checkbox, document.createTextNode(name));
-      choices.append(label);
+  if (data.profile_groups) {
+    element("profile").replaceChildren();
+    for (const group of data.profile_groups) {
+      const optgroup = document.createElement("optgroup");
+      optgroup.label = group.label;
+      for (const name of group.profiles) {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = data.profiles[name].label;
+        optgroup.append(option);
+      }
+      element("profile").append(optgroup);
     }
-    element("algorithms").append(fieldset);
+  } else {
+    options(
+      element("profile"),
+      Object.entries(data.profiles).map(([id, profile]) => [id, profile.label]),
+    );
   }
+  options(element("license"), [
+    ["any", "Any"],
+    ...[
+      ...new Set(
+        Object.values(data.algorithm_metadata || {})
+          .map((meta) => meta.license)
+          .filter(Boolean),
+      ),
+    ]
+      .sort()
+      .map((license) => [license, license]),
+    ["unknown", "Unknown"],
+  ]);
+  for (const [id, label] of Object.entries(data.button_labels || {})) {
+    const button = document.querySelector(`[data-group="${id}"]`);
+    if (button) button.textContent = label;
+  }
+  const renderGroups = (names) => {
+    element("algorithms").replaceChildren();
+    for (const group of data.groups) {
+      const members = group.algorithms.filter((name) => names.includes(name));
+      if (!members.length) continue;
+      const fieldset = document.createElement("fieldset"),
+        legend = document.createElement("legend");
+      const choices = document.createElement("div");
+      choices.className = "choices";
+      if (members.length > 3) fieldset.className = "wide";
+      legend.textContent = group.label;
+      if (group.id) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Select group";
+        button.setAttribute("aria-label", `Select ${group.label}`);
+        button.addEventListener("click", () =>
+          update({
+            ...state,
+            selected: [...new Set([...state.selected, ...members])],
+          }),
+        );
+        legend.append(button);
+      }
+      fieldset.append(legend, choices);
+      for (const name of members) {
+        const label = document.createElement("label"),
+          checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = name;
+        checkbox.name = "algorithm";
+        label.append(checkbox, document.createTextNode(name));
+        choices.append(label);
+      }
+      element("algorithms").append(fieldset);
+    }
+  };
   let state = decodeState(data, location.hash),
     view;
   const tooltip = element("tooltip");
   const update = (input) => {
     state = normalizeState(data, input);
     view = buildView(data, state);
-    const names = Object.keys(view.profile.algorithms);
+    const names = availableNames(data, state);
+    renderGroups(names);
     options(element("baseline"), [
       ["fastest", "Fastest"],
       ...names.map((name) => [name, name]),
     ]);
     options(element("highlight"), [
       ["none", "None: show all colors"],
-      ...state.selected.map((name) => [name, name]),
+      ...view.series.map((line) => [line.name, line.name]),
     ]);
     for (const field of fields) {
       const control = element(field);
@@ -419,11 +567,13 @@ function startVisualizer(data) {
     for (const checkbox of element("algorithms").querySelectorAll("input"))
       checkbox.checked = state.selected.includes(checkbox.value);
     const pointCount = view.series[0]?.points.length || 0;
-    element("message").textContent = !state.selected.length
-      ? "Select at least one algorithm."
-      : !pointCount
-        ? "No measured sizes fall in this range."
-        : "";
+    element("message").textContent = !names.length
+      ? "No measured algorithms match these filters."
+      : !view.series.length
+        ? "Select at least one algorithm."
+        : !pointCount
+          ? "No measured sizes fall in this range."
+          : "";
     element("chart").innerHTML = renderSvg(view);
     element("export-svg").disabled = !pointCount;
     element("export-csv").disabled = !pointCount;
@@ -435,11 +585,12 @@ function startVisualizer(data) {
           : ` 100% is ${state.baseline}.`
         : "");
     element("provenance").textContent =
-      `${view.profile.label} / ${data.algorithms.length} algorithms / 64 exact lengths / nine rounds`;
+      `${view.profile.label} / ${names.length} matching algorithms / ${Object.keys(view.profile.algorithms).length} measured / nine rounds`;
     element("source").textContent =
       `Measured ${view.profile.measured.slice(0, 10)} from revision ${view.profile.revision.slice(0, 12)}. Captures and source hashes are retained in the comparison report.`;
     const headers = [
       "Algorithm",
+      "Bits",
       "Samples",
       `Geometric mean (${view.unit})`,
       state.metric === "cpu" ? "Extra CPU vs fastest" : "Throughput vs fastest",
@@ -467,6 +618,7 @@ function startVisualizer(data) {
       tr.append(label);
       const delta = 100 * (row.mean / view.rankings[0].mean - 1);
       for (const value of [
+        String(row.bits),
         String(row.count),
         format(row.mean),
         `${delta >= 0 ? "+" : ""}${delta.toFixed(2)}%`,
@@ -478,6 +630,31 @@ function startVisualizer(data) {
       return tr;
     });
     element("ranking").tBodies[0].replaceChildren(...rows);
+    const details = element("algorithm-details");
+    const detailRows = view.series.map((line) => {
+      const meta = data.algorithm_metadata?.[line.name] || {};
+      const cells = [
+        line.name,
+        line.bits,
+        meta.quality_label || "Unknown",
+        ...["starlark", "streaming", "constexpr"].map((field) =>
+          meta[field] === true
+            ? meta[field + "_note"] || "Yes"
+            : meta[field] === false
+              ? "No"
+              : "Unknown",
+        ),
+        meta.license || "Unknown",
+        meta.notice_required === true
+          ? "Required"
+          : meta.notice_required === false
+            ? "None additional"
+            : "Unknown",
+        meta.seeded || "Unknown",
+      ];
+      return `<tr>${cells.map((value) => `<td>${escapeHtml(value)}</td>`).join("")}</tr>`;
+    });
+    details.querySelector("tbody").innerHTML = detailRows.join("");
     tooltip.hidden = true;
     history.replaceState(null, "", `#${encodeState(state)}`);
   };
@@ -490,14 +667,27 @@ function startVisualizer(data) {
         : "",
     );
     if (!form.reportValidity()) return;
-    update({
+    const next = {
       ...Object.fromEntries(
         fields.map((field) => [field, element(field).value]),
       ),
       selected: [
-        ...element("algorithms").querySelectorAll("input:checked"),
-      ].map((input) => input.value),
-    });
+        ...state.selected.filter(
+          (name) => !availableNames(data, state).includes(name),
+        ),
+        ...[...element("algorithms").querySelectorAll("input:checked")].map(
+          (input) => input.value,
+        ),
+      ],
+    };
+    if (event.target.id === "bits") {
+      const normalized = normalizeState(data, next);
+      const names = availableNames(data, normalized);
+      if (!normalized.selected.some((name) => names.includes(name))) {
+        next.selected = [...new Set([...normalized.selected, ...names])];
+      }
+    }
+    update(next);
   };
   element("controls").addEventListener("change", readControls);
   element("controls").addEventListener("submit", readControls);
@@ -505,13 +695,23 @@ function startVisualizer(data) {
   for (const button of document.querySelectorAll("[data-group]"))
     button.addEventListener("click", () => {
       const group = button.dataset.group;
-      const selected = data.algorithms.filter(
-        (name) =>
-          group === "all" ||
-          (group === "tembo" &&
-            (name === "fambo" || name.startsWith("tembo_"))) ||
-          (group === "references" && !name.startsWith("tembo_")),
-      );
+      const names = availableNames(data, state);
+      const configured = data.selection_groups?.[group];
+      const selected =
+        group === "none"
+          ? []
+          : [
+              ...state.selected.filter((name) => !names.includes(name)),
+              ...names.filter(
+                (name) =>
+                  group === "all" ||
+                  (configured
+                    ? configured.includes(name)
+                    : (group === "tembo" &&
+                        (name === "fambo" || name.startsWith("tembo_"))) ||
+                      (group === "references" && !name.startsWith("tembo_"))),
+              ),
+            ];
       update({ ...state, selected });
     });
   element("reset").addEventListener("click", () => update({}));
@@ -577,7 +777,25 @@ function startVisualizer(data) {
   update(state);
 }
 
-if (typeof document !== "undefined")
-  startVisualizer(
-    JSON.parse(document.getElementById("measurement-data").textContent),
-  );
+export async function decodePayload(text, encoding) {
+  if (encoding === "gzip-base64") {
+    const bytes = Uint8Array.from(atob(text.trim()), (value) =>
+      value.charCodeAt(0),
+    );
+    const stream = new Blob([bytes])
+      .stream()
+      .pipeThrough(new DecompressionStream("gzip"));
+    return JSON.parse(await new Response(stream).text());
+  }
+  return JSON.parse(text);
+}
+
+if (typeof document !== "undefined") {
+  const payload = document.getElementById("measurement-data");
+  decodePayload(payload.textContent, payload.dataset.encoding)
+    .then(startVisualizer)
+    .catch((error) => {
+      document.getElementById("message").textContent =
+        `Unable to load measurements: ${error.message}. Use the static report or a browser with gzip decompression support.`;
+    });
+}

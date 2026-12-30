@@ -34,16 +34,29 @@ PROFILES = {
     'linux-clang-zen5': 'Zen5 / Clang 23.1.7 / znver5',
     'linux-clang-runtime': 'Zen5 / Clang 23.1.7 / runtime seed',
 }
-PATTERN = re.compile(r'BmHash64(?P<mixed>Throughput)?<(?P<name>[^>]+)>/(?P<kind>\w+:)?(?P<size>\d+)')
+PATTERN = re.compile(r'BmHash(?P<bits>64|128)(?P<mixed>Throughput)?<(?P<name>[^>]+)>/(?P<kind>\w+:)?(?P<size>\d+)')
 RANGES = ((1, 16), (17, 32), (33, 64), (65, 128), (129, 256), (257, 512), (513, 1024), (1025, 4096))
 COLORS = ('#245bd6', '#bf3e33', '#14806b', '#bd7800', '#7e4ec4', '#00879c', '#b83a81', '#516079', '#111827')
 
 
-def load_profile(captures, name):
+def load_profile(captures, name, algorithms=None, label=None):
+    algorithms = tuple(algorithms or ALGORITHMS)
     prefix = captures / name
-    with lzma.open(prefix.with_suffix('.json.xz'), 'rt') as stream:
-        raw = json.load(stream)
     provenance = json.loads(prefix.with_suffix('.provenance.json').read_text())
+    archives = provenance.get('archives') or [{'file': prefix.with_suffix('.json.xz').name}]
+    raw = None
+    for archive in archives:
+        path = captures / archive['file']
+        if archive.get('sha256') and hashlib.sha256(path.read_bytes()).hexdigest() != archive['sha256']:
+            raise ValueError('raw capture archive changed')
+        with lzma.open(path, 'rt') as stream:
+            part = json.load(stream)
+        if raw is None:
+            raw = part
+        else:
+            if raw['context'] != part['context']:
+                raise ValueError('incompatible capture chunks')
+            raw['benchmarks'].extend(part['benchmarks'])
     with lzma.open(prefix.with_suffix('.sources.json.xz'), 'rt') as stream:
         sources = json.load(stream)
     if provenance['sources'] != {key: hashlib.sha256(value.encode()).hexdigest() for key, value in sources.items()}:
@@ -55,7 +68,7 @@ def load_profile(captures, name):
         match = PATTERN.fullmatch(row['run_name'])
         if match is None or row.get('error_occurred') or row['time_unit'] != 'ns':
             raise ValueError(f'{name}: invalid observation')
-        if match['name'] not in ALGORITHMS or not all(
+        if match['name'] not in algorithms or not all(
                 math.isfinite(row[key]) and row[key] > 0 for key in ('cpu_time', 'bytes_per_second')):
             raise ValueError(f'{name}: invalid algorithm or timing')
         key = (match['name'], match['kind'][:-1].lower() if match['kind'] else 'exact', int(match['size']))
@@ -63,7 +76,7 @@ def load_profile(captures, name):
         if row['repetition_index'] in case:
             raise ValueError('duplicate repetition')
         case[row['repetition_index']] = (row['cpu_time'], row['bytes_per_second'])
-    algorithms = {algorithm: {'exact': [], 'short': [], 'web': []} for algorithm in ALGORITHMS}
+    algorithms = {algorithm: {'exact': [], 'short': [], 'web': []} for algorithm in algorithms}
     for (algorithm, workload, size), values in samples.items():
         if sorted(values) != list(range(9)):
             raise ValueError('expected nine complete repetitions')
@@ -79,7 +92,7 @@ def load_profile(captures, name):
             workloads[workload].sort(key=lambda point: point['bytes'])
             if len(workloads[workload]) != expected:
                 raise ValueError(f'{name}/{algorithm}/{workload}: incomplete matrix')
-    return {'label': PROFILES[name], 'revision': provenance['base_revision'], 'measured': provenance['started'],
+    return {'label': label or PROFILES[name], 'revision': provenance['base_revision'], 'measured': provenance['started'],
             'binary_sha256': provenance['binary_sha256'], 'context': raw['context'], 'algorithms': algorithms}
 
 
@@ -340,6 +353,13 @@ def generate(captures, quality_dir, destination):
         'retained with the [candidate analysis](fambo_search_20261230.md#reproduction).', '']
     (destination.parent / 'fambo_search_20261230.md').write_text('\n'.join(candidate_doc))
     (destination.parent / 'fambo_comparison_20261230.md').write_text('\n'.join(comparison_doc))
+    if all((ROOT / 'captures-all' / f'{name}.provenance.json').exists()
+           for name in ('macos-all', 'linux-gcc-all', 'linux-clang-all')):
+        extension_spec = importlib.util.spec_from_file_location('all_hash_viewer', ROOT / 'viewer_report.py')
+        extension = importlib.util.module_from_spec(extension_spec)
+        extension_spec.loader.exec_module(extension)
+        extension.generate(data, destination, load_profile, REPORT, table, pretty_json)
+
 
 
 if __name__ == '__main__':

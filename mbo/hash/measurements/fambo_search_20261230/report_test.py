@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Verify actual-source qualification, complete captures and reproducible reports."""
 
+import base64
 import contextlib
+import gzip
 import hashlib
 from html.parser import HTMLParser
 import io
@@ -12,6 +14,7 @@ from pathlib import Path
 import tarfile
 import tempfile
 import unittest
+import update_registry
 
 import generate_report as report
 
@@ -41,6 +44,33 @@ class FamboResearchTest(unittest.TestCase):
                 self.assertEqual(record['binary_sha256'], provenance['binary_sha256'])
                 self.assertEqual([len(row['core_calls']) for row in record['functions']],
                                  [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0])
+
+    def test_registry_and_native_widths_match_the_actual_binary(self):
+        binary = report.ROOT / 'all_hash_benchmark'
+        if not binary.exists():
+            # Direct Python invocation uses the same already-built Bazel target.
+            binary = report.ROOT.parents[3] / 'bazel-bin/mbo/hash/measurements/fambo_search_20261230/all_hash_benchmark'
+        self.assertTrue(binary.is_file(), 'build the all_hash_benchmark target before running registry tests')
+        expected = json.loads((report.ROOT / 'all_algorithms.json').read_text())
+        self.assertEqual(update_registry.registry(binary), expected)
+        self.assertEqual(sum(entry['bits'] == 128 for entry in expected), 3)
+
+    def test_broad_profiles_and_recorded_capabilities(self):
+        entries = json.loads((report.ROOT / 'all_algorithms.json').read_text())
+        names = [entry['name'] for entry in entries]
+        for name in ('macos-all', 'linux-gcc-all', 'linux-clang-all'):
+            profile = report.load_profile(report.ROOT / 'captures-all', name, names, name)
+            self.assertEqual(set(profile['algorithms']), set(names))
+            self.assertEqual(sum(len(points) for cases in profile['algorithms'].values() for points in cases.values()), 3772)
+        metadata = json.loads((report.ROOT / 'algorithm_metadata.json').read_text())['algorithms']
+        self.assertEqual(metadata['murmur3']['quality'], 'unknown')
+        self.assertEqual(metadata['tembo_5_4_X']['quality'], 'fail')
+        self.assertEqual(metadata['mumbo']['starlark'], True)
+        self.assertEqual(metadata['jumbo']['streaming_bits'], 64)
+        self.assertEqual(metadata['jumbo']['bits'], 128)
+        self.assertEqual(metadata['rapid_inline']['license'], 'MIT')
+        self.assertEqual(metadata['rapid_inline']['notice_required'], True)
+        self.assertEqual(metadata['fambo_next6']['notice_required'], False)
 
     def test_incomplete_or_changed_capture_is_rejected(self):
         name = 'macos-generic'
@@ -72,12 +102,12 @@ class FamboResearchTest(unittest.TestCase):
                     with self.subTest(file=path.name):
                         self.assertEqual(path.read_bytes(), (report.ROOT / path.relative_to(destination)).read_bytes())
                         self.assertLess(path.stat().st_size, 500 * 1024)
-            for name in ('fambo_search_20261230.md', 'fambo_comparison_20261230.md'):
+            for name in ('fambo_search_20261230.md', 'fambo_comparison_20261230.md', 'hash_comparison_20261230.md', 'hash_visualizer.html'):
                 self.assertEqual((destination.parent / name).read_bytes(), (report.MEASUREMENTS / name).read_bytes())
             analysis = (destination.parent / 'fambo_search_20261230.md').read_text().lower()
             self.assertNotIn('rapidhash', analysis)
             self.assertEqual(len(list(destination.glob('*.svg'))), 24)
-            self.assertEqual(len(list(destination.glob('*.csv'))), 9)
+            self.assertEqual(len(list(destination.glob('*.csv'))), 12)
 
     def test_experiment_archives_preserve_sources_without_binaries(self):
         directory = report.ROOT / 'experiments'
@@ -105,6 +135,7 @@ class FamboResearchTest(unittest.TestCase):
                 super().__init__()
                 self.inside = False
                 self.data = []
+                self.encoding = None
                 self.external = []
 
             def handle_starttag(self, tag, attrs):
@@ -113,6 +144,7 @@ class FamboResearchTest(unittest.TestCase):
                     self.external.extend(attrs[key] for key in ('src', 'href') if key in attrs)
                 if tag == 'script' and attrs.get('id') == 'measurement-data':
                     self.inside = True
+                    self.encoding = attrs.get('data-encoding')
 
             def handle_endtag(self, tag):
                 if tag == 'script':
@@ -125,9 +157,12 @@ class FamboResearchTest(unittest.TestCase):
         parser = Payload()
         parser.feed((report.ROOT / 'visualizer.html').read_text())
         self.assertEqual(parser.external, [])
-        data = json.loads(''.join(parser.data))
-        self.assertEqual(set(data['profiles']), set(report.PROFILES))
-        self.assertEqual(set(data['algorithms']), set(report.ALGORITHMS))
+        payload = ''.join(parser.data)
+        if parser.encoding == 'gzip-base64':
+            payload = gzip.decompress(base64.b64decode(payload)).decode()
+        data = json.loads(payload)
+        self.assertEqual(set(data['profiles']), set(report.PROFILES) | {'macos-all', 'linux-gcc-all', 'linux-clang-all'})
+        self.assertEqual(set(data['algorithms']), {entry['name'] for entry in json.loads((report.ROOT / 'all_algorithms.json').read_text())})
         for profile in data['profiles'].values():
             for name in report.CANDIDATES:
                 self.assertEqual(len(profile['algorithms'][name]['exact']), 64)

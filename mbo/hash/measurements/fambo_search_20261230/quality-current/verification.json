@@ -1,0 +1,26 @@
+{
+  "rapid": {
+    "LE": "1FDC65EE",
+    "BE": "B2DB16B5"
+  },
+  "fambo": {
+    "LE": "21DDC79E",
+    "BE": "E761621E"
+  },
+  "fambo_next6": {
+    "LE": "963E8F95",
+    "BE": "1B1FD9F6"
+  },
+  "fambo_next7": {
+    "LE": "A4560A7D",
+    "BE": "8521574E"
+  },
+  "fambo_next7_add": {
+    "LE": "58A4DD75",
+    "BE": "B105C1D3"
+  },
+  "fambo_next7_scale": {
+    "LE": "CEB39526",
+    "BE": "E41ADD18"
+  }
+}

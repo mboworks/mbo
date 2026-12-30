@@ -16,11 +16,15 @@ bashtest(
         "*.csv",
         "*.svg",
         "captures/*",
+        "captures-all/*",
+        "quality-current/*",
         "experiments/*",
         "quality/*",
     ]) + [
         "fambo_candidate.h",
+        ":all_hash_benchmark",
         "//mbo/hash/measurements:fambo_search_report_data",
+        "//mbo/hash/measurements:hash_viewer_metadata_sources",
     ],
 )
 

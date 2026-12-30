@@ -1,0 +1,16 @@
+{
+  "candidate": "fambo_next7",
+  "phase": "verify",
+  "endian": "default",
+  "returncode": 0,
+  "seconds": 0.3053333470597863,
+  "command": [
+    "/tmp/mbo-fambo-search-20261230/quality-viewer-current2/SMHasher3",
+    "--test=Sanity",
+    "--ncpu=2",
+    "--exit-code-on-failure",
+    "--endian=default",
+    "fambo-search-fambo-next7"
+  ],
+  "log": "verify-fambo_next7-default.log"
+}

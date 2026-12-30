@@ -319,10 +319,13 @@ jobs:
           if [ "${{inputs.compiler}}" == "clang" ]; then
             EXPECT_LLVM="${{inputs.llvm_version}}"
             if [[ "${EXPECT_LLVM}" =~ ^(first|latest):major==([0-9]+)$ ]]; then
-              if ! grep -qxE "Compiler version: ${BASH_REMATCH[2]}[.][0-9]+[.][0-9]+" <<<"${COMPILER}"; then
+              major="${BASH_REMATCH[2]}"
+              version="$(sed -n 's/^Compiler version: //p' <<<"${COMPILER}")"
+              if [[ ! "${version}" =~ ^${major}[.][0-9]+[.][0-9]+$ ]]; then
                 echo "::error::Selected Clang does not satisfy ${EXPECT_LLVM}."
                 exit 1
               fi
+              echo "CACHE_REPORT_CLANG=${version}" >>"${GITHUB_ENV}"
             elif [ -n "${EXPECT_LLVM}" ] && ! grep -qxF "Compiler version: ${EXPECT_LLVM}" <<<"${COMPILER}"; then
               echo "::error::Expected hermetic Clang version ${EXPECT_LLVM}."
               exit 1

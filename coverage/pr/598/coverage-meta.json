@@ -26,7 +26,10 @@
       "percent": 93.93
     }
   },
-  "pull_state": "open",
-  "reference_time": null,
-  "history": null
+  "pull_state": "merged",
+  "reference_time": "2026-12-30T10:38:00Z",
+  "history": {
+    "commit": "c9060a88a270fbafc0649f7478c3af23577866e2",
+    "position": 709
+  }
 }

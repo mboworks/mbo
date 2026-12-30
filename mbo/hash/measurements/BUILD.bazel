@@ -37,6 +37,13 @@ filegroup(
     visibility = ["//mbo/hash/measurements/fambo_search_20261230:__pkg__"],
 )
 
+exports_files(
+    [
+        "hash_benchmark_report.py",
+    ],
+    visibility = ["//mbo/hash/measurements/fambo_finalists_20261230:__pkg__"],
+)
+
 filegroup(
     name = "hash_viewer_metadata_sources",
     srcs = [

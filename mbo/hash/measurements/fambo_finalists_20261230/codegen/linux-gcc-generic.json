@@ -1,0 +1,75 @@
+{
+  "binary_sha256": "a87c5deef05664e6884d4cd93cb014fd240754503ee10ad641cf4d6b3d1c4bd3",
+  "objdump_command": [
+    "/home/marcus/.cache/bazel/_bazel_marcus/acef64e04ad63ad2e44a45461b986a2c/external/toolchains_llvm++llvm+llvm_toolchain_llvm_llvm/bin/llvm-objdump",
+    "--disassemble",
+    "--demangle",
+    "/home/marcus/.cache/mbo-fambo-finalists-20261230/confirm-linux-gcc-generic"
+  ],
+  "assembly_archive": "linux-gcc-generic.asm.xz",
+  "assembly_sha256": "3a8ba4df2a66993c932841bee4e3acdcaa7ab9c74b37c082fad004071d64319e",
+  "functions": [
+    {
+      "algorithm": "fambo_api",
+      "function": "000000000000f380 <void BmHash64<Desc0>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "algorithm": "fambo_facade_control",
+      "function": "000000000000f880 <void BmHash64<Desc1>(benchmark::State&)>:",
+      "core_calls": [
+        "faa4: e8 97 79 ff ff               \tcallq\t0x7440 <OriginalFamboFacade::GetHash64(std::basic_string_view<char, std::char_traits<char>>, unsigned long)>"
+      ]
+    },
+    {
+      "algorithm": "fambo_inline",
+      "function": "000000000000fb00 <void BmHash64<Desc2>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "algorithm": "rapid_inline",
+      "function": "0000000000010040 <void BmHash64<Desc3>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "algorithm": "tembo4_inline",
+      "function": "0000000000010840 <void BmHash64<Desc4>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "algorithm": "tembo5_inline",
+      "function": "0000000000010d80 <void BmHash64<Desc5>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "algorithm": "fambo_next6",
+      "function": "00000000000112c0 <void BmHash64<Desc6>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "algorithm": "fambo_next7",
+      "function": "0000000000011d40 <void BmHash64<Desc7>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "algorithm": "fambo6_u1",
+      "function": "0000000000012940 <void BmHash64<Desc8>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "algorithm": "fambo6_dispatch",
+      "function": "0000000000012f40 <void BmHash64<Desc9>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "algorithm": "fambo8_bulk",
+      "function": "0000000000013900 <void BmHash64<Desc10>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "algorithm": "fambo12_bulk",
+      "function": "000000000001b0c0 <void BmHash64<Desc11>(benchmark::State&)>:",
+      "core_calls": []
+    }
+  ]
+}

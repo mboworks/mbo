@@ -1,0 +1,27 @@
+{
+  "comparisons": 2097664,
+  "checksum": "f0e856d0848108c1",
+  "bulk8_checksum": "551ce0c507840ccc",
+  "bulk12_checksum": "d433d4bc28ab7c4a",
+  "compiler": "clang version 23.1.5 (https://github.com/llvm/llvm-project 392dfff97d29b59d77e5cac6d4b6ef2585fe7117)\nTarget: arm64-apple-darwin27.3.0\nThread model: posix\nInstalledDir: /Users/marcus/Library/Caches/bazel/_bazel_marcus/cache/repos/v1/contents/b0631c6ab94bbf3f7cf0dbaf26ff07af0eadd6b4e33018a4f2e13191d636bcac/a8ca8fe0-754c-4b02-98cf-07eb903e6296/bin\n",
+  "compiler_sha256": "a22ab66d53cf70dfee8544eabdeb36f075bf942861cb8d59f98a3fadc7a65c26",
+  "compile_command": [
+    "/Users/marcus/Library/Caches/bazel/_bazel_marcus/4985d6e41c497980ace43028085587d8/external/toolchains_llvm++llvm+llvm_toolchain_llvm_llvm/bin/clang++",
+    "-std=c++23",
+    "-O2",
+    "-I/private/tmp/mbo-fambo-search-20261230/repo",
+    "-isysroot",
+    "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk",
+    "-mmacosx-version-min=11.0",
+    "/private/tmp/mbo-fambo-finalists-20261230/proof-macos-current2/verify.cc",
+    "-o",
+    "/private/tmp/mbo-fambo-finalists-20261230/proof-macos-current2/verify"
+  ],
+  "source_sha256": "2ec20afcbc4fead75a2333807a3010c61c7a9353aaa163dbfc35fa4e6d27c342",
+  "binary_sha256": "6e50505f57f025db2e15dde273246ac05d99822431f37447ae866914440cfd96",
+  "candidate_sources": {
+    "mbo/hash/measurements/fambo_search_20261230/fambo_candidate.h": "8ac944a0d6f1af2314338e16bb8596548cd6c8fe23c5213b5dc92e73f98368de",
+    "mbo/hash/measurements/fambo_finalists_20261230/fambo_finalist.h": "27e9d66533a6f31ea835ffd2426b8850ee53e0b27e2c93d691ef624b6a9f85bf",
+    "mbo/hash/measurements/fambo_finalists_20261230/fambo_split.h": "045baba3785c94fc8d2a3d30b7f582f091cff128ea9bb2f52d6e78ba1d65e9de"
+  }
+}

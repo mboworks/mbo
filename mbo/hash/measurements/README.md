@@ -270,6 +270,14 @@ The [earlier focused comparison](https://mboworks.github.io/mbo/hash/fambo-20261
 [Tembo reduction comparison](https://mboworks.github.io/mbo/hash/tembo-20261229/) retain
 independent datasets.
 
+The [Fambo finalist decision study](fambo_finalists_20261230/README.md) adds twelve
+confirmation profiles with **72 exact sizes through 1 MiB**, plus Short/Web workloads.
+Select the **Fambo finalists** profile group to compare current Fambo, Tembo4/5, the
+six/seven-lane candidates, output-preserving backend alternatives, and wider bulk
+candidates. Seed zero, opaque seed and independent registration-order profiles remain
+separate. The [comparison report](fambo_finalists_20261230/COMPARISON.md) includes the
+facade-inlining measurements, qualification, size bands, charts and precise CSVs.
+
 ## SMHasher3 quality (`smhasher`)
 
 `hash_benchmark_report.py smhasher --algos all --smhasher3 <path>` runs the

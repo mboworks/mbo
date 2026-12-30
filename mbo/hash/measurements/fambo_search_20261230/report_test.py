@@ -71,6 +71,12 @@ class FamboResearchTest(unittest.TestCase):
         self.assertEqual(metadata['rapid_inline']['license'], 'MIT')
         self.assertEqual(metadata['rapid_inline']['notice_required'], True)
         self.assertEqual(metadata['fambo_next6']['notice_required'], False)
+        self.assertEqual(metadata['siphash24']['quality'], 'pass')
+        self.assertEqual(metadata['siphash24']['quality_label'], 'PASS 186/186')
+        self.assertEqual(metadata['siphash24']['license'], 'CC0-1.0')
+        self.assertEqual(metadata['siphash24']['streaming'], True)
+        self.assertEqual(metadata['siphash24']['streaming_bits'], 64)
+        self.assertEqual(metadata['siphash24']['seeded'], 'keyed')
 
     def test_incomplete_or_changed_capture_is_rejected(self):
         name = 'macos-generic'
@@ -161,11 +167,17 @@ class FamboResearchTest(unittest.TestCase):
         if parser.encoding == 'gzip-base64':
             payload = gzip.decompress(base64.b64decode(payload)).decode()
         data = json.loads(payload)
-        self.assertEqual(set(data['profiles']), set(report.PROFILES) | {'macos-all', 'linux-gcc-all', 'linux-clang-all'})
-        self.assertEqual(set(data['algorithms']), {entry['name'] for entry in json.loads((report.ROOT / 'all_algorithms.json').read_text())})
-        for profile in data['profiles'].values():
+        original_profiles = set(report.PROFILES) | {'macos-all', 'linux-gcc-all', 'linux-clang-all'}
+        self.assertEqual(len(data['profiles']), 24)
+        self.assertTrue(original_profiles.issubset(data['profiles']))
+        original_names = {entry['name'] for entry in json.loads((report.ROOT / 'all_algorithms.json').read_text())}
+        self.assertTrue(original_names.issubset(data['algorithms']))
+        for key in original_profiles:
+            profile = data['profiles'][key]
             for name in report.CANDIDATES:
                 self.assertEqual(len(profile['algorithms'][name]['exact']), 64)
+        self.assertEqual(data['maximum_bytes'], 1048576)
+        self.assertEqual(len(data['profiles']['finalists-macos-generic']['algorithms']['fambo_next6']['exact']), 72)
 
 
 if __name__ == '__main__':

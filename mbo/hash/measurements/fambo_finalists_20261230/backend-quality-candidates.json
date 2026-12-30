@@ -1,0 +1,10 @@
+[
+  {
+    "name": "fambo6_u1",
+    "cpp_type": "::mbo::hash::measurements::fambo_finalists::Fambo6Unroll1"
+  },
+  {
+    "name": "fambo6_dispatch",
+    "cpp_type": "::mbo::hash::measurements::fambo_finalists::Fambo6Dispatch"
+  }
+]

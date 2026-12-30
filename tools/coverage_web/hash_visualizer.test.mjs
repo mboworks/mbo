@@ -112,6 +112,23 @@ const capabilityFixture = {
   },
 };
 
+test("large-input profiles retain their measured range through bookmarks and exports", () => {
+  const large = structuredClone(fixture);
+  large.maximum_bytes = 1048576;
+  large.profiles.test.maximum_bytes = 1048576;
+  for (const workloads of Object.values(large.profiles.test.algorithms)) {
+    workloads.exact.push({ bytes: 1048576, cpu_ns: 20000, gib_per_second: 50 });
+  }
+  const state = normalizeState(large, { minimum: 8192 });
+  assert.equal(state.maximum, 1048576);
+  assert.deepEqual(decodeState(large, encodeState(state)), state);
+  const view = buildView(large, state);
+  assert(view.series.every((series) => series.points.length === 1));
+  assert(csvText(view).includes("1048576"));
+  assert(renderSvg(view).includes("1,048,576"));
+  assert.equal(normalizeState(fixture).maximum, 4096);
+});
+
 test("output width switches preserve selection and reject incompatible references", () => {
   const initial = normalizeState(capabilityFixture);
   assert.deepEqual(
@@ -215,7 +232,7 @@ test("complete hash viewer filters widths, capabilities, licenses and notices of
       ).href,
     );
     await page.locator("#chart svg").waitFor();
-    assert.equal(await page.locator("#profile option").count(), 12);
+    assert.equal(await page.locator("#profile option").count(), 24);
     assert.equal(await page.locator("#algorithms input").count(), 43);
     await page.locator("#bits").selectOption("all");
     assert.equal(await page.locator("#algorithms input").count(), 46);
@@ -258,6 +275,20 @@ test("complete hash viewer filters widths, capabilities, licenses and notices of
     await page.locator("#chart svg").waitFor();
     assert.equal(new URL(page.url()).hash, bookmark);
     await page.locator("#reset").click();
+    await page.locator("#license").selectOption("CC0-1.0");
+    await page.locator("#streaming").selectOption("yes");
+    await page.locator("#quality").selectOption("pass");
+    assert.equal(await page.locator("#algorithms input").count(), 1);
+    assert.equal(
+      await page.locator("#algorithms input").inputValue(),
+      "siphash24",
+    );
+    await page.locator("#algorithms input").check();
+    assert.match(
+      await page.locator("#algorithm-details").textContent(),
+      /PASS 186\/186/,
+    );
+    await page.locator("#reset").click();
     await page.locator('[data-group="references"]').click();
     await page.locator("#profile").selectOption("linux-clang-runtime");
     await page.locator("#metric").selectOption("throughput");
@@ -270,6 +301,36 @@ test("complete hash viewer filters widths, capabilities, licenses and notices of
       await page.locator("#chart").innerHTML(),
       /NaN|Infinity/,
     );
+    await page.locator("#reset").click();
+    await page.locator("#profile").selectOption("finalists-macos-generic");
+    assert.equal(await page.locator("#maximum").inputValue(), "1048576");
+    await page.locator('[data-group="all"]').click();
+    assert.equal(await page.locator("#algorithms input").count(), 12);
+    await page.locator("#highlight").selectOption("fambo12_bulk");
+    await page.locator("#minimum").fill("8192");
+    await page.locator("#minimum").press("Tab");
+    assert.match(await page.locator("#chart svg").textContent(), /1,048,576/);
+    const [csvDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#export-csv").click(),
+    ]);
+    const exportedCsv = readFileSync(await csvDownload.path(), "utf8");
+    assert.match(exportedCsv, /fambo12_bulk/);
+    assert.match(exportedCsv, /1048576/);
+    const [svgDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#export-svg").click(),
+    ]);
+    assert.match(readFileSync(await svgDownload.path(), "utf8"), /1,048,576/);
+    const finalistBookmark = new URL(page.url()).hash;
+    await page.reload();
+    await page.locator("#chart svg").waitFor();
+    assert.equal(new URL(page.url()).hash, finalistBookmark);
+    assert.equal(await page.locator("#maximum").inputValue(), "1048576");
+    await page.locator("#minimum").fill("1");
+    await page.locator("#minimum").press("Tab");
+    await page.locator("#profile").selectOption("macos-all");
+    assert.equal(await page.locator("#maximum").inputValue(), "4096");
     assert.deepEqual(failures, []);
     assert.deepEqual(external, []);
   } finally {

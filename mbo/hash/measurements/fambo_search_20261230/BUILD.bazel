@@ -25,6 +25,7 @@ bashtest(
         ":all_hash_benchmark",
         "//mbo/hash/measurements:fambo_search_report_data",
         "//mbo/hash/measurements:hash_viewer_metadata_sources",
+        "//mbo/hash/measurements/fambo_finalists_20261230:report_data",
     ],
 )
 
@@ -34,7 +35,23 @@ cc_library(
     name = "fambo_candidate_cc",
     testonly = True,
     hdrs = ["fambo_candidate.h"],
+    visibility = ["//mbo/hash/measurements/fambo_finalists_20261230:__pkg__"],
     deps = ["//mbo/hash:hash_cc"],
+)
+
+exports_files(
+    ["workloads.h"],
+    visibility = ["//mbo/hash/measurements/fambo_finalists_20261230:__pkg__"],
+)
+
+filegroup(
+    name = "finalist_report_support",
+    srcs = [
+        "benchmark.cc.in",
+        "fambo_candidate.h",
+        "generate_report.py",
+    ] + glob(["quality-current/*"]),
+    visibility = ["//mbo/hash/measurements/fambo_finalists_20261230:__pkg__"],
 )
 
 cc_test(

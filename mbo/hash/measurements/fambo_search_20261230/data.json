@@ -46,7 +46,13 @@
     "tembo_16_8_X",
     "tembo_3_4_L",
     "tembo_4_4_L",
-    "tembo_5_4_L"
+    "tembo_5_4_L",
+    "fambo_api",
+    "fambo_facade_control",
+    "fambo6_u1",
+    "fambo6_dispatch",
+    "fambo8_bulk",
+    "fambo12_bulk"
   ],
   "profiles": {
     "macos-all": "macos-all-data.json.xz",
@@ -60,9 +66,21 @@
     "linux-gcc-runtime": "linux-gcc-runtime-data.json.xz",
     "linux-clang-generic": "linux-clang-generic-data.json.xz",
     "linux-clang-zen5": "linux-clang-zen5-data.json.xz",
-    "linux-clang-runtime": "linux-clang-runtime-data.json.xz"
+    "linux-clang-runtime": "linux-clang-runtime-data.json.xz",
+    "finalists-macos-generic": "../fambo_finalists_20261230/macos-generic-data.json.xz",
+    "finalists-macos-zero": "../fambo_finalists_20261230/macos-zero-data.json.xz",
+    "finalists-macos-runtime": "../fambo_finalists_20261230/macos-runtime-data.json.xz",
+    "finalists-macos-reverse": "../fambo_finalists_20261230/macos-reverse-data.json.xz",
+    "finalists-linux-gcc-generic": "../fambo_finalists_20261230/linux-gcc-generic-data.json.xz",
+    "finalists-linux-gcc-zero": "../fambo_finalists_20261230/linux-gcc-zero-data.json.xz",
+    "finalists-linux-gcc-runtime": "../fambo_finalists_20261230/linux-gcc-runtime-data.json.xz",
+    "finalists-linux-gcc-reverse": "../fambo_finalists_20261230/linux-gcc-reverse-data.json.xz",
+    "finalists-linux-clang-generic": "../fambo_finalists_20261230/linux-clang-generic-data.json.xz",
+    "finalists-linux-clang-zero": "../fambo_finalists_20261230/linux-clang-zero-data.json.xz",
+    "finalists-linux-clang-runtime": "../fambo_finalists_20261230/linux-clang-runtime-data.json.xz",
+    "finalists-linux-clang-reverse": "../fambo_finalists_20261230/linux-clang-reverse-data.json.xz"
   },
-  "quality_note": "All four Fambo candidates pass 188/188. Quality filters use recorded results; focused failures and untested output widths remain explicit. Streaming may provide a different output width; see algorithm details.",
+  "quality_note": "All four Fambo candidates pass 188/188. Quality filters use recorded results; focused failures and untested output widths remain explicit. Streaming may provide a different output width; see algorithm details. Finalist profiles extend exact lengths to 1 MiB; see the decision report for qualification and output-equivalent layouts.",
   "default_selected": [
     "fambo_next6",
     "fambo_next7",
@@ -86,6 +104,16 @@
     "fambo_next7_scale"
   ],
   "groups": [
+    {
+      "id": "finalists",
+      "label": "Fambo finalist layouts and bulk candidates",
+      "algorithms": [
+        "fambo12_bulk",
+        "fambo6_dispatch",
+        "fambo6_u1",
+        "fambo8_bulk"
+      ]
+    },
     {
       "id": "candidates",
       "label": "Fambo candidates",
@@ -165,13 +193,32 @@
         "rapid_inline",
         "tembo4_inline",
         "tembo5_inline",
-        "tembo7_inline"
+        "tembo7_inline",
+        "fambo_api",
+        "fambo_facade_control"
       ]
     }
   ],
   "title": "Hash algorithm comparisons",
   "default_profile": "macos-all",
   "profile_groups": [
+    {
+      "label": "Fambo finalists \u00b7 1 byte\u20131 MiB",
+      "profiles": [
+        "finalists-macos-generic",
+        "finalists-macos-zero",
+        "finalists-macos-runtime",
+        "finalists-macos-reverse",
+        "finalists-linux-gcc-generic",
+        "finalists-linux-gcc-zero",
+        "finalists-linux-gcc-runtime",
+        "finalists-linux-gcc-reverse",
+        "finalists-linux-clang-generic",
+        "finalists-linux-clang-zero",
+        "finalists-linux-clang-runtime",
+        "finalists-linux-clang-reverse"
+      ]
+    },
     {
       "label": "All algorithms",
       "profiles": ["macos-all", "linux-gcc-all", "linux-clang-all"]
@@ -445,16 +492,16 @@
     "siphash24": {
       "bits": 64,
       "group": "references",
-      "quality": "unknown",
-      "quality_label": "Unknown",
-      "starlark": null,
-      "streaming": null,
+      "quality": "pass",
+      "quality_label": "PASS 186/186",
+      "starlark": false,
+      "streaming": true,
       "streaming_note": null,
-      "constexpr": null,
-      "streaming_bits": null,
-      "seeded": "unknown",
-      "license": null,
-      "notice_required": null
+      "constexpr": true,
+      "streaming_bits": 64,
+      "seeded": "keyed",
+      "license": "CC0-1.0",
+      "notice_required": false
     },
     "murmur3": {
       "bits": 64,
@@ -833,6 +880,90 @@
       "seeded": "yes",
       "license": "Apache-2.0",
       "notice_required": false
+    },
+    "fambo_api": {
+      "bits": 64,
+      "group": "inlining",
+      "quality": "pass",
+      "quality_label": "PASS 188/188",
+      "starlark": false,
+      "streaming": false,
+      "streaming_note": null,
+      "constexpr": true,
+      "streaming_bits": null,
+      "seeded": "yes",
+      "license": "Apache-2.0",
+      "notice_required": false
+    },
+    "fambo_facade_control": {
+      "bits": 64,
+      "group": "inlining",
+      "quality": "pass",
+      "quality_label": "PASS 188/188",
+      "starlark": false,
+      "streaming": false,
+      "streaming_note": null,
+      "constexpr": true,
+      "streaming_bits": null,
+      "seeded": "yes",
+      "license": "Apache-2.0",
+      "notice_required": false
+    },
+    "fambo6_u1": {
+      "bits": 64,
+      "group": "finalists",
+      "quality": "pass",
+      "quality_label": "PASS 188/188",
+      "starlark": false,
+      "streaming": false,
+      "streaming_note": null,
+      "constexpr": true,
+      "streaming_bits": null,
+      "seeded": "yes",
+      "license": "Apache-2.0",
+      "notice_required": false
+    },
+    "fambo6_dispatch": {
+      "bits": 64,
+      "group": "finalists",
+      "quality": "pass",
+      "quality_label": "PASS 188/188",
+      "starlark": false,
+      "streaming": false,
+      "streaming_note": null,
+      "constexpr": true,
+      "streaming_bits": null,
+      "seeded": "yes",
+      "license": "Apache-2.0",
+      "notice_required": false
+    },
+    "fambo8_bulk": {
+      "bits": 64,
+      "group": "finalists",
+      "quality": "pass",
+      "quality_label": "PASS 188/188",
+      "starlark": false,
+      "streaming": false,
+      "streaming_note": null,
+      "constexpr": true,
+      "streaming_bits": null,
+      "seeded": "yes",
+      "license": "Apache-2.0",
+      "notice_required": false
+    },
+    "fambo12_bulk": {
+      "bits": 64,
+      "group": "finalists",
+      "quality": "pass",
+      "quality_label": "PASS 188/188",
+      "starlark": false,
+      "streaming": false,
+      "streaming_note": null,
+      "constexpr": true,
+      "streaming_bits": null,
+      "seeded": "yes",
+      "license": "Apache-2.0",
+      "notice_required": false
     }
   },
   "default_bits": "64",
@@ -871,7 +1002,11 @@
       "tembo_16_8_X",
       "tembo_3_4_L",
       "tembo_4_4_L",
-      "tembo_5_4_L"
+      "tembo_5_4_L",
+      "fambo6_u1",
+      "fambo6_dispatch",
+      "fambo8_bulk",
+      "fambo12_bulk"
     ],
     "references": [
       "rapidhash",
@@ -888,11 +1023,18 @@
       "xxh64",
       "xxh3",
       "siphash24",
-      "murmur3"
+      "murmur3",
+      "fambo_api",
+      "fambo_facade_control",
+      "fambo6_u1",
+      "fambo6_dispatch",
+      "fambo8_bulk",
+      "fambo12_bulk"
     ]
   },
   "button_labels": {
     "tembo": "MBO + Tembo",
     "references": "Candidates + references"
-  }
+  },
+  "maximum_bytes": 1048576
 }

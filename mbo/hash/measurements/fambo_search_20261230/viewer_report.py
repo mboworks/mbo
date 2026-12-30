@@ -120,7 +120,16 @@ def generate(focused, destination, load_profile, report, table, pretty_json):
         'button_labels': {'tembo': 'MBO + Tembo', 'references': 'Candidates + references'},
         'quality_note': 'All four Fambo candidates pass 188/188. Quality filters use recorded results; focused failures and untested output widths remain explicit. Streaming may provide a different output width; see algorithm details.',
     }
-    manifest = {**data, 'profiles': {name: f'{name}-data.json.xz' for name in data['profiles']}}
+    finalist_path = MEASUREMENTS / 'fambo_finalists_20261230/generate_report.py'
+    if finalist_path.exists():
+        spec = importlib.util.spec_from_file_location('fambo_finalist_report', finalist_path)
+        finalists = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(finalists)
+        data = finalists.extend_viewer(data)
+        sources.update(data.pop('finalist_metadata_sources'))
+    manifest = {**data, 'profiles': {name: (
+        f'../fambo_finalists_20261230/{name.removeprefix("finalists-")}-data.json.xz'
+        if name.startswith('finalists-') else f'{name}-data.json.xz') for name in data['profiles']}}
     (destination / 'data.json').write_text(pretty_json(manifest))
     (destination / 'algorithm_metadata.json').write_text(pretty_json({'algorithms': metadata, 'sources': sources}))
     viewer = html(data)
@@ -136,6 +145,10 @@ def generate(focused, destination, load_profile, report, table, pretty_json):
         'Three fresh generic `-O2` profiles cover M5 Clang and Zen5 GCC/Clang. Each has 3772 cases and nine',
         'randomized repetitions across 64 exact lengths and 18 mixed workloads. The nine focused candidate',
         'profiles remain available separately; algorithms absent from a focused profile are not mixed into it.', '',
+        'The [Fambo finalist study](fambo_finalists_20261230/README.md) adds twelve confirmation profiles',
+        'with normal API, old facade, seed and registration-order controls, extending exact sizes to 1 MiB.',
+        'Its additional algorithms appear only in those profiles; the original complete-registry measurements',
+        'remain available with their recorded source versions.', '',
         '## Viewer controls', '',
         '- Output width: 64-bit only, 128-bit only, or both. Only native 128-bit implementations are measured.',
         '- SMHasher: any result, PASS, FAIL, or unknown/untested. Scores retain their actual battery size.',

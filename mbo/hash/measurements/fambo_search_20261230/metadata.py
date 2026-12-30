@@ -33,7 +33,7 @@ def build(report):
     metadata = {}
     for entry in json.loads((ROOT / 'all_algorithms.json').read_text()):
         name, bits = entry['name'], entry['bits']
-        base = {'rapid_inline': 'rapidhash', 'fambo_inline': 'fambo',
+        base = {'rapid_inline': 'rapidhash', 'fambo_inline': 'fambo', 'siphash24': 'siphash',
                 'tembo4_inline': 'tembo_4_4_X', 'tembo5_inline': 'tembo_5_4',
                 'tembo7_inline': 'tembo_7_4_X'}.get(name, name)
         lookup = base.removesuffix('_128')

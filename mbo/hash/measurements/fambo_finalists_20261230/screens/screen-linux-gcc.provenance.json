@@ -1,0 +1,74 @@
+{
+  "profile": "screen-linux-gcc",
+  "started": "2026-12-30T15:06:50.279434+00:00",
+  "base_revision": "22f04730801d1c0d33076582c2ba175aff60d3ed",
+  "binary_sha256": "6d4762b1196ccb3e297c4fb00dd72873781d3c1fa5d7b3b7a0b1eabfd7a6a1ef",
+  "compiler_path": "/usr/bin/x86_64-linux-gnu-g++-15",
+  "compiler_sha256": "e6718f7e0c7d057c3ff77b550c603da9bc4030e3ede3c053705acce1293dbe4d",
+  "compiler_version": "x86_64-linux-gnu-g++-15 (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "compile_command": [
+    "/usr/bin/g++-15",
+    "-std=c++23",
+    "-O2",
+    "-DNDEBUG",
+    "-fno-exceptions",
+    "-I.",
+    "-I/tmp/mbo-fambo-bazel-20261228/external/google_benchmark+/include",
+    "mbo/hash/measurements/fambo_finalists_20261230/screen_benchmark.cc",
+    "/tmp/mbo-fambo-bazel-20261228/execroot/_main/bazel-out/k8-opt/bin/external/google_benchmark+/libbenchmark.a",
+    "-lpthread",
+    "-o",
+    "/tmp/mbo-fambo-finalists-20261230/screen-gcc"
+  ],
+  "benchmark_command": [
+    "/tmp/mbo-fambo-finalists-20261230/screen-gcc",
+    "--benchmark_min_time=0.005s",
+    "--benchmark_repetitions=9",
+    "--benchmark_enable_random_interleaving=true",
+    "--benchmark_out=/tmp/mbo-fambo-finalists-20261230/screens/screen-linux-gcc.json",
+    "--benchmark_out_format=json"
+  ],
+  "link_inputs": {
+    "/tmp/mbo-fambo-bazel-20261228/execroot/_main/bazel-out/k8-opt/bin/external/google_benchmark+/libbenchmark.a": "a5a37742f95a43b1bdcb21c7701193814acf97e0ae914b70711e13650b8002ba"
+  },
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+  "machine": "x86_64",
+  "sources": {
+    "mbo/hash/hash.h": "56348ea404b64f40da7b43f7f3cab552e17cdc8e1a1ec329ae8cc033c7bf0530",
+    "mbo/hash/hash_dumbo.h": "fadfd97923bb68af888b44f1d9a6985dfc177574a2223c251f96f68e3e3106da",
+    "mbo/hash/hash_extra.h": "385a7550cec56d0fc4270ed691dc3efbb0852f99be093a371a8e72a01ae14a3e",
+    "mbo/hash/hash_fambo.h": "249a3dd3cc6b1b77a42ff5a91fb2d80f69c6cecdc6ec8e284fa340d6f15c38e3",
+    "mbo/hash/hash_fnv1a.h": "15d72a2ff843165aa816542b635a52b54b3a2128f4b894c2b43e174d56b1e260",
+    "mbo/hash/hash_internal_util.h": "a6d25e1c4d1f9e608e60d396cefefbcb73176fe7d1b09346b3ff9b26cc638306",
+    "mbo/hash/hash_mangle.h": "80b444a7934a846ae827bdbde83ee5436ded2f6bf96819e0946d022b878bb7c6",
+    "mbo/hash/hash_mumbo.h": "12c9498b87739edb8c0e102b4eec4786942f57da0d7a398428e225b965ef47c4",
+    "mbo/hash/hash_murmur3.h": "4f2a992a0901003994102c146824a94e66aa10c3e5c8d4477b86cd8b70fbb3a6",
+    "mbo/hash/hash_rapidhash.h": "5aa6bf806c7db36fda46ece097cefd520a7ef0941f0677c48f3a419129544838",
+    "mbo/hash/hash_siphash.h": "6641366a0575c90c4c99d96de9b44b50bfa84b5bd818f93d74cba3b2593272d3",
+    "mbo/hash/hash_tembo.h": "b1449c54522d8348c8cc5a306721190ab6530b2bce0010e5e8374c7a0e85ada3",
+    "mbo/hash/hash_test_util.h": "dc78b1ac130437711f010f92427bfaea0bc2f10e1a6bfaf1a5453ee1e731afc7",
+    "mbo/hash/hash_types.h": "0283903a29da96d954c144e5edbf64d1abf73b159383f5c0f5cc218cf574617e",
+    "mbo/hash/hash_xxh3.h": "31554e9e8d1ee42e838128cdd6aafda11920bf4f034b0563638e2296d6e87594",
+    "mbo/hash/hash_xxh64.h": "17c1442cfa675f3d535f87d8bc325ee59127758919ecc167095a9229c71e47c8",
+    "mbo/hash/measurements/fambo_search_20261230/fambo_candidate.h": "8ac944a0d6f1af2314338e16bb8596548cd6c8fe23c5213b5dc92e73f98368de",
+    "mbo/hash/measurements/fambo_search_20261230/workloads.h": "abe3d0f5080785e0e159fe4c674405b3ccd1a106e94fd1a0164da43934d36c03",
+    "mbo/hash/measurements/fambo_finalists_20261230/screen_benchmark.cc": "f04b5637f99e4b9c86a18bd5b7a9cf42cc7dfde0fd20d44c677814a93d74494a",
+    "mbo/hash/measurements/fambo_search_20261230/confirmation-candidates.json": "ac69fbb8fb67625d49943b086b5b0f9566113a81276b0f78d8d169b0b0cdaa1b",
+    "mbo/hash/measurements/fambo_finalists_20261230/fambo_finalist.h": "4844a18871e0baf8de36975ec1274d1f172582a9b6c193abc0188350ed9ef920",
+    "mbo/hash/measurements/fambo_finalists_20261230/generate_benchmark.py": "ccbac2546f8f1bdb5644e01fd0c17e9b1b28c94852608a4f640de2e320252107",
+    "mbo/hash/measurements/fambo_finalists_20261230/screen_benchmark.algorithms.json": "d5d3454f8975667453ca2d6a06ad35d5b14aae71761b10112f5deb626a6f7b89",
+    "mbo/hash/hash_benchmark.cc": "1637ae2d306fb7cda782a62afbd6016766b1f86d42d375f7d704e3fb2ac3b67b"
+  },
+  "source_archive": "screen-linux-gcc.sources.json.xz",
+  "archives": [
+    {
+      "file": "screen-linux-gcc.part00.json.xz",
+      "sha256": "1bdaa715748065a69e5889739795f2c9eb70698705de2302156b3e7c88952e83"
+    },
+    {
+      "file": "screen-linux-gcc.part01.json.xz",
+      "sha256": "c2395b6c49306b07b5e451a764da331e8f096a024bc0b3d489a1da3149a89ab6"
+    }
+  ],
+  "completed": "2026-12-30T15:08:27.297197+00:00"
+}

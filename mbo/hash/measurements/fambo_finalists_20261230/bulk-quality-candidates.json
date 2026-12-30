@@ -1,0 +1,10 @@
+[
+  {
+    "name": "fambo8_bulk",
+    "cpp_type": "::mbo::hash::measurements::fambo_finalists::Fambo8Bulk"
+  },
+  {
+    "name": "fambo12_bulk",
+    "cpp_type": "::mbo::hash::measurements::fambo_finalists::Fambo12Bulk"
+  }
+]

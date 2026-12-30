@@ -138,7 +138,7 @@ MBO_FORCE_INLINE constexpr uint64_t GetHash64(std::string_view str, uint64_t see
 // The algorithm struct (see `mbo::hash::IsHashAlgorithm` in hash.h). Weakly
 // seeded: the seed folds into the initial state and rides the MUM chain.
 struct Algorithm {
-  static constexpr uint64_t GetHash64(std::string_view data, uint64_t seed = 0) noexcept {
+  MBO_FORCE_INLINE static constexpr uint64_t GetHash64(std::string_view data, uint64_t seed = 0) noexcept {
     return mbo::hash::fambo::GetHash64(data, seed);
   }
 };

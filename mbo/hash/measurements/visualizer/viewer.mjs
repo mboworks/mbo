@@ -116,11 +116,19 @@ export function normalizeState(data, input = {}) {
     (Array.isArray(input.selected) ? input.selected : defaults).includes(name),
   );
   const visible = selected.filter((name) => names.includes(name));
-  let minimum = Math.max(1, Math.min(4096, Number(input.minimum) || 1));
-  let maximum = Math.max(1, Math.min(4096, Number(input.maximum) || 4096));
+  const maximumBytes = data.maximum_bytes || 4096;
+  const profileMaximum = Math.min(
+    maximumBytes,
+    data.profiles[profile].maximum_bytes || 4096,
+  );
+  let minimum = Math.max(1, Math.min(maximumBytes, Number(input.minimum) || 1));
+  let maximum = Math.max(
+    1,
+    Math.min(maximumBytes, Number(input.maximum) || profileMaximum),
+  );
   if (minimum > maximum) {
     minimum = 1;
-    maximum = 4096;
+    maximum = profileMaximum;
   }
   const baseline = names.includes(data.default_baseline)
     ? data.default_baseline
@@ -383,7 +391,7 @@ export function renderSvg(view) {
   const xTicks = [
     ...new Set([
       geometry.xMin,
-      ...[1, 4, 16, 64, 256, 1024, 4096].filter(
+      ...[1, 4, 16, 64, 256, 1024, 4096, 16384, 65536, 262144, 1048576].filter(
         (value) =>
           value > geometry.xMin &&
           value < geometry.xMax &&
@@ -396,7 +404,7 @@ export function renderSvg(view) {
   for (const tick of xTicks) {
     svg.push(
       `<line x1="${x(tick)}" y1="${top}" x2="${x(tick)}" y2="${bottom}" stroke="#f0f3f8"/>`,
-      `<text x="${x(tick)}" y="${bottom + 20}" text-anchor="middle" font-size="10" fill="#607087">${format(tick)}</text>`,
+      `<text x="${x(tick)}" y="${bottom + 20}" text-anchor="middle" font-size="10" fill="#607087">${Number(tick).toLocaleString("en")}</text>`,
     );
   }
   if (view.state.mode === "relative")
@@ -435,6 +443,9 @@ export function renderSvg(view) {
 
 function startVisualizer(data) {
   const element = (id) => document.getElementById(id);
+  for (const id of ["minimum", "maximum"]) {
+    element(id).max = String(data.maximum_bytes || 4096);
+  }
   if (data.title) {
     document.title = data.title;
     document.querySelector("h1").textContent = data.title;
@@ -680,6 +691,13 @@ function startVisualizer(data) {
         ),
       ],
     };
+    if (event.target.id === "profile") {
+      const previousMaximum =
+        data.profiles[state.profile].maximum_bytes || 4096;
+      if (state.maximum === previousMaximum) {
+        next.maximum = data.profiles[next.profile].maximum_bytes || 4096;
+      }
+    }
     if (event.target.id === "bits") {
       const normalized = normalizeState(data, next);
       const names = availableNames(data, normalized);

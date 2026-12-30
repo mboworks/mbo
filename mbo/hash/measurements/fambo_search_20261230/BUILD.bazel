@@ -54,6 +54,12 @@ filegroup(
     visibility = ["//mbo/hash/measurements/fambo_finalists_20261230:__pkg__"],
 )
 
+filegroup(
+    name = "legacy_metadata",
+    srcs = ["algorithm_metadata.json"],
+    visibility = ["//mbo/hash/measurements:__pkg__"],
+)
+
 cc_test(
     name = "fambo_candidate_test",
     size = "small",

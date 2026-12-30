@@ -441,6 +441,17 @@ export function renderSvg(view) {
   return svg.join("\n");
 }
 
+export function completeViewerHref(data, state, href) {
+  const current = new URL(href);
+  const target =
+    current.pathname.includes("/site/tag/") && data.complete_viewer_path
+      ? new URL(data.complete_viewer_path, current)
+      : new URL("https://mboworks.github.io/mbo/hash/");
+  const profile = data.complete_profile_map?.[state.profile];
+  if (profile) target.hash = encodeState({ ...state, profile });
+  return target.href;
+}
+
 function startVisualizer(data) {
   const element = (id) => document.getElementById(id);
   for (const id of ["minimum", "maximum"]) {
@@ -450,6 +461,10 @@ function startVisualizer(data) {
     document.title = data.title;
     document.querySelector("h1").textContent = data.title;
   }
+  element("dataset-scope").textContent =
+    data.scope_note ||
+    "Compare hash algorithms measured together in each machine and compiler profile.";
+  element("all-algorithms").hidden = !data.complete_profile_map;
   element("quality-note").textContent = data.quality_note || "";
   const fields = [
     "profile",
@@ -525,20 +540,31 @@ function startVisualizer(data) {
       const choices = document.createElement("div");
       choices.className = "choices";
       if (members.length > 3) fieldset.className = "wide";
-      legend.textContent = group.label;
-      if (group.id) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = "Select group";
-        button.setAttribute("aria-label", `Select ${group.label}`);
-        button.addEventListener("click", () =>
-          update({
-            ...state,
-            selected: [...new Set([...state.selected, ...members])],
-          }),
-        );
-        legend.append(button);
-      }
+      const groupLabel = document.createElement("label"),
+        groupToggle = document.createElement("input");
+      groupLabel.className = "group-toggle";
+      groupToggle.type = "checkbox";
+      groupToggle.name = "algorithm-group";
+      groupToggle.dataset.groupToggle = group.id || group.label;
+      groupToggle.setAttribute("aria-label", `Toggle ${group.label}`);
+      const selectedCount = members.filter((name) =>
+        state.selected.includes(name),
+      ).length;
+      groupToggle.checked = selectedCount === members.length;
+      groupToggle.indeterminate =
+        selectedCount > 0 && selectedCount < members.length;
+      groupLabel.classList.toggle("partial", groupToggle.indeterminate);
+      groupToggle.addEventListener("change", (event) => {
+        event.stopPropagation();
+        update({
+          ...state,
+          selected: groupToggle.checked
+            ? [...new Set([...state.selected, ...members])]
+            : state.selected.filter((name) => !members.includes(name)),
+        });
+      });
+      groupLabel.append(groupToggle, document.createTextNode(group.label));
+      legend.append(groupLabel);
       fieldset.append(legend, choices);
       for (const name of members) {
         const label = document.createElement("label"),
@@ -575,7 +601,9 @@ function startVisualizer(data) {
         control.title = control.selectedOptions[0]?.textContent || "";
     }
     element("baseline").disabled = state.mode !== "relative";
-    for (const checkbox of element("algorithms").querySelectorAll("input"))
+    for (const checkbox of element("algorithms").querySelectorAll(
+      'input[name="algorithm"]',
+    ))
       checkbox.checked = state.selected.includes(checkbox.value);
     const pointCount = view.series[0]?.points.length || 0;
     element("message").textContent = !names.length
@@ -599,6 +627,11 @@ function startVisualizer(data) {
       `${view.profile.label} / ${names.length} matching algorithms / ${Object.keys(view.profile.algorithms).length} measured / nine rounds`;
     element("source").textContent =
       `Measured ${view.profile.measured.slice(0, 10)} from revision ${view.profile.revision.slice(0, 12)}. Captures and source hashes are retained in the comparison report.`;
+    element("all-algorithms").href = completeViewerHref(
+      data,
+      state,
+      location.href,
+    );
     const headers = [
       "Algorithm",
       "Bits",
@@ -686,9 +719,11 @@ function startVisualizer(data) {
         ...state.selected.filter(
           (name) => !availableNames(data, state).includes(name),
         ),
-        ...[...element("algorithms").querySelectorAll("input:checked")].map(
-          (input) => input.value,
-        ),
+        ...[
+          ...element("algorithms").querySelectorAll(
+            'input[name="algorithm"]:checked',
+          ),
+        ].map((input) => input.value),
       ],
     };
     if (event.target.id === "profile") {

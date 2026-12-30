@@ -26,6 +26,13 @@ class ReductionTest(unittest.TestCase):
     def test_all_profiles_are_complete_and_match_quality_sources(self):
         data = generate.payload()
         self.assertEqual(len(data["algorithms"]), 24)
+        metadata = data['algorithm_metadata']
+        self.assertEqual(len(metadata), 24)
+        self.assertEqual(sum(row['quality'] == 'pass' for row in metadata.values()), 23)
+        self.assertEqual(metadata['tembo_5_4_X']['quality'], 'fail')
+        self.assertEqual(metadata['tembo_4_4_X']['quality_label'], 'PASS 188/188')
+        self.assertEqual(metadata['rapidhash']['license'], 'MIT')
+        self.assertTrue(metadata['rapidhash']['notice_required'])
         self.assertEqual(len({profile["revision"] for profile in data["profiles"].values()}), 1)
         for platform, profile in data["profiles"].items():
             with self.subTest(platform=platform):

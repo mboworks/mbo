@@ -65,6 +65,7 @@ bashtest(
         "fambo_comparison_20261229/generate.py",
         "hash_benchmark_report.py",
         "tembo_reduction_20261229.md",
+        "//mbo/hash/measurements/fambo_search_20261230:legacy_metadata",
     ] + glob([
         "tembo_reduction_20261229/*",
         "tembo_reduction_20261229/quality/*",
@@ -81,6 +82,7 @@ bashtest(
     data = [
         "fambo_comparison_20261229.md",
         "hash_benchmark_report.py",
+        "//mbo/hash/measurements/fambo_search_20261230:legacy_metadata",
     ] + glob([
         "fambo_comparison_20261229/*",
         "visualizer/*.css",

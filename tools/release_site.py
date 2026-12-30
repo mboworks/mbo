@@ -238,7 +238,7 @@ class PageReferences(HTMLParser):
     handle_startendtag = handle_starttag
 
 
-def validate_site(output, repository, tag):
+def validate_site(output, repository, tag, stateful_viewers=()):
     """Reject broken links inside the snapshot before retaining or deploying it."""
     owner, repo = repository.split("/")
     base = f"/{repo}/site/tag/{tag}/"
@@ -273,6 +273,10 @@ def validate_site(output, repository, tag):
                 raise ValueError(f"{document}: missing generated link target: {link}")
             fragment = unquote(parsed.fragment)
             if fragment and target in pages and fragment not in pages[target].anchors:
+                # Hash viewers encode application state in their URL fragment.
+                # Other files and ordinary anchors retain strict validation.
+                if target in stateful_viewers and fragment.startswith("profile="):
+                    continue
                 raise ValueError(f"{document}: missing generated anchor: {link}")
 
 
@@ -335,7 +339,8 @@ def build(source, retained, repository, tag, renderer=render, config_path=None):
             "configuration": {"origin": "override" if config_path is not None else "tag",
                               "sha256": hashlib.sha256(config_data).hexdigest()},
         }) + "\n")
-        validate_site(output, repository, tag)
+        validate_site(output, repository, tag,
+                      stateful_viewers={files[name] for name in hash_viewers.VIEWERS.values() if name in files})
         # Rename only after every document and image has been converted successfully.
         output.rename(destination)
 

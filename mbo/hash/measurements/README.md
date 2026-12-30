@@ -258,6 +258,11 @@ Algorithm groups remain distinct. Hidden selections survive width and capability
 changes. CPU/throughput, absolute/relative values, highlighting, bookmarks, and
 SVG/CSV exports remain available.
 
+Each group checkbox enables or disables its visible algorithms. A gray mixed
+state marks a partially selected group. Filtered-out selections are preserved.
+The focused Fambo and Tembo viewers include the recorded capability and quality
+metadata and link to the complete viewer with the machine and selection retained.
+
 The [standalone HTML](hash_visualizer.html) embeds the data and opens offline without a server or
 client-library download. It uses the browser's native gzip decompression. The
 [source generator](fambo_search_20261230/generate_report.py) rebuilds the report

@@ -98,15 +98,21 @@ class BazelCacheTest(unittest.TestCase):
             directory = Path(temporary)
             output = directory / "output"
             names = set()
-            for selector in ("first:major==23", "latest:major==23"):
-                key = f"bazel-actions-v2-Linux-X64-clang_{selector}__coverage_bazel-{'a' * 64}-123-1"
+            for selector, version, expected in (
+                ("first:major==23", "23.1.8", "clang-23.1.8-first-major-23"),
+                ("latest:major==23", "23.1.8", "clang-23.1.8-latest-major-23"),
+                ("latest:major==23", "", "clang_latest-major-23"),
+            ):
+                key = f"bazel-actions-v2-Linux-X64-ubuntu-24.04-bzlmod_clang_{selector}__coverage_bazel-{'a' * 64}-123-1"
                 output.write_text("")
                 env = dict(os.environ, HOME=temporary, RUNNER_TEMP=temporary, GITHUB_OUTPUT=str(output),
-                           CACHE_KEY=key, CACHE_MAX_BYTES="600000000", BAZEL_OUTPUT_USER_ROOT="")
+                           CACHE_KEY=key, CACHE_REPORT_CLANG=version, CACHE_MAX_BYTES="600000000",
+                           BAZEL_OUTPUT_USER_ROOT="")
                 subprocess.run(["bash", "-eo", "pipefail", "-c", "bazel() { :; }\n" + bound],
                                cwd=root, env=env, check=True, stdout=subprocess.PIPE)
                 report_id = output.read_text().strip().removeprefix("report_id=")
-                self.assertRegex(report_id, "^[a-f0-9]{64}$")
+                self.assertRegex(report_id, "^[a-zA-Z0-9._-]+$")
+                self.assertIn(expected, report_id)
                 names.add(report_id)
                 inventory = [{"id": 1, "key": key, "ref": "refs/heads/main",
                               "sizeInBytes": 42, "createdAt": "2026-12-30T00:00:00Z"}]
@@ -116,7 +122,7 @@ class BazelCacheTest(unittest.TestCase):
                                cwd=root, env=env, check=True, stdout=subprocess.PIPE)
                 metric = json.loads((directory / f"{report_id}.json").read_text())
                 self.assertEqual((metric["key"], metric["compressed"]), (key, 42))
-            self.assertEqual(len(names), 2)
+            self.assertEqual(len(names), 3)
         self.assertIn("name: cache-metrics-${{ steps.bound.outputs.report_id }}", save)
         self.assertIn("path: ${{ runner.temp }}/${{ steps.bound.outputs.report_id }}.json", save)
 

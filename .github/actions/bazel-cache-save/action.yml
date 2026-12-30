@@ -29,7 +29,11 @@ runs:
         bazel "${startup[@]}" shutdown
         # LLVM selectors contain colons, which GitHub rejects in artifact names.
         # Keep the exact key in the JSON for inventory matching and cache cleanup.
-        report_id="$(python3 -c 'import hashlib, os; print(hashlib.sha256(os.environ["CACHE_KEY"].encode()).hexdigest())')"
+        report_id="${CACHE_KEY//:major==/-major-}"
+        if [[ -n "${CACHE_REPORT_CLANG:-}" ]]; then
+          report_id="${report_id/_clang_/_clang-${CACHE_REPORT_CLANG}-}"
+        fi
+        report_id="${report_id//[^a-zA-Z0-9._-]/-}"
         echo "report_id=${report_id}" >>"${GITHUB_OUTPUT}"
         python3 tools/bazel_cache.py "${HOME}/.cache/bazel_disk-cache" --max-bytes="${CACHE_MAX_BYTES}" \
           --key="${CACHE_KEY}" --report="${RUNNER_TEMP}/${report_id}.json"

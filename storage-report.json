@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "total_bytes": 81719910,
+  "total_bytes": 81895560,
   "sections": {
     "root": {
       "files": 30,
@@ -35,8 +35,8 @@
       "bytes": 933
     },
     "coverage": {
-      "files": 5510,
-      "bytes": 74369289
+      "files": 5517,
+      "bytes": 74544939
     },
     ".pre-commit": {
       "files": 4,

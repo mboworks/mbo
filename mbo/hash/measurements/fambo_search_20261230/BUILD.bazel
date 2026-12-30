@@ -26,6 +26,7 @@ bashtest(
 )
 
 # These candidates are measurement artifacts, excluded from release archives.
+# Regular test-only binaries stay in //... builds and compile-command indexing.
 cc_library(
     name = "fambo_candidate_cc",
     testonly = True,

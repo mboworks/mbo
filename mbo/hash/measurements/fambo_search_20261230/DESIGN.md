@@ -71,8 +71,8 @@ confirmation; they do not establish the final performance claim.
 | Parallel medium prefixes                | Reduce the 17..64-byte critical path while preserving the Fambo finalizer structure.       | Distinct RHS salts, addition reduction, and odd RHS scaling all reach 188/188. Retain those exact configurations.                           |
 | Removing seed preparation               | Save a folded multiply when the seed is not a compile-time constant.                       | Early small/medium variants failed SeedZeroes. Retain the existing independent seed preparation.                                            |
 | Reusing short-path constants            | Reduce full-width constant materialization on AArch64.                                     | Use existing `S[0]` and `S[1]`; tiny packing and two-product structure retained. Selected configurations pass the full battery.             |
-| Simplified balanced medium/final mixing | Reduce constant setup and dependent operations.                                            | A candidate passed focused tests and subsequently failed Sparse in the full battery. Reject that configuration.                             |
 | Separate large kernel                   | Keep short-path register saves out of small-key calls.                                     | Useful entry-layout experiment; final candidates force their actual kernels inline. Preserve the experiment in the source archive.          |
+| Simplified balanced medium/final mixing | Reduce constant setup and dependent operations.                                            | A candidate passed focused tests and subsequently failed Sparse in the full battery. Reject that configuration.                             |
 
 For the rejected shared-RHS/XOR medium path, odd RHS scaling and addition reduction were tested
 as separate alternatives. Their full results qualify only their recorded exact configurations;

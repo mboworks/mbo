@@ -1,7 +1,6 @@
-load("@mboworks_bashtest//bashtest:bashtest.bzl", "bashtest")
-
 # SPDX-FileCopyrightText: Copyright (c) M. Boerger, the MBO Works authors
 # SPDX-License-Identifier: Apache-2.0
+load("@mboworks_bashtest//bashtest:bashtest.bzl", "bashtest")
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
 
 package(default_visibility = ["//visibility:private"])
@@ -52,10 +51,6 @@ cc_binary(
         "confirmation_benchmark.cc",
         "workloads.h",
     ],
-    tags = [
-        "clang-tidy",
-        "manual",
-    ],
     deps = [
         ":fambo_candidate_cc",
         "//mbo/hash:hash_extra_cc",
@@ -71,10 +66,6 @@ cc_binary(
         "workloads.h",
     ],
     defines = ["MBO_FAMBO_RUNTIME_SEED=1"],
-    tags = [
-        "clang-tidy",
-        "manual",
-    ],
     deps = [
         ":fambo_candidate_cc",
         "//mbo/hash:hash_extra_cc",

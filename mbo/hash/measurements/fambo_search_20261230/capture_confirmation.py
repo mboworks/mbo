@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: Copyright (c) M. Boerger, the MBO Works authors
+# SPDX-License-Identifier: Apache-2.0
+"""Capture a fresh nine-repetition Fambo candidate matrix with exact provenance."""
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import lzma
+from pathlib import Path
+import platform
+import subprocess
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def capture(args):
+    repo = args.repo.resolve()
+    binary = args.binary.resolve()
+    prefix = args.output.resolve()
+    raw = prefix.with_suffix('.json')
+    archive = prefix.with_suffix('.json.xz')
+    provenance_file = prefix.with_suffix('.provenance.json')
+    if any(path.exists() for path in (raw, archive, provenance_file)):
+        raise ValueError('refusing to overwrite an existing capture')
+    prefix.parent.mkdir(parents=True, exist_ok=True)
+    source_dir = repo / 'mbo/hash/measurements/fambo_search_20261230'
+    files = sorted((repo / 'mbo/hash').glob('*.h'))
+    files += [source_dir / name for name in (
+        'fambo_candidate.h', 'workloads.h', 'confirmation_benchmark.cc', 'confirmation-candidates.json')]
+    files.append(repo / 'mbo/hash/hash_benchmark.cc')
+    sources = {str(path.relative_to(repo)): path.read_text() for path in files}
+    source_archive = prefix.with_suffix('.sources.json.xz')
+    command = [str(binary), '--benchmark_min_time=0.01s', '--benchmark_repetitions=9',
+               '--benchmark_enable_random_interleaving=true', f'--benchmark_out={raw}',
+               '--benchmark_out_format=json']
+    compiler = args.compiler.resolve()
+    compile_command = json.loads(args.compile_command)
+    provenance = {
+        'profile': args.profile, 'started': datetime.now(timezone.utc).isoformat(),
+        'base_revision': subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD'], text=True).strip(),
+        'binary_sha256': digest(binary), 'compiler_path': str(compiler), 'compiler_sha256': digest(compiler),
+        'compiler_version': subprocess.check_output([str(compiler), '--version'], text=True),
+        'compile_command': compile_command, 'benchmark_command': command,
+        'link_inputs': {value: digest(Path(value)) for value in compile_command
+                        if value.endswith('.a') and Path(value).is_file()},
+        'platform': platform.platform(), 'machine': platform.machine(),
+        'sources': {name: hashlib.sha256(text.encode()).hexdigest() for name, text in sources.items()},
+        'source_archive': source_archive.name,
+    }
+    with lzma.open(source_archive, 'wt') as stream:
+        json.dump(sources, stream, sort_keys=True)
+    provenance_file.write_text(json.dumps(provenance, indent=2) + '\n')
+    with prefix.with_suffix('.log').open('w') as stream:
+        subprocess.run(command, check=True, stdout=stream, stderr=subprocess.STDOUT)
+    document = json.loads(raw.read_text())
+    cases = {}
+    for observation in document['benchmarks']:
+        if observation.get('run_type') != 'iteration':
+            continue
+        if observation.get('error_occurred') or observation.get('time_unit') != 'ns':
+            raise ValueError('failed benchmark observation')
+        samples = cases.setdefault(observation['run_name'], set())
+        index = observation['repetition_index']
+        if index in samples:
+            raise ValueError('duplicate repetition')
+        samples.add(index)
+    if not cases or any(samples != set(range(9)) for samples in cases.values()):
+        raise ValueError('incomplete nine-repetition capture')
+    if digest(binary) != provenance['binary_sha256'] or any(
+            digest(repo / name) != value for name, value in provenance['sources'].items()):
+        raise ValueError('implementation changed during capture')
+    provenance['completed'] = datetime.now(timezone.utc).isoformat()
+    provenance_file.write_text(json.dumps(provenance, indent=2) + '\n')
+    with lzma.open(archive, 'wt') as stream:
+        json.dump(document, stream, sort_keys=True)
+    raw.unlink()
+    print(json.dumps({'profile': args.profile, 'cases': len(cases), 'repetitions': 9,
+                      'archive': str(archive), 'binary_sha256': provenance['binary_sha256']}), flush=True)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--repo', type=Path, required=True)
+    parser.add_argument('--binary', type=Path, required=True)
+    parser.add_argument('--compiler', type=Path, required=True)
+    parser.add_argument('--compile-command', required=True, help='exact compiler argv as a JSON array')
+    parser.add_argument('--profile', required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    capture(parser.parse_args())

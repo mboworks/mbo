@@ -1,0 +1,53 @@
+{
+  "binary_sha256": "50b0249625c8954107850b8d7ec6521b4ea77ce65281834192c16bfadb7c7a4c",
+  "functions": [
+    {
+      "function": "000000000000dc00 <void BmHash64<Desc0>(benchmark::State&)>:",
+      "core_calls": [
+        "dd6f:\te8 bc 05 00 00       \tcall   e330 <mbo::hash::rapidhash::GetHash64(std::basic_string_view<char, std::char_traits<char> >, unsigned long)>"
+      ]
+    },
+    {
+      "function": "000000000000f370 <void BmHash64<Desc1>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "function": "0000000000010300 <void BmHash64<Desc2>(benchmark::State&)>:",
+      "core_calls": [
+        "1046f:\te8 3c 01 00 00       \tcall   105b0 <mbo::hash::fambo::Algorithm::GetHash64(std::basic_string_view<char, std::char_traits<char> >, unsigned long)>"
+      ]
+    },
+    {
+      "function": "0000000000010a30 <void BmHash64<Desc3>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "function": "00000000000113e0 <void BmHash64<Desc4>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "function": "0000000000011d80 <void BmHash64<Desc5>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "function": "00000000000127d0 <void BmHash64<Desc6>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "function": "0000000000013360 <void BmHash64<Desc7>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "function": "00000000000145f0 <void BmHash64<Desc8>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "function": "0000000000015b60 <void BmHash64<Desc9>(benchmark::State&)>:",
+      "core_calls": []
+    },
+    {
+      "function": "00000000000170d0 <void BmHash64<Desc10>(benchmark::State&)>:",
+      "core_calls": []
+    }
+  ]
+}

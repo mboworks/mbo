@@ -21,6 +21,20 @@ load("@mboworks_bashtest//bashtest:bashtest.bzl", "bashtest")
 
 package(default_visibility = ["//visibility:private"])
 
+filegroup(
+    name = "fambo_search_report_data",
+    srcs = [
+        "fambo_comparison_20261230.md",
+        "fambo_search_20261230.md",
+        "hash_benchmark_report.py",
+    ] + glob([
+        "visualizer/*.css",
+        "visualizer/*.html",
+        "visualizer/*.mjs",
+    ]),
+    visibility = ["//mbo/hash/measurements/fambo_search_20261230:__pkg__"],
+)
+
 bashtest(
     name = "tembo_reduction_sh_test",
     size = "small",

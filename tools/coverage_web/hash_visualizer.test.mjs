@@ -40,6 +40,44 @@ const fixture = {
   },
 };
 
+test("qualified Fambo candidates compare all nine profiles offline", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    const failures = [];
+    page.on("pageerror", (error) => failures.push(error.message));
+    await page.goto(
+      new URL(
+        "../../mbo/hash/measurements/fambo_search_20261230/visualizer.html",
+        import.meta.url,
+      ).href,
+    );
+    await page.locator("#chart svg").waitFor();
+    assert.equal(await page.locator("#profile option").count(), 9);
+    assert.equal(await page.locator("#algorithms input").count(), 11);
+    assert.equal(await page.locator("#algorithms input:checked").count(), 9);
+    await page.locator('[data-group="references"]').click();
+    assert.equal(await page.locator("#algorithms input:checked").count(), 8);
+    await page.locator('[data-group="tembo"]').click();
+    assert.equal(await page.locator("#algorithms input:checked").count(), 9);
+    await page.locator("#profile").selectOption("linux-clang-runtime");
+    await page.locator("#metric").selectOption("throughput");
+    await page.locator("#mode").selectOption("relative");
+    await page.locator("#baseline").selectOption("rapid_inline");
+    await page.locator("#workload").selectOption("web");
+    await page.locator("#highlight").selectOption("fambo_next6");
+    assert.match(await page.locator("#ranking").textContent(), /fambo_next6/);
+    assert.doesNotMatch(
+      await page.locator("#chart").innerHTML(),
+      /NaN|Infinity/,
+    );
+    assert.match(page.url(), /highlight=fambo_next6/);
+    assert.deepEqual(failures, []);
+  } finally {
+    await browser.close();
+  }
+});
+
 test("relative CPU and throughput retain their independent directions", () => {
   const cpu = buildView(fixture, { mode: "relative", baseline: "fambo" });
   assert.equal(cpu.series[0].points[0].value, 100);

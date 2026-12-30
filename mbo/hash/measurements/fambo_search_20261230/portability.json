@@ -1,0 +1,19 @@
+{
+  "runtime_cases_per_compiler": 2097664,
+  "checksum": "ff86025f93b713c1",
+  "constant_evaluation": true,
+  "profiles": {
+    "macos-clang": {
+      "compiler_version": "23.1.5",
+      "result": "Published header matches all four qualified stage11 designs: 2097664 cases; checksum=ff86025f93b713c1"
+    },
+    "linux-gcc": {
+      "compiler_version": "15.2",
+      "result": "Published header matches all four qualified stage11 designs: 2097664 cases; checksum=ff86025f93b713c1"
+    },
+    "linux-clang": {
+      "compiler_version": "23.1.7",
+      "result": "Published header matches all four qualified stage11 designs: 2097664 cases; checksum=ff86025f93b713c1"
+    }
+  }
+}

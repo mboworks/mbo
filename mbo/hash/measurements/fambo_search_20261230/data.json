@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "algorithms": [
+    "fambo",
+    "fambo_inline",
+    "tembo4_inline",
+    "tembo5_inline",
+    "tembo7_inline",
+    "fambo_next6",
+    "fambo_next7",
+    "fambo_next7_add",
+    "fambo_next7_scale",
+    "rapidhash",
+    "rapid_inline"
+  ],
+  "profiles": {
+    "macos-generic": "macos-generic-data.json.xz",
+    "macos-m5": "macos-m5-data.json.xz",
+    "macos-runtime": "macos-runtime-data.json.xz",
+    "linux-gcc-generic": "linux-gcc-generic-data.json.xz",
+    "linux-gcc-zen5": "linux-gcc-zen5-data.json.xz",
+    "linux-gcc-runtime": "linux-gcc-runtime-data.json.xz",
+    "linux-clang-generic": "linux-clang-generic-data.json.xz",
+    "linux-clang-zen5": "linux-clang-zen5-data.json.xz",
+    "linux-clang-runtime": "linux-clang-runtime-data.json.xz"
+  },
+  "quality_note": "All four Fambo candidates pass 188/188; these are development candidates, not a released Fambo version.",
+  "default_selected": [
+    "fambo",
+    "fambo_inline",
+    "tembo4_inline",
+    "tembo5_inline",
+    "tembo7_inline",
+    "fambo_next6",
+    "fambo_next7",
+    "fambo_next7_add",
+    "fambo_next7_scale"
+  ],
+  "mbo_algorithms": [
+    "fambo",
+    "fambo_inline",
+    "tembo4_inline",
+    "tembo5_inline",
+    "tembo7_inline",
+    "fambo_next6",
+    "fambo_next7",
+    "fambo_next7_add",
+    "fambo_next7_scale"
+  ],
+  "groups": [
+    {
+      "label": "Fambo candidates",
+      "algorithms": [
+        "fambo_next6",
+        "fambo_next7",
+        "fambo_next7_add",
+        "fambo_next7_scale"
+      ]
+    },
+    {
+      "label": "MBO references",
+      "algorithms": [
+        "fambo",
+        "fambo_inline",
+        "tembo4_inline",
+        "tembo5_inline",
+        "tembo7_inline"
+      ]
+    },
+    {
+      "label": "Comparison reference",
+      "algorithms": ["rapidhash", "rapid_inline"]
+    }
+  ]
+}

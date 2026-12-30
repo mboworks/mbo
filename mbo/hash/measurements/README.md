@@ -12,6 +12,18 @@ strip can never leave a dangling reference.
 
 This is a living design doc - update it when the layout or policy changes.
 
+## Fambo/Tembo development candidates
+
+The [candidate report](fambo_search_20261230.md) contains the qualified implementations,
+full 1..4096-byte measurements, mixed workloads, and charts for M5 and Zen5. All four
+candidates pass 188/188. The [design](fambo_search_20261230/DESIGN.md) records considered
+optimizations and rejections. These candidates do not replace the released Fambo API.
+
+The subsequent [comparison](fambo_comparison_20261230.md) evaluates the candidates against
+other algorithms with equal entry-point controls. Open the
+[standalone visualizer](fambo_search_20261230/visualizer.html) to select algorithms,
+highlight a line, compare absolute/relative CPU time or throughput, and export SVG/CSV.
+
 ## Analysis reports
 
 - [Fambo comparisons](fambo_comparison_20261229.md): matched current Fambo,

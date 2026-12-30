@@ -1,0 +1,38 @@
+{
+  "fambo_next6": {
+    "passed": 188,
+    "total": 188,
+    "verification": {
+      "LE": "963E8F95",
+      "BE": "1B1FD9F6"
+    },
+    "log": "full-fambo_next6-default.log"
+  },
+  "fambo_next7": {
+    "passed": 188,
+    "total": 188,
+    "verification": {
+      "LE": "A4560A7D",
+      "BE": "8521574E"
+    },
+    "log": "full-fambo_next7-default.log"
+  },
+  "fambo_next7_add": {
+    "passed": 188,
+    "total": 188,
+    "verification": {
+      "LE": "58A4DD75",
+      "BE": "B105C1D3"
+    },
+    "log": "full-fambo_next7_add-default.log"
+  },
+  "fambo_next7_scale": {
+    "passed": 188,
+    "total": 188,
+    "verification": {
+      "LE": "CEB39526",
+      "BE": "E41ADD18"
+    },
+    "log": "full-fambo_next7_scale-default.log"
+  }
+}

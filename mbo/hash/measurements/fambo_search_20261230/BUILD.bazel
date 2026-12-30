@@ -1,0 +1,82 @@
+load("@mboworks_bashtest//bashtest:bashtest.bzl", "bashtest")
+
+# SPDX-FileCopyrightText: Copyright (c) M. Boerger, the MBO Works authors
+# SPDX-License-Identifier: Apache-2.0
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+
+package(default_visibility = ["//visibility:private"])
+
+bashtest(
+    name = "report_test",
+    size = "small",
+    srcs = ["report_test.sh"],
+    data = glob([
+        "*.py",
+        "*.json",
+        "*.html",
+        "*.csv",
+        "*.svg",
+        "captures/*",
+        "experiments/*",
+        "quality/*",
+    ]) + [
+        "fambo_candidate.h",
+        "//mbo/hash/measurements:fambo_search_report_data",
+    ],
+)
+
+# These candidates are measurement artifacts, excluded from release archives.
+cc_library(
+    name = "fambo_candidate_cc",
+    testonly = True,
+    hdrs = ["fambo_candidate.h"],
+    deps = ["//mbo/hash:hash_cc"],
+)
+
+cc_test(
+    name = "fambo_candidate_test",
+    size = "small",
+    srcs = ["fambo_candidate_test.cc"],
+    deps = [
+        ":fambo_candidate_cc",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_binary(
+    name = "fambo_candidate_benchmark",
+    testonly = True,
+    srcs = [
+        "confirmation_benchmark.cc",
+        "workloads.h",
+    ],
+    tags = [
+        "clang-tidy",
+        "manual",
+    ],
+    deps = [
+        ":fambo_candidate_cc",
+        "//mbo/hash:hash_extra_cc",
+        "@com_github_google_benchmark//:benchmark",
+    ],
+)
+
+cc_binary(
+    name = "fambo_candidate_runtime_benchmark",
+    testonly = True,
+    srcs = [
+        "confirmation_benchmark.cc",
+        "workloads.h",
+    ],
+    defines = ["MBO_FAMBO_RUNTIME_SEED=1"],
+    tags = [
+        "clang-tidy",
+        "manual",
+    ],
+    deps = [
+        ":fambo_candidate_cc",
+        "//mbo/hash:hash_extra_cc",
+        "@com_github_google_benchmark//:benchmark",
+    ],
+)

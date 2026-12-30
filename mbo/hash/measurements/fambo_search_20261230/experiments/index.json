@@ -1,0 +1,402 @@
+[
+  {
+    "file": "canonical-final-screen-macos-summary.json.xz",
+    "bytes": 1664,
+    "sha256": "1a0434e1cff951f5ac1f5068ff3148ac1b235a02eeadce7666c34ca3c805ed7d"
+  },
+  {
+    "file": "canonical-stage11-linux.cc.xz",
+    "bytes": 2292,
+    "sha256": "0c84bd959729648ceaa453f40c14910cd210cb50d4ec039c3c5086ec92da2caa"
+  },
+  {
+    "file": "canonical-stage8-linux.cc.xz",
+    "bytes": 2304,
+    "sha256": "b7673d8e75180e3df0980b809ae13776140c0c534e903f9fc8e6e8d3ecfcd068"
+  },
+  {
+    "file": "canonical-stage9-linux.cc.xz",
+    "bytes": 2588,
+    "sha256": "277f0e7182dd6315357d6847dd5a654ca095116c89b520f37048838af5734ba4"
+  },
+  {
+    "file": "canonical10-macos-summary.json.xz",
+    "bytes": 1144,
+    "sha256": "3321e8cef7e4b7fe9b4d0c1bbb990346abcc416a211419f1355e4204487bb336"
+  },
+  {
+    "file": "canonical11-linux-clang-summary.json.xz",
+    "bytes": 1064,
+    "sha256": "acc910b70a1bb329713890975610815b65c014a446523df2bb302e361fc90e54"
+  },
+  {
+    "file": "canonical11-linux-clang.json.xz",
+    "bytes": 239892,
+    "sha256": "983305667ea299d5a582cd6cb0b2d2ba9e3167ec101dd3f149a6b838f4881ea0"
+  },
+  {
+    "file": "canonical11-linux-gcc-summary.json.xz",
+    "bytes": 1068,
+    "sha256": "c39da3a992ade52a2948d8296a0ab29eee630c4553ce76ab975efe89b7cec4e5"
+  },
+  {
+    "file": "canonical11-linux-gcc.json.xz",
+    "bytes": 238960,
+    "sha256": "ec402fdd25af312a706c4c43e8e0526164a03ead4e2bf9b511a7ab1edbb7799e"
+  },
+  {
+    "file": "canonical11-macos-summary.json.xz",
+    "bytes": 1060,
+    "sha256": "b0867b46dc48519a8f5cddb2a6ae0b52dafaa508041d69c77df567542d04ccba"
+  },
+  {
+    "file": "canonical3-linux-clang-summary.json.xz",
+    "bytes": 860,
+    "sha256": "4dc2da6e1154c38c7d4cea131a3963a86251a90aeafa0d68f4e42b3a4f706f9e"
+  },
+  {
+    "file": "canonical3-linux-gcc-summary.json.xz",
+    "bytes": 852,
+    "sha256": "2b9aed8eb3e7413b0671d9d3958d156a2c9c62ee66119c9ff50852f40654ecf3"
+  },
+  {
+    "file": "canonical4-macos-summary.json.xz",
+    "bytes": 1124,
+    "sha256": "bd16e346a60fb0cdf1de6c97a852644331aca559c102d2bc2042793fde88ee40"
+  },
+  {
+    "file": "canonical5-linux-gcc-summary.json.xz",
+    "bytes": 1276,
+    "sha256": "28d027c125a2e5fb2be5f9c6f386905555c97d762371964db28685aee55e59d2"
+  },
+  {
+    "file": "canonical5-macos-summary.json.xz",
+    "bytes": 1268,
+    "sha256": "59b0f0c728a95cb19b050cf473a0b96f206b789c72d682cb44d8b866d850dc2e"
+  },
+  {
+    "file": "canonical5-runtime-macos-summary.json.xz",
+    "bytes": 816,
+    "sha256": "0434066d654cb5b78d86a897620e851b2b86dee91c825dca8a4740ea81b96266"
+  },
+  {
+    "file": "canonical6-linux-clang-summary.json.xz",
+    "bytes": 1680,
+    "sha256": "2661500ee9fb04361e4bbad483d5a75247176445c259c8e71715ffb476b5ff9a"
+  },
+  {
+    "file": "canonical6-linux-gcc-summary.json.xz",
+    "bytes": 1676,
+    "sha256": "964b2170b22080ee00dae3e2da363fb91707f8b74c7848d48229313e806f7e04"
+  },
+  {
+    "file": "canonical6-macos-summary.json.xz",
+    "bytes": 1644,
+    "sha256": "d6bed2a63fed392ac6970fb3ef5f88d3842a859528ef35548896b24c15a4c8aa"
+  },
+  {
+    "file": "canonical8-linux-clang-summary.json.xz",
+    "bytes": 1368,
+    "sha256": "9fc08a21066060ad68c4bc5cea022318bb6658a8bb473ea69573845aedc9b846"
+  },
+  {
+    "file": "canonical8-linux-clang.json.xz",
+    "bytes": 321692,
+    "sha256": "d7058d73bf793871c77cbe29ef2983deeed6b0b111bf8785602f1f0cf018e1f0"
+  },
+  {
+    "file": "canonical8-linux-gcc-summary.json.xz",
+    "bytes": 1380,
+    "sha256": "cb09d176aea6ed00b461a901cf6af91be36a6f8a1b56cb161c098520dff95a5c"
+  },
+  {
+    "file": "canonical8-linux-gcc.json.xz",
+    "bytes": 321448,
+    "sha256": "d04bdfbcb31c30715716d25305b3c5038cfb5472a7a88aa494cf97eace6f22c6"
+  },
+  {
+    "file": "canonical8-macos-summary.json.xz",
+    "bytes": 1404,
+    "sha256": "b48b8e3555ed5d5ce50336c5a395d86be4c64ae40c4b28e971535b2dffa60a9d"
+  },
+  {
+    "file": "canonical9-linux-clang-summary.json.xz",
+    "bytes": 3048,
+    "sha256": "ed97d283e6ce74feb82b9458d309ccf14da438468f47d5729dc3ede7a48a5235"
+  },
+  {
+    "file": "canonical9-linux-clang.json.part00.xz",
+    "bytes": 132368,
+    "sha256": "c060043941a896713feda3016df4bd97b5fc6cf471255243de1d5687e14af5fd"
+  },
+  {
+    "file": "canonical9-linux-clang.json.part01.xz",
+    "bytes": 132220,
+    "sha256": "03113c1d690559e6d1709695aecfaef16339c17228f9c868d8beacf22ed99903"
+  },
+  {
+    "file": "canonical9-linux-clang.json.part02.xz",
+    "bytes": 132496,
+    "sha256": "73d191dd0e45da9fc1dfdc8ab41ebf8e5eb10ad16aedc98a1e24170c5be83ca0"
+  },
+  {
+    "file": "canonical9-linux-clang.json.part03.xz",
+    "bytes": 132284,
+    "sha256": "03f3ec1f2553bf9724a2a5512e380587ac5ddb34c957ba4a87ea2dd077aa3dce"
+  },
+  {
+    "file": "canonical9-linux-clang.json.part04.xz",
+    "bytes": 131884,
+    "sha256": "1a089f488d53ae2c869aecc65a1ae8404b9d0da720a373df616903aa2963aa27"
+  },
+  {
+    "file": "canonical9-linux-clang.json.part05.xz",
+    "bytes": 132120,
+    "sha256": "a3e8eaa65c806d81912d91e85f1fb485066cb314c0c12ae7c0eb0b03cc165660"
+  },
+  {
+    "file": "canonical9-linux-clang.json.part06.xz",
+    "bytes": 6900,
+    "sha256": "88a8433b5bdafbe70d2e1bb4d6e594b8ddf5630a29bd0a16c6de2d3a18de6658"
+  },
+  {
+    "file": "canonical9-linux-gcc-summary.json.xz",
+    "bytes": 3088,
+    "sha256": "d6a56bd57c09c4a0c6c90eabee43fd34e8a8eb409973c84871c3d02e25946e44"
+  },
+  {
+    "file": "canonical9-linux-gcc.json.part00.xz",
+    "bytes": 132576,
+    "sha256": "1fbcdec985788e3db535857cc6dcad47cd4885801e2a22b05b11a8f05803752b"
+  },
+  {
+    "file": "canonical9-linux-gcc.json.part01.xz",
+    "bytes": 132440,
+    "sha256": "d581161e3857d8ac05c658e3176546691e059009482e5fc6fa8c7ce0cdcdb1f0"
+  },
+  {
+    "file": "canonical9-linux-gcc.json.part02.xz",
+    "bytes": 131456,
+    "sha256": "9a2a3984bf37f926ca47c7d2f81b9693bd1934897c83e1cecdc8e07d99ecd5a2"
+  },
+  {
+    "file": "canonical9-linux-gcc.json.part03.xz",
+    "bytes": 131876,
+    "sha256": "f8ee18aec2251c17af4bd00cacde9170fb8d0da5010d3c4d8e57e478f0522c09"
+  },
+  {
+    "file": "canonical9-linux-gcc.json.part04.xz",
+    "bytes": 132376,
+    "sha256": "d15d0880fe8a33329ceb70fcab5fa5d25eb506ce5458aa2961bc7ef4349a7117"
+  },
+  {
+    "file": "canonical9-linux-gcc.json.part05.xz",
+    "bytes": 132292,
+    "sha256": "15ad3ad803a0e3c390a1ab0588c116113f09a4925742ae49a3cb26e2665d6876"
+  },
+  {
+    "file": "canonical9-linux-gcc.json.part06.xz",
+    "bytes": 6808,
+    "sha256": "c219c76716bdd64062e2aff350fee1aac072504f139c75c8ea2d3bf4a1a50afb"
+  },
+  {
+    "file": "canonical9-macos-summary.json.xz",
+    "bytes": 3096,
+    "sha256": "b79a3758bf0e1e158622ea1045ffc27b78d3d76786d1be06ee487e6d898afbaf"
+  },
+  {
+    "file": "final2-screen-macos-summary.json.xz",
+    "bytes": 1048,
+    "sha256": "f54dafc766487e784897d112a700f6541583ff9b49a3fe24896bc97de01e47bd"
+  },
+  {
+    "file": "inline-control-macos-summary.json.xz",
+    "bytes": 480,
+    "sha256": "b3945e648df783aa5674087575bbeeb64d684c99e133d2fcfdeedf896d6764c2"
+  },
+  {
+    "file": "inline-long-control-macos-summary.json.xz",
+    "bytes": 644,
+    "sha256": "9aedb415cef2d753bfd73ba4d551fb37802c0a81599f1769e2e58975bd7af445"
+  },
+  {
+    "file": "late-sources.tar.xz",
+    "bytes": 24936,
+    "sha256": "ec3613c5714bac91ffaef3004c4dc80d000275385b89f66d44e4d028c5cca932"
+  },
+  {
+    "file": "parts.json",
+    "bytes": 961,
+    "sha256": "45149a9da4e8e16985392ecbf528c28a95b8b0fab6def9137916202b78b7b609"
+  },
+  {
+    "file": "quality-final2.tar.xz",
+    "bytes": 25148,
+    "sha256": "9e3775d4bb837c1a5ce3fdbf9a8b24a9ca7c6577e3a8b1c5d76e860afc52d0ea"
+  },
+  {
+    "file": "quality-stage1-fixed.tar.xz",
+    "bytes": 22400,
+    "sha256": "3a1cc65f5a07700edd58e99712739d38c4ddd10a7a9eb4a0da6aaa21b8f2c502"
+  },
+  {
+    "file": "quality-stage10.tar.xz",
+    "bytes": 10308,
+    "sha256": "7ed2afd92652f5fd99f6e4d85c3dac266ff7a9cfd645ff875323aced2532b479"
+  },
+  {
+    "file": "quality-stage11.tar.xz",
+    "bytes": 28988,
+    "sha256": "03cf2ffc1ec355629b600d7a811bfcfc81c09c90b6d946dcc3eb4f43cefad2e5"
+  },
+  {
+    "file": "quality-stage3.tar.xz",
+    "bytes": 50228,
+    "sha256": "629e43e81fb9b21766f502ef9b6844355e7788a85741f0436e8d7a51fbc9481b"
+  },
+  {
+    "file": "quality-stage5.tar.xz",
+    "bytes": 32860,
+    "sha256": "efdb935e25575c61f3fb10d279e533fbde4d75a3c79ae01659142e2dbbfc483c"
+  },
+  {
+    "file": "quality-stage6.tar.xz",
+    "bytes": 32344,
+    "sha256": "bc122f17f788d6e7cc0bfeb74205c5e6fe584adf874d7f78e38385eff53e7d2a"
+  },
+  {
+    "file": "quality-stage9.tar.xz",
+    "bytes": 29612,
+    "sha256": "a4eccb497a2661299127b8c6594a0750db2206b9f0d0319eefc47154230b6ffd"
+  },
+  {
+    "file": "smhasher-local-build.patch",
+    "bytes": 1663,
+    "sha256": "3122bedf6e1d8e03ecf902494f53f51e8a0276a9c1ac296cf13a4d3ec71d6150"
+  },
+  {
+    "file": "stage1-linux-clang-summary.json.xz",
+    "bytes": 2996,
+    "sha256": "9a126fcdc1e819bf23cbd0f65380587caa6e503926c737c1d18eb49521504536"
+  },
+  {
+    "file": "stage1-linux-clang.jsonl.xz",
+    "bytes": 125476,
+    "sha256": "b3816bd220a46fdac268020fdbcb5e4f6346f00caa437e8a2fac796608459574"
+  },
+  {
+    "file": "stage1-linux-gcc-summary.json.xz",
+    "bytes": 3016,
+    "sha256": "ea643d6b62e6c172c72a749901a7ef4a33981c67d25939624fae8f71c1b40727"
+  },
+  {
+    "file": "stage1-linux-gcc.jsonl.xz",
+    "bytes": 128108,
+    "sha256": "7d5847a3851789d8e8ddc0e6791b9ca82ea9c7201c93e8f976f59aaaaa416e9f"
+  },
+  {
+    "file": "stage1-macos-summary.json.xz",
+    "bytes": 2952,
+    "sha256": "cdc0187c673419ea8777697985b9f6fa6581ceab9001217c113f8b68115dc139"
+  },
+  {
+    "file": "stage1-macos.jsonl.xz",
+    "bytes": 124800,
+    "sha256": "e8a8dd73bcfcb3ee4d67ff1076f8623378bb483b1e7617eb31fbcd3791f13d72"
+  },
+  {
+    "file": "stage1-sources.tar.xz",
+    "bytes": 23180,
+    "sha256": "4992670c9f087f732f7001cfb92a0c9801e546a63f29c90a14664ed91a2fe794"
+  },
+  {
+    "file": "stage1-summary.json.xz",
+    "bytes": 8192,
+    "sha256": "e5418486f8fbcb4692abf7f27f91a9c4d3b80d3faf497c95c1cfe0ad701e2b87"
+  },
+  {
+    "file": "stage2-linux-clang-summary.json.xz",
+    "bytes": 1968,
+    "sha256": "60af297e8a94be7e5aec465a743190166b5dd2e71c76b9407bb17cde9a8aac90"
+  },
+  {
+    "file": "stage2-linux-clang.jsonl.xz",
+    "bytes": 80264,
+    "sha256": "1071f777b10c0e06b56fa27c5265aff6183eec2cb9575dcfebd7f247931ced7b"
+  },
+  {
+    "file": "stage2-linux-gcc-summary.json.xz",
+    "bytes": 1976,
+    "sha256": "c9b67b8e3d1c995ffea2dd1d1539e9d0e88b69e0c54f4cd6c8ef00d788b1f823"
+  },
+  {
+    "file": "stage2-linux-gcc.jsonl.xz",
+    "bytes": 80440,
+    "sha256": "f4e165a37f5b5e2d8d35ce413f07476008bc82f0f1cda36d0052ed5ba4b657e6"
+  },
+  {
+    "file": "stage2-macos-summary.json.xz",
+    "bytes": 5396,
+    "sha256": "3222cb7e0e0fe8d0c3db778c0c84ce5a39e0c47af426145a357962ad788b3da1"
+  },
+  {
+    "file": "stage2-macos.jsonl.xz",
+    "bytes": 238128,
+    "sha256": "23cebedfaff470b6fa28bcffa0d49719783e333e375a4596db4e0ca6444af4f0"
+  },
+  {
+    "file": "stage2-sources.tar.xz",
+    "bytes": 23812,
+    "sha256": "c46fd0dac77740ddbe6cf2fae9c7b24c5963c18828a3710831ec903522974eb5"
+  },
+  {
+    "file": "stage3-linux-clang-summary.json.xz",
+    "bytes": 2724,
+    "sha256": "7859bc9f45532048dd6f5dc1c37607489ed096d95bb20b11e1619cd29ffd0bfe"
+  },
+  {
+    "file": "stage3-linux-clang.jsonl.xz",
+    "bytes": 114892,
+    "sha256": "82dcd8c2f2c2a62aabe9cc93a9b60d3dee55cbade60c7e18931b5f3659f7087d"
+  },
+  {
+    "file": "stage3-linux-gcc-summary.json.xz",
+    "bytes": 2732,
+    "sha256": "8beb0bdd9d91789035d12e8e927adf3e42deee08e7e49246c3141c281f9c4d5b"
+  },
+  {
+    "file": "stage3-linux-gcc.jsonl.xz",
+    "bytes": 114744,
+    "sha256": "4ac83e28e7d4a3ca393b45ce6fcb336602ba6a19356c24494758d0607e01bf0c"
+  },
+  {
+    "file": "stage3-macos-summary.json.xz",
+    "bytes": 2704,
+    "sha256": "80b4f90bc491ce2abb31e6ec8f030b13b51401669ba0f5df348768542c6dbd1f"
+  },
+  {
+    "file": "stage3-macos.jsonl.xz",
+    "bytes": 113220,
+    "sha256": "6d50ff6da971421197c93a1c209b9ac90a0638088f90a0802ac13670860d56b5"
+  },
+  {
+    "file": "stage3-sources.tar.xz",
+    "bytes": 25436,
+    "sha256": "72703fb754f962e11f47177d550267e0f3fcaced67d9a84ea6c3925f6c3b5165"
+  },
+  {
+    "file": "stage4-sources.tar.xz",
+    "bytes": 27464,
+    "sha256": "9d2b31bc665ba5e311a93663f7e51eccad4cf9d8be87bc77658482f47d0f23e7"
+  },
+  {
+    "file": "stage5-sources.tar.xz",
+    "bytes": 41500,
+    "sha256": "705bc1317969b59efd94b73012c443a24445f386aabdfa92d6852b31ecdf81c7"
+  },
+  {
+    "file": "stage6-sources.tar.xz",
+    "bytes": 41988,
+    "sha256": "64ac266149c5b2d2a80c09f45c8eb11fb6426fa0ae9796e4c9ea41ae5748f318"
+  }
+]

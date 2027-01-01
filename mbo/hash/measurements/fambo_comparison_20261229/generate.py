@@ -236,10 +236,21 @@ def report_text(data):
 
 def visualizer_html(data):
     source = MEASUREMENTS / "visualizer"
-    html = (source / "template.html").read_text()
-    html = html.replace("/*__STYLE__*/", (source / "style.css").read_text().strip())
-    html = html.replace('"__DATA__"', json.dumps(data, separators=(",", ":")).replace("<", "\\u003c"))
-    html = html.replace("/*__SCRIPT__*/", (source / "viewer.mjs").read_text().strip().replace("</script", "<\\/script"))
+    template = (source / "template.html").read_text()
+    style = (source / "style.css").read_text().strip()
+    payload = json.dumps(data, separators=(",", ":")).replace("<", "\\u003c")
+    script = (source / "viewer.mjs").read_text().strip().replace("</script", "<\\/script")
+
+    def render(markup):
+        return markup.replace("/*__STYLE__*/", style).replace('"__DATA__"', payload).replace("/*__SCRIPT__*/", script)
+
+    html = render(template)
+    if len(html.encode()) >= 500 * 1024:
+        # Compact only template indentation before inserting data and JavaScript.
+        # Keep all captured values and embedded string literals unchanged.
+        template = re.sub(r'  <body>.*?</body>', lambda match: '  <!-- prettier-ignore -->\n  '
+            + '\n'.join(line.lstrip() for line in match[0].splitlines()), template, flags=re.DOTALL)
+        html = render(template)
     return html
 
 

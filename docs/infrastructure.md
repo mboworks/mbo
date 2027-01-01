@@ -307,6 +307,11 @@ JavaScript argument-count limits. They retain all-sample
 min–max bounds, with the same reference normalization and smoothing as the curves. Historical profiles
 without raw-archive identities stay line-only. Tests verify source checksums, complete repetitions,
 outward bound rounding, raw rankings/CSV, curve hovering, hover/focus band replacement/restoration and saved smoothing/band settings.
+Relative reference bands are gray around 100%, including hidden reference curves. Fastest uses
+the winning algorithm at each coordinate. Independent upper/lower limits offer 5/10/20/50/100 percent
+or unrestricted; clipping changes only the plot. Logarithmic axes keep a positive floor at a
+100-percent lower limit. Tests cover both metrics/scales, asymmetric caps, gray hidden/fastest
+references, saved limits, tooltip values and complete CSV data.
 The visualizer adds no client library dependency or separate browser provisioning step.
 
 ## Contributor rules

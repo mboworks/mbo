@@ -36,7 +36,9 @@ for the displayed reference and highlighted algorithm where raw repetitions are 
 bounds use the same reference mean; smoothing applies equally to the line and bounds. Hovering
 a curve, legend or comparison row moves its highlight and band together; leaving restores the saved
 selection. Measurement range independently selects Off, Highlight only, Reference only or Both;
-line smoothing does not enable or disable bands.
+line smoothing does not enable or disable bands. Relative views show enabled reference bands in gray,
+even when their algorithm curve is hidden. Independent percentage limits above and below 100%
+clip only the plot; tooltips, rankings and CSV retain every measurement.
 
 ## Fambo/Tembo development candidates
 

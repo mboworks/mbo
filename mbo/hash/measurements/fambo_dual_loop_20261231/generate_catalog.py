@@ -220,12 +220,19 @@ def render_catalog(data, index, destination):
         'Bands use 18% opacity. Highlight-only follows the active highlight and hover; reference-only keeps the reference band. '
         'Bands show observed min–max over all repetitions, not a confidence interval or a range of selectable means. '
         'Relative bounds use the same reference mean as the lines. Smoothing applies the same weights to both bounds. '
-        'Fastest has no single reference band; historical captures without retained extrema stay line-only. '
+        'Historical captures without retained extrema stay line-only. '
         'Hover a curve, legend entry or comparison row, or focus its algorithm button, to move both highlight and band. '
         'Leaving hover or focus restores the selected highlight and its band without changing the bookmark. '
         'Highlight and Both modes include every displayed algorithm range in the axes to keep curves stationary during hover; '
         'Reference-only uses the reference bounds. '
         'Tooltips show unsmoothed means and bounds; bookmarks and saved UI retain both chart options.',
+        '- Relative views keep a gray reference band around 100% when the selected range mode includes the reference, '
+        'even if its algorithm curve is hidden. The same smoothing applies to that band. Fastest uses the observed '
+        'range of the winning selected algorithm at each coordinate; missing extrema are not synthesized.',
+        '- Max above 100% and Max below 100% independently choose 5, 10, 20, 50, 100 percent or No restriction. '
+        'For example, below 10 and above 20 fixes the axis at 90–120%. Curves and bands are clipped to the plot; '
+        'tooltips, rankings and CSV keep all measurements. Both limits persist while absolute mode hides the controls. '
+        'A logarithmic axis keeps a positive floor for a 100-percent lower limit.',
         '- Output width, recorded quality, license, notice, seeding, Starlark, streaming and constexpr filters '
         'use metadata attached to the selected capture.',
         '- Earlier nine-sample viewers retain their recorded best-three mean. Eleven-sample profiles '

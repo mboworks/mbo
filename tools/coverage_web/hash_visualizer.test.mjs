@@ -312,6 +312,168 @@ test("range hover keeps geometry stable and large displays avoid argument-count 
   assert(large.yMin <= 1 && large.yMax >= 3);
 });
 
+function relativeFixture() {
+  const data = structuredClone(fixture);
+  for (const [name, workloads] of Object.entries(data.profiles.test.algorithms))
+    for (const points of Object.values(workloads))
+      points.forEach((point, index) => {
+        if (name === "tembo_3_4") {
+          point.cpu_ns = [4, 2, 8][index];
+          point.gib_per_second = [10, 4, 16][index];
+        }
+        point.cpu_min_ns = point.cpu_ns * 0.75;
+        point.cpu_max_ns = point.cpu_ns * 1.25;
+        point.gib_min_per_second = point.gib_per_second * 0.75;
+        point.gib_max_per_second = point.gib_per_second * 1.25;
+      });
+  return data;
+}
+
+test("relative reference shading remains gray when its curve is hidden and supports pointwise fastest", () => {
+  const data = relativeFixture();
+  const original = structuredClone(data);
+  const view = buildView(data, {
+    selected: ["tembo_3_4"],
+    baseline: "fambo",
+    highlight: "tembo_3_4",
+    mode: "relative",
+    smoothing: "3",
+    bands: "focus",
+  });
+  assert.deepEqual(
+    view.series.map((line) => line.name),
+    ["tembo_3_4"],
+  );
+  assert(
+    view.referenceBand.chartPoints.every(
+      (point) =>
+        point.value === 100 && point.lower === 75 && point.upper === 125,
+    ),
+  );
+  assert.equal(view.referenceBand.color, "#64748b");
+  assert.equal(
+    (renderSvg(view).match(/data-reference-band=/g) || []).length,
+    1,
+  );
+  assert(!renderSvg(view).includes('data-series="fambo"'));
+  assert(
+    !csvText(view)
+      .split("\n")
+      .slice(1)
+      .some((row) => row.startsWith("fambo,")),
+  );
+  assert.deepEqual(
+    view.rankings.map((row) => row.name),
+    ["tembo_3_4"],
+  );
+  for (const [metric, names] of [
+    ["cpu", ["fambo", "tembo_3_4", "fambo"]],
+    ["throughput", ["tembo_3_4", "fambo", "tembo_3_4"]],
+  ]) {
+    const fastest = buildView(data, {
+      selected: data.algorithms,
+      baseline: "fastest",
+      mode: "relative",
+      bands: "reference",
+      metric,
+    });
+    assert.deepEqual(
+      fastest.referenceBand.points.map((point) => point.source_algorithm),
+      names,
+    );
+    assert(
+      fastest.referenceBand.points.every(
+        (point) =>
+          point.value === 100 && point.lower === 75 && point.upper === 125,
+      ),
+    );
+    assert.equal(rangeSeries(fastest)[0].name, "fastest");
+    assert(renderSvg(fastest).includes('data-reference-band=""'));
+  }
+  assert.deepEqual(data, original);
+  assert(
+    !renderSvg(
+      buildView(fixture, { mode: "relative", bands: "reference" }),
+    ).includes('data-reference-band=""'),
+  );
+});
+
+test("independent relative display caps preserve values and stay inside exact limits with clean ticks", () => {
+  const data = structuredClone(fixture);
+  data.algorithms.push("low");
+  data.profiles.test.algorithms.low = {
+    exact: cases(0.2, 1),
+    short: cases(0.2, 1),
+    web: cases(0.2, 1),
+  };
+  for (const scale of ["linear", "log"])
+    for (const metric of ["cpu", "throughput"]) {
+      const initial = {
+        selected: data.algorithms,
+        baseline: "fambo",
+        mode: "relative",
+        scale,
+        metric,
+      };
+      const raw = buildView(data, initial);
+      for (const above of ["auto", "5", "10", "20", "50", "100"])
+        for (const below of ["auto", "5", "10", "20", "50", "100"]) {
+          const view = buildView(data, {
+            ...initial,
+            relative_positive: above,
+            relative_negative: below,
+          });
+          const geometry = chartGeometry(view);
+          if (above !== "auto")
+            assert.equal(geometry.yMax, 100 + Number(above));
+          if (below !== "auto" && !(scale === "log" && below === "100"))
+            assert.equal(geometry.yMin, 100 - Number(below));
+          if (scale === "log") assert(geometry.yMin > 0);
+          assert(geometry.ticks.includes(100));
+          assert(
+            geometry.ticks.every(
+              (tick) => tick >= geometry.yMin && tick <= geometry.yMax,
+            ),
+          );
+          assert.equal(csvText(view), csvText(raw));
+          assert.deepEqual(view.rankings, raw.rankings);
+          assert.equal(
+            decodeState(data, encodeState(view.state)).relative_positive,
+            above,
+          );
+          assert.equal(
+            decodeState(data, encodeState(view.state)).relative_negative,
+            below,
+          );
+        }
+    }
+  const limited = buildView(data, {
+    selected: data.algorithms,
+    baseline: "fambo",
+    mode: "relative",
+    relative_positive: "20",
+    relative_negative: "10",
+  });
+  assert.equal(chartGeometry(limited).yMin, 90);
+  assert.equal(chartGeometry(limited).yMax, 120);
+  assert(renderSvg(limited).includes('clip-path="url(#plot-clip)"'));
+  assert(renderSvg(limited).includes(">90%</text>"));
+  assert(renderSvg(limited).includes(">120%</text>"));
+  const absolute = buildView(data, {
+    mode: "absolute",
+    relative_positive: "5",
+    relative_negative: "10",
+  });
+  const unrestricted = buildView(data, { mode: "absolute" });
+  assert.equal(chartGeometry(absolute).yMin, chartGeometry(unrestricted).yMin);
+  assert.equal(chartGeometry(absolute).yMax, chartGeometry(unrestricted).yMax);
+  assert.equal(
+    normalizeState(data, { relative_positive: "7", relative_negative: "bad" })
+      .relative_positive,
+    "auto",
+  );
+});
+
 test("observed range payloads decode independently of sample means and reject corrupt encodings", async () => {
   const data = structuredClone(fixture);
   data.profiles.test.range_encoding = "min-max-v1";
@@ -368,6 +530,8 @@ test("saved UI round-trips all controls and selections within a cookie-sized pay
     right_panel: "open",
     smoothing: "17",
     bands: "focus",
+    relative_positive: "20",
+    relative_negative: "10",
   });
   const ui = {
     details: ["algorithm-details", "configuration-breakdown"],
@@ -2243,6 +2407,104 @@ test("hover finds rendered segments and isolated points without changing selecti
     hoveredAlgorithm(buildView(fixture, { selected: [] }), midpoint),
     null,
   );
+});
+
+test("relative reference bands and asymmetric zoom controls work offline without selecting the reference curve", async () => {
+  const data = relativeFixture();
+  data.groups = [
+    { id: "all", label: "Algorithms", algorithms: data.algorithms },
+  ];
+  const source = (name) =>
+    readFileSync(new URL("visualizer/" + name, measurementRoot), "utf8");
+  const html = source("template.html")
+    .replace("/*__STYLE__*/", source("style.css"))
+    .replace("/*__SCRIPT__*/", source("viewer.mjs"))
+    .replace('"__DATA__"', JSON.stringify(data));
+  const directory = mkdtempSync(join(tmpdir(), "mbo-relative-zoom-"));
+  const file = join(directory, "viewer.html");
+  writeFileSync(file, html);
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({
+      acceptDownloads: true,
+      viewport: { width: 1920, height: 1100 },
+    });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const url = new URL("file://" + file);
+    url.hash =
+      "selected=tembo_3_4&baseline=fambo&highlight=tembo_3_4&mode=relative&bands=focus&smoothing=3&relative_positive=20&relative_negative=10";
+    await page.goto(url.href);
+    await page.waitForSelector("#chart svg");
+    assert.equal(await page.locator('#chart [data-series="fambo"]').count(), 0);
+    assert.equal(
+      await page.locator("#chart [data-reference-band]").getAttribute("fill"),
+      "#64748b",
+    );
+    assert.equal(
+      await page.locator("#relative-positive-control").isVisible(),
+      true,
+    );
+    assert.equal(
+      await page.locator("#relative-negative-control").isVisible(),
+      true,
+    );
+    assert.match(await page.locator("#chart").textContent(), /90%/);
+    assert.match(await page.locator("#chart").textContent(), /120%/);
+    assert.equal(
+      await page.locator("[data-series-layer]").getAttribute("clip-path"),
+      "url(#plot-clip)",
+    );
+    const svg = page.locator("#chart svg");
+    const box = await svg.boundingBox();
+    const height = Number(await svg.getAttribute("height"));
+    await page.mouse.move(
+      box.x + box.width * 0.4,
+      box.y + (box.height * 260) / height,
+    );
+    await page.waitForSelector("#tooltip:not([hidden])");
+    assert.match(
+      await page.locator("#tooltip").textContent(),
+      /fambo \(reference\)/,
+    );
+    assert.match(await page.locator("#tooltip").textContent(), /Range:/);
+    await page.mouse.move(1, 1);
+    await page.selectOption("#relative_positive", "5");
+    await page.selectOption("#relative_negative", "100");
+    assert.match(await page.locator("#chart").textContent(), /105%/);
+    assert.match(await page.locator("#chart").textContent(), /(?:^|[^0-9])0%/);
+    await page.selectOption("#scale", "log");
+    assert(!(await page.locator("#chart").textContent()).includes("NaN"));
+    await page.selectOption("#mode", "absolute");
+    assert.equal(
+      await page.locator("#relative-positive-control").isVisible(),
+      false,
+    );
+    assert.equal(
+      await page.locator("#relative-negative-control").isVisible(),
+      false,
+    );
+    await page.selectOption("#mode", "relative");
+    assert.equal(await page.locator("#relative_positive").inputValue(), "5");
+    assert.equal(await page.locator("#relative_negative").inputValue(), "100");
+    await page.selectOption("#relative_positive", "20");
+    await page.selectOption("#relative_negative", "10");
+    const bookmark = page.url();
+    await page.reload();
+    await page.waitForSelector("#chart svg");
+    assert.equal(page.url(), bookmark);
+    assert.equal(await page.locator("#relative_positive").inputValue(), "20");
+    assert.equal(await page.locator("#relative_negative").inputValue(), "10");
+    const download = page.waitForEvent("download");
+    await page.locator("#export-csv").click();
+    const csv = readFileSync(await (await download).path(), "utf8");
+    assert(csv.includes("200,%"));
+    assert(!csv.split("\n").some((line) => line.startsWith("fambo,")));
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test("hover and table focus move range bands with the highlight and restore the saved selection", async () => {

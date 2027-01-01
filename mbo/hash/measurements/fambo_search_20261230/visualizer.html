@@ -734,6 +734,26 @@ fieldset.wide .choices { grid-template-columns: 1fr; }
                   value="4096"
                   required
               /></label>
+              <label id="relative-positive-control" hidden
+                >Max above 100%<select id="relative_positive">
+                  <option value="auto">No restriction</option>
+                  <option value="5">5%</option>
+                  <option value="10">10%</option>
+                  <option value="20">20%</option>
+                  <option value="50">50%</option>
+                  <option value="100">100%</option>
+                </select></label
+              >
+              <label id="relative-negative-control" hidden
+                >Max below 100%<select id="relative_negative">
+                  <option value="auto">No restriction</option>
+                  <option value="5">5%</option>
+                  <option value="10">10%</option>
+                  <option value="20">20%</option>
+                  <option value="50">50%</option>
+                  <option value="100">100%</option>
+                </select></label
+              >
               <label
                 >Line smoothing<select id="smoothing">
                   <option value="off">Off (measured points)</option>
@@ -1262,6 +1282,16 @@ export function normalizeState(data, input = {}) {
       ["off", "highlight", "reference", "focus"],
       "off",
     ),
+    relative_positive: choose(
+      String(input.relative_positive),
+      ["auto", "5", "10", "20", "50", "100"],
+      "auto",
+    ),
+    relative_negative: choose(
+      String(input.relative_negative),
+      ["auto", "5", "10", "20", "50", "100"],
+      "auto",
+    ),
     baseline: choose(input.baseline, [...names, "fastest"], baseline),
     highlight: choose(input.highlight, [...visible, "none"], highlight),
     show_chart: choose(String(input.show_chart), ["yes", "no"], "no"),
@@ -1611,11 +1641,19 @@ export function rangeSeries(view, highlight = view.state.highlight) {
     view.state.bands === "reference" || view.state.bands === "focus";
   const highlighted =
     view.state.bands === "highlight" || view.state.bands === "focus";
-  return view.series.filter(
-    (line) =>
-      (reference && line.name === view.state.baseline) ||
-      (highlighted && line.name === highlight),
-  );
+  const result = [];
+  if (reference) {
+    const line =
+      view.referenceBand ||
+      view.series.find((item) => item.name === view.state.baseline);
+    if (line) result.push(line);
+  }
+  if (highlighted) {
+    const line = view.series.find((item) => item.name === highlight);
+    if (line && !result.some((item) => item.name === line.name))
+      result.push(line);
+  }
+  return result;
 }
 
 export function buildView(data, input) {
@@ -1657,20 +1695,66 @@ export function buildView(data, input) {
       (point) => [point.bytes, value(point, metricKey)],
     ),
   );
+  let referenceBand;
   if (state.mode === "relative") {
-    for (const line of series) {
+    const fastest = new Map();
+    for (const line of series)
       for (const point of line.points) {
-        const peers = series
-          .map(
-            (other) =>
-              other.points.find((peer) => peer.bytes === point.bytes)?.raw,
-          )
-          .filter(Number.isFinite);
+        const previous = fastest.get(point.bytes);
+        if (
+          Number.isFinite(point.raw) &&
+          (!previous ||
+            (state.metric === "cpu"
+              ? point.raw < previous.point.raw
+              : point.raw > previous.point.raw))
+        )
+          fastest.set(point.bytes, { point, name: line.name });
+      }
+    const sources =
+      state.baseline === "fastest"
+        ? [...fastest.values()]
+        : (profile.algorithms[state.baseline]?.[state.workload] || [])
+            .filter(
+              (point) =>
+                point.bytes >= state.minimum && point.bytes <= state.maximum,
+            )
+            .map((point) => ({ point, name: state.baseline }));
+    const referencePoints = sources
+      .map(({ point, name }) => {
+        const base =
+          state.baseline === "fastest" ? point.raw : value(point, metricKey);
+        return {
+          ...point,
+          value: 100,
+          source_algorithm: name,
+          lower:
+            (100 *
+              point[
+                state.metric === "cpu" ? "cpu_min_ns" : "gib_min_per_second"
+              ]) /
+            base,
+          upper:
+            (100 *
+              point[
+                state.metric === "cpu" ? "cpu_max_ns" : "gib_max_per_second"
+              ]) /
+            base,
+        };
+      })
+      .sort((a, b) => a.bytes - b.bytes);
+    referenceBand = {
+      name: state.baseline,
+      label: state.baseline === "fastest" ? "Fastest selected" : state.baseline,
+      color: "#64748b",
+      reference: true,
+      points: referencePoints,
+      chartPoints: smoothPoints(referencePoints, state.smoothing),
+    };
+    for (const line of series)
+      for (const point of line.points) {
         const base =
           state.baseline === "fastest"
-            ? state.metric === "cpu"
-              ? Math.min(...peers)
-              : Math.max(...peers)
+            ? fastest.get(point.bytes)?.point.raw
             : reference.get(point.bytes);
         if (!(base > 0) || !Number.isFinite(point.raw))
           throw new Error(
@@ -1680,7 +1764,6 @@ export function buildView(data, input) {
         point.lower = (100 * point.lower) / base;
         point.upper = (100 * point.upper) / base;
       }
-    }
   }
   const rankings = series
     .filter((line) => line.points.length)
@@ -1703,6 +1786,7 @@ export function buildView(data, input) {
     title: data.title,
     profile,
     series,
+    referenceBand,
     rankings,
     unit: state.mode === "absolute" ? unit : "%",
     yLabel:
@@ -1848,39 +1932,71 @@ export function chartGeometry(view) {
     }
   }
   if (xMin === Infinity) return null;
+  if (
+    view.referenceBand &&
+    (view.state.bands === "reference" || view.state.bands === "focus")
+  )
+    for (const point of view.referenceBand.chartPoints)
+      if (
+        point.bytes >= xMin &&
+        point.bytes <= xMax &&
+        point.lower > 0 &&
+        Number.isFinite(point.lower) &&
+        Number.isFinite(point.upper)
+      ) {
+        low = Math.min(low, point.lower);
+        high = Math.max(high, point.upper);
+      }
   const logarithmic =
     view.state.scale === "log" ||
     (view.state.scale === "auto" &&
       view.state.metric === "cpu" &&
       view.state.mode === "absolute");
+  const relative = view.state.mode === "relative";
+  const lowerLimit =
+    relative && view.state.relative_negative !== "auto"
+      ? 100 - Number(view.state.relative_negative)
+      : null;
+  const upperLimit =
+    relative && view.state.relative_positive !== "auto"
+      ? 100 + Number(view.state.relative_positive)
+      : null;
+  const fixedLower = lowerLimit !== null && (!logarithmic || lowerLimit > 0);
   let yMin = logarithmic ? low * 0.9 : 0;
   let yMax = high * 1.05;
-  if (view.state.mode === "relative") {
-    const minimum = Math.min(low, 100);
-    const maximum = Math.max(high, 100);
+  if (relative) {
+    const minimum = fixedLower ? lowerLimit : Math.min(low, 100);
+    const maximum = upperLimit ?? Math.max(high, 100);
     const padding = maximum > minimum ? (maximum - minimum) * 0.05 : 1;
-    yMin = Math.max(Number.MIN_VALUE * 10, minimum / 2, minimum - padding);
-    yMax = maximum + padding;
+    yMin = fixedLower
+      ? lowerLimit
+      : Math.max(Number.MIN_VALUE * 10, minimum / 2, minimum - padding);
+    yMax = upperLimit ?? maximum + padding;
   }
   let ticks;
   let tickStep;
   if (logarithmic) {
     const expanded = logTicks(yMin / 10, yMax * 10);
-    yMin = expanded.filter((value) => value <= yMin).at(-1);
-    yMax = expanded.find((value) => value >= yMax);
+    if (!fixedLower) yMin = expanded.filter((value) => value <= yMin).at(-1);
+    if (upperLimit === null) yMax = expanded.find((value) => value >= yMax);
     ticks = logTicks(yMin, yMax);
-    if (view.state.mode === "relative" && !ticks.includes(100)) ticks.push(100);
-    ticks.sort((a, b) => a - b);
+    if ((fixedLower || upperLimit !== null) && yMax / yMin < 10) {
+      const axis = linearAxis(yMin, yMax, 100);
+      ticks = axis.ticks.filter((value) => value >= yMin && value <= yMax);
+      tickStep = axis.step;
+    }
   } else {
-    const axis = linearAxis(
-      yMin,
-      yMax,
-      view.state.mode === "relative" ? 100 : 0,
-    );
-    yMin = axis.minimum;
-    yMax = axis.maximum;
-    ticks = axis.ticks;
+    const axis = linearAxis(yMin, yMax, relative ? 100 : 0);
+    if (!fixedLower) yMin = axis.minimum;
+    if (upperLimit === null) yMax = axis.maximum;
+    ticks = axis.ticks.filter((value) => value >= yMin && value <= yMax);
     tickStep = axis.step;
+  }
+  if (relative) {
+    ticks.push(100);
+    if (fixedLower) ticks.push(yMin);
+    if (upperLimit !== null) ticks.push(yMax);
+    ticks = [...new Set(ticks)].sort((a, b) => a - b);
   }
   const transform = (value) => (logarithmic ? Math.log10(value) : value);
   // Keep drawing coordinates stable across JS engines; data and CSV retain the measurements.
@@ -1969,8 +2085,12 @@ export function chartOptionsText(view, highlight = view.state.highlight) {
         (point) => Number.isFinite(point.lower) && Number.isFinite(point.upper),
       ),
     )
-    .map((line) => line.name);
+    .map((line) => line.label || line.name);
   return [
+    state.mode === "relative" &&
+    (state.relative_positive !== "auto" || state.relative_negative !== "auto")
+      ? `Relative plot limits: below ${state.relative_negative === "auto" ? "unrestricted" : state.relative_negative + "%"}, above ${state.relative_positive === "auto" ? "unrestricted" : state.relative_positive + "%"}. Curves and bands are clipped; tooltips, rankings and CSV retain all measurements.`
+      : "",
     state.smoothing !== "off"
       ? `Chart only: centered ${state.smoothing}-point weighted average. Tooltips, rankings and CSV retain measured values.`
       : "",
@@ -2012,7 +2132,7 @@ export function renderRangeBands(
       if (points.length === 1) {
         const point = points[0];
         fragments.push(
-          `<rect data-band="${escapeHtml(line.name)}" x="${x(point.bytes) - 2}" y="${y(point.upper)}" width="4" height="${y(point.lower) - y(point.upper)}" fill="${line.color}" opacity="0.18"/>`,
+          `<rect data-band="${escapeHtml(line.name)}"${line.reference ? ' data-reference-band=""' : ""} x="${x(point.bytes) - 2}" y="${y(point.upper)}" width="4" height="${y(point.lower) - y(point.upper)}" fill="${line.color}" opacity="0.18"/>`,
         );
       } else {
         const outline = [
@@ -2022,7 +2142,7 @@ export function renderRangeBands(
             .map((point) => `${x(point.bytes)},${y(point.lower)}`),
         ];
         fragments.push(
-          `<polygon data-band="${escapeHtml(line.name)}" points="${outline.join(" ")}" fill="${line.color}" opacity="0.18"/>`,
+          `<polygon data-band="${escapeHtml(line.name)}"${line.reference ? ' data-reference-band=""' : ""} points="${outline.join(" ")}" fill="${line.color}" opacity="0.18"/>`,
         );
       }
     }
@@ -2083,6 +2203,7 @@ export function renderSvg(view) {
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="system-ui,sans-serif" role="img" aria-label="${escapeHtml(view.yLabel)}">`,
     `<rect width="${width}" height="${height}" fill="white"/>`,
+    `<defs><clipPath id="plot-clip"><rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}"/></clipPath></defs>`,
     `<text x="500" y="23" text-anchor="middle" font-size="14" font-weight="650" fill="#18263a">${escapeHtml(view.title || "Fambo comparisons")} / ${escapeHtml(view.profile.label)}</text>`,
     `<text x="500" y="44" text-anchor="middle" font-size="11" fill="#607087">${escapeHtml(view.direction)} ${escapeHtml(view.state.workload)} workload; ${rounds}.${view.state.smoothing === "off" ? "" : ` ${view.state.smoothing}-point weighted smoothing.`}${hasRanges ? ` Shading: ${view.state.smoothing === "off" ? "observed" : "smoothed observed"} min–max.` : ""}</text>`,
   ];
@@ -2120,10 +2241,12 @@ export function renderSvg(view) {
       Number(a.name === view.state.highlight) -
       Number(b.name === view.state.highlight),
   );
-  svg.push('<g data-range-layer="" pointer-events="none">');
+  svg.push(
+    '<g data-range-layer="" pointer-events="none" clip-path="url(#plot-clip)">',
+  );
   svg.push(renderRangeBands(view, view.state.highlight, geometry));
   svg.push("</g>");
-  svg.push('<g data-series-layer="">');
+  svg.push('<g data-series-layer="" clip-path="url(#plot-clip)">');
   for (const [order, line] of ordered.entries()) {
     const selected = line.name === view.state.highlight,
       muted = view.state.highlight !== "none" && !selected;
@@ -2371,6 +2494,8 @@ function startVisualizer(data) {
     "minimum",
     "maximum",
     "scale",
+    "relative_positive",
+    "relative_negative",
     "smoothing",
     "bands",
   ];
@@ -2937,6 +3062,8 @@ function startVisualizer(data) {
       if (control.selectedOptions)
         control.title = control.selectedOptions[0]?.textContent || "";
     }
+    element("relative-positive-control").hidden = state.mode !== "relative";
+    element("relative-negative-control").hidden = state.mode !== "relative";
     element("baseline").disabled = false;
     for (const checkbox of element("algorithms").querySelectorAll(
       'input[name="algorithm"]',
@@ -3236,12 +3363,28 @@ function startVisualizer(data) {
       point: line.points.find((point) => point.bytes === closest.bytes),
       chart: line.chartPoints.find((point) => point.bytes === closest.bytes),
     }));
-    const bandNames = new Set(
-      rangeSeries(view, svg.dataset.hoveredAlgorithm || state.highlight).map(
-        (line) => line.name,
-      ),
+    const activeBands = rangeSeries(
+      view,
+      svg.dataset.hoveredAlgorithm || state.highlight,
     );
-    tooltip.innerHTML = `<strong>${closest.bytes} bytes · measured values</strong><table>${rows.map(({ name, point, chart }) => `<tr><td>${escapeHtml(name)}</td><td>${format(point.value)} ${escapeHtml(view.unit)}${state.smoothing !== "off" ? `<small>Smoothed: ${format(chart.value)} ${escapeHtml(view.unit)}</small>` : ""}${bandNames.has(name) && Number.isFinite(point.lower) && Number.isFinite(point.upper) ? `<small>Range: ${format(point.lower)}–${format(point.upper)} ${escapeHtml(view.unit)}</small>` : ""}</td></tr>`).join("")}</table>`;
+    const bandNames = new Set(activeBands.map((line) => line.name));
+    const reference = activeBands.find((line) => line.reference);
+    if (reference && !rows.some((row) => row.name === reference.name)) {
+      const point = reference.points.find(
+        (item) => item.bytes === closest.bytes,
+      );
+      const chart = reference.chartPoints.find(
+        (item) => item.bytes === closest.bytes,
+      );
+      if (point && chart)
+        rows.unshift({
+          name: reference.name,
+          label: `${reference.label} (reference)`,
+          point,
+          chart,
+        });
+    }
+    tooltip.innerHTML = `<strong>${closest.bytes} bytes · measured values</strong><table>${rows.map(({ name, label, point, chart }) => `<tr><td>${escapeHtml(label || name)}</td><td>${format(point.value)} ${escapeHtml(view.unit)}${state.smoothing !== "off" ? `<small>Smoothed: ${format(chart.value)} ${escapeHtml(view.unit)}</small>` : ""}${bandNames.has(name) && Number.isFinite(point.lower) && Number.isFinite(point.upper) ? `<small>Range: ${format(point.lower)}–${format(point.upper)} ${escapeHtml(view.unit)}</small>` : ""}</td></tr>`).join("")}</table>`;
     tooltip.hidden = false;
     tooltip.style.left = `${Math.min(event.clientX + 15, innerWidth - tooltip.offsetWidth - 12)}px`;
     tooltip.style.top = `${Math.min(event.clientY + 15, innerHeight - tooltip.offsetHeight - 12)}px`;

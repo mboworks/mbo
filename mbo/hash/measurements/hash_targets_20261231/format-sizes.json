@@ -1,0 +1,107 @@
+{
+  "profiles": 20,
+  "algorithms": 59,
+  "points": 106200,
+  "means_per_point": 10,
+  "packed_series": 1180,
+  "precision": "same quantized values as the viewer",
+  "input_sha256": "e782fef2b1e36afeb5bb2e703bef463152f136a98fe5b0474e40bf80fdb2147e",
+  "sqlite_version": "3.54.0",
+  "zstd_version": "1.5.7",
+  "zstd_library": "/opt/homebrew/lib/libzstd.dylib",
+  "script_sha256": "42a1765b8505fc45e7c61b9ac784529e6b533fdc0b34d4e26f0cda1d33dc5619",
+  "results": [
+    {
+      "format": "columns / uncompressed",
+      "bytes": 1959034
+    },
+    {
+      "format": "columns / gzip",
+      "bytes": 995588
+    },
+    {
+      "format": "columns / zstd 3",
+      "bytes": 957359,
+      "compression_seconds": 0.007171790999999317
+    },
+    {
+      "format": "columns / zstd 9",
+      "bytes": 938176,
+      "compression_seconds": 0.02950899999999912
+    },
+    {
+      "format": "columns / zstd 19",
+      "bytes": 919425,
+      "compression_seconds": 0.38271066699999956
+    },
+    {
+      "format": "binary-columns / uncompressed",
+      "bytes": 1472470
+    },
+    {
+      "format": "binary-columns / gzip",
+      "bytes": 874474
+    },
+    {
+      "format": "binary-columns / zstd 3",
+      "bytes": 864886,
+      "compression_seconds": 0.005497000000000085
+    },
+    {
+      "format": "binary-columns / zstd 9",
+      "bytes": 849646,
+      "compression_seconds": 0.0231342080000001
+    },
+    {
+      "format": "binary-columns / zstd 19",
+      "bytes": 841395,
+      "compression_seconds": 0.22522508299999977
+    },
+    {
+      "format": "sqlite-points / uncompressed",
+      "bytes": 5136384
+    },
+    {
+      "format": "sqlite-points / gzip",
+      "bytes": 2924986
+    },
+    {
+      "format": "sqlite-points / zstd 3",
+      "bytes": 2933778,
+      "compression_seconds": 0.015957790999999943
+    },
+    {
+      "format": "sqlite-points / zstd 9",
+      "bytes": 2648706,
+      "compression_seconds": 0.05597995900000008
+    },
+    {
+      "format": "sqlite-points / zstd 19",
+      "bytes": 2560593,
+      "compression_seconds": 0.8239938339999995
+    },
+    {
+      "format": "sqlite-series / uncompressed",
+      "bytes": 5525504
+    },
+    {
+      "format": "sqlite-series / gzip",
+      "bytes": 938844
+    },
+    {
+      "format": "sqlite-series / zstd 3",
+      "bytes": 902134,
+      "compression_seconds": 0.007237709000001757
+    },
+    {
+      "format": "sqlite-series / zstd 9",
+      "bytes": 883772,
+      "compression_seconds": 0.025607250000000192
+    },
+    {
+      "format": "sqlite-series / zstd 19",
+      "bytes": 864270,
+      "compression_seconds": 0.2954033340000013
+    }
+  ]
+}

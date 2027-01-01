@@ -67,6 +67,9 @@ Each `cc_binary` declared under `mbo/` has a CMake target named `mbo_bin_<name>`
 Command-line programs and developer tools require `MBO_BUILD_BINARIES`; benchmarks require
 `MBO_BUILD_BENCHMARKS` independently.
 
+Hash research sources under [`mbo/hash/experimental`](../mbo/hash/experimental/README.md) are
+outside the generated build graph. Experimental algorithm tests and benchmark drivers are standalone.
+
 | Binary name                                | Source library               | Option                 |
 | :----------------------------------------- | :--------------------------- | :--------------------- |
 | `arena_benchmark`                          | `mbo/memory`                 | `MBO_BUILD_BENCHMARKS` |
@@ -74,10 +77,6 @@ Command-line programs and developer tools require `MBO_BUILD_BINARIES`; benchmar
 | `diff`                                     | `mbo/diff`                   | `MBO_BUILD_BINARIES`   |
 | `diff_benchmark`                           | `mbo/diff`                   | `MBO_BUILD_BENCHMARKS` |
 | `digest`                                   | `mbo/digest`                 | `MBO_BUILD_BINARIES`   |
-| `fambo_finalist_fixed_benchmark`           | `mbo/hash`                   | `MBO_BUILD_BENCHMARKS` |
-| `fambo_finalist_reverse_benchmark`         | `mbo/hash`                   | `MBO_BUILD_BENCHMARKS` |
-| `fambo_finalist_runtime_benchmark`         | `mbo/hash`                   | `MBO_BUILD_BENCHMARKS` |
-| `fambo_finalist_zero_benchmark`            | `mbo/hash`                   | `MBO_BUILD_BENCHMARKS` |
 | `frozen_benchmark`                         | `mbo/container/experimental` | `MBO_BUILD_BENCHMARKS` |
 | `frozen_probe`                             | `mbo/container/experimental` | `MBO_BUILD_BINARIES`   |
 | `glob`                                     | `mbo/file`                   | `MBO_BUILD_BINARIES`   |

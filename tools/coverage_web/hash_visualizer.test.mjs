@@ -1,26 +1,83 @@
 // SPDX-FileCopyrightText: Copyright (c) M. Boerger, the MBO Works authors
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { gzipSync } from "node:zlib";
+import { gzipSync, gunzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import {
   availableNames,
   buildView,
+  buildComparison,
+  comparisonConfigs,
+  comparisonCsv,
   decodePayload,
   chartGeometry,
+  linearAxis,
+  hoveredAlgorithm,
   completeViewerHref,
   csvText,
   decodeState,
   encodeState,
   normalizeState,
+  loadProfileMeasurements,
+  profileViewerHref,
   renderSvg,
 } from "../../mbo/hash/measurements/visualizer/viewer.mjs";
+
+const measurementRoot = new URL(
+  "../../mbo/hash/measurements/",
+  import.meta.url,
+);
+let retainedBundle;
+function bundleData() {
+  return (retainedBundle ||= JSON.parse(
+    gunzipSync(
+      readFileSync(
+        new URL("hash_all_20261231/measurements.json.gz", measurementRoot),
+      ),
+    ),
+  ));
+}
+async function localData(url) {
+  const html = readFileSync(url, "utf8");
+  const tag = html.match(
+    /<script[^>]+id="measurement-data"[^>]*>([\s\S]*?)<\/script>/,
+  );
+  const data = await decodePayload(
+    tag[1],
+    tag[0].includes('data-encoding="gzip-base64"') ? "gzip-base64" : undefined,
+  );
+  for (const name of Object.keys(data.profiles))
+    await loadProfileMeasurements(data, name, url.href, async (file) => {
+      const text = readFileSync(new URL(file, url), "utf8");
+      const match = text.match(/MBO_HASH_CHUNKS\["([a-f0-9]+)"\] = "(.*?)";/);
+      (globalThis.MBO_HASH_CHUNKS ||= {})[match[1]] = match[2];
+    });
+  return data;
+}
+async function settle(page) {
+  await page.waitForFunction(() => {
+    const controls = document.querySelector("#controls"),
+      chart = document.querySelector("#chart");
+    return controls && !controls.inert && chart && !chart.hidden;
+  });
+}
+async function canonicalProfile(page, name) {
+  const bundle = bundleData();
+  const reference = bundle.views[page].profiles[name].reference;
+  return (
+    await decodePayload(
+      JSON.stringify({
+        profiles: { [name]: bundle.catalog.profiles[reference] },
+      }),
+    )
+  ).profiles[name];
+}
 
 const cases = (cpu, speed) =>
   [16, 64, 128].map((bytes, index) => ({
@@ -43,6 +100,1876 @@ const fixture = {
     },
   },
 };
+
+function sampleFixture() {
+  const data = structuredClone(fixture);
+  data.sample_choices = ["3", "5", "7", "9", "all"];
+  const stats = (times, speeds) =>
+    [16, 64, 128].map((bytes, index) => ({
+      bytes,
+      cpu_best3_ns: times[0] * (index + 1),
+      cpu_best5_ns: times[1] * (index + 1),
+      cpu_ns: times[2] * (index + 1),
+      cpu_best9_ns: times[3] * (index + 1),
+      mean_cpu_ns: times[4] * (index + 1),
+      gib_best3_per_second: speeds[0] * (index + 1),
+      gib_best5_per_second: speeds[1] * (index + 1),
+      gib_per_second: speeds[2] * (index + 1),
+      gib_best9_per_second: speeds[3] * (index + 1),
+      mean_gib_per_second: speeds[4] * (index + 1),
+    }));
+  const profile = data.profiles.test;
+  profile.optimization = "O2";
+  profile.profile_family = "test";
+  profile.aggregation = { repetitions: 11, kept: 7 };
+  profile.algorithms.fambo = Object.fromEntries(
+    ["exact", "short", "web"].map((workload) => [
+      workload,
+      stats([1, 2, 3, 4, 9], [9, 8, 7, 6, 5]),
+    ]),
+  );
+  profile.algorithms.tembo_3_4 = Object.fromEntries(
+    ["exact", "short", "web"].map((workload) => [
+      workload,
+      stats([2, 3, 4, 5, 6], [15, 14, 13, 12, 7]),
+    ]),
+  );
+  const optimized = structuredClone(profile);
+  optimized.optimization = "O3";
+  for (const workloads of Object.values(optimized.algorithms))
+    for (const points of Object.values(workloads))
+      for (const point of points)
+        for (const key of Object.keys(point))
+          if (key.startsWith("cpu_") || key === "mean_cpu_ns")
+            point[key] *= 0.5;
+          else if (key.includes("gib_")) point[key] *= 2;
+  data.profiles["test-o3"] = optimized;
+  return data;
+}
+
+test("configuration tables count point wins, equal-weight configuration means, ranges and sample choices", () => {
+  const data = sampleFixture();
+  for (const profile of Object.values(data.profiles))
+    profile.measurement_set = "same-experiment";
+  data.profiles["test-o3"].profile_family = "other-machine";
+  for (const workloads of Object.values({
+    tembo: data.profiles["test-o3"].algorithms.tembo_3_4,
+  }))
+    for (const points of Object.values(workloads))
+      for (const point of points)
+        for (const key of Object.keys(point))
+          if (key.startsWith("cpu_") || key === "mean_cpu_ns")
+            point[key] *= 0.5;
+  const state = normalizeState(data, {
+    analysis: "matrix",
+    selected: data.algorithms,
+    baseline: "fambo",
+    best: "7",
+    minimum: 64,
+    maximum: 64,
+  });
+  assert.deepEqual(state.configs, ["test", "test-o3"]);
+  assert.deepEqual(decodeState(data, encodeState(state)), state);
+  const result = buildComparison(data, state),
+    row = result.rows.find((row) => row.name === "tembo_3_4");
+  assert(Math.abs(row.overall - Math.sqrt(8 / 9)) < 1e-12);
+  assert.equal(row.workloads.exact.wins, 1);
+  assert.equal(row.workloads.exact.points, 2);
+  assert.equal(row.workloads.exact.win_percent, 50);
+  assert.equal(row.workloads.exact.config_wins, 1);
+  assert.equal(row.workloads.web.points, 6);
+  assert.equal(row.workloads.short.points, 6);
+  assert.equal(
+    result.rows.find((row) => row.name === "fambo").workloads.exact.wins,
+    0,
+  );
+  assert(
+    comparisonCsv(result).includes(
+      '"point_win_percent","configuration_wins","configurations"',
+    ),
+  );
+  assert.equal(comparisonCsv(result).trim().split("\n").length, 1 + 2 * 3 * 3);
+  const all = buildComparison(data, { ...state, best: "all" }).rows.find(
+    (row) => row.name === "tembo_3_4",
+  );
+  assert(Math.abs(all.overall - Math.sqrt(2 / 9)) < 1e-12);
+  const rate = buildComparison(data, {
+    ...state,
+    metric: "throughput",
+  }).rows.find((row) => row.name === "tembo_3_4");
+  assert.equal(rate.workloads.exact.config_wins, 2);
+  assert(Math.abs(rate.change - 100 * (13 / 7 - 1)) < 1e-12);
+  const one = buildComparison(data, { ...state, configs: ["test"] });
+  assert.equal(
+    one.rows.find((row) => row.name === "tembo_3_4").workloads.exact
+      .win_percent,
+    0,
+  );
+  const empty = normalizeState(data, { ...state, configs: [] });
+  assert.deepEqual(decodeState(data, encodeState(empty)).configs, []);
+  assert.equal(buildComparison(data, empty).rows.length, 0);
+  assert.equal(
+    buildComparison(data, { ...state, selected: [] }).rows.length,
+    0,
+  );
+  data.profiles["test-o3"].algorithm_metadata = {
+    tembo_3_4: { quality: "fail" },
+  };
+  data.algorithm_metadata = {
+    fambo: { quality: "pass" },
+    tembo_3_4: { quality: "pass" },
+  };
+  const filtered = normalizeState(data, { ...state, quality: "pass" });
+  assert.deepEqual(availableNames(data, filtered), ["fambo"]);
+  assert.deepEqual(filtered.selected, state.selected);
+  assert.deepEqual(
+    availableNames(data, { ...filtered, configs: ["test"] }),
+    data.algorithms,
+  );
+  data.profiles["test-o3"].algorithms.tembo_3_4.web.pop();
+  assert.deepEqual(buildComparison(data, state).excluded, ["tembo_3_4"]);
+  const different = structuredClone(data.profiles.test);
+  different.measurement_set = "another-experiment";
+  data.profiles.other = different;
+  assert.deepEqual(comparisonConfigs(data, "test"), ["test", "test-o3"]);
+  assert.deepEqual(
+    normalizeState(data, { ...state, measurement_set: "another-experiment" })
+      .configs,
+    ["other"],
+  );
+});
+
+test("workload ranking independently selects CPU, point wins or configuration wins", () => {
+  const names = ["baseline", "fast_mean", "more_points", "more_configs"];
+  const captures = [
+    [
+      [10, 10, 10],
+      [1, 11, 11],
+      [9, 9, 30],
+      [9, 9, 9],
+    ],
+    [
+      [10, 10, 10],
+      [11, 11, 11],
+      [9, 9, 30],
+      [9, 9, 9],
+    ],
+  ];
+  const data = {
+    algorithms: names,
+    profiles: Object.fromEntries(
+      captures.map((rows, index) => [
+        `capture-${index}`,
+        {
+          label: `Capture ${index}`,
+          measurement_set: "same-experiment",
+          algorithms: Object.fromEntries(
+            names.map((name, algorithm) => [
+              name,
+              Object.fromEntries(
+                ["exact", "web", "short"].map((workload) => [
+                  workload,
+                  rows[algorithm].map((cpu_ns, point) => ({
+                    bytes: [16, 64, 128][point],
+                    cpu_ns,
+                    gib_per_second: 1 / cpu_ns,
+                  })),
+                ]),
+              ),
+            ]),
+          ),
+        },
+      ]),
+    ),
+  };
+  const state = normalizeState(data, {
+    analysis: "matrix",
+    baseline: "baseline",
+    selected: names.slice(1),
+  });
+  const expected = {
+    metric: ["fast_mean", "more_configs", "more_points"],
+    points: ["more_configs", "more_points", "fast_mean"],
+    configs: ["more_configs", "fast_mean", "more_points"],
+  };
+  for (const table_sort of ["overall", "exact", "web", "short"])
+    for (const table_rank of Object.keys(expected)) {
+      const selection = normalizeState(data, {
+        ...state,
+        table_sort,
+        table_rank,
+      });
+      assert.deepEqual(decodeState(data, encodeState(selection)), selection);
+      const result = buildComparison(data, selection);
+      assert.deepEqual(
+        result.rows.map((row) => row.name),
+        expected[table_rank],
+      );
+      const points = result.rows.find((row) => row.name === "more_points");
+      assert.equal(points.overall_win_percent, (100 * 2) / 3);
+      assert.equal(points.overall_config_wins, 0);
+    }
+  assert.deepEqual(
+    buildComparison(data, {
+      ...state,
+      table_sort: "name",
+      table_rank: "points",
+    }).rows.map((row) => row.name),
+    ["fast_mean", "more_configs", "more_points"],
+  );
+  const rate = buildComparison(data, {
+    ...state,
+    metric: "throughput",
+    table_rank: "configs",
+  });
+  assert.deepEqual(
+    rate.rows.map((row) => row.name),
+    expected.configs,
+  );
+});
+
+test("optimization and averaging choices change curves, matched baselines, rankings and exports", () => {
+  const data = sampleFixture();
+  for (const [best, cpu, speed] of [
+    ["3", 1, 9],
+    ["5", 2, 8],
+    ["7", 3, 7],
+    ["9", 4, 6],
+    ["all", 9, 5],
+  ]) {
+    const view = buildView(data, {
+      profile: "test",
+      optimization: "O3",
+      best,
+      mode: "absolute",
+      selected: data.algorithms,
+    });
+    assert.equal(view.state.profile, "test-o3");
+    assert.equal(view.series[0].points[0].cpu_ns, cpu * 0.5);
+    assert.equal(view.series[0].points[0].gib_per_second, speed * 2);
+    assert.deepEqual(
+      decodeState(data, "#" + encodeState(view.state)),
+      view.state,
+    );
+    const rate = buildView(data, { ...view.state, metric: "throughput" });
+    assert.equal(rate.series[0].points[0].raw, speed * 2);
+    assert(
+      csvText(view).includes("optimization,averaged_samples,total_samples"),
+    );
+    assert(csvText(view).includes(`O3,${best === "all" ? 11 : best},11`));
+  }
+  const fastest = buildView(data, {
+    best: "3",
+    mode: "relative",
+    baseline: "fambo",
+    selected: data.algorithms,
+  });
+  const all = buildView(data, {
+    best: "all",
+    mode: "relative",
+    baseline: "fambo",
+    selected: data.algorithms,
+  });
+  assert.equal(fastest.series[1].points[0].value, 200);
+  assert(Math.abs(all.series[1].points[0].value - (100 * 6) / 9) < 1e-9);
+  assert.equal(fastest.rankings[0].name, "fambo");
+  assert.equal(all.rankings[0].name, "tembo_3_4");
+  assert(renderSvg(all).includes("mean of all 11 samples"));
+  assert(renderSvg(fastest).includes("mean fastest 3/11"));
+  assert.equal(normalizeState(data, { profile: "test-o3" }).optimization, "O3");
+  assert.equal(normalizeState(data, { best: "median" }).best, "7");
+});
+
+test("measurement sets preserve explicit profiles and choose only measured CPU and optimization combinations", () => {
+  const data = sampleFixture();
+  data.default_mode = "relative";
+  data.measurement_sets = {
+    control: { label: "Controls" },
+    split: { label: "Deferred folds" },
+  };
+  for (const profile of Object.values(data.profiles)) {
+    profile.architecture = "apple-m1";
+    profile.measurement_set = "control";
+  }
+  for (const [id, profile] of Object.entries(structuredClone(data.profiles))) {
+    data.profiles[id + "-m5"] = { ...profile, architecture: "apple-m5" };
+    data.profiles[id + "-split"] = {
+      ...profile,
+      architecture: "apple-m5",
+      measurement_set: "split",
+    };
+  }
+  const state = normalizeState(data, {
+    profile: "test",
+    architecture: "apple-m1",
+    optimization: "O3",
+    measurement_set: "split",
+    best: "9",
+  });
+  assert.equal(state.profile, "test-o3-split");
+  assert.equal(state.architecture, "apple-m5");
+  assert.equal(state.optimization, "O3");
+  assert.equal(state.measurement_set, "split");
+  assert.equal(state.best, "9");
+  assert.equal(state.mode, "relative");
+  assert.equal(
+    normalizeState(data, { profile: "test-o3-split" }).measurement_set,
+    "split",
+  );
+  assert.equal(
+    normalizeState(data, { ...state, measurement_set: "missing" })
+      .measurement_set,
+    "split",
+  );
+  assert.equal(
+    normalizeState(data, { ...state, measurement_set: "control" }).profile,
+    "test-o3-m5",
+  );
+  assert.deepEqual(decodeState(data, encodeState(state)), state);
+  const csv = csvText(buildView(data, state));
+  assert(csv.includes("total_samples,architecture,measurement_set"));
+  assert(csv.includes("O3,9,11,apple-m5,split"));
+  assert.equal(normalizeState(fixture).measurement_set, undefined);
+});
+
+test("external measurement files load completely once and reject mismatched or missing data", async () => {
+  const data = sampleFixture();
+  const expected = structuredClone(data.profiles.test);
+  expected.architecture = "apple-m5";
+  expected.measurement_set = "dense";
+  const key = "1".repeat(64),
+    filename = `measurements-${key}.data.js`;
+  data.profiles.test = {
+    ...expected,
+    algorithms: Object.fromEntries(data.algorithms.map((name) => [name, true])),
+    external_data: [{ file: filename, key }],
+  };
+  const payload = gzipSync(
+    JSON.stringify({ profiles: { test: expected } }),
+  ).toString("base64");
+  let loads = 0;
+  const transport = async (file) => {
+    assert.equal(file, filename);
+    loads += 1;
+    (globalThis.MBO_HASH_CHUNKS ||= {})[key] = payload;
+  };
+  await Promise.all([
+    loadProfileMeasurements(data, "test", "file:///tmp/viewer.html", transport),
+    loadProfileMeasurements(data, "test", "file:///tmp/viewer.html", transport),
+  ]);
+  assert.equal(loads, 1);
+  assert.deepEqual(data.profiles.test.algorithms, expected.algorithms);
+  assert.equal(data.profiles.test.external_data, undefined);
+  assert.equal(data.profiles.test.loading, undefined);
+  assert.equal(globalThis.MBO_HASH_CHUNKS[key], undefined);
+  await loadProfileMeasurements(
+    data,
+    "test",
+    "file:///tmp/viewer.html",
+    transport,
+  );
+  assert.equal(loads, 1);
+  for (const [change, pattern] of [
+    [{ architecture: "apple-m1" }, /does not match/],
+    [{ algorithms: {} }, /omit algorithms/],
+  ]) {
+    const invalid = structuredClone(data);
+    invalid.profiles.test.external_data = [{ file: filename, key }];
+    await assert.rejects(
+      loadProfileMeasurements(
+        invalid,
+        "test",
+        "file:///tmp/viewer.html",
+        async () => {
+          globalThis.MBO_HASH_CHUNKS[key] = gzipSync(
+            JSON.stringify({ profiles: { test: { ...expected, ...change } } }),
+          ).toString("base64");
+        },
+      ),
+      pattern,
+    );
+    assert.equal(invalid.profiles.test.loading, undefined);
+    assert(invalid.profiles.test.external_data);
+  }
+  const missing = structuredClone(data);
+  missing.profiles.test.external_data = [{ file: filename, key }];
+  delete globalThis.MBO_HASH_CHUNKS[key];
+  await assert.rejects(
+    loadProfileMeasurements(
+      missing,
+      "test",
+      "file:///tmp/viewer.html",
+      async () => {},
+    ),
+    /no payload/,
+  );
+  missing.profiles.test.external_data[0].file = "../outside.data.js";
+  await assert.rejects(
+    loadProfileMeasurements(
+      missing,
+      "test",
+      "file:///tmp/viewer.html",
+      async () => {},
+    ),
+    /Invalid measurement file/,
+  );
+});
+
+test("a catalog retains each capture's metadata and exposes only its recorded averaging choices", () => {
+  const data = sampleFixture();
+  data.algorithm_metadata = {
+    fambo: { quality: "pass", bits: 64, license: "global-license" },
+  };
+  assert(
+    availableNames(
+      data,
+      normalizeState(data, { profile: "test", quality: "pass" }),
+    ).includes("fambo"),
+  );
+  data.profiles.test.algorithm_metadata = {
+    fambo: { quality: "fail", bits: 64, license: "test-license" },
+  };
+  assert(
+    !availableNames(
+      data,
+      normalizeState(data, { profile: "test", quality: "pass" }),
+    ).includes("fambo"),
+  );
+  assert.equal(
+    buildView(data, { profile: "test" }).metadata.fambo.license,
+    "test-license",
+  );
+  data.profiles.test.sample_choices = ["3"];
+  data.profiles.test.aggregation = { repetitions: 9, kept: 3 };
+  for (const points of Object.values(data.profiles.test.algorithms.fambo))
+    for (const point of points) point.cpu_ns = point.cpu_best3_ns;
+  const view = buildView(data, {
+    profile: "test",
+    best: "all",
+    selected: ["fambo"],
+  });
+  assert.equal(view.state.best, "3");
+  assert.equal(view.series[0].points[0].cpu_ns, 1);
+  assert(csvText(view).includes("O2,3,9"));
+});
+
+test("external gzip measurements switch offline, retain controls and recover from a missing file", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "mbo-external-viewer-"));
+  const data = sampleFixture();
+  data.groups = [
+    { id: "fixtures", label: "Algorithms", algorithms: data.algorithms },
+  ];
+  data.measurement_sets = {
+    registry: { label: "Registry", description: "Matched measurements." },
+  };
+  data.profile_groups = [{ label: "Machine", profiles: ["test"] }];
+  const files = [];
+  for (const [index, [name, profile]] of Object.entries(
+    data.profiles,
+  ).entries()) {
+    profile.architecture = "apple-m5";
+    profile.measurement_set = "registry";
+    const key = String(index + 1).repeat(64);
+    const file = `measurements-${key}.data.js`;
+    const payload = gzipSync(
+      JSON.stringify({ profiles: { [name]: profile } }),
+    ).toString("base64");
+    writeFileSync(
+      join(directory, file),
+      `globalThis.MBO_HASH_CHUNKS ??= {}; globalThis.MBO_HASH_CHUNKS["${key}"] = "${payload}";`,
+    );
+    files.push(file);
+    data.profiles[name] = {
+      ...profile,
+      algorithms: Object.fromEntries(
+        Object.keys(profile.algorithms).map((algorithm) => [algorithm, true]),
+      ),
+      external_data: [{ file, key }],
+    };
+  }
+  const source = (name) =>
+    readFileSync(
+      new URL(
+        "../../mbo/hash/measurements/visualizer/" + name,
+        import.meta.url,
+      ),
+      "utf8",
+    );
+  const html = source("template.html")
+    .replace("/*__STYLE__*/", source("style.css"))
+    .replace("/*__SCRIPT__*/", source("viewer.mjs"))
+    .replace('"__DATA__"', JSON.stringify(data));
+  writeFileSync(join(directory, "visualizer.html"), html);
+  const options = { headless: true };
+  if (process.env.CHROME_PATH) options.executablePath = process.env.CHROME_PATH;
+  const browser = await chromium.launch(options);
+  try {
+    const page = await browser.newPage({ acceptDownloads: true });
+    const errors = [],
+      external = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("request", (request) => {
+      if (/^https?:/.test(request.url())) external.push(request.url());
+    });
+    const url = new URL("file://" + join(directory, "visualizer.html"));
+    await page.goto(url.href);
+    await page.waitForSelector("#chart svg");
+    assert.equal(await page.locator("#architecture").inputValue(), "apple-m5");
+    await page.locator("#optimization").selectOption("O3");
+    await settle(page);
+    await page.waitForFunction(
+      () => !document.getElementById("controls").inert,
+    );
+    assert.deepEqual(errors, []);
+    assert.equal(await page.locator("#message").textContent(), "");
+    await page.waitForSelector("#chart svg");
+    await page.locator("#best").selectOption("5");
+    const pending = page.waitForEvent("download");
+    await page.locator("#export-csv").click();
+    const csv = readFileSync(await (await pending).path(), "utf8");
+    assert(csv.includes("O3,5,11,apple-m5,registry"));
+    assert(csv.includes("fambo,64,exact,16,1,"));
+    const bookmark = page.url();
+    await page.reload();
+    await page.waitForSelector("#chart svg");
+    assert.equal(page.url(), bookmark);
+    await page.locator("#optimization").selectOption("O2");
+    await settle(page);
+    await page.waitForSelector("#chart svg");
+    // Reload clears the loaded O3 profile, so the missing-data path is exercised.
+    rmSync(join(directory, files[1]));
+    await page.reload();
+    await page.waitForSelector("#chart svg");
+    await page.locator("#optimization").selectOption("O3");
+    await page.waitForFunction(() =>
+      document
+        .getElementById("message")
+        .textContent.includes("Missing measurement file"),
+    );
+    assert.equal(await page.locator("#export-csv").isDisabled(), true);
+    await page.locator("#optimization").selectOption("O2");
+    await settle(page);
+    await page.waitForSelector("#chart svg");
+    assert.equal(await page.locator("#export-csv").isDisabled(), false);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(external, []);
+  } finally {
+    await browser.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("architecture, optimization and offline page routing preserve the complete comparison", () => {
+  const data = sampleFixture();
+  for (const profile of Object.values(data.profiles))
+    profile.architecture = "apple-m1";
+  for (const [id, profile] of Object.entries(structuredClone(data.profiles))) {
+    const name = id + "-m5";
+    data.profiles[name] = {
+      ...profile,
+      architecture: "apple-m5",
+      deferred: true,
+      algorithms: Object.fromEntries(
+        data.algorithms.map((algorithm) => [algorithm, true]),
+      ),
+    };
+    (data.profile_routes ||= {})[name] = "advanced.html";
+  }
+  const selected = {
+    profile: "test",
+    architecture: "apple-m5",
+    optimization: "O3",
+    best: "9",
+    selected: ["tembo_3_4"],
+    baseline: "fambo",
+    highlight: "tembo_3_4",
+    mode: "relative",
+    minimum: 17,
+    maximum: 128,
+  };
+  const state = normalizeState(data, selected);
+  assert.equal(state.profile, "test-o3-m5");
+  assert.equal(state.architecture, "apple-m5");
+  assert.equal(state.optimization, "O3");
+  assert.equal(state.best, "9");
+  const href = profileViewerHref(
+    data,
+    state,
+    "file:///tmp/viewer/visualizer.html",
+  );
+  assert(href.startsWith("file:///tmp/viewer/advanced.html#"));
+  assert.deepEqual(decodeState(data, new URL(href).hash), state);
+  assert.throws(() => buildView(data, state), /before rendering/);
+  delete data.profiles[state.profile].deferred;
+  data.profiles[state.profile].algorithms = structuredClone(
+    data.profiles["test-o3"].algorithms,
+  );
+  const view = buildView(data, state);
+  assert.equal(profileViewerHref(data, state, href), null);
+  assert(csvText(view).includes("total_samples,architecture"));
+  assert(csvText(view).includes("O3,9,11,apple-m5"));
+  assert.equal(
+    normalizeState(data, { ...state, architecture: "unsupported" })
+      .architecture,
+    "apple-m5",
+  );
+  assert.equal(
+    normalizeState(data, { profile: "test", architecture: "unsupported" })
+      .architecture,
+    "apple-m1",
+  );
+  assert.equal(normalizeState(fixture).architecture, undefined);
+  data.profiles[state.profile].deferred = true;
+  delete data.profile_routes[state.profile];
+  assert.throws(
+    () => profileViewerHref(data, state, href),
+    /No viewer contains/,
+  );
+});
+
+test("packed sample decoding rejects unknown versions and incomplete data", async () => {
+  await assert.rejects(
+    decodePayload(
+      JSON.stringify({ profiles: { bad: { sample_encoding: "unknown" } } }),
+    ),
+    /Unknown sample encoding/,
+  );
+  const profile = {
+    sample_encoding: "mean-best-3-5-7-9-all-v3",
+    point_sizes: { exact: [1], short: [], web: [] },
+    rate_predictors: [931323],
+    algorithms: { fambo: "" },
+  };
+  await assert.rejects(
+    decodePayload(JSON.stringify({ profiles: { bad: profile } })),
+    /Truncated sample data/,
+  );
+});
+
+test("linear axes use clean intervals at small and large scales", () => {
+  assert.deepEqual(linearAxis(0, 49.84).ticks, [0, 10, 20, 30, 40, 50]);
+  assert.deepEqual(
+    linearAxis(0, 0.04984).ticks,
+    [0, 0.01, 0.02, 0.03, 0.04, 0.05],
+  );
+  assert.deepEqual(
+    linearAxis(0, 49840).ticks,
+    [0, 10000, 20000, 30000, 40000, 50000],
+  );
+  const narrow = linearAxis(99.85, 100.23, 100);
+  assert(narrow.ticks.includes(100));
+  assert(narrow.minimum <= 99.85 && narrow.maximum >= 100.23);
+  assert(narrow.ticks.length <= 8);
+  assert(!narrow.ticks.some((tick) => Object.is(tick, -0)));
+});
+
+test("relative linear and logarithmic axes always label the 100 percent reference", () => {
+  for (const scale of ["linear", "log"]) {
+    const view = buildView(fixture, { mode: "relative", scale });
+    assert(chartGeometry(view).ticks.includes(100));
+    assert(renderSvg(view).includes(">100%</text>"));
+    assert(!renderSvg(view).includes("19.936"));
+  }
+  const close = structuredClone(fixture);
+  close.profiles.test.algorithms.tembo_3_4 = {
+    exact: cases(2.001, 4),
+    short: cases(2.001, 4),
+    web: cases(2.001, 4),
+  };
+  const narrow = chartGeometry(
+    buildView(close, { mode: "relative", baseline: "fambo", scale: "linear" }),
+  );
+  assert(narrow.yMax - narrow.yMin < 1);
+  const tiny = structuredClone(fixture);
+  tiny.profiles.test.algorithms.tembo_3_4 = {
+    exact: cases(0.0001, 4),
+    short: cases(0.0001, 4),
+    web: cases(0.0001, 4),
+  };
+  const logarithmic = chartGeometry(
+    buildView(tiny, { mode: "relative", baseline: "fambo", scale: "log" }),
+  );
+  assert(Number.isFinite(logarithmic.yMin) && logarithmic.yMin > 0);
+  assert(logarithmic.ticks.includes(100));
+});
+
+test("exports label the profile's sample policy while historical captures retain theirs", () => {
+  const fresh = structuredClone(fixture);
+  fresh.profiles.test.aggregation = { repetitions: 11, kept: 7 };
+  const svg = renderSvg(buildView(fresh, {}));
+  assert(svg.includes("11 randomized samples"));
+  assert(svg.includes("mean fastest 7/11"));
+  assert(svg.includes("mean highest 7/11"));
+  const historical = renderSvg(buildView(fixture, {}));
+  assert(historical.includes("nine rounds"));
+  assert(historical.includes("mean fastest 3"));
+  assert(!historical.includes("7/11"));
+});
+
+test("fresh viewers retain eleven samples, full size matrices and identity filters", async () => {
+  for (const [file, algorithms, lengths] of [
+    ["visualizer.html", 59, 72],
+    ["constants.html", 13, 323],
+    ["views.html", 13, 323],
+  ]) {
+    const data = await localData(
+      new URL(`hash_remeasure_20261231/${file}`, measurementRoot),
+    );
+    assert.equal(Object.keys(data.profiles).length, 6);
+    assert.deepEqual(data.sample_choices, ["3", "5", "7", "9", "all"]);
+    assert.equal(data.algorithms.length, algorithms);
+    for (const [profileName, profile] of Object.entries(data.profiles)) {
+      assert.equal(profile.aggregation.repetitions, 11);
+      assert.equal(profile.aggregation.kept, 7);
+      for (const workloads of Object.values(profile.algorithms)) {
+        assert.equal(workloads.exact.length, lengths);
+        assert.equal(workloads.short.length, 9);
+        assert.equal(workloads.web.length, 9);
+      }
+      assert.deepEqual(
+        profile.algorithms,
+        (await canonicalProfile(`hash_remeasure_20261231/${file}`, profileName))
+          .algorithms,
+      );
+    }
+    const view = buildView(data, { mode: "relative", scale: "linear" });
+    assert(renderSvg(view).includes(">100%</text>"));
+    if (file === "visualizer.html") {
+      assert.equal(data.algorithm_metadata.xxh3_128.bits, 128);
+      assert.equal(
+        data.algorithm_metadata.siphash24.quality_label,
+        "PASS 186/186",
+      );
+      assert.equal(data.algorithm_metadata.siphash24.license, "CC0-1.0");
+      assert.equal(data.algorithm_metadata.siphash24.streaming, true);
+      assert.equal(data.algorithm_metadata.rapid_inline.notice_required, true);
+      const passing = availableNames(
+        data,
+        normalizeState(data, { quality: "pass" }),
+      );
+      assert(!passing.includes("tembo_5_4_X"));
+      assert(passing.includes("fambo_next6"));
+    }
+  }
+});
+
+test("every target, lane and bulk-loop page retains every measured point and every selectable mean", async () => {
+  for (const [packageName, pages, expectedProfiles] of [
+    [
+      "hash_targets_20261231",
+      ["visualizer.html", "advanced.html", "v3.html", "v4.html"],
+      20,
+    ],
+    [
+      "lane_hybrids_20261231",
+      [
+        "visualizer.html",
+        "advanced.html",
+        "v3.html",
+        "v4.html",
+        "screens-visualizer.html",
+        "screens-advanced.html",
+        "screens-v4.html",
+      ],
+      32,
+    ],
+    ["fambo_bulk_loop_20261231", ["visualizer.html"], 14],
+  ]) {
+    const directory = new URL(
+      `../../mbo/hash/measurements/${packageName}/`,
+      import.meta.url,
+    );
+    const seen = new Set();
+    for (const file of pages) {
+      const html = readFileSync(new URL(file, directory), "utf8");
+      assert(Buffer.byteLength(html) < 500 * 1024);
+      const data = await localData(new URL(file, directory));
+      assert.deepEqual(data.sample_choices, ["3", "5", "7", "9", "all"]);
+      for (const [name, profile] of Object.entries(data.profiles)) {
+        if (profile.deferred) continue;
+        assert(!seen.has(name));
+        seen.add(name);
+        assert(profile.architecture);
+        assert(["O2", "O3"].includes(profile.optimization));
+        assert.deepEqual(
+          profile.algorithms,
+          (await canonicalProfile(`${packageName}/${file}`, name)).algorithms,
+        );
+        if (
+          packageName === "lane_hybrids_20261231" &&
+          name.startsWith("screen-")
+        ) {
+          const passing = availableNames(
+            data,
+            normalizeState(data, { profile: name, quality: "pass" }),
+          );
+          assert(!passing.some((algorithm) => algorithm.includes("_arx_")));
+          assert(passing.includes("f6_load_last1"));
+        }
+      }
+      assert(!data.profiles[data.default_profile].deferred);
+    }
+    assert.equal(seen.size, expectedProfiles);
+  }
+});
+
+test("fresh viewer switches optimization and average, preserves bookmarks and exports the selected mean", async () => {
+  const options = { headless: true };
+  if (process.env.CHROME_PATH) options.executablePath = process.env.CHROME_PATH;
+  const browser = await chromium.launch(options);
+  try {
+    const page = await browser.newPage({ acceptDownloads: true });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(
+      new URL(
+        "../../mbo/hash/measurements/hash_remeasure_20261231/visualizer.html",
+        import.meta.url,
+      ).href,
+    );
+    await page.waitForSelector("#chart svg");
+    assert(await page.locator("#optimization").isVisible());
+    assert(await page.locator("#best").isVisible());
+    assert.deepEqual(
+      await page
+        .locator("#best option")
+        .evaluateAll((nodes) => nodes.map((node) => node.value)),
+      ["3", "5", "7", "9", "all"],
+    );
+    await page.locator("#best").selectOption("all");
+    await page.locator("#optimization").selectOption("O3");
+    await settle(page);
+    const hash = await page.evaluate(() => location.hash);
+    assert(hash.includes("optimization=O3"));
+    assert(hash.includes("best=all"));
+    assert(hash.includes("profile=registry-macos-o3"));
+    assert.match(
+      await page.locator("#measurement-protocol").textContent(),
+      /mean of all 11/,
+    );
+    const ranking = await page.locator("#ranking").textContent();
+    await page.reload();
+    await page.waitForSelector("#chart svg");
+    assert.equal(await page.locator("#optimization").inputValue(), "O3");
+    assert.equal(await page.locator("#best").inputValue(), "all");
+    assert.equal(await page.locator("#ranking").textContent(), ranking);
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator("#export-csv").click();
+    const download = await downloadPromise;
+    assert(download.suggestedFilename().includes("-all-"));
+    const csv = readFileSync(await download.path(), "utf8");
+    assert(csv.includes("optimization,averaged_samples,total_samples"));
+    assert(csv.includes("O3,11,11"));
+    await page.locator("#profile").selectOption("registry-linux-clang");
+    await settle(page);
+    assert.equal(await page.locator("#optimization").inputValue(), "O3");
+    assert(
+      (await page.evaluate(() => location.hash)).includes(
+        "profile=registry-linux-clang-o3",
+      ),
+    );
+    await page.locator("#best").selectOption("3");
+    assert.match(
+      await page.locator("#measurement-protocol").textContent(),
+      /mean fastest 3/,
+    );
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("CPU targets navigate offline pages while retaining optimization, means, selections and exports", async () => {
+  const data = sampleFixture();
+  data.groups = [
+    { id: "all", label: "Algorithms", algorithms: data.algorithms },
+  ];
+  data.profile_groups = [{ label: "Machine", profiles: ["test"] }];
+  data.default_profile = "test";
+  for (const profile of Object.values(data.profiles))
+    profile.architecture = "apple-m1";
+  for (const [id, profile] of Object.entries(structuredClone(data.profiles)))
+    data.profiles[id + "-m5"] = { ...profile, architecture: "apple-m5" };
+  const root = mkdtempSync(join(tmpdir(), "mbo-target-pages-"));
+  const source = (name) =>
+    readFileSync(
+      new URL(
+        "../../mbo/hash/measurements/visualizer/" + name,
+        import.meta.url,
+      ),
+      "utf8",
+    );
+  const template = source("template.html")
+    .replace("/*__STYLE__*/", source("style.css"))
+    .replace("/*__SCRIPT__*/", source("viewer.mjs"));
+  for (const page of ["visualizer.html", "advanced.html"]) {
+    const shard = structuredClone(data);
+    shard.profile_routes = {};
+    for (const [id, profile] of Object.entries(shard.profiles)) {
+      const route =
+        profile.architecture === "apple-m1"
+          ? "visualizer.html"
+          : "advanced.html";
+      shard.profile_routes[id] = route;
+      if (route !== page) {
+        profile.deferred = true;
+        profile.algorithms = Object.fromEntries(
+          data.algorithms.map((name) => [name, true]),
+        );
+      }
+    }
+    writeFileSync(
+      join(root, page),
+      template.replace('"__DATA__"', JSON.stringify(shard)),
+    );
+  }
+  const options = { headless: true };
+  if (process.env.CHROME_PATH) options.executablePath = process.env.CHROME_PATH;
+  const browser = await chromium.launch(options);
+  try {
+    const page = await browser.newPage({ acceptDownloads: true });
+    const errors = [],
+      external = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("request", (request) => {
+      if (!request.url().startsWith("file:")) external.push(request.url());
+    });
+    await page.goto(new URL("file://" + join(root, "visualizer.html")).href);
+    await page.waitForSelector("#chart svg");
+    assert(await page.locator("#architecture").isVisible());
+    await page.locator("#optimization").selectOption("O3");
+    await settle(page);
+    await page.locator("#best").selectOption("9");
+    await page.locator("#mode").selectOption("relative");
+    await page.locator("#highlight").selectOption("tembo_3_4");
+    await page.locator("#architecture").selectOption("apple-m5");
+    await settle(page);
+    await page.waitForURL(/advanced\.html#/);
+    await page.waitForSelector("#chart svg");
+    assert.equal(await page.locator("#architecture").inputValue(), "apple-m5");
+    assert.equal(await page.locator("#optimization").inputValue(), "O3");
+    assert.equal(await page.locator("#best").inputValue(), "9");
+    assert.equal(await page.locator("#highlight").inputValue(), "tembo_3_4");
+    assert.equal(
+      await page.locator('input[name="algorithm"]:checked').count(),
+      2,
+    );
+    const hash = new URL(page.url()).hash;
+    assert(hash.includes("profile=test-o3-m5"));
+    assert(hash.includes("architecture=apple-m5"));
+    await page.reload();
+    await page.waitForSelector("#chart svg");
+    assert.equal(new URL(page.url()).hash, hash);
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator("#export-csv").click();
+    const download = await downloadPromise;
+    const csv = readFileSync(await download.path(), "utf8");
+    assert(csv.includes("total_samples,architecture"));
+    assert(csv.includes("O3,9,11,apple-m5"));
+    await page.locator("#architecture").selectOption("apple-m1");
+    await settle(page);
+    await page.waitForURL(/visualizer\.html#/);
+    await page.waitForSelector("#chart svg");
+    assert.equal(await page.locator("#optimization").inputValue(), "O3");
+    assert.equal(await page.locator("#best").inputValue(), "9");
+    assert.deepEqual(errors, []);
+    assert.deepEqual(external, []);
+  } finally {
+    await browser.close();
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("the complete viewer changes every ISA target and both Apple targets without losing the comparison", async () => {
+  const options = { headless: true };
+  if (process.env.CHROME_PATH) options.executablePath = process.env.CHROME_PATH;
+  const browser = await chromium.launch(options);
+  try {
+    const page = await browser.newPage({ acceptDownloads: true });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const url = new URL(
+      "../../mbo/hash/measurements/hash_targets_20261231/visualizer.html",
+      import.meta.url,
+    );
+    url.hash = new URLSearchParams({
+      profile: "linux-clang-all",
+      selected: "fambo_next6,tembo5_inline,rapid_inline",
+      quality: "pass",
+      mode: "relative",
+      baseline: "rapid_inline",
+    });
+    await page.goto(url.href);
+    await page.waitForSelector("#chart svg");
+    assert.equal(
+      await page.locator("#profile").inputValue(),
+      "registry-linux-clang-x86-64-v1-o2",
+    );
+    assert.deepEqual(
+      await page
+        .locator("#architecture option")
+        .evaluateAll((nodes) => nodes.map((node) => node.value)),
+      ["x86-64-v1", "x86-64-v2", "x86-64-v3", "x86-64-v4"],
+    );
+    await page.locator("#optimization").selectOption("O3");
+    await settle(page);
+    await page.locator("#best").selectOption("all");
+    for (const target of ["x86-64-v2", "x86-64-v3", "x86-64-v4", "x86-64-v1"]) {
+      await page.locator("#architecture").selectOption(target);
+      await settle(page);
+      const filename = {
+        "x86-64-v1": "visualizer.html",
+        "x86-64-v2": "advanced.html",
+        "x86-64-v3": "v3.html",
+        "x86-64-v4": "v4.html",
+      }[target];
+      await page.waitForURL(
+        (url) =>
+          url.pathname.endsWith(filename) &&
+          url.hash.includes(`architecture=${target}`),
+      );
+      await page.waitForSelector("#chart svg");
+      assert.equal(await page.locator("#optimization").inputValue(), "O3");
+      assert.equal(await page.locator("#best").inputValue(), "all");
+      assert.equal(await page.locator("#quality").inputValue(), "pass");
+      assert.equal(
+        await page.locator("#baseline").inputValue(),
+        "rapid_inline",
+      );
+      assert.equal(
+        await page.locator('input[name="algorithm"]:checked').count(),
+        3,
+      );
+      assert(new URL(page.url()).hash.includes(`architecture=${target}`));
+    }
+    await page.locator("#profile").selectOption("registry-macos-apple-m1-o2");
+    await settle(page);
+    await page.waitForFunction(
+      () =>
+        document.querySelector("#architecture").value === "apple-m1" &&
+        document.querySelector("#chart svg"),
+    );
+    assert.deepEqual(
+      await page
+        .locator("#architecture option")
+        .evaluateAll((nodes) => nodes.map((node) => node.value)),
+      ["apple-m1", "apple-m5"],
+    );
+    await page.locator("#architecture").selectOption("apple-m5");
+    await settle(page);
+    await page.waitForURL(/advanced\.html#/);
+    await page.waitForSelector("#chart svg");
+    assert.equal(await page.locator("#optimization").inputValue(), "O3");
+    assert.equal(await page.locator("#best").inputValue(), "all");
+    const bookmark = page.url();
+    await page.reload();
+    await page.waitForSelector("#chart svg");
+    assert.equal(page.url(), bookmark);
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator("#export-csv").click();
+    const download = await downloadPromise;
+    const csv = readFileSync(await download.path(), "utf8");
+    assert(csv.includes("total_samples,architecture"));
+    assert(csv.includes("O3,11,11,apple-m5"));
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    );
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("bulk-loop measurement sets are separate from machine, target and optimization and export the captured values offline", async () => {
+  const options = { headless: true };
+  if (process.env.CHROME_PATH) options.executablePath = process.env.CHROME_PATH;
+  const browser = await chromium.launch(options);
+  try {
+    const page = await browser.newPage({ acceptDownloads: true });
+    const errors = [],
+      external = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("request", (request) => {
+      if (/^https?:/.test(request.url())) external.push(request.url());
+    });
+    const url = new URL(
+      "../../mbo/hash/measurements/fambo_bulk_loop_20261231/visualizer.html",
+      import.meta.url,
+    );
+    url.hash = new URLSearchParams({
+      selected: "fambo_next6,f6_split_e6,rapid_inline",
+      quality: "pass",
+      minimum: "512",
+      maximum: "4096",
+      workload: "exact",
+      mode: "relative",
+      baseline: "rapid_inline",
+    });
+    await page.goto(url.href);
+    await page.waitForSelector("#chart svg");
+    assert.equal(await page.locator("#profile option").count(), 1);
+    assert.equal(
+      await page.locator("#profile option").textContent(),
+      "M5 Pro / Clang 23.1.5",
+    );
+    assert.equal(
+      await page.locator("#measurement_set").inputValue(),
+      "confirmation",
+    );
+    assert.equal(await page.locator("#measurement_set option").count(), 5);
+    assert.equal(await page.locator("#architecture").inputValue(), "apple-m5");
+    assert.equal(await page.locator("#architecture option").count(), 2);
+    await page.locator("#architecture").selectOption("apple-m1");
+    await settle(page);
+    assert(
+      new URL(page.url()).hash.includes(
+        "profile=confirmation-macos-apple-m1-o2",
+      ),
+    );
+    await page.locator("#measurement_set").selectOption("split");
+    await settle(page);
+    assert.equal(await page.locator("#architecture").inputValue(), "apple-m5");
+    assert.equal(await page.locator("#architecture option").count(), 1);
+    assert(
+      new URL(page.url()).hash.includes("profile=split-macos-apple-m5-o2"),
+    );
+    await page.locator("#optimization").selectOption("O3");
+    await settle(page);
+    await page.locator("#best").selectOption("all");
+    for (const measurement of [
+      "split",
+      "prepared",
+      "screen",
+      "confirmation",
+      "reverse",
+    ]) {
+      await page.locator("#measurement_set").selectOption(measurement);
+      await settle(page);
+      await page.waitForSelector("#chart svg");
+      assert.equal(
+        await page.locator("#profile option").textContent(),
+        "M5 Pro / Clang 23.1.5",
+      );
+      assert.equal(
+        await page.locator("#architecture").inputValue(),
+        "apple-m5",
+      );
+      assert.equal(await page.locator("#optimization").inputValue(), "O3");
+      assert.equal(await page.locator("#best").inputValue(), "all");
+      assert.equal(await page.locator("#quality").inputValue(), "pass");
+      assert.equal(await page.locator("#minimum").inputValue(), "512");
+      assert(
+        new URL(page.url()).hash.includes(
+          `profile=${measurement}-macos-apple-m5-o3`,
+        ),
+      );
+      assert(await page.locator("#measurement-note").isVisible());
+    }
+    const bookmark = page.url();
+    await page.reload();
+    await page.waitForSelector("#chart svg");
+    assert.equal(page.url(), bookmark);
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator("#export-csv").click();
+    const download = await downloadPromise;
+    const csv = readFileSync(await download.path(), "utf8");
+    assert(csv.includes("total_samples,architecture,measurement_set"));
+    assert(csv.includes("O3,11,11,apple-m5,reverse"));
+    assert(csv.includes("f6_split_e6"));
+    const source = await canonicalProfile(
+      "fambo_bulk_loop_20261231/visualizer.html",
+      "reverse-macos-apple-m5-o3",
+    );
+    for (const best of ["3", "5", "7", "9", "all"]) {
+      await page.locator("#best").selectOption(best);
+      const pending = page.waitForEvent("download");
+      await page.locator("#export-csv").click();
+      const exported = readFileSync(await (await pending).path(), "utf8")
+        .trim()
+        .split("\n")
+        .map((line) => line.split(","));
+      const cpu =
+        best === "all"
+          ? "mean_cpu_ns"
+          : best === "7"
+            ? "cpu_ns"
+            : `cpu_best${best}_ns`;
+      for (const algorithm of ["fambo_next6", "f6_split_e6", "rapid_inline"]) {
+        const expected = source.algorithms[algorithm].exact.find(
+          (point) => point.bytes === 4096,
+        );
+        const actual = exported.find(
+          (row) => row[0] === algorithm && row[3] === "4096",
+        );
+        assert(Math.abs(Number(actual[4]) - expected[cpu]) < 1e-8);
+      }
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    );
+    const full = new URL(
+      await page.locator("#all-algorithms").getAttribute("href"),
+    );
+    assert.equal(full.protocol, "file:");
+    assert(full.pathname.endsWith("/hash_all_20261231/visualizer.html"));
+    assert.equal(
+      new URLSearchParams(full.hash.slice(1)).get("profile"),
+      "dense-macos-apple-m5-o3",
+    );
+    await page.locator("#all-algorithms").click();
+    await page.waitForURL(/hash_all_20261231\/visualizer\.html#/);
+    await page.waitForSelector("#chart svg");
+    assert.equal(await page.locator("#profile option").count(), 3);
+    assert.equal(await page.locator("#architecture").inputValue(), "apple-m5");
+    assert.equal(await page.locator("#optimization").inputValue(), "O3");
+    assert.equal(await page.locator("#best").inputValue(), "all");
+    assert.equal(
+      await page.locator("#measurement-set-control").isVisible(),
+      true,
+    );
+    assert.equal(
+      await page.locator("#measurement_set").inputValue(),
+      "dense--dense",
+    );
+    assert.deepEqual(errors, []);
+    assert.deepEqual(external, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("complete catalog loads all dense coordinates offline and keeps machine, target, study and means independent", async () => {
+  const url = new URL(
+    "../../mbo/hash/measurements/hash_all_20261231/visualizer.html",
+    import.meta.url,
+  );
+  const html = readFileSync(url, "utf8");
+  const payload = html.match(
+    /<script[^>]+id="measurement-data"[^>]*>([\s\S]*?)<\/script>/,
+  )[1];
+  const data = await decodePayload(payload, "gzip-base64");
+  const options = { headless: true };
+  if (process.env.CHROME_PATH) options.executablePath = process.env.CHROME_PATH;
+  const browser = await chromium.launch(options);
+  try {
+    const page = await browser.newPage({ acceptDownloads: true });
+    const errors = [],
+      external = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("request", (request) => {
+      if (/^https?:/.test(request.url())) external.push(request.url());
+    });
+    url.hash = new URLSearchParams({
+      profile: "dense--dense-macos-apple-m5-o2",
+      bits: "all",
+      selected: "fambo_next6,fambo_next7,rapid_inline,xxh3_128",
+      minimum: "1",
+      maximum: "1048576",
+      workload: "exact",
+      mode: "absolute",
+    });
+    await page.goto(url.href);
+    await page.waitForSelector("#chart svg");
+    assert.equal(await page.locator("#profile option").count(), 3);
+    assert.equal(await page.locator("#architecture option").count(), 2);
+    assert.equal(await page.locator("#chart polyline").count(), 4);
+    assert.equal(
+      (
+        await page
+          .locator('#chart polyline[data-algorithm="fambo_next6"]')
+          .getAttribute("points")
+      ).split(" ").length,
+      459,
+    );
+    await page.locator("#bits").selectOption("128");
+    assert.equal(await page.locator("#chart polyline").count(), 1);
+    await page.locator("#bits").selectOption("all");
+    await page.locator("#optimization").selectOption("O3");
+    await settle(page);
+    await page.waitForSelector("#chart svg");
+    const profile = "dense--dense-macos-apple-m5-o3";
+    assert(
+      new URLSearchParams(new URL(page.url()).hash.slice(1)).get("profile") ===
+        profile,
+    );
+    await loadProfileMeasurements(data, profile, url.href, async (file) => {
+      const text = readFileSync(new URL(file, url), "utf8");
+      const match = text.match(/MBO_HASH_CHUNKS\["([a-f0-9]+)"\] = "(.*?)";/);
+      (globalThis.MBO_HASH_CHUNKS ||= {})[match[1]] = match[2];
+    });
+    for (const best of ["3", "5", "7", "9", "all"]) {
+      await page.locator("#best").selectOption(best);
+      const pending = page.waitForEvent("download");
+      await page.locator("#export-csv").click();
+      const actual = readFileSync(await (await pending).path(), "utf8");
+      const state = decodeState(data, new URL(page.url()).hash);
+      assert.equal(actual, csvText(buildView(data, state)));
+      assert.equal(actual.trim().split("\n").length, 4 * 459 + 1);
+    }
+    const bookmark = page.url();
+    await page.reload();
+    await page.waitForSelector("#chart svg");
+    assert.equal(page.url(), bookmark);
+    await page.locator("#measurement_set").selectOption("dense--confirmation");
+    await settle(page);
+    await page.waitForSelector("#chart svg");
+    assert.equal(await page.locator("#profile option").count(), 3);
+    assert.equal(await page.locator("#architecture").inputValue(), "apple-m5");
+    assert.equal(await page.locator("#architecture option").count(), 1);
+    assert.equal(await page.locator("#optimization").inputValue(), "O3");
+    assert.equal(await page.locator("#best").inputValue(), "all");
+    assert.equal(await page.locator("#chart polyline").count(), 3);
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    );
+    assert.deepEqual(errors, []);
+    assert.deepEqual(external, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("side panels collapse independently, maximize the chart and retain selections and bookmarks", async () => {
+  const profile = "dense--dense-macos-apple-m5-o2";
+  const url = new URL(
+    "../../mbo/hash/measurements/hash_all_20261231/visualizer.html",
+    import.meta.url,
+  );
+  url.hash = new URLSearchParams({
+    profile,
+    configs: profile,
+    selected: "fambo_next6,rapid_inline",
+    maximum: "4096",
+  });
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1920, height: 1080 },
+    });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(url.href);
+    await page.waitForFunction(
+      () => !document.querySelector("#export-comparison").disabled,
+    );
+    const chart = page.locator("#chart");
+    const initial = await chart.boundingBox();
+    const curve = await chart
+      .locator('polyline[data-algorithm="fambo_next6"]')
+      .getAttribute("points");
+    const table = await page.locator("#comparison-table").textContent();
+    await page
+      .getByRole("button", { name: "Collapse controls panel", exact: true })
+      .click();
+    assert.equal(await page.locator("#controls-content").isVisible(), false);
+    assert.equal(
+      await page.locator("#toggle-left-panel").getAttribute("aria-expanded"),
+      "false",
+    );
+    assert((await page.locator("#controls-panel").boundingBox()).width <= 45);
+    const leftClosed = await chart.boundingBox();
+    assert(leftClosed.width > initial.width + 200);
+    await page
+      .getByRole("button", { name: "Collapse comparison panel", exact: true })
+      .click();
+    assert.equal(await page.locator("#comparison-content").isVisible(), false);
+    assert((await page.locator("#comparison-panel").boundingBox()).width <= 45);
+    const bothClosed = await chart.boundingBox();
+    assert(bothClosed.width > leftClosed.width + 200);
+    const rightRail = await page.locator("#comparison-panel").boundingBox();
+    assert(rightRail.x > bothClosed.x + bothClosed.width);
+    const bookmark = page.url();
+    await page.reload();
+    await page.waitForSelector("#chart svg");
+    assert.equal(page.url(), bookmark);
+    assert.equal(await page.locator("#controls-content").isVisible(), false);
+    assert.equal(await page.locator("#comparison-content").isVisible(), false);
+    // Keyboard activation restores the panel without changing the chart data.
+    await page
+      .getByRole("button", { name: "Expand comparison panel", exact: true })
+      .focus();
+    await page.keyboard.press("Enter");
+    await page
+      .getByRole("button", { name: "Expand controls panel", exact: true })
+      .focus();
+    await page.keyboard.press("Space");
+    assert.equal(
+      await page.locator("#toggle-left-panel").getAttribute("aria-expanded"),
+      "true",
+    );
+    assert.equal(
+      await page.locator("#toggle-right-panel").getAttribute("aria-expanded"),
+      "true",
+    );
+    assert(Math.abs((await chart.boundingBox()).width - initial.width) < 1);
+    assert.equal(
+      await chart
+        .locator('polyline[data-algorithm="fambo_next6"]')
+        .getAttribute("points"),
+      curve,
+    );
+    await page.waitForFunction(
+      () => !document.querySelector("#export-comparison").disabled,
+    );
+    assert.equal(await page.locator("#comparison-table").textContent(), table);
+    await page.locator("#analysis").selectOption("matrix");
+    assert.equal(await page.locator(".results").isVisible(), false);
+    await page
+      .getByRole("button", { name: "Collapse comparison panel", exact: true })
+      .click();
+    assert.equal(await page.locator(".results").isVisible(), true);
+    assert.equal(
+      new URLSearchParams(new URL(page.url()).hash.slice(1)).get("show_chart"),
+      "no",
+    );
+    await page
+      .getByRole("button", { name: "Expand comparison panel", exact: true })
+      .click();
+    assert.equal(await page.locator(".results").isVisible(), false);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page
+      .getByRole("button", { name: "Collapse controls panel", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Collapse comparison panel", exact: true })
+      .click();
+    assert.equal(await page.locator(".results").isVisible(), true);
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    );
+    await page
+      .getByRole("button", { name: "Expand controls panel", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Expand comparison panel", exact: true })
+      .click();
+    assert.equal(await page.locator("#analysis").inputValue(), "matrix");
+    assert.equal(
+      await page.locator('input[name="configuration"]:checked').count(),
+      1,
+    );
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("configuration comparison reproduces measured win counts, filters, subsets, CSV and bookmarks offline", async () => {
+  const url = new URL(
+    "../../mbo/hash/measurements/hash_all_20261231/visualizer.html",
+    import.meta.url,
+  );
+  url.hash = new URLSearchParams({
+    profile: "dense--dense-macos-apple-m5-o2",
+    analysis: "matrix",
+    quality: "pass",
+    selected: "fambo_next6,fambo_next7,rapid_inline,tembo_5_4_X",
+    baseline: "rapid_inline",
+    best: "7",
+    minimum: "1",
+    maximum: "4096",
+  });
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({
+      acceptDownloads: true,
+      viewport: { width: 1920, height: 1080 },
+    });
+    const errors = [],
+      network = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("request", (request) => {
+      if (/^https?:/.test(request.url())) network.push(request.url());
+    });
+    await page.goto(url.href);
+    await page.waitForFunction(
+      () => document.querySelector("#export-comparison").disabled === false,
+    );
+    assert.equal(await page.locator('input[name="configuration"]').count(), 20);
+    assert.equal(
+      await page.locator('input[name="configuration"]:checked').count(),
+      20,
+    );
+    assert.equal(await page.locator(".results").isVisible(), false);
+    assert.equal(
+      await page.locator("#algorithm-details summary").isVisible(),
+      true,
+    );
+    await page.locator("#algorithm-details summary").click();
+    assert.equal(await page.locator("#algorithm-details tbody tr").count(), 3);
+    assert(
+      (await page.locator("#metadata-scope").textContent()).includes(
+        "Metadata shown for",
+      ),
+    );
+    assert.equal(await page.locator("#comparison-table tbody tr").count(), 3);
+    const row = page.locator(
+      '#comparison-table tr[data-algorithm="fambo_next6"]',
+    );
+    assert(
+      (await row.locator("td").nth(1).textContent()).includes("60.7% points"),
+    );
+    assert(
+      (await row.locator("td").nth(1).textContent()).includes("17/20 configs"),
+    );
+    assert.equal(
+      await row
+        .locator("td")
+        .nth(1)
+        .locator("small")
+        .first()
+        .getAttribute("title"),
+      "3239 of 5340 measurement points won",
+    );
+    assert.equal(
+      await row
+        .locator("td")
+        .nth(2)
+        .locator("small")
+        .first()
+        .getAttribute("title"),
+      "155 of 180 measurement points won",
+    );
+    assert.equal(
+      await row
+        .locator("td")
+        .nth(3)
+        .locator("small")
+        .first()
+        .getAttribute("title"),
+      "168 of 180 measurement points won",
+    );
+    assert(
+      (await page.locator("#comparison-status").textContent()).includes(
+        "1 selected entries are hidden",
+      ),
+    );
+    await row.locator("button").click();
+    assert.equal(await page.locator("#breakdown-table tbody tr").count(), 20);
+    const download = page.waitForEvent("download");
+    await page.locator("#export-comparison").click();
+    const csv = readFileSync(await (await download).path(), "utf8");
+    assert(csv.includes('"3239","5340"'));
+    assert.equal(csv.trim().split("\n").length, 1 + 3 * 3 * 21);
+    await page.locator("#show-chart").check();
+    assert.equal(await page.locator(".results").isVisible(), true);
+    assert(
+      (await page.locator("#chart-focus").textContent()).includes(
+        "Focused chart only:",
+      ),
+    );
+    const chart = page.locator("#chart svg");
+    const beforeHover = page.url();
+    const seriesOrder = await chart
+      .locator("[data-series]")
+      .evaluateAll((elements) =>
+        elements.map((element) => element.dataset.series),
+      );
+    const hoveredRow = page.locator(
+      '#comparison-table tr[data-algorithm="fambo_next7"]',
+    );
+    await hoveredRow.hover();
+    assert.equal(
+      await chart.getAttribute("data-hovered-algorithm"),
+      "fambo_next7",
+    );
+    assert.equal(
+      await hoveredRow.evaluate((element) =>
+        element.classList.contains("hovered"),
+      ),
+      true,
+    );
+    assert.equal(
+      await chart
+        .locator('[data-highlight="fambo_next7"] text')
+        .evaluate((element) => getComputedStyle(element).fontWeight),
+      "700",
+    );
+    assert.equal(
+      await chart.locator("[data-series]").last().getAttribute("data-series"),
+      "fambo_next7",
+    );
+    assert.equal(page.url(), beforeHover);
+    await page.locator("#comparison-status").hover();
+    assert.equal(await chart.getAttribute("data-hovered-algorithm"), "");
+    assert.deepEqual(
+      await chart
+        .locator("[data-series]")
+        .evaluateAll((elements) =>
+          elements.map((element) => element.dataset.series),
+        ),
+      seriesOrder,
+    );
+    await hoveredRow.locator("button").focus();
+    assert.equal(
+      await chart.getAttribute("data-hovered-algorithm"),
+      "fambo_next7",
+    );
+    await page.locator("#table-rank").focus();
+    assert.equal(await chart.getAttribute("data-hovered-algorithm"), "");
+    for (const rank of ["points", "configs", "metric"]) {
+      await page.locator("#table-rank").selectOption(rank);
+      await page.waitForFunction(
+        () => !document.querySelector("#export-comparison").disabled,
+      );
+      assert.equal(
+        new URLSearchParams(new URL(page.url()).hash.slice(1)).get(
+          "table_rank",
+        ),
+        rank,
+      );
+    }
+    await page.locator("#show-chart").uncheck();
+    // Keep only the physical M5's four compiler-target/optimization configurations.
+    const groups = page.locator('input[name="configuration-group"]');
+    for (const group of await groups.all())
+      if (!(await group.getAttribute("aria-label")).includes("M5"))
+        await group.uncheck();
+    await page.waitForFunction(
+      () => !document.querySelector("#export-comparison").disabled,
+    );
+    assert.equal(
+      await page.locator('input[name="configuration"]:checked').count(),
+      4,
+    );
+    assert(
+      (
+        await row
+          .locator("td")
+          .nth(1)
+          .locator("small")
+          .first()
+          .getAttribute("title")
+      ).includes("of 1068 measurement points"),
+    );
+    const unchecked = await page
+      .locator('input[name="configuration"]:checked')
+      .first()
+      .inputValue();
+    await page
+      .locator(`input[name="configuration"][value="${unchecked}"]`)
+      .uncheck();
+    assert(
+      await page
+        .locator('input[name="configuration-group"][aria-label*="M5"]')
+        .evaluate((input) => input.indeterminate),
+    );
+    await page.locator("#best").selectOption("all");
+    await page.locator("#table-sort").selectOption("web");
+    await page.locator("#table-rank").selectOption("points");
+    await page.waitForFunction(
+      () => !document.querySelector("#export-comparison").disabled,
+    );
+    const bookmark = page.url();
+    await page.reload();
+    await page.waitForFunction(
+      () => !document.querySelector("#export-comparison").disabled,
+    );
+    assert.equal(page.url(), bookmark);
+    assert.equal(
+      await page.locator('input[name="configuration"]:checked').count(),
+      3,
+    );
+    assert.equal(await page.locator("#best").inputValue(), "all");
+    assert.equal(await page.locator("#table-sort").inputValue(), "web");
+    assert.equal(await page.locator("#table-rank").inputValue(), "points");
+    await page.locator("#configs-none").click();
+    await page.waitForFunction(() =>
+      document
+        .querySelector("#comparison-status")
+        .textContent.includes("Choose at least one configuration"),
+    );
+    assert.equal(await page.locator("#comparison-table tbody tr").count(), 0);
+    assert.equal(
+      new URLSearchParams(new URL(page.url()).hash.slice(1)).get("configs"),
+      "",
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    );
+    assert.deepEqual(errors, []);
+    assert.deepEqual(network, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("hover finds rendered segments and isolated points without changing selection", () => {
+  const view = buildView(fixture, { mode: "absolute", highlight: "fambo" });
+  const geometry = chartGeometry(view);
+  const before = structuredClone(view.state);
+  const midpoint = {
+    x: (geometry.x(16) + geometry.x(64)) / 2,
+    y: (geometry.y(4) + geometry.y(8)) / 2,
+  };
+  assert.equal(hoveredAlgorithm(view, midpoint), "tembo_3_4");
+  assert.equal(
+    hoveredAlgorithm(view, { x: midpoint.x, y: midpoint.y + 6 }),
+    "tembo_3_4",
+  );
+  assert.equal(
+    hoveredAlgorithm(view, { x: geometry.left - 1, y: midpoint.y }),
+    null,
+  );
+  assert.equal(
+    hoveredAlgorithm(view, { x: midpoint.x, y: geometry.top - 1 }),
+    null,
+  );
+  assert.deepEqual(view.state, before);
+  const point = buildView(fixture, {
+    selected: ["tembo_3_4"],
+    minimum: 64,
+    maximum: 64,
+  });
+  const single = chartGeometry(point);
+  assert.equal(
+    hoveredAlgorithm(point, {
+      x: single.x(64),
+      y: single.y(point.series[0].points[0].value),
+    }),
+    "tembo_3_4",
+  );
+  assert.equal(
+    hoveredAlgorithm(buildView(fixture, { selected: [] }), midpoint),
+    null,
+  );
+});
+
+test("hover temporarily overrides persistent focus for both curve and legend", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 1000 },
+    });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const url = new URL(
+      "../../mbo/hash/measurements/tembo5_optimization_20261231/visualizer.html",
+      import.meta.url,
+    );
+    url.hash =
+      "profile=screen-macos&selected=tembo5_inline%2Crapid_inline&highlight=tembo5_inline&minimum=17&maximum=64&metric=cpu&mode=relative&baseline=tembo5_inline";
+    await page.goto(url.href);
+    await page.locator("#chart svg").waitFor();
+    const bookmark = await page.evaluate(() => location.hash);
+    const curve = page.locator('[data-series="rapid_inline"] polyline');
+    const legend = page.locator('[data-highlight="rapid_inline"]');
+    const color = await legend
+      .locator("line")
+      .evaluate((node) => getComputedStyle(node).stroke);
+    const muted = await curve.evaluate((node) => getComputedStyle(node).stroke);
+    assert.notEqual(color, muted);
+    await legend.hover();
+    assert.equal(
+      await curve.evaluate((node) => getComputedStyle(node).stroke),
+      color,
+    );
+    assert.equal(
+      await curve.evaluate((node) =>
+        Number.parseFloat(getComputedStyle(node).strokeWidth),
+      ),
+      4,
+    );
+    assert.equal(
+      await legend
+        .locator("text")
+        .evaluate((node) => getComputedStyle(node).fontWeight),
+      "700",
+    );
+    assert.equal(
+      await legend
+        .locator("text")
+        .evaluate((node) => getComputedStyle(node).fill),
+      color,
+    );
+    assert.equal(
+      await page
+        .locator("[data-series-layer] > g")
+        .last()
+        .getAttribute("data-series"),
+      "rapid_inline",
+    );
+    assert.equal(
+      await page.locator("#highlight").inputValue(),
+      "tembo5_inline",
+    );
+    assert.equal(await page.evaluate(() => location.hash), bookmark);
+    await page.mouse.move(5, 5);
+    assert.equal(
+      await curve.evaluate((node) => getComputedStyle(node).stroke),
+      muted,
+    );
+    assert.equal(
+      await legend
+        .locator("text")
+        .evaluate((node) => getComputedStyle(node).fontWeight),
+      "400",
+    );
+    const point = await curve.evaluate((node) => {
+      const box = node.closest("#chart").getBoundingClientRect();
+      // Hovering the legend can scroll a narrow chart. Pick a visible segment
+      // so the pointer reaches the curve rather than an adjacent side panel.
+      for (const fraction of [
+        0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 0.3, 0.2, 0.1, 0,
+      ]) {
+        const point = node.getPointAtLength(node.getTotalLength() * fraction);
+        const screen = point.matrixTransform(node.getScreenCTM());
+        if (
+          screen.x > box.left &&
+          screen.x < box.right &&
+          screen.y > box.top &&
+          screen.y < box.bottom
+        )
+          return { x: screen.x, y: screen.y };
+      }
+      throw new Error("No curve segment is visible in the chart.");
+    });
+    await page.mouse.move(point.x, point.y);
+    assert.equal(
+      await page.locator("#chart svg").getAttribute("data-hovered-algorithm"),
+      "rapid_inline",
+    );
+    assert.equal(
+      await curve.evaluate((node) => getComputedStyle(node).stroke),
+      color,
+    );
+    assert.equal(await page.evaluate(() => location.hash), bookmark);
+    await page.mouse.move(5, 5);
+    await page.locator("#highlight").selectOption("none");
+    await page.locator('[data-highlight="rapid_inline"]').hover();
+    assert.equal(
+      await page
+        .locator('[data-highlight="rapid_inline"] text')
+        .evaluate((node) => getComputedStyle(node).fontWeight),
+      "700",
+    );
+    await page.mouse.move(5, 5);
+    assert.equal(await page.locator("#highlight").inputValue(), "none");
+    assert.equal(
+      await page
+        .locator('[data-series="rapid_inline"] polyline')
+        .evaluate((node) => getComputedStyle(node).stroke),
+      color,
+    );
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
 
 const capabilityFixture = {
   ...fixture,
@@ -246,6 +2173,71 @@ test("embedded gzip measurements decode offline with the same model", async () =
   assert.deepEqual(await decodePayload(JSON.stringify(fixture)), fixture);
 });
 
+test("layout confirmations retain qualified identities, boundary sizes and separate facade profiles offline", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    const failures = [];
+    const external = [];
+    page.on("pageerror", (error) => failures.push(error.message));
+    page.on("request", (request) => {
+      if (/^https?:/.test(request.url())) external.push(request.url());
+    });
+    await page.goto(
+      new URL(
+        "../../mbo/hash/measurements/fambo_tembo_layout_20261231/visualizer.html",
+        import.meta.url,
+      ).href,
+    );
+    await page.locator("#chart svg").waitFor();
+    assert.equal(await page.locator("#profile option").count(), 15);
+    assert.equal(await page.locator("#maximum").inputValue(), "1048576");
+    assert.equal(
+      await page.locator('#algorithms input[name="algorithm"]').count(),
+      12,
+    );
+    await page.locator("#quality").selectOption("pass");
+    await page.locator("#notice").selectOption("no");
+    await page
+      .locator('input[name="algorithm"][value="fambo_next5_u1"]')
+      .check();
+    assert.match(
+      await page.locator("#algorithm-details").textContent(),
+      /PASS 188\/188/,
+    );
+    assert.equal(
+      await page
+        .locator('input[name="algorithm"][value="rapid_inline"]')
+        .count(),
+      0,
+    );
+    await page.locator("#quality").selectOption("any");
+    await page.locator("#notice").selectOption("any");
+    await page.locator("#profile").selectOption("family_api-linux-clang");
+    await settle(page);
+    assert.equal(
+      await page.locator('#algorithms input[name="algorithm"]').count(),
+      18,
+    );
+    await page.locator("#profile").selectOption("macos-generic");
+    await settle(page);
+    assert(
+      await page
+        .locator('input[name="algorithm"][value="fambo_next5_u1"]')
+        .isChecked(),
+    );
+    await page.locator("#highlight").selectOption("fambo_next5_u1");
+    const bookmark = new URL(page.url()).hash;
+    await page.reload();
+    await page.locator("#chart svg").waitFor();
+    assert.equal(new URL(page.url()).hash, bookmark);
+    assert.deepEqual(failures, []);
+    assert.deepEqual(external, []);
+  } finally {
+    await browser.close();
+  }
+});
+
 test("complete hash viewer filters widths, capabilities, licenses and notices offline", async () => {
   const browser = await chromium.launch({ headless: true });
   try {
@@ -388,6 +2380,7 @@ test("complete hash viewer filters widths, capabilities, licenses and notices of
     await page.locator("#reset").click();
     await page.locator('[data-group="references"]').click();
     await page.locator("#profile").selectOption("linux-clang-runtime");
+    await settle(page);
     await page.locator("#metric").selectOption("throughput");
     await page.locator("#mode").selectOption("relative");
     await page.locator("#baseline").selectOption("rapid_inline");
@@ -400,6 +2393,7 @@ test("complete hash viewer filters widths, capabilities, licenses and notices of
     );
     await page.locator("#reset").click();
     await page.locator("#profile").selectOption("finalists-macos-generic");
+    await settle(page);
     assert.equal(await page.locator("#maximum").inputValue(), "1048576");
     await page.locator('[data-group="all"]').click();
     assert.equal(
@@ -430,6 +2424,7 @@ test("complete hash viewer filters widths, capabilities, licenses and notices of
     await page.locator("#minimum").fill("1");
     await page.locator("#minimum").press("Tab");
     await page.locator("#profile").selectOption("macos-all");
+    await settle(page);
     assert.equal(await page.locator("#maximum").inputValue(), "4096");
     assert.deepEqual(failures, []);
     assert.deepEqual(external, []);
@@ -558,6 +2553,7 @@ test("reduction viewer labels quality and accommodates all 24 legend entries", a
       23,
     );
     await page.locator("#profile").selectOption("linux-clang");
+    await settle(page);
     assert.match(
       await page.locator("#dataset-scope").textContent(),
       /24 algorithms/,
@@ -655,6 +2651,7 @@ test("Fambo viewer: offline controls, bookmarks, focus, tooltips and exports", a
         for (const mode of ["absolute", "relative"])
           for (const workload of ["exact", "short", "web"]) {
             await page.locator("#profile").selectOption(profile);
+            await settle(page);
             await page.locator("#metric").selectOption(metric);
             await page.locator("#mode").selectOption(mode);
             await page.locator("#workload").selectOption(workload);

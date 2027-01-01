@@ -28,19 +28,23 @@ export const COLORS = [
   "#805f50",
 ];
 
-export function algorithmBits(data, name) {
+export function algorithmBits(data, name, profile) {
   return (
+    data.profiles?.[profile]?.algorithm_metadata?.[name]?.bits ??
     data.algorithm_metadata?.[name]?.bits ??
     (name === "jumbo" || name.endsWith("_128") ? 128 : 64)
   );
 }
 
-export function availableNames(data, state) {
+function profileNames(data, state) {
   return Object.keys(data.profiles[state.profile].algorithms).filter((name) => {
-    const meta = data.algorithm_metadata?.[name] || {};
+    const meta =
+      data.profiles[state.profile].algorithm_metadata?.[name] ||
+      data.algorithm_metadata?.[name] ||
+      {};
     if (
       state.bits !== "all" &&
-      algorithmBits(data, name) !== Number(state.bits)
+      algorithmBits(data, name, state.profile) !== Number(state.bits)
     )
       return false;
     if (
@@ -60,7 +64,10 @@ export function availableNames(data, state) {
       const status =
         value === true ? "yes" : value === false ? "no" : "unknown";
       if (field === "streaming" && state.streaming === "native") {
-        if (value !== true || meta.streaming_bits !== algorithmBits(data, name))
+        if (
+          value !== true ||
+          meta.streaming_bits !== algorithmBits(data, name, state.profile)
+        )
           return false;
       } else if (state[field] !== "any" && state[field] !== status)
         return false;
@@ -69,14 +76,104 @@ export function availableNames(data, state) {
   });
 }
 
+// Configuration cohorts never combine different measurement sets. Older
+// single-capture pages without sets keep their machine/compiler family.
+export function comparisonConfigs(data, profileId) {
+  const focus = data.profiles[profileId];
+  return Object.keys(data.profiles).filter((id) => {
+    const profile = data.profiles[id];
+    return (
+      !profile.deferred &&
+      (focus.measurement_set
+        ? profile.measurement_set === focus.measurement_set
+        : (profile.profile_family || id) ===
+          (focus.profile_family || profileId))
+    );
+  });
+}
+
+export function availableNames(data, state) {
+  if (state.analysis !== "matrix") return profileNames(data, state);
+  const profiles = state.configs?.length
+    ? state.configs
+    : comparisonConfigs(data, state.profile);
+  const matches = profiles.map(
+    (profile) => new Set(profileNames(data, { ...state, profile })),
+  );
+  return data.algorithms.filter((name) =>
+    matches.every((names) => names.has(name)),
+  );
+}
+
 export function normalizeState(data, input = {}) {
   const choose = (value, choices, fallback) =>
     choices.includes(value) ? value : fallback;
-  const profile = Object.hasOwn(data.profiles, input.profile)
-    ? input.profile
+  const requested = data.profile_aliases?.[input.profile] || input.profile;
+  let profile = Object.hasOwn(data.profiles, requested)
+    ? requested
     : data.default_profile || Object.keys(data.profiles)[0];
+  const measurement = {};
+  if (
+    data.profiles[profile].optimization ||
+    data.profiles[profile].architecture ||
+    data.profiles[profile].measurement_set
+  ) {
+    const original = data.profiles[profile];
+    let matches = Object.entries(data.profiles).filter(
+      ([id, other]) =>
+        (other.profile_family || id) === (original.profile_family || profile),
+    );
+    if (original.measurement_set) {
+      measurement.measurement_set = choose(
+        input.measurement_set,
+        matches.map(([, other]) => other.measurement_set),
+        original.measurement_set,
+      );
+      matches = matches.filter(
+        ([, other]) => other.measurement_set === measurement.measurement_set,
+      );
+    }
+    if (original.architecture) {
+      const architectures = matches.map(([, other]) => other.architecture);
+      measurement.architecture = choose(
+        input.architecture,
+        architectures,
+        choose(original.architecture, architectures, architectures[0]),
+      );
+      matches = matches.filter(
+        ([, other]) => other.architecture === measurement.architecture,
+      );
+    }
+    if (original.optimization) {
+      const optimizations = matches.map(([, other]) => other.optimization);
+      measurement.optimization = choose(
+        input.optimization,
+        optimizations,
+        choose(original.optimization, optimizations, optimizations[0]),
+      );
+      matches = matches.filter(
+        ([, other]) => other.optimization === measurement.optimization,
+      );
+    }
+    profile = matches[0][0];
+  }
+  const sampleChoices =
+    data.profiles[profile].sample_choices || data.sample_choices;
+  if (sampleChoices) {
+    measurement.best = choose(
+      String(input.best),
+      sampleChoices.map(String),
+      choose(
+        String(data.default_best || 7),
+        sampleChoices.map(String),
+        String(sampleChoices[0]),
+      ),
+    );
+  }
   const filters = {
     profile,
+    ...measurement,
+    analysis: choose(input.analysis, ["single", "matrix"], "single"),
     bits: choose(input.bits, ["64", "128", "all"], data.default_bits || "64"),
     quality: choose(input.quality, ["any", "pass", "fail", "unknown"], "any"),
     license: choose(
@@ -105,6 +202,12 @@ export function normalizeState(data, input = {}) {
       "any",
     );
   }
+  const cohort = comparisonConfigs(data, profile);
+  filters.configs =
+    Array.isArray(input.configs) &&
+    (!input.configs.length || input.configs.some((id) => cohort.includes(id)))
+      ? cohort.filter((id) => input.configs.includes(id))
+      : cohort;
   const names = availableNames(data, filters);
   const defaults =
     data.default_selected ||
@@ -146,11 +249,28 @@ export function normalizeState(data, input = {}) {
     minimum,
     maximum,
     metric: choose(input.metric, ["cpu", "throughput"], "cpu"),
-    mode: choose(input.mode, ["absolute", "relative"], "absolute"),
+    mode: choose(
+      input.mode,
+      ["absolute", "relative"],
+      data.default_mode || "absolute",
+    ),
     workload: choose(input.workload, ["exact", "short", "web"], "exact"),
     scale: choose(input.scale, ["auto", "linear", "log"], "auto"),
     baseline: choose(input.baseline, [...names, "fastest"], baseline),
     highlight: choose(input.highlight, [...visible, "none"], highlight),
+    show_chart: choose(String(input.show_chart), ["yes", "no"], "no"),
+    left_panel: choose(input.left_panel, ["open", "closed"], "open"),
+    right_panel: choose(input.right_panel, ["open", "closed"], "open"),
+    table_sort: choose(
+      input.table_sort,
+      ["overall", "exact", "web", "short", "name"],
+      "overall",
+    ),
+    table_rank: choose(
+      input.table_rank,
+      ["metric", "points", "configs"],
+      "metric",
+    ),
   };
 }
 
@@ -159,6 +279,8 @@ export function decodeState(data, hash) {
   const input = Object.fromEntries(params);
   if (params.has("selected"))
     input.selected = params.get("selected").split(",").filter(Boolean);
+  if (params.has("configs"))
+    input.configs = params.get("configs").split(",").filter(Boolean);
   return normalizeState(data, input);
 }
 
@@ -166,6 +288,7 @@ export function encodeState(state) {
   return new URLSearchParams({
     ...state,
     selected: state.selected.join(","),
+    configs: state.configs.join(","),
   }).toString();
 }
 
@@ -174,15 +297,295 @@ export const geometricMean = (values) =>
     values.reduce((sum, value) => sum + Math.log(value), 0) / values.length,
   );
 
+export function sampleValue(profile, best, point, metric) {
+  const key =
+    !best || best === String(profile.aggregation?.kept || 3)
+      ? metric
+      : best === "all"
+        ? metric === "cpu_ns"
+          ? "mean_cpu_ns"
+          : "mean_gib_per_second"
+        : metric === "cpu_ns"
+          ? `cpu_best${best}_ns`
+          : `gib_best${best}_per_second`;
+  if (!(point[key] > 0) || !Number.isFinite(point[key]))
+    throw new Error("The selected sample mean is missing or invalid.");
+  return point[key];
+}
+
+export function buildComparison(data, input) {
+  const state = normalizeState(data, input);
+  const configs = state.analysis === "matrix" ? state.configs : [state.profile];
+  const names = availableNames(data, state).filter((name) =>
+    state.selected.includes(name),
+  );
+  const result = {
+    state,
+    configs,
+    rows: [],
+    excluded: [],
+    metric: state.metric,
+  };
+  if (!configs.length || !names.length) return result;
+  const metric = state.metric === "cpu" ? "cpu_ns" : "gib_per_second";
+  const workloadNames = ["exact", "web", "short"];
+  const tables = configs.map((id) => {
+    const profile = data.profiles[id];
+    if (profile.external_data || profile.deferred)
+      throw new Error("Comparison measurements are still loading.");
+    if (
+      state.best &&
+      !(profile.sample_choices || data.sample_choices || [])
+        .map(String)
+        .includes(state.best)
+    )
+      throw new Error(
+        "The selected configurations do not share this sample mean.",
+      );
+    return Object.fromEntries(
+      workloadNames.map((workload) => {
+        const withinRange = (point) =>
+          workload !== "exact" ||
+          (point.bytes >= state.minimum && point.bytes <= state.maximum);
+        const peers = new Map(
+          names.map((name) => [
+            name,
+            new Map(
+              (profile.algorithms[name]?.[workload] || [])
+                .filter(withinRange)
+                .map((point) => [
+                  point.bytes,
+                  sampleValue(profile, state.best, point, metric),
+                ]),
+            ),
+          ]),
+        );
+        let reference;
+        if (state.baseline === "fastest") {
+          reference = new Map();
+          for (const points of peers.values())
+            for (const [bytes, value] of points) {
+              const old = reference.get(bytes);
+              reference.set(
+                bytes,
+                old === undefined
+                  ? value
+                  : state.metric === "cpu"
+                    ? Math.min(old, value)
+                    : Math.max(old, value),
+              );
+            }
+        } else {
+          reference = new Map(
+            (profile.algorithms[state.baseline]?.[workload] || [])
+              .filter(withinRange)
+              .map((point) => [
+                point.bytes,
+                sampleValue(profile, state.best, point, metric),
+              ]),
+          );
+        }
+        return [workload, { peers, reference }];
+      }),
+    );
+  });
+  for (const name of names) {
+    const workloads = {};
+    let valid = true;
+    for (const workload of workloadNames) {
+      let wins = 0,
+        points = 0;
+      const profiles = [];
+      for (let index = 0; index < configs.length; ++index) {
+        const { peers, reference } = tables[index][workload];
+        const values = peers.get(name);
+        if (
+          !reference.size ||
+          values.size !== reference.size ||
+          [...reference.keys()].some((size) => !values.has(size))
+        ) {
+          valid = false;
+          break;
+        }
+        const ratios = [...reference].map(
+          ([bytes, baseline]) => values.get(bytes) / baseline,
+        );
+        const won = ratios.filter((ratio) =>
+          state.metric === "cpu" ? ratio < 1 : ratio > 1,
+        ).length;
+        wins += won;
+        points += ratios.length;
+        profiles.push({
+          id: configs[index],
+          ratio: geometricMean(ratios),
+          wins: won,
+          points: ratios.length,
+        });
+      }
+      if (!valid) break;
+      const ratio = geometricMean(profiles.map((profile) => profile.ratio));
+      workloads[workload] = {
+        ratio,
+        change: 100 * (state.metric === "cpu" ? 1 - ratio : ratio - 1),
+        wins,
+        points,
+        win_percent: (100 * wins) / points,
+        config_wins: profiles.filter((profile) =>
+          state.metric === "cpu" ? profile.ratio < 1 : profile.ratio > 1,
+        ).length,
+        profiles,
+      };
+    }
+    if (!valid) {
+      result.excluded.push(name);
+      continue;
+    }
+    const overall = geometricMean(
+      workloadNames.map((workload) => workloads[workload].ratio),
+    );
+    result.rows.push({
+      name,
+      workloads,
+      overall,
+      change: 100 * (state.metric === "cpu" ? 1 - overall : overall - 1),
+      overall_win_percent:
+        workloadNames.reduce(
+          (sum, workload) => sum + workloads[workload].win_percent,
+          0,
+        ) / workloadNames.length,
+      overall_config_wins: configs.filter((id, index) => {
+        const ratio = geometricMean(
+          workloadNames.map(
+            (workload) => workloads[workload].profiles[index].ratio,
+          ),
+        );
+        return state.metric === "cpu" ? ratio < 1 : ratio > 1;
+      }).length,
+    });
+  }
+  const score = (row, rank) => {
+    const stats =
+      state.table_sort === "overall"
+        ? {
+            change: row.change,
+            win_percent: row.overall_win_percent,
+            config_wins: row.overall_config_wins,
+          }
+        : row.workloads[state.table_sort];
+    return rank === "points"
+      ? stats.win_percent
+      : rank === "configs"
+        ? stats.config_wins
+        : stats.change;
+  };
+  result.rows.sort((left, right) =>
+    state.table_sort === "name"
+      ? left.name.localeCompare(right.name)
+      : score(right, state.table_rank) - score(left, state.table_rank) ||
+        score(right, "metric") - score(left, "metric") ||
+        left.name.localeCompare(right.name),
+  );
+  return result;
+}
+
+export function comparisonCsv(comparison) {
+  const { state } = comparison;
+  const rows = [
+    [
+      "algorithm",
+      "configuration",
+      "workload",
+      "metric",
+      "baseline",
+      "averaged_samples",
+      "minimum_exact_bytes",
+      "maximum_exact_bytes",
+      "ratio",
+      "improvement_percent",
+      "point_wins",
+      "points",
+      "point_win_percent",
+      "configuration_wins",
+      "configurations",
+      "overall_ratio",
+      "overall_improvement_percent",
+    ],
+  ];
+  for (const row of comparison.rows)
+    for (const [workload, stats] of Object.entries(row.workloads)) {
+      const common = [
+        row.name,
+        "selected configurations",
+        workload,
+        state.metric,
+        state.baseline,
+        state.best || "recorded",
+        state.minimum,
+        state.maximum,
+      ];
+      rows.push([
+        ...common,
+        stats.ratio,
+        stats.change,
+        stats.wins,
+        stats.points,
+        stats.win_percent,
+        stats.config_wins,
+        comparison.configs.length,
+        row.overall,
+        row.change,
+      ]);
+      for (const [index, profile] of stats.profiles.entries()) {
+        const overall = geometricMean(
+          Object.values(row.workloads).map(
+            (workload) => workload.profiles[index].ratio,
+          ),
+        );
+        rows.push([
+          row.name,
+          profile.id,
+          ...common.slice(2),
+          profile.ratio,
+          100 *
+            (state.metric === "cpu" ? 1 - profile.ratio : profile.ratio - 1),
+          profile.wins,
+          profile.points,
+          (100 * profile.wins) / profile.points,
+          state.metric === "cpu"
+            ? Number(profile.ratio < 1)
+            : Number(profile.ratio > 1),
+          1,
+          overall,
+          100 * (state.metric === "cpu" ? 1 - overall : overall - 1),
+        ]);
+      }
+    }
+  return (
+    rows
+      .map((row) =>
+        row
+          .map((value) => `"${String(value).replaceAll('"', '""')}"`)
+          .join(","),
+      )
+      .join("\n") + "\n"
+  );
+}
+
 export function buildView(data, input) {
   const state = normalizeState(data, input);
   const profile = data.profiles[state.profile];
+  if (profile.deferred || profile.external_data)
+    throw new Error(
+      "Open the selected architecture's viewer before rendering its measurements.",
+    );
   const metricKey = state.metric === "cpu" ? "cpu_ns" : "gib_per_second";
+  const value = (point, metric) =>
+    sampleValue(profile, state.best, point, metric);
   const names = availableNames(data, state);
   const series = state.selected
-    .filter((name) => names.includes(name))
+    .filter((name) => names.includes(name) && profile.algorithms[name])
     .map((name) => ({
-      bits: algorithmBits(data, name),
+      bits: algorithmBits(data, name, state.profile),
       name,
       color: COLORS[data.algorithms.indexOf(name) % COLORS.length],
       points: profile.algorithms[name][state.workload]
@@ -192,13 +595,15 @@ export function buildView(data, input) {
         )
         .map((point) => ({
           ...point,
-          raw: point[metricKey],
-          value: point[metricKey],
+          cpu_ns: value(point, "cpu_ns"),
+          gib_per_second: value(point, "gib_per_second"),
+          raw: value(point, metricKey),
+          value: value(point, metricKey),
         })),
     }));
   const reference = new Map(
     (profile.algorithms[state.baseline]?.[state.workload] || []).map(
-      (point) => [point.bytes, point[metricKey]],
+      (point) => [point.bytes, value(point, metricKey)],
     ),
   );
   if (state.mode === "relative") {
@@ -239,7 +644,7 @@ export function buildView(data, input) {
   const unit = state.metric === "cpu" ? "CPU ns / hash" : "GiB / second";
   return {
     state,
-    metadata: data.algorithm_metadata || {},
+    metadata: { ...data.algorithm_metadata, ...profile.algorithm_metadata },
     title: data.title,
     profile,
     series,
@@ -273,9 +678,13 @@ export function csvText(view) {
       "displayed_unit",
     ],
   ];
+  if (view.state.best)
+    rows[0].push("optimization", "averaged_samples", "total_samples");
+  if (view.state.architecture) rows[0].push("architecture");
+  if (view.state.measurement_set) rows[0].push("measurement_set");
   for (const line of view.series)
     for (const point of line.points) {
-      rows.push([
+      const row = [
         line.name,
         line.bits,
         view.state.workload,
@@ -284,7 +693,18 @@ export function csvText(view) {
         point.gib_per_second,
         point.value,
         view.unit,
-      ]);
+      ];
+      if (view.state.best)
+        row.push(
+          view.state.optimization,
+          view.state.best === "all"
+            ? view.profile.aggregation.repetitions
+            : Number(view.state.best),
+          view.profile.aggregation.repetitions,
+        );
+      if (view.state.architecture) row.push(view.state.architecture);
+      if (view.state.measurement_set) row.push(view.state.measurement_set);
+      rows.push(row);
     }
   const cell = (value) =>
     /[",\n]/.test(String(value))
@@ -316,6 +736,39 @@ const logTicks = (minimum, maximum) => {
   return result;
 };
 
+export function linearAxis(minimum, maximum, anchor = 0) {
+  if (!Number.isFinite(minimum) || !Number.isFinite(maximum))
+    throw new RangeError("axis bounds must be finite");
+  if (maximum <= minimum) {
+    const padding = Math.max(Math.abs(minimum) * 0.01, 0.01);
+    minimum -= padding;
+    maximum += padding;
+  }
+  const rough = (maximum - minimum) / 5;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const step =
+    [1, 1.5, 2, 2.5, 5, 10].find(
+      (multiple) => multiple * power >= rough * (1 - 1e-12),
+    ) * power;
+  const first = Math.floor((minimum - anchor) / step + 1e-10);
+  const last = Math.ceil((maximum - anchor) / step - 1e-10);
+  const clean = (value) => Number(value.toPrecision(12));
+  const ticks = Array.from({ length: last - first + 1 }, (_, index) =>
+    clean(anchor + (first + index) * step),
+  );
+  return { minimum: ticks[0], maximum: ticks.at(-1), step: clean(step), ticks };
+}
+
+function formatAxisTick(value, geometry, relative) {
+  const decimals = geometry.tickStep
+    ? Math.min(12, Math.max(0, 1 - Math.floor(Math.log10(geometry.tickStep))))
+    : 12;
+  return (
+    Number(value).toLocaleString("en", { maximumFractionDigits: decimals }) +
+    (relative ? "%" : "")
+  );
+}
+
 export function chartGeometry(view) {
   const points = view.series.flatMap((line) => line.points);
   if (!points.length) return null;
@@ -331,8 +784,31 @@ export function chartGeometry(view) {
   let yMin = logarithmic ? Math.min(...ys) * 0.9 : 0;
   let yMax = Math.max(...ys) * 1.05;
   if (view.state.mode === "relative") {
-    yMin = Math.min(...ys, 100) * 0.95;
-    yMax = Math.max(...ys, 100) * 1.05;
+    const minimum = Math.min(...ys, 100);
+    const maximum = Math.max(...ys, 100);
+    const padding = maximum > minimum ? (maximum - minimum) * 0.05 : 1;
+    yMin = Math.max(Number.MIN_VALUE * 10, minimum / 2, minimum - padding);
+    yMax = maximum + padding;
+  }
+  let ticks;
+  let tickStep;
+  if (logarithmic) {
+    const expanded = logTicks(yMin / 10, yMax * 10);
+    yMin = expanded.filter((value) => value <= yMin).at(-1);
+    yMax = expanded.find((value) => value >= yMax);
+    ticks = logTicks(yMin, yMax);
+    if (view.state.mode === "relative" && !ticks.includes(100)) ticks.push(100);
+    ticks.sort((a, b) => a - b);
+  } else {
+    const axis = linearAxis(
+      yMin,
+      yMax,
+      view.state.mode === "relative" ? 100 : 0,
+    );
+    yMin = axis.minimum;
+    yMax = axis.maximum;
+    ticks = axis.ticks;
+    tickStep = axis.step;
   }
   const transform = (value) => (logarithmic ? Math.log10(value) : value);
   // Keep drawing coordinates stable across JS engines; data and CSV retain the measurements.
@@ -349,6 +825,7 @@ export function chartGeometry(view) {
     yMin,
     yMax,
     logarithmic,
+    tickStep,
     x: (value) =>
       pixel(
         76 +
@@ -363,29 +840,100 @@ export function chartGeometry(view) {
             (transform(yMax) - transform(yMin) || 1)) *
             406,
       ),
-    ticks: logarithmic
-      ? logTicks(yMin, yMax)
-      : Array.from(
-          { length: 6 },
-          (_, index) => yMin + ((yMax - yMin) * index) / 5,
-        ),
+    ticks,
   };
+}
+
+export function hoveredAlgorithm(view, position, tolerance = 8) {
+  const geometry = chartGeometry(view);
+  if (
+    !geometry ||
+    position.x < geometry.left ||
+    position.x > geometry.right ||
+    position.y < geometry.top ||
+    position.y > geometry.bottom
+  )
+    return null;
+  let nearest = null;
+  let distance = tolerance * tolerance;
+  for (const line of view.series) {
+    const points = line.points.map((point) => ({
+      x: geometry.x(point.bytes),
+      y: geometry.y(point.value),
+    }));
+    for (let index = 0; index < points.length; ++index) {
+      const first = points[Math.max(0, index - 1)];
+      const second = points[index];
+      const dx = second.x - first.x;
+      const dy = second.y - first.y;
+      const length = dx * dx + dy * dy;
+      const fraction = length
+        ? Math.max(
+            0,
+            Math.min(
+              1,
+              ((position.x - first.x) * dx + (position.y - first.y) * dy) /
+                length,
+            ),
+          )
+        : 0;
+      const offsetX = position.x - first.x - fraction * dx;
+      const offsetY = position.y - first.y - fraction * dy;
+      const squared = offsetX * offsetX + offsetY * offsetY;
+      if (squared <= distance) {
+        nearest = line.name;
+        distance = squared;
+      }
+    }
+  }
+  return nearest;
+}
+
+function highlightHoveredSeries(svg, name) {
+  if (!svg) return;
+  const lines = [...svg.querySelectorAll("[data-series]")];
+  const active = lines.find((line) => line.dataset.series === name);
+  const hovered = active ? name : null;
+  if ((svg.dataset.hoveredAlgorithm || null) === hovered) return;
+  svg.dataset.hoveredAlgorithm = hovered || "";
+  svg.classList.toggle("has-hover", Boolean(active));
+  for (const line of lines) line.classList.toggle("hovered", line === active);
+  for (const legend of svg.querySelectorAll("[data-highlight]"))
+    legend.classList.toggle("hovered", legend.dataset.highlight === hovered);
+  if (active) {
+    active.parentElement.append(active);
+  } else if (lines.length) {
+    lines.sort(
+      (a, b) => Number(a.dataset.seriesOrder) - Number(b.dataset.seriesOrder),
+    );
+    lines[0].parentElement.append(...lines);
+  }
 }
 
 export function renderSvg(view) {
   const geometry = chartGeometry(view);
   if (!geometry) return "";
+  const policy = view.profile.aggregation;
+  const rounds = policy
+    ? `${policy.repetitions} randomized samples`
+    : "nine rounds";
+  const kept = view.state.best || policy?.kept;
+  const statistic = policy
+    ? kept === "all"
+      ? `CPU and throughput: mean of all ${policy.repetitions} samples.`
+      : `CPU: mean fastest ${kept}/${policy.repetitions}; throughput: mean highest ${kept}/${policy.repetitions}.`
+    : "CPU: mean fastest 3; throughput: mean highest 3.";
   const { x, y, left, right, top, bottom, width, height } = geometry;
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="system-ui,sans-serif" role="img" aria-label="${escapeHtml(view.yLabel)}">`,
     `<rect width="${width}" height="${height}" fill="white"/>`,
     `<text x="500" y="23" text-anchor="middle" font-size="14" font-weight="650" fill="#18263a">${escapeHtml(view.title || "Fambo comparisons")} / ${escapeHtml(view.profile.label)}</text>`,
-    `<text x="500" y="44" text-anchor="middle" font-size="11" fill="#607087">${escapeHtml(view.direction)} ${escapeHtml(view.state.workload)} workload; nine rounds.</text>`,
+    `<text x="500" y="44" text-anchor="middle" font-size="11" fill="#607087">${escapeHtml(view.direction)} ${escapeHtml(view.state.workload)} workload; ${rounds}.</text>`,
   ];
   for (const tick of geometry.ticks) {
     svg.push(
       `<line x1="${left}" y1="${y(tick)}" x2="${right}" y2="${y(tick)}" stroke="#e7ecf4"/>`,
-      `<text x="${left - 8}" y="${y(tick) + 4}" text-anchor="end" font-size="10" fill="#607087">${format(tick)}</text>`,
+      `<text x="${left - 8}" y="${y(tick) + 4}" text-anchor="end" font-size="10" fill="#607087">${formatAxisTick(tick, geometry, view.state.mode === "relative")}</text>`,
     );
   }
   const xTicks = [
@@ -416,26 +964,30 @@ export function renderSvg(view) {
       Number(a.name === view.state.highlight) -
       Number(b.name === view.state.highlight),
   );
-  for (const line of ordered) {
+  svg.push('<g data-series-layer="">');
+  for (const [order, line] of ordered.entries()) {
     const selected = line.name === view.state.highlight,
       muted = view.state.highlight !== "none" && !selected;
     svg.push(
+      `<g data-series="${escapeHtml(line.name)}" data-series-order="${order}" style="--series-color:${line.color}">`,
       `<polyline data-algorithm="${escapeHtml(line.name)}" points="${line.points.map((point) => `${x(point.bytes)},${y(point.value)}`).join(" ")}" fill="none" stroke="${muted ? "#94a3b8" : line.color}" opacity="${muted ? 0.3 : 1}" stroke-width="${selected ? 3.5 : 1.6}"/>`,
     );
     if (line.points.length === 1)
       svg.push(
         `<circle cx="${x(line.points[0].bytes)}" cy="${y(line.points[0].value)}" r="3" fill="${line.color}"/>`,
       );
+    svg.push("</g>");
   }
+  svg.push("</g>");
   view.series.forEach((line, index) =>
     svg.push(
-      `<g data-highlight="${escapeHtml(line.name)}" style="cursor:pointer"><rect x="818" y="${65 + index * 21}" width="174" height="20" fill="transparent"/><line x1="825" y1="${75 + index * 21}" x2="841" y2="${75 + index * 21}" stroke="${line.color}" stroke-width="${line.name === view.state.highlight ? 3.5 : 1.6}"/><text x="847" y="${79 + index * 21}" font-size="11" font-weight="${line.name === view.state.highlight ? 700 : 400}" fill="${line.name === view.state.highlight ? line.color : "#607087"}">${escapeHtml(line.name)}</text></g>`,
+      `<g data-highlight="${escapeHtml(line.name)}" style="cursor:pointer;--series-color:${line.color}"><rect x="818" y="${65 + index * 21}" width="174" height="20" fill="transparent"/><line x1="825" y1="${75 + index * 21}" x2="841" y2="${75 + index * 21}" stroke="${line.color}" stroke-width="${line.name === view.state.highlight ? 3.5 : 1.6}"/><text x="847" y="${79 + index * 21}" font-size="11" font-weight="${line.name === view.state.highlight ? 700 : 400}" fill="${line.name === view.state.highlight ? line.color : "#607087"}">${escapeHtml(line.name)}</text></g>`,
     ),
   );
   svg.push(
     `<text x="440" y="514" text-anchor="middle" font-size="11" fill="#18263a">${escapeHtml(view.xLabel)} / logarithmic scale</text>`,
     `<text x="17" y="267" transform="rotate(-90 17 267)" text-anchor="middle" font-size="11" fill="#18263a">${escapeHtml(view.yLabel)} / ${geometry.logarithmic ? "logarithmic" : "linear"} scale</text>`,
-    `<text x="76" y="535" font-size="9" fill="#607087">${escapeHtml(view.profile.revision.slice(0, 12))} / CPU: mean fastest 3; throughput: mean highest 3.</text>`,
+    `<text x="76" y="535" font-size="9" fill="#607087">${escapeHtml(view.profile.revision.slice(0, 12))} / ${statistic}</text>`,
     "</svg>",
   );
   return svg.join("\n");
@@ -443,13 +995,98 @@ export function renderSvg(view) {
 
 export function completeViewerHref(data, state, href) {
   const current = new URL(href);
+  const local =
+    current.protocol === "file:" ||
+    ["127.0.0.1", "localhost", "[::1]"].includes(current.hostname);
   const target =
-    current.pathname.includes("/site/tag/") && data.complete_viewer_path
-      ? new URL(data.complete_viewer_path, current)
-      : new URL("https://mboworks.github.io/mbo/hash/");
+    local && data.local_complete_viewer_path
+      ? new URL(data.local_complete_viewer_path, current)
+      : current.pathname.includes("/site/tag/") && data.complete_viewer_path
+        ? new URL(data.complete_viewer_path, current)
+        : new URL("https://mboworks.github.io/mbo/hash/");
   const profile = data.complete_profile_map?.[state.profile];
-  if (profile) target.hash = encodeState({ ...state, profile });
+  if (profile)
+    target.hash = encodeState({
+      ...state,
+      profile,
+      configs: state.configs.map((id) => data.complete_profile_map[id] || id),
+    });
   return target.href;
+}
+
+export function profileViewerHref(data, state, href) {
+  if (!data.profiles[state.profile].deferred) return null;
+  const route = data.profile_routes?.[state.profile];
+  if (!route)
+    throw new Error("No viewer contains the selected architecture profile.");
+  const target = new URL(route, href);
+  target.hash = encodeState(state);
+  return target.href;
+}
+
+export async function loadProfileMeasurements(data, id, href, transport) {
+  const profile = data.profiles[id];
+  if (!profile?.external_data) return;
+  if (profile.loading) return profile.loading;
+  const loadScript =
+    transport ||
+    ((file) =>
+      new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = new URL(file, href).href;
+        script.onload = () => {
+          script.remove();
+          resolve();
+        };
+        script.onerror = () => {
+          script.remove();
+          reject(new Error(`Missing measurement file: ${file}`));
+        };
+        document.head.append(script);
+      }));
+  const pending = (async () => {
+    const algorithms = {};
+    const expected = new Set(Object.keys(profile.algorithms));
+    for (const part of profile.external_data) {
+      if (
+        !/^(?:[a-zA-Z0-9_.-]+\/)*measurements-[a-f0-9]{64}\.data\.js$/.test(
+          part.file,
+        )
+      )
+        throw new Error("Invalid measurement file name.");
+      await loadScript(part.file);
+      const payload = globalThis.MBO_HASH_CHUNKS?.[part.key];
+      if (typeof payload !== "string")
+        throw new Error("Measurement file has no payload.");
+      const decoded = await decodePayload(payload, "gzip-base64");
+      const loaded = decoded.profiles?.[part.profile || id];
+      if (
+        !loaded ||
+        (!part.profile &&
+          (loaded.measurement_set !== profile.measurement_set ||
+            loaded.architecture !== profile.architecture ||
+            loaded.optimization !== profile.optimization))
+      )
+        throw new Error(
+          "Measurement file does not match the selected profile.",
+        );
+      for (const [name, points] of Object.entries(loaded.algorithms)) {
+        if (!expected.delete(name))
+          throw new Error("Duplicate or unexpected measured algorithm.");
+        algorithms[name] = points;
+      }
+      delete globalThis.MBO_HASH_CHUNKS[part.key];
+    }
+    if (expected.size) throw new Error("Measurement files omit algorithms.");
+    profile.algorithms = algorithms;
+    delete profile.external_data;
+  })();
+  profile.loading = pending;
+  try {
+    await pending;
+  } finally {
+    delete profile.loading;
+  }
 }
 
 function startVisualizer(data) {
@@ -467,6 +1104,7 @@ function startVisualizer(data) {
   element("all-algorithms").hidden = !data.complete_profile_map;
   element("quality-note").textContent = data.quality_note || "";
   const fields = [
+    "analysis",
     "profile",
     "bits",
     "quality",
@@ -485,6 +1123,27 @@ function startVisualizer(data) {
     "maximum",
     "scale",
   ];
+  const hasOptimization = Object.values(data.profiles).some(
+    (profile) => profile.optimization,
+  );
+  if (element("optimization-control"))
+    element("optimization-control").hidden = !hasOptimization;
+  if (hasOptimization) fields.push("optimization");
+  const hasArchitecture = Object.values(data.profiles).some(
+    (profile) => profile.architecture,
+  );
+  if (element("architecture-control"))
+    element("architecture-control").hidden = !hasArchitecture;
+  if (hasArchitecture) fields.push("architecture");
+  const hasMeasurementSet = Object.values(data.profiles).some(
+    (profile) => profile.measurement_set,
+  );
+  if (element("measurement-set-control"))
+    element("measurement-set-control").hidden = !hasMeasurementSet;
+  if (hasMeasurementSet) fields.push("measurement_set");
+  if (element("best-control"))
+    element("best-control").hidden = !data.sample_choices;
+  if (data.sample_choices) fields.push("best");
   const options = (select, entries) =>
     select.replaceChildren(
       ...entries.map(([value, label]) => {
@@ -502,7 +1161,8 @@ function startVisualizer(data) {
       for (const name of group.profiles) {
         const option = document.createElement("option");
         option.value = name;
-        option.textContent = data.profiles[name].label;
+        option.textContent =
+          data.profiles[name].selector_label || data.profiles[name].label;
         optgroup.append(option);
       }
       element("profile").append(optgroup);
@@ -510,7 +1170,10 @@ function startVisualizer(data) {
   } else {
     options(
       element("profile"),
-      Object.entries(data.profiles).map(([id, profile]) => [id, profile.label]),
+      Object.entries(data.profiles).map(([id, profile]) => [
+        id,
+        profile.selector_label || profile.label,
+      ]),
     );
   }
   options(element("license"), [
@@ -579,10 +1242,270 @@ function startVisualizer(data) {
     }
   };
   let state = decodeState(data, location.hash),
-    view;
+    view,
+    comparison;
+  let updateNumber = 0;
+  const loadQueue = [];
+  let activeLoads = 0;
+  const drainLoads = () => {
+    while (activeLoads < 2 && loadQueue.length) {
+      const task = loadQueue.shift();
+      if (task.number !== updateNumber) {
+        task.resolve();
+        continue;
+      }
+      ++activeLoads;
+      loadProfileMeasurements(data, task.id, location.href)
+        .then(task.resolve, task.reject)
+        .finally(() => {
+          --activeLoads;
+          drainLoads();
+        });
+    }
+  };
+  const loadConfiguration = (id, number) =>
+    new Promise((resolve, reject) => {
+      loadQueue.push({ id, number, resolve, reject });
+      drainLoads();
+    });
   const tooltip = element("tooltip");
+  const changeText = (value) => `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`;
+  const statCell = (stats, count) =>
+    `<strong class="${stats.change > 0 ? "gain" : stats.change < 0 ? "loss" : ""}">${changeText(stats.change)}</strong><small title="${stats.wins} of ${stats.points} measurement points won">${stats.win_percent.toFixed(1)}% points</small><small>${stats.config_wins}/${count} configs</small>`;
+  const renderBreakdown = (name) => {
+    const row = comparison?.rows.find((row) => row.name === name);
+    element("configuration-breakdown").hidden = !row;
+    if (!row) return;
+    element("configuration-breakdown").open = true;
+    element("breakdown-title").textContent =
+      `${name} · configuration breakdown`;
+    element("breakdown-table").tBodies[0].innerHTML = comparison.configs
+      .map(
+        (id, index) =>
+          `<tr><th scope="row">${escapeHtml(data.profiles[id].label)}</th>${[
+            "exact",
+            "web",
+            "short",
+          ]
+            .map((workload) => {
+              const point = row.workloads[workload].profiles[index];
+              const change =
+                100 *
+                (state.metric === "cpu" ? 1 - point.ratio : point.ratio - 1);
+              return `<td>${changeText(change)}<small>${point.wins}/${point.points} points</small></td>`;
+            })
+            .join("")}</tr>`,
+      )
+      .join("");
+  };
+  const renderPanels = () => {
+    const workspace = document.querySelector(".workspace");
+    for (const [side, name, content, label] of [
+      ["left", "controls-panel", "controls-content", "controls"],
+      ["right", "comparison-panel", "comparison-content", "comparison"],
+    ]) {
+      const closed = state[`${side}_panel`] === "closed";
+      const button = element(`toggle-${side}-panel`);
+      workspace.classList.toggle(`${side}-closed`, closed);
+      element(name).classList.toggle("is-collapsed", closed);
+      element(content).hidden = closed;
+      button.setAttribute("aria-expanded", String(!closed));
+      button.title = `${closed ? "Expand" : "Collapse"} ${label} panel`;
+      button.setAttribute("aria-label", button.title);
+    }
+    const showChart =
+      state.analysis === "single" ||
+      state.show_chart === "yes" ||
+      state.right_panel === "closed";
+    workspace.classList.toggle("table-mode", !showChart);
+    document.querySelector(".results").hidden = !showChart;
+  };
+  const renderConfigurations = () => {
+    const cohort = comparisonConfigs(data, state.profile);
+    element("configuration-controls").hidden = state.analysis !== "matrix";
+    element("config-count").textContent =
+      `${state.configs.length} / ${cohort.length} configurations`;
+    element("configurations").replaceChildren();
+    const groups = Map.groupBy(
+      cohort,
+      (id) => data.profiles[id].profile_family || id,
+    );
+    for (const [family, members] of groups) {
+      const fieldset = document.createElement("fieldset"),
+        legend = document.createElement("legend"),
+        label = document.createElement("label"),
+        toggle = document.createElement("input");
+      const title =
+        data.profiles[family]?.selector_label ||
+        data.profiles[family]?.label ||
+        family;
+      const selected = members.filter((id) =>
+        state.configs.includes(id),
+      ).length;
+      toggle.type = "checkbox";
+      toggle.name = "configuration-group";
+      toggle.setAttribute("aria-label", `Toggle configurations: ${title}`);
+      toggle.checked = selected === members.length;
+      toggle.indeterminate = selected > 0 && selected < members.length;
+      label.className = "group-toggle";
+      label.classList.toggle("partial", toggle.indeterminate);
+      toggle.addEventListener("change", () =>
+        update({
+          ...state,
+          configs: toggle.checked
+            ? [...new Set([...state.configs, ...members])]
+            : state.configs.filter((id) => !members.includes(id)),
+        }),
+      );
+      label.append(toggle, document.createTextNode(title));
+      legend.append(label);
+      fieldset.append(legend);
+      for (const id of members) {
+        const profile = data.profiles[id],
+          label = document.createElement("label"),
+          checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.name = "configuration";
+        checkbox.value = id;
+        checkbox.checked = state.configs.includes(id);
+        label.title = profile.label;
+        label.append(
+          checkbox,
+          document.createTextNode(
+            profile.architecture
+              ? `${profile.architecture}${profile.optimization ? " / -" + profile.optimization : ""}`
+              : profile.label,
+          ),
+        );
+        checkbox.addEventListener("change", () =>
+          update({
+            ...state,
+            configs: checkbox.checked
+              ? [...state.configs, id]
+              : state.configs.filter((config) => config !== id),
+          }),
+        );
+        fieldset.append(label);
+      }
+      element("configurations").append(fieldset);
+    }
+    element("show-chart").checked = state.show_chart === "yes";
+    element("table-sort").value = state.table_sort;
+    element("table-rank").value = state.table_rank;
+    element("table-rank").disabled = state.table_sort === "name";
+    element("table-rank").options[0].textContent =
+      state.metric === "cpu" ? "CPU improvement" : "Throughput gain";
+    renderPanels();
+    element("chart-focus").hidden = state.analysis !== "matrix";
+    element("chart-focus").textContent =
+      `Focused chart only: ${data.profiles[state.profile].label}. The table compares the checked configurations.`;
+  };
+  const updateComparison = async (number) => {
+    comparison = undefined;
+    element("comparison-table").tBodies[0].replaceChildren();
+    element("configuration-breakdown").hidden = true;
+    element("export-comparison").disabled = true;
+    const requested = state;
+    const configs =
+      state.analysis === "matrix" ? state.configs : [state.profile];
+    const matching = availableNames(data, state);
+    const hidden = state.selected.filter((name) => !matching.includes(name));
+    element("comparison-basis").textContent =
+      `${configs.length} configuration${configs.length === 1 ? "" : "s"} · ${state.baseline === "fastest" ? "fastest selected at each point" : "reference: " + state.baseline} · ${state.metric === "cpu" ? "CPU reduction" : "throughput gain"} (+ is better) · Exact ${state.minimum}–${state.maximum} B · ${state.best ? "average " + (state.best === "all" ? "all samples" : "best " + state.best) : "recorded mean"}.`;
+    if (data.numeric_precision)
+      element("comparison-basis").textContent +=
+        " Compact means use at most five significant digits, capped at four decimal places. Rounded ties are not wins.";
+    try {
+      let completed = 0,
+        next = 0;
+      const pending = configs.filter((id) => data.profiles[id].external_data);
+      const worker = async () => {
+        while (next < pending.length && number === updateNumber) {
+          const id = pending[next++];
+          element("comparison-status").textContent =
+            `Loading configurations: ${completed}/${pending.length}…`;
+          await loadConfiguration(id, number);
+          ++completed;
+        }
+      };
+      await Promise.all([worker(), worker()]);
+      if (number !== updateNumber) return;
+      comparison = buildComparison(data, requested);
+      const messages = [];
+      if (!configs.length) messages.push("Choose at least one configuration.");
+      else if (!comparison.rows.length)
+        messages.push(
+          "No selected algorithms have complete matched measurements for all three workloads.",
+        );
+      if (hidden.length)
+        messages.push(
+          `${hidden.length} selected entries are hidden by filters or lack coverage across the chosen configurations.`,
+        );
+      if (comparison.excluded.length)
+        messages.push(
+          `Excluded unmatched measurements: ${comparison.excluded.join(", ")}.`,
+        );
+      element("comparison-status").textContent = messages.join(" ");
+      element("comparison-table").tBodies[0].innerHTML = comparison.rows
+        .map(
+          (row) =>
+            `<tr data-algorithm="${escapeHtml(row.name)}"${row.name === state.highlight ? ' class="selected"' : ""}><th scope="row"><button type="button" data-breakdown="${escapeHtml(row.name)}">${escapeHtml(row.name)}</button></th><td><strong class="${row.change > 0 ? "gain" : row.change < 0 ? "loss" : ""}">${changeText(row.change)}</strong><small title="Equal-weight mean of the Exact, Web and Short point-win percentages">${row.overall_win_percent.toFixed(1)}% avg points</small><small>${row.overall_config_wins}/${configs.length} configs</small></td>${["exact", "web", "short"].map((workload) => `<td>${statCell(row.workloads[workload], configs.length)}</td>`).join("")}</tr>`,
+        )
+        .join("");
+      element("export-comparison").disabled = !comparison.rows.length;
+    } catch (error) {
+      if (number === updateNumber)
+        element("comparison-status").textContent = error.message;
+    }
+  };
   const update = (input) => {
+    const number = ++updateNumber;
     state = normalizeState(data, input);
+    renderConfigurations();
+    comparison = undefined;
+    element("configuration-breakdown").hidden = true;
+    element("comparison-basis").textContent = "";
+    element("comparison-table").tBodies[0].replaceChildren();
+    element("comparison-status").textContent = "Loading comparison…";
+    element("export-comparison").disabled = true;
+    const route = profileViewerHref(data, state, location.href);
+    if (route) {
+      location.assign(route);
+      return;
+    }
+    if (data.profiles[state.profile].external_data) {
+      const requested = state;
+      element("controls").inert = true;
+      element("algorithms").inert = true;
+      element("chart").hidden = true;
+      element("ranking").closest("section").hidden = true;
+      element("export-svg").disabled = true;
+      element("export-csv").disabled = true;
+      element("message").textContent = "Loading the selected measurements…";
+      loadConfiguration(state.profile, number)
+        .then(() => {
+          if (number === updateNumber)
+            update({
+              ...requested,
+              left_panel: state.left_panel,
+              right_panel: state.right_panel,
+            });
+        })
+        .catch((error) => {
+          if (number !== updateNumber) return;
+          element("controls").inert = false;
+          element("algorithms").inert = false;
+          element("message").textContent =
+            `${error.message} Keep the viewer and its measurement files together.`;
+          element("comparison-status").textContent =
+            element("message").textContent;
+        });
+      return;
+    }
+    element("controls").inert = false;
+    element("algorithms").inert = false;
+    element("chart").hidden = false;
+    element("ranking").closest("section").hidden = false;
     view = buildView(data, state);
     const names = availableNames(data, state);
     renderGroups(names);
@@ -594,13 +1517,80 @@ function startVisualizer(data) {
       ["none", "None: show all colors"],
       ...view.series.map((line) => [line.name, line.name]),
     ]);
+    if (hasOptimization)
+      options(
+        element("optimization"),
+        [
+          ...new Set(
+            Object.values(data.profiles)
+              .filter(
+                (profile) =>
+                  profile.profile_family === view.profile.profile_family &&
+                  (!hasMeasurementSet ||
+                    profile.measurement_set === state.measurement_set) &&
+                  (!hasArchitecture ||
+                    profile.architecture === state.architecture),
+              )
+              .map((profile) => profile.optimization),
+          ),
+        ].map((optimization) => [
+          optimization,
+          data.optimization_labels?.[optimization] || `-${optimization}`,
+        ]),
+      );
+    if (hasArchitecture)
+      options(
+        element("architecture"),
+        [
+          ...new Set(
+            Object.values(data.profiles)
+              .filter(
+                (profile) =>
+                  profile.profile_family === view.profile.profile_family &&
+                  (!hasMeasurementSet ||
+                    profile.measurement_set === state.measurement_set),
+              )
+              .map((profile) => profile.architecture),
+          ),
+        ].map((architecture) => [
+          architecture,
+          data.architecture_labels?.[architecture] || architecture,
+        ]),
+      );
+    if (hasMeasurementSet)
+      options(
+        element("measurement_set"),
+        [
+          ...new Set(
+            Object.values(data.profiles)
+              .filter(
+                (profile) =>
+                  profile.profile_family === view.profile.profile_family,
+              )
+              .map((profile) => profile.measurement_set),
+          ),
+        ].map((id) => [id, data.measurement_sets[id].label]),
+      );
+    if (data.sample_choices)
+      options(
+        element("best"),
+        (view.profile.sample_choices || data.sample_choices).map((count) => [
+          String(count),
+          count === "all"
+            ? `All ${view.profile.aggregation.repetitions}`
+            : `Best ${count} of ${view.profile.aggregation.repetitions}`,
+        ]),
+      );
     for (const field of fields) {
       const control = element(field);
-      control.value = state[field];
+      control.value =
+        field === "profile"
+          ? view.profile.profile_family || state.profile
+          : state[field];
       if (control.selectedOptions)
         control.title = control.selectedOptions[0]?.textContent || "";
     }
-    element("baseline").disabled = state.mode !== "relative";
+    element("baseline").disabled = false;
     for (const checkbox of element("algorithms").querySelectorAll(
       'input[name="algorithm"]',
     ))
@@ -624,7 +1614,24 @@ function startVisualizer(data) {
           : ` 100% is ${state.baseline}.`
         : "");
     element("provenance").textContent =
-      `${view.profile.label} / ${names.length} matching algorithms / ${Object.keys(view.profile.algorithms).length} measured / nine rounds`;
+      `${view.profile.label} / ${names.length} matching algorithms / ${Object.keys(view.profile.algorithms).length} measured / ${view.profile.aggregation ? view.profile.aggregation.repetitions + " randomized samples" : "nine rounds"}`;
+    const measurementNote = element("measurement-note");
+    if (measurementNote) {
+      measurementNote.hidden = !hasMeasurementSet;
+      measurementNote.textContent = hasMeasurementSet
+        ? data.measurement_sets[state.measurement_set].description
+        : "";
+    }
+    const protocol = element("measurement-protocol");
+    if (protocol) {
+      const policy = view.profile.aggregation || { repetitions: 9, kept: 3 };
+      const kept = state.best || policy.kept;
+      const average =
+        kept === "all"
+          ? `CPU and throughput use the mean of all ${policy.repetitions}.`
+          : `CPU uses the mean fastest ${kept}, throughput the mean highest ${kept}.`;
+      protocol.textContent = `${policy.repetitions} randomized samples per case; ${average} All raw samples are retained. Algorithms within a profile share the executable and input generator.`;
+    }
     element("source").textContent =
       `Measured ${view.profile.measured.slice(0, 10)} from revision ${view.profile.revision.slice(0, 12)}. Captures and source hashes are retained in the comparison report.`;
     element("all-algorithms").href = completeViewerHref(
@@ -674,30 +1681,42 @@ function startVisualizer(data) {
       return tr;
     });
     element("ranking").tBodies[0].replaceChildren(...rows);
+    updateComparison(number);
     const details = element("algorithm-details");
-    const detailRows = view.series.map((line) => {
-      const meta = data.algorithm_metadata?.[line.name] || {};
-      const cells = [
-        line.name,
-        line.bits,
-        meta.quality_label || "Unknown",
-        ...["starlark", "streaming", "constexpr"].map((field) =>
-          meta[field] === true
-            ? meta[field + "_note"] || "Yes"
-            : meta[field] === false
-              ? "No"
+    const metadataProfile =
+      state.analysis === "matrix"
+        ? state.configs[0] || state.profile
+        : state.profile;
+    element("metadata-scope").textContent =
+      `Metadata shown for ${data.profiles[metadataProfile].label}. Comparison filters must match every checked configuration.`;
+    const detailRows = state.selected
+      .filter((name) => names.includes(name))
+      .map((name) => {
+        const meta =
+          data.profiles[metadataProfile].algorithm_metadata?.[name] ||
+          data.algorithm_metadata?.[name] ||
+          {};
+        const cells = [
+          name,
+          algorithmBits(data, name, metadataProfile),
+          meta.quality_label || "Unknown",
+          ...["starlark", "streaming", "constexpr"].map((field) =>
+            meta[field] === true
+              ? meta[field + "_note"] || "Yes"
+              : meta[field] === false
+                ? "No"
+                : "Unknown",
+          ),
+          meta.license || "Unknown",
+          meta.notice_required === true
+            ? "Required"
+            : meta.notice_required === false
+              ? "None additional"
               : "Unknown",
-        ),
-        meta.license || "Unknown",
-        meta.notice_required === true
-          ? "Required"
-          : meta.notice_required === false
-            ? "None additional"
-            : "Unknown",
-        meta.seeded || "Unknown",
-      ];
-      return `<tr>${cells.map((value) => `<td>${escapeHtml(value)}</td>`).join("")}</tr>`;
-    });
+          meta.seeded || "Unknown",
+        ];
+        return `<tr>${cells.map((value) => `<td>${escapeHtml(value)}</td>`).join("")}</tr>`;
+      });
     details.querySelector("tbody").innerHTML = detailRows.join("");
     tooltip.hidden = true;
     history.replaceState(null, "", `#${encodeState(state)}`);
@@ -712,6 +1731,7 @@ function startVisualizer(data) {
     );
     if (!form.reportValidity()) return;
     const next = {
+      ...state,
       ...Object.fromEntries(
         fields.map((field) => [field, element(field).value]),
       ),
@@ -745,6 +1765,63 @@ function startVisualizer(data) {
   element("controls").addEventListener("change", readControls);
   element("controls").addEventListener("submit", readControls);
   element("algorithms").addEventListener("change", readControls);
+  for (const side of ["left", "right"])
+    element(`toggle-${side}-panel`).addEventListener("click", () => {
+      state = {
+        ...state,
+        [`${side}_panel`]:
+          state[`${side}_panel`] === "closed" ? "open" : "closed",
+      };
+      renderPanels();
+      history.replaceState(null, "", `#${encodeState(state)}`);
+    });
+  element("configs-all").addEventListener("click", () =>
+    update({ ...state, configs: comparisonConfigs(data, state.profile) }),
+  );
+  element("configs-none").addEventListener("click", () =>
+    update({ ...state, configs: [] }),
+  );
+  element("show-chart").addEventListener("change", () =>
+    update({
+      ...state,
+      show_chart: element("show-chart").checked ? "yes" : "no",
+    }),
+  );
+  element("table-sort").addEventListener("change", () =>
+    update({ ...state, table_sort: element("table-sort").value }),
+  );
+  element("table-rank").addEventListener("change", () =>
+    update({ ...state, table_rank: element("table-rank").value }),
+  );
+  const comparisonHover = (row) => {
+    for (const item of element("comparison-table").querySelectorAll(
+      "tr[data-algorithm]",
+    ))
+      item.classList.toggle("hovered", item === row);
+    highlightHoveredSeries(
+      element("chart").querySelector("svg"),
+      row?.dataset.algorithm || null,
+    );
+  };
+  element("comparison-table").addEventListener("pointerover", (event) =>
+    comparisonHover(event.target.closest("tr[data-algorithm]")),
+  );
+  element("comparison-table").addEventListener("pointerleave", () =>
+    comparisonHover(null),
+  );
+  element("comparison-table").addEventListener("pointercancel", () =>
+    comparisonHover(null),
+  );
+  element("comparison-table").addEventListener("focusin", (event) =>
+    comparisonHover(event.target.closest("tr[data-algorithm]")),
+  );
+  element("comparison-table").addEventListener("focusout", (event) =>
+    comparisonHover(event.relatedTarget?.closest?.("tr[data-algorithm]")),
+  );
+  element("comparison-table").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-breakdown]");
+    if (button) renderBreakdown(button.dataset.breakdown);
+  });
   for (const button of document.querySelectorAll("[data-group]"))
     button.addEventListener("click", () => {
       const group = button.dataset.group;
@@ -781,6 +1858,12 @@ function startVisualizer(data) {
       x: ((event.clientX - box.left) / box.width) * geometry.width,
       y: ((event.clientY - box.top) / box.height) * geometry.height,
     };
+    const legend = event.target.closest("[data-highlight]");
+    highlightHoveredSeries(
+      svg,
+      legend?.dataset.highlight ||
+        hoveredAlgorithm(view, position, (8 * geometry.width) / box.width),
+    );
     if (
       position.x < geometry.left ||
       position.x > geometry.right ||
@@ -807,12 +1890,17 @@ function startVisualizer(data) {
   });
   element("chart").addEventListener("pointerleave", () => {
     tooltip.hidden = true;
+    highlightHoveredSeries(element("chart").querySelector("svg"), null);
+  });
+  element("chart").addEventListener("pointercancel", () => {
+    tooltip.hidden = true;
+    highlightHoveredSeries(element("chart").querySelector("svg"), null);
   });
   const download = (contents, type, extension) => {
     const url = URL.createObjectURL(new Blob([contents], { type })),
       anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `fambo-${state.profile}-${state.metric}-${state.mode}-${state.workload}.${extension}`;
+    anchor.download = `fambo-${state.profile}${state.best ? `-${state.best === "all" ? "all" : "best" + state.best}` : ""}-${state.metric}-${state.mode}-${state.workload}.${extension}`;
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
@@ -824,6 +1912,10 @@ function startVisualizer(data) {
   element("export-csv").addEventListener("click", () =>
     download(csvText(view), "text/csv", "csv"),
   );
+  element("export-comparison").addEventListener("click", () => {
+    if (comparison)
+      download(comparisonCsv(comparison), "text/csv", "comparison.csv");
+  });
   window.addEventListener("hashchange", () =>
     update(decodeState(data, location.hash)),
   );
@@ -831,6 +1923,7 @@ function startVisualizer(data) {
 }
 
 export async function decodePayload(text, encoding) {
+  let data;
   if (encoding === "gzip-base64") {
     const bytes = Uint8Array.from(atob(text.trim()), (value) =>
       value.charCodeAt(0),
@@ -838,9 +1931,115 @@ export async function decodePayload(text, encoding) {
     const stream = new Blob([bytes])
       .stream()
       .pipeThrough(new DecompressionStream("gzip"));
-    return JSON.parse(await new Response(stream).text());
+    data = JSON.parse(await new Response(stream).text());
+  } else {
+    data = JSON.parse(text);
   }
-  return JSON.parse(text);
+  for (const profile of Object.values(data.profiles || {})) {
+    if (!profile.sample_encoding) continue;
+    if (
+      !["mean-best-3-5-7-9-all-v3", "mean-best-3-5-7-9-all-v4"].includes(
+        profile.sample_encoding,
+      )
+    )
+      throw new Error("Unknown sample encoding.");
+    const precise = profile.sample_encoding.endsWith("-v4");
+    const scale = precise ? 1e9 : 10000;
+    const workloads = ["exact", "short", "web"];
+    const count = workloads.reduce(
+      (sum, workload) => sum + profile.point_sizes[workload].length,
+      0,
+    );
+    if (
+      profile.rate_predictors.length !== count ||
+      !profile.rate_predictors.every(Number.isSafeInteger)
+    )
+      throw new Error("Invalid rate predictors.");
+    for (const [name, encoded] of Object.entries(profile.algorithms)) {
+      const bytes = Uint8Array.from(atob(encoded), (value) =>
+        value.charCodeAt(0),
+      );
+      let offset = 0;
+      const read = () => {
+        let value = 0,
+          multiple = 1;
+        for (;;) {
+          if (offset >= bytes.length) throw new Error("Truncated sample data.");
+          const byte = bytes[offset++];
+          value += (byte & 127) * multiple;
+          if (!Number.isSafeInteger(value))
+            throw new Error("Sample value exceeds integer range.");
+          if (!(byte & 128)) return value;
+          multiple *= 128;
+          if (!Number.isSafeInteger(multiple))
+            throw new Error("Invalid sample integer.");
+        }
+      };
+      const columns = Array.from({ length: 12 }, (_, column) => {
+        let previous = 0;
+        return Array.from({ length: count }, () => {
+          const value = read();
+          if (column !== 1 && column < 7) return value;
+          const signed = value % 2 ? -(value + 1) / 2 : value / 2;
+          if (column >= 7) return signed;
+          previous += signed;
+          return previous;
+        });
+      });
+      if (offset !== bytes.length)
+        throw new Error("Unexpected trailing sample data.");
+      let index = 0;
+      const decoded = {};
+      for (const workload of workloads)
+        decoded[workload] = profile.point_sizes[workload].map((size) => {
+          const cpuExponent = columns[0][index],
+            rateExponent = columns[6][index];
+          if (
+            cpuExponent > 12 ||
+            rateExponent > 12 ||
+            (precise && (cpuExponent || rateExponent))
+          )
+            throw new Error("Invalid sample precision.");
+          const cpuUnit = 10 ** cpuExponent,
+            rateUnit = 10 ** rateExponent;
+          const cpu = [columns[1][index]],
+            residuals = [columns[7][index]];
+          for (let retained = 1; retained < 5; ++retained) {
+            cpu.push(cpu.at(-1) + columns[1 + retained][index]);
+            residuals.push(residuals.at(-1) + columns[7 + retained][index]);
+          }
+          const predictor =
+            BigInt(profile.rate_predictors[index]) *
+            (precise ? 1000000000000n : 100n);
+          const speed = cpu.map(
+            (value, retained) =>
+              Number(
+                predictor /
+                  (BigInt(value) * BigInt(cpuUnit) * BigInt(rateUnit)),
+              ) + residuals[retained],
+          );
+          ++index;
+          return {
+            bytes: size,
+            cpu_best3_ns: (cpu[0] * cpuUnit) / scale,
+            cpu_best5_ns: (cpu[1] * cpuUnit) / scale,
+            cpu_ns: (cpu[2] * cpuUnit) / scale,
+            cpu_best9_ns: (cpu[3] * cpuUnit) / scale,
+            mean_cpu_ns: (cpu[4] * cpuUnit) / scale,
+            gib_best3_per_second: (speed[0] * rateUnit) / scale,
+            gib_best5_per_second: (speed[1] * rateUnit) / scale,
+            gib_per_second: (speed[2] * rateUnit) / scale,
+            gib_best9_per_second: (speed[3] * rateUnit) / scale,
+            mean_gib_per_second: (speed[4] * rateUnit) / scale,
+          };
+        });
+      profile.algorithms[name] = decoded;
+    }
+    delete profile.sample_encoding;
+    delete profile.point_sizes;
+    delete profile.rate_predictors;
+  }
+  return data;
 }
 
 if (typeof document !== "undefined") {

@@ -1,0 +1,30 @@
+[
+  {
+    "name": "fambo_fuse",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::FamboFuse"
+  },
+  {
+    "name": "fambo_fuse_bare",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::FamboFuseBare"
+  },
+  {
+    "name": "fambo_fuse_arx",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::FamboFuseArx"
+  },
+  {
+    "name": "fambo_fuse_r23",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::FamboFuseRotate23"
+  },
+  {
+    "name": "fambo_fuse_shift",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::FamboFuseShift"
+  },
+  {
+    "name": "fambo_fuse_keep_short",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::FamboFuseKeepShort"
+  },
+  {
+    "name": "fambo_fuse_arx_keep_short",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::FamboFuseArxKeepShort"
+  }
+]

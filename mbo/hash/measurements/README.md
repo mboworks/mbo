@@ -12,6 +12,26 @@ strip can never leave a dangling reference.
 
 This is a living design doc - update it when the layout or policy changes.
 
+Experimental C++ implementations, drivers and tests live in
+[`mbo/hash/experimental`](../experimental/README.md). They have no normal Bazel or CMake targets.
+Prepare the standalone workspace documented there before running study-specific source checks,
+benchmark generators or report regeneration. Captures and viewer data remain at their recorded
+paths here; the retained catalog and browser checks continue to run in normal CI.
+Raw repetition captures, assembly dumps, runner logs and intermediate summaries for the
+2026-12-31 studies remain local research evidence. Published measurement data and provenance
+use the single compact Git LFS bundle in the [catalog](hash_all_20261231/README.md#data-and-offline-use).
+CI prepares viewer assets from that bundle; generated browser files and exports are ignored by Git.
+
+The [complete interactive viewer](hash_all_20261231/visualizer.html) includes a configuration comparison
+mode. Select any subset of the twenty dense configurations and use the existing algorithm/group,
+quality, capability and license filters to choose entries. The right-side table reports Exact, Web
+and Short improvement, individual point-win percentages and configuration wins. Select an algorithm
+name for its configuration breakdown; download the table as CSV. Choose the ranking workload
+and rank by CPU improvement, individual point wins or configuration wins. Hover a table row
+to highlight its curve and legend temporarily. The focused configuration chart is optional. Bookmarks retain the selected configurations and averaging policy.
+Chevron buttons collapse either side panel into an edge rail to give the chart more width;
+bookmarks also retain those panel states.
+
 ## Fambo/Tembo development candidates
 
 The [candidate report](fambo_search_20261230.md) contains the qualified implementations,
@@ -26,10 +46,27 @@ highlight a line, compare absolute/relative CPU time or throughput, and export S
 
 ## Analysis reports
 
+- [Complete measurement catalog](hash_all_20261231/README.md): every retained interactive
+  capture, with independent machine/compiler, CPU-target, optimization, averaging and
+  measurement-set selection. Captures keep their own data and metadata.
+- [Explicit CPU-target measurements](hash_targets_20261231/README.md): all 59 algorithms,
+  `apple-m1`/`apple-m5` on M5 and `x86-64-v1/v2/v3/v4` on Zen5, with matched `-O2`/`-O3`
+  builds, selectable sample means, target-impact tables and complete size sweeps.
+- [Fresh eleven-sample measurements](hash_remeasure_20261231/README.md): complete registry,
+  matched `-O2`/`-O3` builds, dense constant-placement and caller experiments, with average best
+  3/5/7/9 or all 11 selectable in the viewer. Reports also retain the median.
 - [Fambo comparisons](fambo_comparison_20261229.md): matched current Fambo,
   Tembo, and reference measurements, with a configurable offline visualizer.
+- [FamboNext6 bulk-loop experiments](fambo_bulk_loop_20261231/README.md): output-preserving
+  counters, unrolling, deferred folds and prepared operands, with dense M5 confirmation,
+  independent registration order and measured assembly.
+- [FamboNext6/Next7 dense experiments](fambo_dual_loop_20261231/README.md): all 59 registry
+  entries plus 60 output-preserving implementations at 459 exact lengths, with twenty
+  CPU-target/optimization profiles and longer same-executable finalist confirmations.
 - [Fambo tuning on macOS and Linux](fambo_tuning_20261228.md): size sweeps,
   comparative charts, raw measurements, and independent confirmation.
+- [Per-lane constant loading and multiplication-free lanes](lane_hybrids_20261231/README.md):
+  output-preserving load policies, matched kernel controls, and retained failed quality experiments.
 - [Tembo lane reduction](tembo_reduction_20261229.md): paired multiply/XOR
   performance charts, separate quality results, and Fambo/rapidhash references.
 - [Tembo variant selection and quality](tembo_quality_20261229.md): comparisons
@@ -43,11 +80,12 @@ developer machine. A single median run is dominated by run-to-run contention
 noise: a change smaller than ~0.2 ns is invisible, and medians of two runs can
 even invert the true ordering. So we:
 
-- Aggregate by the **mean of the k fastest repetitions** (`k = reps/3`, so 3
-  of 9). Contention only ever slows a run down, so the low tail is the
-  uncontended cost; taking the _mean of the fastest few_ rejects the
-  single-sample noise a pure minimum would keep, while still excluding the
-  contended runs the median includes.
+- Historical reports aggregate by the **mean of the k fastest repetitions**
+  (`k = reps/3`, so 3 of 9). The fresh eleven-sample study provisionally uses
+  7 of 11 and also provides best 3/11, best 5/11, best 9/11, the all-sample mean and median.
+  Selecting lower CPU observations reduces exposure to stalls but can favor
+  transient low observations; it does not establish an uncontended cost or
+  statistical confidence. All raw observations remain available.
 - Apply google/benchmark's own precautions (below).
 - Store the **full run context** so a number is always attributable to a
   specific machine, load, toolchain, and source revision.
@@ -245,11 +283,16 @@ Combine this setting with `MBO_HASH_BENCHMARK_FULL=1` for the full size sweep.
 
 ### Configurable comparison
 
-The [hash comparison viewer](https://mboworks.github.io/mbo/hash/) includes all 46 registered
-algorithms and variants, with fresh M5 and Zen5 GCC/Clang measurements. It also
-retains the nine focused Fambo candidate profiles. The
-[complete comparison report](hash_comparison_20261230.md) provides precise CSVs,
-capability metadata, and reproduction commands.
+The [hash comparison viewer](https://mboworks.github.io/mbo/hash/) indexes
+[every retained interactive capture](hash_all_20261231/README.md). Its
+[dense comparison](fambo_dual_loop_20261231/README.md) measures 119 algorithm and
+implementation entries at 459 exact lengths across twenty explicit CPU-target configurations:
+`apple-m1`/`apple-m5` on M5 and `x86-64-v1/v2/v3/v4` on Zen5 with GCC and Clang,
+each at `-O2` and `-O3`. Select the average best 3/5/7/9 or all eleven samples.
+Machine/compiler, CPU target, optimization, averaging and measurement set have separate
+selectors. Earlier nine-sample captures retain their recorded best-three mean.
+The complete reports provide precise CSVs, protocol details and reproduction commands. The
+[candidate comparison](hash_visualizer.html) retains its separate focused profiles.
 
 Controls select 64-bit only, 128-bit only, or both; recorded SMHasher PASS/FAIL or
 unknown results; Starlark, streaming and constexpr support; seed/key mode;
@@ -263,11 +306,15 @@ state marks a partially selected group. Filtered-out selections are preserved.
 The focused Fambo and Tembo viewers include the recorded capability and quality
 metadata and link to the complete viewer with the machine and selection retained.
 
-The [standalone HTML](hash_visualizer.html) embeds the data and opens offline without a server or
-client-library download. It uses the browser's native gzip decompression. The
-[source generator](fambo_search_20261230/generate_report.py) rebuilds the report
-and viewer from retained captures and existing capability/quality records.
-Full statistical campaigns stay offline; routine candidate CI uses twenty
+The [catalog HTML](hash_all_20261231/visualizer.html) and every adjacent
+`measurements-*.data.js` file open offline without a server or client-library download.
+Keep the files and `viewer-files.json` together. Only the selected capture's files load;
+they use native browser gzip decompression. The
+[catalog generator](fambo_dual_loop_20261231/generate_catalog.py) preserves each original
+profile and its recorded capability/quality metadata. The
+[dense report generator](fambo_dual_loop_20261231/generate_report.py) rebuilds that study
+from retained summaries bound to the complete raw captures.
+Full statistical campaigns stay offline; standalone candidate checks use twenty
 representative inputs. The existing browser job verifies controls and exports
 through `tools/coverage_web` using its existing Chromium installation.
 
@@ -282,6 +329,28 @@ six/seven-lane candidates, output-preserving backend alternatives, and wider bul
 candidates. Seed zero, opaque seed and independent registration-order profiles remain
 separate. The [comparison report](fambo_finalists_20261230/COMPARISON.md) includes the
 facade-inlining measurements, qualification, size bands, charts and precise CSVs.
+
+The [Fambo/Tembo layout study](fambo_tembo_layout_20261231/README.md) adds **114 exact
+sizes through 1 MiB**, including dispatch/window boundaries, and twelve confirmation
+profiles. Its [focused viewer](https://mboworks.github.io/mbo/hash/fambo-layout-20261231/)
+compares separated medium dispatch, independent bulk unrolling, Tembo5 layouts and
+qualified five-lane Fambo. Separate [screen profiles](fambo_tembo_layout_20261231/screens.html)
+retain the full Tembo-family and rejected masked-medium experiments. The
+[alias design](fambo_tembo_layout_20261231/FAMBO_ALIASING.md) records the proposed immutable
+dated identities, shared C++/Starlark selection and optional Starlark port requirements.
+
+The [FamboFuse finalizer study](fambo_fuse_20261231/README.md) compares one-product
+finalizers with FamboNext6, current Fambo, Tembo5, and rapid. Its
+[standalone viewer](fambo_fuse_20261231/visualizer.html) provides **116 exact sizes
+through 1 MiB**, Short/Web mixtures, nine repetitions, and explicit full/focused
+quality status. Source snapshots, constant/mixing screens, rejected recipes, and
+finalizer assembly remain in the study.
+
+The [Tembo5 implementation study](tembo5_optimization_20261231/README.md) retains
+primary and reversed-registration runs for five output-preserving optimizations at
+**137 exact sizes through 1 MiB**. Its [combined viewer](tembo5_optimization_20261231/visualizer.html)
+includes the complete registry and qualified FamboFuse profiles. Hover a curve or
+legend to temporarily override the saved highlight; moving away restores it.
 
 ## SMHasher3 quality (`smhasher`)
 

@@ -1,0 +1,22 @@
+[
+  "fambo_api",
+  "fambo_inline",
+  "rapid_inline",
+  "fambo_next6",
+  "fambo6_u1",
+  "fambo6_dispatch",
+  "fambo6_dispatch_u1",
+  "fambo6_dispatch_u4",
+  "fambo_next7",
+  "fambo7_dispatch_u4",
+  "tembo5_api",
+  "tembo5_inline",
+  "tembo5_flat_u1",
+  "tembo5_flat_u2",
+  "tembo5_flat_u4",
+  "tembo5_dispatch_u1",
+  "tembo5_dispatch_u4",
+  "tembo5_lean_u4",
+  "fambo_next5_u1",
+  "fambo_next5_u4"
+]

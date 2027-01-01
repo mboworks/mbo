@@ -22,39 +22,31 @@ load("@mboworks_bashtest//bashtest:bashtest.bzl", "bashtest")
 package(default_visibility = ["//visibility:private"])
 
 filegroup(
-    name = "fambo_search_report_data",
-    srcs = [
-        "fambo_comparison_20261230.md",
-        "fambo_search_20261230.md",
-        "hash_benchmark_report.py",
-        "hash_comparison_20261230.md",
-        "hash_visualizer.html",
-    ] + glob([
-        "visualizer/*.css",
-        "visualizer/*.html",
-        "visualizer/*.mjs",
-    ]),
-    visibility = ["//mbo/hash/measurements/fambo_search_20261230:__pkg__"],
-)
-
-exports_files(
-    [
-        "hash_benchmark_report.py",
-    ],
-    visibility = ["//mbo/hash/measurements/fambo_finalists_20261230:__pkg__"],
+    name = "legacy_metadata",
+    srcs = ["fambo_search_20261230/algorithm_metadata.json"],
 )
 
 filegroup(
-    name = "hash_viewer_metadata_sources",
+    name = "catalog_inputs",
     srcs = [
-        "hash_algorithms.json",
-        "tembo_quality_20261229/quality.json",
-        "tembo_reduction_20261229/quality/results.json",
-    ] + glob([
-        "data/*.tgz",
-        "tembo_reduction_20261229/quality/*.log.xz",
-    ]),
-    visibility = ["//mbo/hash/measurements/fambo_search_20261230:__pkg__"],
+        "hash_benchmark_report.py",
+        "hash_visualizer.html",
+    ] + glob(
+        [
+            "*/*.py",
+            "*/*.json",
+            "*/*.html",
+            "visualizer/*.css",
+            "visualizer/*.html",
+            "visualizer/*.mjs",
+        ],
+        exclude = [
+            "*_20261231/*.html",
+            "*_20261231/*.data.js",
+            "*_20261231/viewer-files.json",
+        ],
+    ),
+    visibility = ["//mbo/hash/measurements/hash_all_20261231:__pkg__"],
 )
 
 bashtest(
@@ -65,7 +57,7 @@ bashtest(
         "fambo_comparison_20261229/generate.py",
         "hash_benchmark_report.py",
         "tembo_reduction_20261229.md",
-        "//mbo/hash/measurements/fambo_search_20261230:legacy_metadata",
+        ":legacy_metadata",
     ] + glob([
         "tembo_reduction_20261229/*",
         "tembo_reduction_20261229/quality/*",
@@ -82,7 +74,7 @@ bashtest(
     data = [
         "fambo_comparison_20261229.md",
         "hash_benchmark_report.py",
-        "//mbo/hash/measurements/fambo_search_20261230:legacy_metadata",
+        ":legacy_metadata",
     ] + glob([
         "fambo_comparison_20261229/*",
         "visualizer/*.css",

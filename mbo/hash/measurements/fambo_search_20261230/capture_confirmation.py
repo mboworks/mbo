@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (c) M. Boerger, the MBO Works authors
 # SPDX-License-Identifier: Apache-2.0
-"""Capture a fresh nine-repetition Fambo candidate matrix with exact provenance."""
+"""Capture an interleaved hash matrix with all observations and exact provenance."""
 
 import argparse
 from datetime import datetime, timezone
@@ -17,6 +17,10 @@ def digest(path):
 
 
 def capture(args):
+    repetitions = getattr(args, 'repetitions', 9)
+    kept = getattr(args, 'best_samples', 3)
+    if not isinstance(repetitions, int) or not isinstance(kept, int) or not 1 <= kept <= repetitions:
+        raise ValueError('sample policy requires 1 <= best samples <= repetitions')
     repo = args.repo.resolve()
     binary = args.binary.resolve()
     prefix = args.output.resolve()
@@ -35,7 +39,7 @@ def capture(args):
     files = [path.resolve() for path in files]
     sources = {str(path.relative_to(repo)): path.read_text() for path in files}
     source_archive = prefix.with_suffix('.sources.json.xz')
-    command = [str(binary), '--benchmark_min_time=' + args.minimum_time, '--benchmark_repetitions=9',
+    command = [str(binary), '--benchmark_min_time=' + args.minimum_time, f'--benchmark_repetitions={repetitions}',
                '--benchmark_enable_random_interleaving=true', f'--benchmark_out={raw}',
                '--benchmark_out_format=json']
     compiler = args.compiler.resolve()
@@ -52,6 +56,13 @@ def capture(args):
         'sources': {name: hashlib.sha256(text.encode()).hexdigest() for name, text in sources.items()},
         'source_archive': source_archive.name,
     }
+    if (repetitions, kept) != (9, 3):
+        provenance['measurement_protocol'] = {
+            'repetitions': repetitions, 'kept': kept, 'aggregation': 'mean_best',
+            'interleaving': 'Google Benchmark randomized repetitions',
+            'scheduler_seed': 'OS entropy; not exposed by Google Benchmark 1.10.0',
+            'output_order': 'grouped by case, not a global execution trace',
+        }
     with lzma.open(source_archive, 'wt') as stream:
         json.dump(sources, stream, sort_keys=True)
     provenance_file.write_text(json.dumps(provenance, indent=2) + '\n')
@@ -69,8 +80,9 @@ def capture(args):
         if index in samples:
             raise ValueError('duplicate repetition')
         samples.add(index)
-    if not cases or any(samples != set(range(9)) for samples in cases.values()):
-        raise ValueError('incomplete nine-repetition capture')
+    if not cases or any(samples != set(range(repetitions)) for samples in cases.values()):
+        raise ValueError('incomplete nine-repetition capture' if repetitions == 9 else
+                         f'incomplete {repetitions}-repetition capture')
     if digest(binary) != provenance['binary_sha256'] or any(
             digest(repo / name) != value for name, value in provenance['sources'].items()):
         raise ValueError('implementation changed during capture')
@@ -103,7 +115,7 @@ def capture(args):
     provenance['completed'] = datetime.now(timezone.utc).isoformat()
     provenance_file.write_text(json.dumps(provenance, indent=2) + '\n')
     raw.unlink()
-    print(json.dumps({'profile': args.profile, 'cases': len(cases), 'repetitions': 9,
+    print(json.dumps({'profile': args.profile, 'cases': len(cases), 'repetitions': repetitions,
                       'archives': archives, 'binary_sha256': provenance['binary_sha256']}), flush=True)
 
 
@@ -114,6 +126,8 @@ if __name__ == '__main__':
     parser.add_argument('--extra-source', action='append', default=[])
     parser.add_argument('--split-archives', action='store_true')
     parser.add_argument('--minimum-time', default='0.01s', help='Google Benchmark minimum sample time')
+    parser.add_argument('--repetitions', type=int, default=9)
+    parser.add_argument('--best-samples', type=int, default=3, help='record the analysis policy; retain all raw samples')
     parser.add_argument('--base-revision', help='explicit base for an archived source-only measurement checkout')
     parser.add_argument('--repo', type=Path, required=True)
     parser.add_argument('--binary', type=Path, required=True)

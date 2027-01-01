@@ -43,6 +43,11 @@ def load_profile(captures, name, algorithms=None, label=None, exact_count=64):
     algorithms = tuple(algorithms or ALGORITHMS)
     prefix = captures / name
     provenance = json.loads(prefix.with_suffix('.provenance.json').read_text())
+    protocol = provenance.get('measurement_protocol')
+    repetitions = protocol['repetitions'] if protocol else 9
+    kept = protocol['kept'] if protocol else 3
+    if not isinstance(repetitions, int) or not isinstance(kept, int) or not 1 <= kept <= repetitions:
+        raise ValueError('invalid recorded sample policy')
     archives = provenance.get('archives') or [{'file': prefix.with_suffix('.json.xz').name}]
     raw = None
     for archive in archives:
@@ -78,26 +83,42 @@ def load_profile(captures, name, algorithms=None, label=None, exact_count=64):
         case[row['repetition_index']] = (row['cpu_time'], row['bytes_per_second'])
     algorithms = {algorithm: {'exact': [], 'short': [], 'web': []} for algorithm in algorithms}
     for (algorithm, workload, size), values in samples.items():
-        if sorted(values) != list(range(9)):
-            raise ValueError('expected nine complete repetitions')
+        if sorted(values) != list(range(repetitions)):
+            description = str(repetitions) if protocol else 'nine'
+            raise ValueError(f'expected {description} complete repetitions')
         times = [value[0] for value in values.values()]
         speeds = [value[1] for value in values.values()]
         # Centered, compensated variance avoids exact rational accumulation
         # while preserving the report's nine-decimal precision.
         mean = statistics.fmean(times)
-        variance = math.fsum((value - mean)**2 for value in times) / (len(times) - 1)
+        variance = math.fsum((value - mean)**2 for value in times) / (len(times) - 1) if len(times) > 1 else 0
         algorithms[algorithm][workload].append({
-            'bytes': size, 'cpu_ns': round(statistics.fmean(sorted(times)[:3]), 9),
-            'gib_per_second': round(statistics.fmean(sorted(speeds, reverse=True)[:3]) / 1024**3, 9),
+            'bytes': size, 'cpu_ns': round(statistics.fmean(sorted(times)[:kept]), 9),
+            'gib_per_second': round(statistics.fmean(sorted(speeds, reverse=True)[:kept]) / 1024**3, 9),
             'median_cpu_ns': round(statistics.median(times), 9), 'cpu_cv': round(math.sqrt(variance) / mean, 9),
         })
+        if protocol:
+            algorithms[algorithm][workload][-1].update({
+                'mean_cpu_ns': round(mean, 9),
+                'median_gib_per_second': round(statistics.median(speeds) / 1024**3, 9),
+                'mean_gib_per_second': round(statistics.fmean(speeds) / 1024**3, 9),
+            })
+            for count in (3, 5, 7, 9):
+                if count <= repetitions:
+                    algorithms[algorithm][workload][-1].update({
+                        f'cpu_best{count}_ns': round(statistics.fmean(sorted(times)[:count]), 9),
+                        f'gib_best{count}_per_second': round(statistics.fmean(sorted(speeds, reverse=True)[:count]) / 1024**3, 9),
+                    })
     for algorithm, workloads in algorithms.items():
         for workload, expected in (('exact', exact_count), ('short', 9), ('web', 9)):
             workloads[workload].sort(key=lambda point: point['bytes'])
             if len(workloads[workload]) != expected:
                 raise ValueError(f'{name}/{algorithm}/{workload}: incomplete matrix')
-    return {'label': label or PROFILES[name], 'revision': provenance['base_revision'], 'measured': provenance['started'],
-            'binary_sha256': provenance['binary_sha256'], 'context': raw['context'], 'algorithms': algorithms}
+    profile = {'label': label or PROFILES[name], 'revision': provenance['base_revision'], 'measured': provenance['started'],
+               'binary_sha256': provenance['binary_sha256'], 'context': raw['context'], 'algorithms': algorithms}
+    if protocol:
+        profile['aggregation'] = protocol
+    return profile
 
 
 def evidence_text(path):

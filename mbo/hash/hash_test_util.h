@@ -26,7 +26,6 @@
 // The public concepts (`HasGetHash64` / `HasGetHash128`) detect whether an
 // algorithm is 64- or 128-bit based. Shared by hash_test.cc and hash_benchmark.cc.
 
-#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <random>
@@ -109,107 +108,11 @@ struct Murmur3Hash : ::mbo::hash::murmur3::Algorithm {
   static constexpr std::string_view Name() { return "murmur3"; }
 };
 
-template<
-    uint64_t kNumLanes,
-    uint64_t kNumConsts,
-    bool kSecretLoopInit = false,
-    tembo::SeedLengthMixing kLengthMixing =
-        tembo::tembo_internal::DefaultSeedLengthMixing(kNumLanes, kNumConsts, kSecretLoopInit),
-    tembo::LaneReduction kReduction = tembo::LaneReduction::kMultiply>
-struct TemboHash : ::mbo::hash::tembo::Algorithm<kNumLanes, kNumConsts, kSecretLoopInit, kLengthMixing, kReduction> {
-  static constexpr bool kStrongAvalanche = true;
-  static constexpr bool kSeeded = true;
-
- private:
-  static constexpr std::string ToStr(std::size_t num) {
-    std::string str;
-    do {                                                // NOLINT(*-avoid-do-while)
-      str.push_back('0' + static_cast<int>(num % 10));  // NOLINT(*-magic-numbers,*-narrowing-conversions)
-      num /= 10;                                        // NOLINT(*-magic-numbers)
-    } while (num > 0);
-    std::ranges::reverse(str);
-    return str;
-  }
-
-  static constexpr std::string GetName() {
-    std::string name = "tembo_";
-    name += ToStr(kNumLanes) + "_" + ToStr(kNumConsts);
-    if (kSecretLoopInit) {
-      name += "_I";
-    }
-    if constexpr (
-        kLengthMixing != tembo::tembo_internal::DefaultSeedLengthMixing(kNumLanes, kNumConsts, kSecretLoopInit)) {
-      name += kLengthMixing == tembo::SeedLengthMixing::kEnabled ? "_L" : "_NL";
-    }
-    if constexpr (kReduction == tembo::LaneReduction::kXor) {
-      name += "_X";
-    }
-    return name;
-  }
-
-  // Fixed storage also supports option names longer than a standard library's
-  // small-string buffer during constant evaluation.
-  static constexpr auto kNameStorage = [] {
-    std::array<char, 32> storage{};
-    const std::string name = GetName();
-    std::ranges::copy(name, storage.begin());
-    return storage;
-  }();
-
- public:
-  static constexpr std::string_view kName{kNameStorage.data()};
-
-  static constexpr std::string_view Name() { return kName; }
-};
-
-template<uint64_t kNumLanes, uint64_t kNumConsts>
-using TemboXorHash = TemboHash<
-    kNumLanes,
-    kNumConsts,
-    false,
-    tembo::Algorithm<kNumLanes, kNumConsts>::kSeedLengthMixing,
-    tembo::LaneReduction::kXor>;
-
-using TemboXorAlgorithms = std::tuple<
-    TemboXorHash<3, 4>,
-    TemboXorHash<4, 4>,
-    TemboXorHash<5, 4>,
-    TemboXorHash<6, 4>,
-    TemboXorHash<7, 4>,
-    TemboXorHash<8, 4>,
-    TemboXorHash<8, 8>,
-    TemboXorHash<12, 4>,
-    TemboXorHash<12, 8>,
-    TemboXorHash<16, 4>,
-    TemboXorHash<16, 8>>;
-
 // All registered algorithm descriptors. The typed tests and the benchmark both
 // derive their coverage from this single list, so adding a descriptor here is
 // sufficient to test AND benchmark a new algorithm.
-using AllAlgorithms = std::tuple<
-    DumboHash,
-    FamboHash,
-    MumboHash,
-    Fnv1aHash,
-    Xxh64Hash,
-    Xxh3Hash,
-    RapidHash,
-    SipHash24Hash,
-    Murmur3Hash,
-    // NOLINTBEGIN(*-magic-numbers)
-    TemboHash<3, 4>,
-    TemboHash<4, 4>,
-    TemboHash<5, 4>,
-    TemboHash<6, 4>,
-    TemboHash<7, 4>,
-    TemboHash<8, 4>,
-    TemboHash<12, 4>,
-    TemboHash<16, 4>,
-    TemboHash<8, 8>,
-    TemboHash<12, 8>,
-    TemboHash<16, 8>
-    // NOLINTEND(*-magic-numbers)
-    >;
+using AllAlgorithms =
+    std::tuple<DumboHash, FamboHash, MumboHash, Fnv1aHash, Xxh64Hash, Xxh3Hash, RapidHash, SipHash24Hash, Murmur3Hash>;
 
 // The bit width the algorithm is based on: 128 if it exposes a 128-bit variant.
 template<typename Algo>

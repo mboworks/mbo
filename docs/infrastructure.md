@@ -62,6 +62,10 @@ The digest unit-test target uses four shards so its million-byte vectors retain 
 small-test timeout under MSan. Every test case still runs; the timeout and sanitizer checks
 are unchanged.
 
+The standalone hash research workspace retains capture/source/quality validation and complete report
+regeneration. Normal CI validates the retained catalog and viewer; experimental algorithm binaries
+and their C++ tests are outside the standard build graph.
+
 `bazel test --config=tsan //mbo/container/experimental/hamt:hamt_shared_node_test
 //mbo/container/experimental/hamt:hamt_node_value_test
 //mbo/container/experimental/hamt:hamt_source_domain_test` checks the three threaded ownership/refcount
@@ -94,12 +98,24 @@ version, build configuration, dependency hash, run, and attempt. Only main saves
 PRs and releases restore main caches. Legacy main prefixes provide a migration fallback.
 Do not upload extracted LLVM distributions or downloaded module repositories.
 
-The development Fambo candidate test uses twenty representative length/seed/alignment
-inputs across the four fixed candidates in normal CI. These cover dispatch and bulk
-boundaries, constexpr/runtime agreement, and unaligned loads. Full SMHasher3 and the
-2,097,664-case differential campaign remain offline measurement evidence; they are
-not repeated in routine CI. The existing sanitizer configurations and test timeout
-remain unchanged.
+Hash research implementations, including Tembo and Fambo candidates, live under
+[`mbo/hash/experimental`](../mbo/hash/experimental/README.md). They have no normal Bazel or CMake
+C++ build/test targets. Bazel ignores the directory; CMake discovery and clang-tidy scope selection
+also exclude it. The supported hash umbrella and its test/benchmark registry do not include Tembo.
+Release archives exclude these research sources.
+Raw 2026-12-31 repetition captures, assembly dumps, runner logs and intermediate summaries
+remain local research evidence. Normal CI and Pages publishing use the published measurement
+data and provenance without those raw archives.
+
+The standalone workspace helper restores the recorded include layout and original registry without
+changing the checkout. Full SMHasher3, differential campaigns, experimental C++ tests, benchmark
+compilation, timing sweeps and study-specific source/regeneration checks run there. Existing
+qualification, captured source bytes, logs and measurements remain retained evidence.
+
+Normal CI keeps data-only catalog validation/regeneration, the viewer's model/browser tests and the
+supported library checks. Catalog/viewer tests do not compile research variants or execute timing
+campaigns. Matched compiler/optimization measurements and all selectable sample means remain
+available from the recorded data; no measurements are discarded by the build separation.
 
 The default Bazel version is 9.3.2; the minimum supported release and compatibility rung is
 Bazel 9.2.0. Bazel 8's dependency-metadata patches and root-only compatibility overrides are
@@ -234,6 +250,18 @@ earlier Fambo and Tembo comparisons from their trusted `main` checkout into the 
 Every Pages refresh picks up the current measurements without a release. The release builder
 resolves these live links to the standalone HTML files from the tag, so a release keeps its own
 measurements. The live paths and corresponding files are listed in `tools/hash_viewers.py`.
+The complete catalog stores all 195 profiles in one approximately 15 MiB Git LFS bundle,
+`mbo/hash/measurements/hash_all_20261231/measurements.json.gz`. It contains compact numerical
+means, original view metadata, provenance and import/publication digests. Raw repetitions,
+runner/build logs, assembly and intermediate exports stay local. `bundle.py` generates ignored
+browser assets from this source without compiling C++. CI and both Pages publishers fetch only
+this measurement bundle in addition to the existing quality bundles where required.
+
+CPU-target comparisons use adjacent HTML pages. Generated views share gzip data files through
+native browser decompression. Both publishers stage one shared copy under `hash/data/` and
+rebase only the deployment copies' data paths. Architecture routes and bookmarks are preserved.
+Tagged releases generate their own assets and retain their relative directory structure through
+`release-site.json`. Offline use requires keeping the generated directory structure together.
 
 Both full-site publishers add shared MBO Works favicons to the staged deployment copy only.
 Retained release snapshots remain unchanged. The README uses the shared logo at 64 by 64 pixels.
@@ -247,7 +275,20 @@ The release-site test job provisions Node 22 and the Playwright version pinned i
 coverage viewer and the Fambo comparison visualizer. `npm test` checks the hash viewer's
 model, offline operation, hosted URLs, algorithm and metric controls, bookmarks, line
 highlighting, tooltips, and SVG/CSV exports. The Bazel measurement test independently checks
-raw capture completeness, source hashes, and regeneration of the report and standalone HTML.
+the retained catalog's data, provenance, metadata and reproducible viewer files. Study-specific
+source checks and report regeneration run in the standalone research workspace.
+Configuration comparison tests verify the twenty-run cohort, strict point-win counts,
+per-capture filters, subset/group selection, sample means, empty selections, breakdowns,
+table exports, independent CPU/point-win/configuration-win ranking and bookmarks. Compact
+payloads use at most five significant digits, capped at four decimal places. Point wins use the
+published values; rounding can turn very close measurements into ties. Original full-precision
+evidence remains local. Measurement loading uses
+at most two concurrent configuration requests and discards stale comparison updates.
+Panel checks cover independent collapse/expansion, recovered chart width, keyboard operation,
+bookmarked panel states and mobile layout.
+Every generated HTML/data companion remains below 500 KiB. Data-only Bazel tests materialize
+viewers in temporary directories and verify all 1,626,574 points, metadata, recorded means,
+publication digests and deterministic regeneration directly from the LFS source.
 The visualizer adds no client library dependency or separate browser provisioning step.
 
 ## Contributor rules

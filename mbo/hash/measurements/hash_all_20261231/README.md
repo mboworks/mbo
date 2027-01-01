@@ -1,0 +1,77 @@
+# Complete hash measurement catalog
+
+[Open the interactive viewer](visualizer.html) · [Dense Next6/Next7 study](../fambo_dual_loop_20261231/README.md)
+
+The catalog contains 195 distinct captured profiles, 224 algorithm names and 44 measurement sets. Each profile keeps its own measurements, physical host, compiler, CPU target, optimization and recorded averaging choices.
+
+## Controls
+
+- Machine/compiler, CPU target, optimization, averaging and measurement set are independent selectors.
+- Chevron buttons independently collapse the left controls and right comparison panel into narrow rails, giving the middle chart the released width. Bookmarks preserve both panel states. Collapsing the comparison panel in table-only mode reveals the focused chart; reopening restores the table layout.
+- Exact displays every measured coordinate. Short mix and Web mix retain their original input distributions.
+- Relative CPU, absolute CPU and throughput use the selected capture and averaging policy. Hover highlights the curve and legend temporarily; bookmarks retain the chosen comparison.
+- Output width, recorded quality, license, notice, seeding, Starlark, streaming and constexpr filters use metadata attached to the selected capture.
+- Earlier nine-sample viewers retain their recorded best-three mean. Eleven-sample profiles provide mean best 3/5/7/9 and all eleven.
+
+- Configuration comparison mode chooses multiple configurations within one measurement set, including any subset of the twenty dense runs. Algorithm/group selections and capability filters apply across every checked configuration. The focused chart remains optional.
+- The right-side table reports Exact, Web and Short improvement, point-win percentages and configuration wins against the chosen reference. Exact follows the byte range; mixed workloads keep all recorded bounds. Overall gives equal weight to each workload and configuration, rather than balancing physical hosts. Ties are not wins; incomplete measurements are excluded explicitly.
+- Workload and ranking criterion are independent: rank by CPU improvement (or throughput gain), point-win percentage or configuration wins. Overall point wins average the three workload percentages; an overall configuration win uses the three-workload geometric mean. Hover or focus a table algorithm to highlight its chart curve and legend temporarily without changing the bookmark.
+
+- Select an algorithm name for its configuration breakdown. Download table CSV for both aggregate and per-configuration rows. Bookmarks include configurations, table ordering and averaging. Eleven-sample data uses the v3 display precision: at most five significant digits, capped at four decimal places. Point wins use the published values; rounding can turn very close results into ties.
+
+## Data and offline use
+
+- `measurements.json.gz` is the single Git LFS source for all numerical profiles, original view metadata, capture provenance, source-validation receipts and import/publication digests. Raw repetition JSON, logs, assembly, source snapshots and redundant CSV/SVG exports remain local research evidence.
+- Run `git lfs pull --include="mbo/hash/measurements/hash_all_20261231/measurements.json.gz"`, then `python3 mbo/hash/measurements/hash_all_20261231/bundle.py` to prepare all viewers. The generated browser files are ignored by Git. No third-party Python packages are required.
+- Keep the generated measurement directory structure for offline use. Focused viewers share the catalog's gzip `.data.js` files; the measurements are stored only once. Both HTTP and direct file access work.
+- Only the selected configurations' files load, with at most two configurations loading concurrently. Native browser decompression reports a missing file explicitly. Each HTML/data file stays below 500 KiB.
+- Export SVG and CSV from the viewer instead of retaining duplicated static representations. `catalog-index.json` maps every profile to its recorded viewer and identifier; mirrored captures share one profile while retaining every source reference and presentation group.
+
+## Measurement sets
+
+| Measurement set                                                           | Profiles | Algorithm names | Exact coordinates | Available means |
+| ------------------------------------------------------------------------- | -------: | --------------: | ----------------: | --------------: |
+| All 119 · 1 ms · Complete registry and Next6/Next7 · 459 lengths          |       20 |             119 |               459 |     3,5,7,9,all |
+| Complete registry · compiler default targets · 11 samples                 |        6 |              59 |                72 |     3,5,7,9,all |
+| Complete registry · explicit CPU targets · 72 lengths · 5 ms              |       20 |              59 |                72 |     3,5,7,9,all |
+| Constant placement · 11 samples                                           |        6 |              13 |               323 |     3,5,7,9,all |
+| Deferred folds · Next6 bulk-loop experiments                              |        2 |              13 |                72 |     3,5,7,9,all |
+| Dense confirmation · Next6 bulk-loop experiments                          |        4 |               6 |               153 |     3,5,7,9,all |
+| domain · Fambo finalization · qualified candidates                        |        3 |              10 |               116 |               3 |
+| Fambo comparison · 2026-12-29                                             |        3 |              16 |                64 |               3 |
+| family · Medium dispatch and bulk unrolling · screens                     |        3 |              18 |               114 |               3 |
+| family_api · Medium dispatch and bulk unrolling                           |        3 |              18 |               114 |               3 |
+| Finalists · 5 ms · Complete registry and Next6/Next7 · 459 lengths        |        6 |              18 |               459 |     3,5,7,9,all |
+| finalists-generic · Complete registry and Fambo finalists · 9 samples     |        3 |              12 |                72 |               3 |
+| finalists-reverse · Complete registry and Fambo finalists · 9 samples     |        3 |              12 |                72 |               3 |
+| finalists-runtime · Complete registry and Fambo finalists · 9 samples     |        3 |              12 |                72 |               3 |
+| finalists-zero · Complete registry and Fambo finalists · 9 samples        |        3 |              12 |                72 |               3 |
+| fuse-lean · Tembo5 and Fambo implementation controls                      |        2 |               6 |               116 |               3 |
+| fuse-lean-repeat · Tembo5 and Fambo implementation controls               |        1 |               6 |               116 |               3 |
+| generic · Complete registry and Fambo finalists · 9 samples               |        3 |              11 |                64 |               3 |
+| generic · Medium dispatch and bulk unrolling                              |        3 |              12 |               114 |               3 |
+| Lane and constant placement · all screens                                 |       12 |              29 |                72 |     3,5,7,9,all |
+| Lane and constant placement · confirmations                               |       20 |              17 |               116 |     3,5,7,9,all |
+| lean · Fambo finalization · all retained screens                          |        1 |              13 |               116 |               3 |
+| lean · Fambo finalization · qualified candidates                          |        2 |              13 |               116 |               3 |
+| lean-repeat · Fambo finalization · qualified candidates                   |        1 |              13 |               116 |               3 |
+| Loop controls · Next6 bulk-loop experiments                               |        4 |              17 |                72 |     3,5,7,9,all |
+| mask · Medium dispatch and bulk unrolling · screens                       |        3 |              14 |               114 |               3 |
+| mix · Fambo finalization · all retained screens                           |        3 |               9 |               116 |               3 |
+| post · Fambo finalization · all retained screens                          |        3 |              10 |               116 |               3 |
+| Prepared operands · Next6 bulk-loop experiments                           |        2 |              13 |                72 |     3,5,7,9,all |
+| registry · Tembo5 and Fambo implementation controls                       |        3 |              46 |                64 |               3 |
+| Repeat finalists · 5 ms · Complete registry and Next6/Next7 · 459 lengths |        3 |              18 |               459 |     3,5,7,9,all |
+| reverse · Medium dispatch and bulk unrolling                              |        3 |              12 |               114 |               3 |
+| reverse · Tembo5 implementation confirmations                             |        3 |              10 |               137 |               3 |
+| Reversed registration · Next6 bulk-loop experiments                       |        2 |               6 |               153 |     3,5,7,9,all |
+| rounds · Fambo finalization · all retained screens                        |        3 |              10 |               116 |               3 |
+| runtime · Complete registry and Fambo finalists · 9 samples               |        3 |              11 |                64 |               3 |
+| runtime · Medium dispatch and bulk unrolling                              |        3 |              12 |               114 |               3 |
+| screen · Fambo finalization · all retained screens                        |        3 |              14 |               116 |               3 |
+| screen · Medium dispatch and bulk unrolling · screens                     |        3 |              20 |               114 |               3 |
+| screen · Tembo5 implementation confirmations                              |        3 |              10 |               137 |               3 |
+| targeted · Complete registry and Fambo finalists · 9 samples              |        3 |              11 |                64 |               3 |
+| Tembo reduction comparison · 2026-12-29                                   |        3 |              24 |                64 |               3 |
+| View callers · 11 samples                                                 |        6 |              13 |               323 |     3,5,7,9,all |
+| zero · Medium dispatch and bulk unrolling                                 |        3 |              12 |               114 |               3 |

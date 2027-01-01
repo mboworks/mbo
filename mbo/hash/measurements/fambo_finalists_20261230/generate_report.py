@@ -279,7 +279,7 @@ def generate(destination):
               qualified[name]['verification']['LE'], qualified[name]['verification']['BE']]
              for name in sorted(CANDIDATES)]), '',
         'Both six-lane layout variants also pass complete actual-source runs. Their outputs match FamboNext6',
-        'in the retained cross-compiler differential comparisons and twenty compile-time/runtime CI inputs.',
+        'in the retained cross-compiler differential comparisons and twenty compile-time/runtime standalone inputs.',
         'Full statistical campaigns remain offline. Source snapshots identify the exact measured and qualified code.', '',
         'The offline [layout proofs](proofs/index.json) compare 2,097,664 output-preserving cases per compiler:',
         'all lengths 0–4096, sixteen alignments, four seeds, and eight backend alternatives. They also retain',
@@ -387,7 +387,7 @@ def generate(destination):
         'the profiles into the existing complete-registry viewer. Raw captures, exact commands, compiler and',
         'binary hashes, immutable source snapshots, and qualification logs are retained alongside the reports.',
         'The benchmark generator reuses the existing benchmark template and size/workload definitions.',
-        'Full 188-test qualification and performance campaigns are offline operations; routine CI checks',
+        'Full 188-test qualification and performance campaigns are offline operations; standalone checks cover',
         'twenty representative inputs and validates existing evidence and generated artifacts.', '']
     (destination / 'README.md').write_text('\n'.join(analysis))
     (destination / 'COMPARISON.md').write_text('\n'.join(comparison))

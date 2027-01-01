@@ -263,7 +263,8 @@ the explicit length modes match the existing benchmark registrations. Capability
 `hash_algorithms.json`, committed SMHasher logs/bundles, the Tembo quality records, and Fambo qualification.
 
 ```sh
-bazel build --config=clang -c opt //mbo/hash/measurements/fambo_search_20261230:all_hash_benchmark
+python3 mbo/hash/experimental/prepare.py --output /tmp/mbo-hash-research
+cd /tmp/mbo-hash-research
 python3 mbo/hash/measurements/fambo_search_20261230/generate_report.py
 ```
 

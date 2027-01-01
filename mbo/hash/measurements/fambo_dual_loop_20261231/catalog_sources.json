@@ -1,0 +1,108 @@
+[
+  {
+    "id": "dense",
+    "label": "Complete registry and Next6/Next7 · 459 lengths",
+    "pages": ["fambo_dual_loop_20261231/visualizer.html"]
+  },
+  {
+    "id": "targets",
+    "label": "Complete registry · explicit CPU targets · 72 lengths · 5 ms",
+    "pages": [
+      "hash_targets_20261231/visualizer.html",
+      "hash_targets_20261231/advanced.html",
+      "hash_targets_20261231/v3.html",
+      "hash_targets_20261231/v4.html"
+    ]
+  },
+  {
+    "id": "bulk",
+    "label": "Next6 bulk-loop experiments",
+    "pages": ["fambo_bulk_loop_20261231/visualizer.html"]
+  },
+  {
+    "id": "lane-confirmation",
+    "label": "Lane and constant placement · confirmations",
+    "pages": [
+      "lane_hybrids_20261231/visualizer.html",
+      "lane_hybrids_20261231/advanced.html",
+      "lane_hybrids_20261231/v3.html",
+      "lane_hybrids_20261231/v4.html"
+    ]
+  },
+  {
+    "id": "lane-screen",
+    "label": "Lane and constant placement · all screens",
+    "pages": [
+      "lane_hybrids_20261231/screens-visualizer.html",
+      "lane_hybrids_20261231/screens-advanced.html",
+      "lane_hybrids_20261231/screens-v4.html"
+    ]
+  },
+  {
+    "id": "registry",
+    "label": "Complete registry · compiler default targets · 11 samples",
+    "pages": ["hash_remeasure_20261231/visualizer.html"]
+  },
+  {
+    "id": "constants",
+    "label": "Constant placement · 11 samples",
+    "pages": ["hash_remeasure_20261231/constants.html"]
+  },
+  {
+    "id": "views",
+    "label": "View callers · 11 samples",
+    "pages": ["hash_remeasure_20261231/views.html"]
+  },
+  {
+    "id": "layout",
+    "label": "Medium dispatch and bulk unrolling",
+    "split": true,
+    "pages": ["fambo_tembo_layout_20261231/visualizer.html"]
+  },
+  {
+    "id": "layout-screens",
+    "label": "Medium dispatch and bulk unrolling · screens",
+    "split": true,
+    "pages": ["fambo_tembo_layout_20261231/screens.html"]
+  },
+  {
+    "id": "tembo5",
+    "label": "Tembo5 implementation confirmations",
+    "split": true,
+    "pages": ["tembo5_optimization_20261231/tembo5.html"]
+  },
+  {
+    "id": "tembo5-controls",
+    "label": "Tembo5 and Fambo implementation controls",
+    "split": true,
+    "pages": ["tembo5_optimization_20261231/visualizer.html"]
+  },
+  {
+    "id": "fuse",
+    "label": "Fambo finalization · qualified candidates",
+    "split": true,
+    "pages": ["fambo_fuse_20261231/visualizer.html"]
+  },
+  {
+    "id": "fuse-screens",
+    "label": "Fambo finalization · all retained screens",
+    "split": true,
+    "pages": ["fambo_fuse_20261231/screens.html"]
+  },
+  {
+    "id": "finalists",
+    "label": "Complete registry and Fambo finalists · 9 samples",
+    "split": true,
+    "pages": ["fambo_search_20261230/visualizer.html", "hash_visualizer.html"]
+  },
+  {
+    "id": "fambo",
+    "label": "Fambo comparison · 2026-12-29",
+    "pages": ["fambo_comparison_20261229/visualizer.html"]
+  },
+  {
+    "id": "reduction",
+    "label": "Tembo reduction comparison · 2026-12-29",
+    "pages": ["tembo_reduction_20261229/visualizer.html"]
+  }
+]

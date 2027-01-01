@@ -1,0 +1,14 @@
+[
+  {
+    "name": "fambo_next5_u1",
+    "cpp_type": "::mbo::hash::measurements::fambo_tembo_layout::FamboNext5Unroll1"
+  },
+  {
+    "name": "fambo_next5_u4",
+    "cpp_type": "::mbo::hash::measurements::fambo_tembo_layout::FamboNext5Unroll4"
+  },
+  {
+    "name": "tembo5_flat_u1",
+    "cpp_type": "::mbo::hash::measurements::fambo_tembo_layout::Tembo5FlatUnroll1"
+  }
+]

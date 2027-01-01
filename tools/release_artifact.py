@@ -78,6 +78,8 @@ def extract(archive, directory):
             raise ValueError(f"release archive is missing {name}")
     if (source / "bazelmod/BUILD.bazel").exists():
         raise ValueError("release archive exposes the dev-only Hedron package")
+    if (source / "mbo/hash/experimental").exists():
+        raise ValueError("release archive exposes standalone hash research")
     return source
 
 

@@ -23,3 +23,26 @@ __pycache__/
 /MODULE.bazel.lock
 /pr_create_output.txt
 /.trunk/out
+
+# Standalone hash research captures and derived output stay local. The compact
+# canonical dataset is stored in Git LFS under hash_all_20261231.
+/mbo/hash/measurements/*_20261231/captures*/
+/mbo/hash/measurements/*_20261231/screens/
+/mbo/hash/measurements/*_20261231/codegen/
+/mbo/hash/measurements/*_20261231/runners/
+/mbo/hash/measurements/*_20261231/summaries/
+/mbo/hash/measurements/*_20261231/quality*/
+/mbo/hash/measurements/*_20261231/*.csv
+/mbo/hash/measurements/*_20261231/*.csv.xz
+/mbo/hash/measurements/*_20261231/*.svg
+/mbo/hash/measurements/*_20261231/*.html
+/mbo/hash/measurements/*_20261231/*.data.js
+/mbo/hash/measurements/*_20261231/viewer-files.json
+/mbo/hash/measurements/*_20261231/csv-index.json
+/mbo/hash/measurements/*_20261231/*regions.json.xz
+/mbo/hash/measurements/viewer-files.json
+!/mbo/hash/measurements/hash_all_20261231/measurements.json.gz
+/mbo/hash/measurements/*_20261231/*.xz
+/mbo/hash/measurements/*_20261231/data.json
+/mbo/hash/measurements/*_20261231/proofs/
+/mbo/hash/measurements/*_20261231/dependencies/

@@ -1,0 +1,194 @@
+[
+  {
+    "name": "fambo_fuse_t001s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneOptions{.mode=0,.left_secret=0,.right_secret=1,.first_rotation=23,.second_rotation=41,.preserve_short=true}>",
+    "options": {
+      "mode": 0,
+      "left_secret": 0,
+      "right_secret": 1,
+      "first_rotation": 23,
+      "second_rotation": 41,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_t019s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneOptions{.mode=0,.left_secret=10,.right_secret=11,.first_rotation=13,.second_rotation=37,.preserve_short=true}>",
+    "options": {
+      "mode": 0,
+      "left_secret": 10,
+      "right_secret": 11,
+      "first_rotation": 13,
+      "second_rotation": 37,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_t059s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneOptions{.mode=1,.left_secret=24,.right_secret=25,.first_rotation=13,.second_rotation=37,.preserve_short=true}>",
+    "options": {
+      "mode": 1,
+      "left_secret": 24,
+      "right_secret": 25,
+      "first_rotation": 13,
+      "second_rotation": 37,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_t036s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneOptions{.mode=1,.left_secret=2,.right_secret=3,.first_rotation=17,.second_rotation=29,.preserve_short=true}>",
+    "options": {
+      "mode": 1,
+      "left_secret": 2,
+      "right_secret": 3,
+      "first_rotation": 17,
+      "second_rotation": 29,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_t065s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneOptions{.mode=2,.left_secret=0,.right_secret=1,.first_rotation=23,.second_rotation=41,.preserve_short=true}>",
+    "options": {
+      "mode": 2,
+      "left_secret": 0,
+      "right_secret": 1,
+      "first_rotation": 23,
+      "second_rotation": 41,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_t080s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneOptions{.mode=2,.left_secret=10,.right_secret=11,.first_rotation=17,.second_rotation=29,.preserve_short=true}>",
+    "options": {
+      "mode": 2,
+      "left_secret": 10,
+      "right_secret": 11,
+      "first_rotation": 17,
+      "second_rotation": 29,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_t115s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneOptions{.mode=3,.left_secret=10,.right_secret=11,.first_rotation=13,.second_rotation=37,.preserve_short=true}>",
+    "options": {
+      "mode": 3,
+      "left_secret": 10,
+      "right_secret": 11,
+      "first_rotation": 13,
+      "second_rotation": 37,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_t120s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneOptions{.mode=3,.left_secret=24,.right_secret=25,.first_rotation=17,.second_rotation=29,.preserve_short=true}>",
+    "options": {
+      "mode": 3,
+      "left_secret": 24,
+      "right_secret": 25,
+      "first_rotation": 17,
+      "second_rotation": 29,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_t156s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneOptions{.mode=4,.left_secret=32,.right_secret=33,.first_rotation=17,.second_rotation=29,.preserve_short=true}>",
+    "options": {
+      "mode": 4,
+      "left_secret": 32,
+      "right_secret": 33,
+      "first_rotation": 17,
+      "second_rotation": 29,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_t136s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneOptions{.mode=4,.left_secret=4,.right_secret=5,.first_rotation=17,.second_rotation=29,.preserve_short=true}>",
+    "options": {
+      "mode": 4,
+      "left_secret": 4,
+      "right_secret": 5,
+      "first_rotation": 17,
+      "second_rotation": 29,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_t187s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneOptions{.mode=5,.left_secret=24,.right_secret=25,.first_rotation=13,.second_rotation=37,.preserve_short=true}>",
+    "options": {
+      "mode": 5,
+      "left_secret": 24,
+      "right_secret": 25,
+      "first_rotation": 13,
+      "second_rotation": 37,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_t178s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneOptions{.mode=5,.left_secret=10,.right_secret=11,.first_rotation=32,.second_rotation=19,.preserve_short=true}>",
+    "options": {
+      "mode": 5,
+      "left_secret": 10,
+      "right_secret": 11,
+      "first_rotation": 32,
+      "second_rotation": 19,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_t200s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneOptions{.mode=6,.left_secret=4,.right_secret=5,.first_rotation=17,.second_rotation=29,.preserve_short=true}>",
+    "options": {
+      "mode": 6,
+      "left_secret": 4,
+      "right_secret": 5,
+      "first_rotation": 17,
+      "second_rotation": 29,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_t209s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneOptions{.mode=6,.left_secret=10,.right_secret=11,.first_rotation=23,.second_rotation=41,.preserve_short=true}>",
+    "options": {
+      "mode": 6,
+      "left_secret": 10,
+      "right_secret": 11,
+      "first_rotation": 23,
+      "second_rotation": 41,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_t237s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneOptions{.mode=7,.left_secret=8,.right_secret=9,.first_rotation=23,.second_rotation=41,.preserve_short=true}>",
+    "options": {
+      "mode": 7,
+      "left_secret": 8,
+      "right_secret": 9,
+      "first_rotation": 23,
+      "second_rotation": 41,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_t239s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::TuneOptions{.mode=7,.left_secret=8,.right_secret=9,.first_rotation=13,.second_rotation=37,.preserve_short=true}>",
+    "options": {
+      "mode": 7,
+      "left_secret": 8,
+      "right_secret": 9,
+      "first_rotation": 13,
+      "second_rotation": 37,
+      "preserve_short": true
+    }
+  }
+]

@@ -12,10 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef MBO_HASH_HASH_TEMBO_H_
-#define MBO_HASH_HASH_TEMBO_H_
-
-// IWYU pragma: private, include "mbo/hash/hash.h"
+#ifndef MBO_HASH_EXPERIMENTAL_HASH_TEMBO_H_
+#define MBO_HASH_EXPERIMENTAL_HASH_TEMBO_H_
 
 #include <array>
 #include <cstddef>
@@ -25,7 +23,7 @@
 #include "mbo/hash/hash_internal_util.h"
 #include "mbo/hash/hash_types.h"
 
-namespace mbo::hash::tembo {
+namespace mbo::hash::experimental::tembo {
 
 // NOLINTBEGIN(*-magic-numbers,*-pointer-arithmetic,*-constant-array-index,*-easily-swappable-parameters,readability-identifier-length,*-avoid-unchecked-container-access)
 
@@ -779,15 +777,16 @@ struct Algorithm {
   static constexpr LaneReduction kLaneReduction = kReduction;
   static constexpr SeedLengthMixing kSeedLengthMixing = kLengthMixing;
 
-  static constexpr uint64_t GetHash64(std::string_view data, uint64_t seed = 0) noexcept {
-    return mbo::hash::tembo::GetHash64<kNumLanes, kNumConsts, kSecretLoopInit, kLengthMixing, kReduction>(data, seed);
+  MBO_FORCE_INLINE static constexpr uint64_t GetHash64(std::string_view data, uint64_t seed = 0) noexcept {
+    return mbo::hash::experimental::tembo::GetHash64<kNumLanes, kNumConsts, kSecretLoopInit, kLengthMixing, kReduction>(
+        data, seed);
   }
 };
 
 // NOLINTEND(*-magic-numbers,*-pointer-arithmetic,*-constant-array-index,*-easily-swappable-parameters,readability-identifier-length,*-avoid-unchecked-container-access)
 
-}  // namespace mbo::hash::tembo
+}  // namespace mbo::hash::experimental::tembo
 
 #undef MBO_FORCE_INLINE
 
-#endif  // MBO_HASH_HASH_TEMBO_H_
+#endif  // MBO_HASH_EXPERIMENTAL_HASH_TEMBO_H_

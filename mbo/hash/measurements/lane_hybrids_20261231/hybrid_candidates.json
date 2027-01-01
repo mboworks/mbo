@@ -1,0 +1,86 @@
+[
+  {
+    "name": "f6_arx_a1",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=6,.arx_lanes=32,.recipe=0}>",
+    "lanes": 6,
+    "changed_lanes": 1,
+    "recipe": 0
+  },
+  {
+    "name": "f6_arx_a2",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=6,.arx_lanes=48,.recipe=0}>",
+    "lanes": 6,
+    "changed_lanes": 2,
+    "recipe": 0
+  },
+  {
+    "name": "f6_arx_b1",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=6,.arx_lanes=32,.recipe=1}>",
+    "lanes": 6,
+    "changed_lanes": 1,
+    "recipe": 1
+  },
+  {
+    "name": "f6_arx_b2",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=6,.arx_lanes=48,.recipe=1}>",
+    "lanes": 6,
+    "changed_lanes": 2,
+    "recipe": 1
+  },
+  {
+    "name": "f6_arx_c1",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=6,.arx_lanes=32,.recipe=2}>",
+    "lanes": 6,
+    "changed_lanes": 1,
+    "recipe": 2
+  },
+  {
+    "name": "f6_arx_c2",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=6,.arx_lanes=48,.recipe=2}>",
+    "lanes": 6,
+    "changed_lanes": 2,
+    "recipe": 2
+  },
+  {
+    "name": "t5_arx_a1",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=5,.arx_lanes=16,.recipe=0}>",
+    "lanes": 5,
+    "changed_lanes": 1,
+    "recipe": 0
+  },
+  {
+    "name": "t5_arx_a2",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=5,.arx_lanes=24,.recipe=0}>",
+    "lanes": 5,
+    "changed_lanes": 2,
+    "recipe": 0
+  },
+  {
+    "name": "t5_arx_b1",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=5,.arx_lanes=16,.recipe=1}>",
+    "lanes": 5,
+    "changed_lanes": 1,
+    "recipe": 1
+  },
+  {
+    "name": "t5_arx_b2",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=5,.arx_lanes=24,.recipe=1}>",
+    "lanes": 5,
+    "changed_lanes": 2,
+    "recipe": 1
+  },
+  {
+    "name": "t5_arx_c1",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=5,.arx_lanes=16,.recipe=2}>",
+    "lanes": 5,
+    "changed_lanes": 1,
+    "recipe": 2
+  },
+  {
+    "name": "t5_arx_c2",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=5,.arx_lanes=24,.recipe=2}>",
+    "lanes": 5,
+    "changed_lanes": 2,
+    "recipe": 2
+  }
+]

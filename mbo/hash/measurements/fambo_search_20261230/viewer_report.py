@@ -10,8 +10,10 @@ import importlib.util
 import io
 import json
 import lzma
+import re
 from pathlib import Path
 import statistics
+from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parent
 MEASUREMENTS = ROOT.parent
@@ -32,17 +34,101 @@ GROUPS = {
 }
 
 
-def html(data):
+def publish_documentation(directory):
+    """Link derived chart/CSV references to reproducible viewer selections."""
+    spec = importlib.util.spec_from_file_location('publication_tables',
+        MEASUREMENTS.parents[2] / 'tools/align_markdown_tables.py')
+    formatter = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(formatter)
+    profiles = {}
+    for page in sorted(directory.glob('*.html')):
+        match = re.search(r'<script[^>]+id="measurement-data"[^>]*>(.*?)</script>', page.read_text(), re.DOTALL)
+        if not match:
+            continue
+        data = json.loads(gzip.decompress(base64.b64decode(match[1]))) if 'data-encoding="gzip-base64"' in match[0] else json.loads(match[1])
+        for name, profile in data['profiles'].items():
+            if not profile.get('deferred'):
+                profiles.setdefault(name, page.name)
+    for path in directory.glob('*.md'):
+        text = path.read_text()
+
+        def link(match):
+            label, href = match.groups()
+            target = Path(href.split('#')[0])
+            if target.is_absolute() or '://' in href:
+                return match[0]
+            if target.parts and target.parts[0] in ('codegen', 'captures', 'runners', 'summaries'):
+                return f'`{href}` (local evidence)'
+            if target.suffix not in ('.svg', '.csv') and not href.endswith('.csv.xz'):
+                return match[0]
+            name = next((name for name in sorted(profiles, key=len, reverse=True)
+                         if target.name.removeprefix('comparison-').startswith(name + '-'
+                         ) or target.name == name + '.csv'), None)
+            if not name:
+                return match[0]
+            workload = 'web' if '-web' in target.stem else 'short' if '-short' in target.stem else 'exact'
+            options = {'profile': name, 'workload': workload}
+            if '-bulk' in target.stem:
+                options.update(minimum='8192', maximum='1048576')
+            elif '-medium' in target.stem:
+                options.update(minimum='17', maximum='64')
+            elif '-loop' in target.stem:
+                options.update(minimum='512', maximum='4096')
+            return f'[{label}]({profiles[name]}#{urlencode(options)})'
+
+        rewritten = re.sub(r'!?\[([^\]]+)\]\(([^)]+)\)', link, text)
+        lines = []
+        for line in rewritten.splitlines(keepends=True):
+            csv_links = re.findall(r'\[[^\]]+\.csv(?:\.xz)?\]\(([^)]+)\)', line)
+            if csv_links and len(set(csv_links)) == 1:
+                remaining = re.sub(r'\[[^\]]+\.csv(?:\.xz)?\]\([^)]+\)', '', line).strip(' ·,\n')
+                if not remaining:
+                    line = f'[Export CSV]({csv_links[0]})\n'
+            if line.lstrip().startswith('|'):
+                cells = re.split(r'(?<!\\)\|', line)
+                for index, cell in enumerate(cells):
+                    links = re.findall(r'\[[^\]]+\]\(([^)]+)\)', cell)
+                    remaining = re.sub(r'\[[^\]]+\]\([^)]+\)', '', cell).replace('<br>', '').strip(' ,\n')
+                    if len(links) > 1 and len(set(links)) == 1 and not remaining:
+                        cells[index] = f' [Viewer / export]({links[0]}) '
+                line = '|'.join(cells)
+                if not line.endswith('\n'):
+                    line += '\n'
+            lines.append(line)
+        rewritten = ''.join(lines)
+        rewritten = rewritten.replace('Complete CSV parts retain medians and CVs.',
+            'Local full-precision exports also retain medians and CVs; the shared viewer stores its selectable means.')
+        rewritten = rewritten.replace('Keep `visualizer.html`, `viewer-files.json` and the adjacent '
+            '`measurements-*.data.js` files together for offline use.',
+            'Prepare the viewers from the single LFS bundle and keep the generated directory structure for offline use.')
+        if rewritten != text:
+            notice = ('Chart and CSV links open the corresponding viewer selection. Use its SVG/CSV export controls. '
+                      'Raw repetitions, assembly and runner logs remain local research evidence.\n\n')
+            if notice not in rewritten:
+                first = rewritten.find('\n\n')
+                rewritten = rewritten[:first + 2] + notice + rewritten[first + 2:]
+        rewritten = formatter.align_text(rewritten)
+        if rewritten != text:
+            path.write_text(rewritten)
+
+
+def html(data, *, compact_markup=False):
     source = MEASUREMENTS / 'visualizer'
     compact = copy.deepcopy(data)
     for profile in compact['profiles'].values():
         profile.pop('context', None)
         profile.pop('binary_sha256', None)
+        if profile.get('sample_encoding') or profile.get('deferred') or profile.get('external_data'):
+            continue
         for workloads in profile['algorithms'].values():
             for points in workloads.values():
                 for point in points:
                     point.pop('median_cpu_ns', None)
                     point.pop('cpu_cv', None)
+                    for key in list(point):
+                        if key.startswith(('cpu_best', 'gib_best')) or key in (
+                                'mean_cpu_ns', 'median_gib_per_second', 'mean_gib_per_second'):
+                            point.pop(key)
                     point['cpu_ns'] = round(point['cpu_ns'], 4)
                     point['gib_per_second'] = round(point['gib_per_second'], 4)
     text = json.dumps(compact, separators=(',', ':'), sort_keys=True).encode()
@@ -52,8 +138,17 @@ def html(data):
         stream.write(text)
     payload = base64.b64encode(compressed.getvalue()).decode()
     result = (source / 'template.html').read_text()
+    if compact_markup:
+        # Keep the largest self-contained snapshots within their artifact
+        # budget. Compact template/CSS indentation before inserting the
+        # measurements; shared sources stay readable and formatted.
+        result = re.sub(r'  <body>.*?</body>', lambda match: '  <!-- prettier-ignore -->\n  ' +
+            '\n'.join(line.lstrip() for line in match[0].splitlines()), result, flags=re.DOTALL)
     style = (source / 'style.css').read_text().strip()
     style += '\nfieldset.wide .choices { grid-template-columns: 1fr; }'
+    if compact_markup:
+        style = '\n'.join(line.lstrip() for line in style.splitlines())
+        result = result.replace('<style>', '<!-- prettier-ignore -->\n    <style>')
     result = result.replace('/*__STYLE__*/', style)
     result = result.replace('id="measurement-data"', 'id="measurement-data" data-encoding="gzip-base64"')
     result = result.replace('"__DATA__"', payload)
@@ -192,7 +287,8 @@ def generate(focused, destination, load_profile, report, table, pretty_json):
         'The benchmark derives its registry from `algo::AllAlgorithms` and `algo::TemboXorAlgorithms`;',
         'the explicit length modes match the existing benchmark registrations. Capability metadata derives from',
         '`hash_algorithms.json`, committed SMHasher logs/bundles, the Tembo quality records, and Fambo qualification.', '',
-        '```sh', 'bazel build --config=clang -c opt //mbo/hash/measurements/fambo_search_20261230:all_hash_benchmark',
+        '```sh', 'python3 mbo/hash/experimental/prepare.py --output /tmp/mbo-hash-research',
+        'cd /tmp/mbo-hash-research',
         'python3 mbo/hash/measurements/fambo_search_20261230/generate_report.py', '```', '',
         'Raw `captures-all/` archives are split below the file-size limit without discarding observations.',
         'Every profile records the ordered archive list and hashes, exact build/run commands, and source snapshots.', '']

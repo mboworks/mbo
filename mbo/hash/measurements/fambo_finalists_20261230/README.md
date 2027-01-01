@@ -77,7 +77,7 @@ A compiler-specific backend can preserve values; selecting a different lane coun
 | `fambo_next7`     | PASS 188/188 |        A4560A7D |        8521574E |
 
 Both six-lane layout variants also pass complete actual-source runs. Their outputs match FamboNext6
-in the retained cross-compiler differential comparisons and twenty compile-time/runtime CI inputs.
+in the retained cross-compiler differential comparisons and twenty compile-time/runtime standalone inputs.
 Full statistical campaigns remain offline. Source snapshots identify the exact measured and qualified code.
 
 The offline [layout proofs](proofs/index.json) compare 2,097,664 output-preserving cases per compiler:
@@ -274,5 +274,5 @@ The first command rebuilds this study, charts, CSVs, and distilled profiles. The
 the profiles into the existing complete-registry viewer. Raw captures, exact commands, compiler and
 binary hashes, immutable source snapshots, and qualification logs are retained alongside the reports.
 The benchmark generator reuses the existing benchmark template and size/workload definitions.
-Full 188-test qualification and performance campaigns are offline operations; routine CI checks
+Full 188-test qualification and performance campaigns are offline operations; standalone checks cover
 twenty representative inputs and validates existing evidence and generated artifacts.

@@ -1,0 +1,14 @@
+[
+  {
+    "name": "fambo_fuse_arx4",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::FamboFuseArx4"
+  },
+  {
+    "name": "fambo_fuse_arx6",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::FamboFuseArx6"
+  },
+  {
+    "name": "fambo_fuse_arx4_keep_short",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::FamboFuseArx4KeepShort"
+  }
+]

@@ -1,0 +1,786 @@
+{
+  "fambo_fuse": {
+    "error": null,
+    "failures": [
+      "Avalanche [3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 20, 64, 128]",
+      "BIC [3, 8, 11, 15]",
+      "Zeroes []",
+      "Sparse [6/2, 4/3, 4/4, 4/5, 3/6, 3/7, 3/8, 3/9, 3/10, 3/12, 3/14, 10/2, 20/3, 9/4, 5/9, 4/14, 4/16, 3/32, 3/48, 3/64]",
+      "Permutation [4-bytes [3 low bits; LE], 4-bytes [3 low bits; BE], 4-bytes [3 high bits; LE], 4-bytes [3 high bits; BE], 4-bytes [3 high+low bits; LE], 4-bytes [3 high+low bits; BE], 4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+      "Text [dictionary, numbers without commas, numbers with commas, XXXXFooooBaaar, FooooooooBaaaaaaarXXXX, FooooooooooBaaaaaaaaarXXXX, Long alnum last 1968-2128, Long alnum last 4016-4176, Long alnum last 8112-8272]",
+      "TwoBytes [20, 32, 48]",
+      "Bitflip [3, 4, 8]",
+      "SeedZeroes [1280, 8448]",
+      "SeedBlockOffset [0, 1, 2, 3, 4, 5]"
+    ],
+    "log": "quality/full-fambo_fuse-default.log.xz",
+    "passed": 113,
+    "returncode": 99,
+    "scope": "full",
+    "score": "113 / 188",
+    "total": 188,
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "977D3CC2",
+      "LE": "6EA41951"
+    }
+  },
+  "fambo_fuse_arx": {
+    "error": null,
+    "failures": [
+      "Avalanche [3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 20, 64, 128]",
+      "BIC [3, 8, 11, 15]",
+      "Zeroes []",
+      "Sparse [6/2, 4/3, 4/4, 4/5, 3/6, 3/7, 3/8, 3/9, 3/10, 3/12, 3/14, 10/2, 20/3, 9/4, 5/9, 4/14, 4/16, 3/32, 3/48]",
+      "Permutation [4-bytes [3 low bits; LE], 4-bytes [3 low bits; BE], 4-bytes [3 high bits; LE], 4-bytes [3 high bits; BE], 4-bytes [3 high+low bits; LE], 4-bytes [3 high+low bits; BE], 4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+      "Text [dictionary, numbers without commas, numbers with commas, FXXXXB, FooBarXXXX, XXXXFooooBaaar, FooooooooooBaaaaaaaaarXXXX, Long alnum last 4016-4176, Long alnum last 8112-8272]",
+      "TwoBytes [20, 32, 48]",
+      "Bitflip [3, 4, 8]",
+      "SeedZeroes [1280, 8448]",
+      "SeedBlockOffset [0, 1, 2, 3, 4, 5]"
+    ],
+    "log": "quality/full-fambo_fuse_arx-default.log.xz",
+    "passed": 114,
+    "returncode": 99,
+    "scope": "full",
+    "score": "114 / 188",
+    "total": 188,
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "52A78CB6",
+      "LE": "709E5688"
+    }
+  },
+  "fambo_fuse_arx4": {
+    "error": null,
+    "failures": [
+      "Avalanche [3, 5, 6, 7, 9, 10, 16, 64, 128]",
+      "BIC [3, 11, 15]",
+      "Sparse [3/6, 3/7, 3/12, 3/14, 4/14, 4/16, 3/32]",
+      "Permutation [4-bytes [3 low bits; LE], 4-bytes [3 low bits; BE], 4-bytes [3 high bits; LE], 4-bytes [3 high bits; BE], 4-bytes [3 high+low bits; LE], 4-bytes [3 high+low bits; BE], 4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+      "Text [dictionary, numbers without commas]",
+      "TwoBytes [20, 32, 48]",
+      "Bitflip [3, 4]",
+      "SeedBlockOffset [0, 1, 2, 3, 4, 5]"
+    ],
+    "log": "quality-rounds/full-fambo_fuse_arx4-default.log.xz",
+    "passed": 142,
+    "returncode": 99,
+    "scope": "full",
+    "score": "142 / 188",
+    "total": 188,
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "B05776ED",
+      "LE": "409850A2"
+    }
+  },
+  "fambo_fuse_arx4_keep_short": {
+    "error": null,
+    "failures": [
+      "Avalanche [64, 128]",
+      "Sparse [3/32]",
+      "Permutation [4-bytes [3 low bits; LE], 4-bytes [3 low bits; BE], 4-bytes [3 high bits; LE], 4-bytes [3 high bits; BE], 4-bytes [3 high+low bits; LE], 4-bytes [3 high+low bits; BE], 4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+      "TwoBytes [32, 48]"
+    ],
+    "log": "quality-rounds/full-fambo_fuse_arx4_keep_short-default.log.xz",
+    "passed": 169,
+    "returncode": 99,
+    "scope": "full",
+    "score": "169 / 188",
+    "total": 188,
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "D4CDA9FE",
+      "LE": "DDA78424"
+    }
+  },
+  "fambo_fuse_arx6": {
+    "error": null,
+    "failures": [
+      "Permutation [4-bytes [3 low bits; LE], 4-bytes [3 high+low bits; LE]]",
+      "Text [dictionary, numbers without commas]",
+      "TwoBytes [20]",
+      "SeedBlockOffset [0, 1, 2, 3, 4, 5]"
+    ],
+    "log": "quality-rounds/full-fambo_fuse_arx6-default.log.xz",
+    "passed": 177,
+    "returncode": 99,
+    "scope": "full",
+    "score": "177 / 188",
+    "total": 188,
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "406411D9",
+      "LE": "D99D9AC9"
+    }
+  },
+  "fambo_fuse_arx6_keep_short": {
+    "logs": [
+      "quality-domain/screen-fambo_fuse_arx6_keep_short-SeedBlockOffset.log.xz",
+      "quality-domain/screen-fambo_fuse_arx6_keep_short-Avalanche.log.xz",
+      "quality-domain/screen-fambo_fuse_arx6_keep_short-TwoBytes.log.xz",
+      "quality-domain/screen-fambo_fuse_arx6_keep_short-BIC.log.xz",
+      "quality-domain/screen-fambo_fuse_arx6_keep_short-Permutation.log.xz"
+    ],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "55F2D349",
+      "LE": "C91A3641"
+    }
+  },
+  "fambo_fuse_arx_keep_short": {
+    "error": null,
+    "failures": [
+      "Avalanche [20, 64, 128]",
+      "Zeroes []",
+      "Sparse [3/32, 3/48]",
+      "Permutation [4-bytes [3 low bits; LE], 4-bytes [3 low bits; BE], 4-bytes [3 high bits; LE], 4-bytes [3 high bits; BE], 4-bytes [3 high+low bits; LE], 4-bytes [3 high+low bits; BE], 4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+      "Text [FooooooooooBaaaaaaaaarXXXX, Long alnum last 4016-4176, Long alnum last 8112-8272]",
+      "TwoBytes [20, 32, 48]",
+      "SeedZeroes [1280, 8448]"
+    ],
+    "log": "quality/full-fambo_fuse_arx_keep_short-default.log.xz",
+    "passed": 160,
+    "returncode": 99,
+    "scope": "full",
+    "score": "160 / 188",
+    "total": 188,
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "69888BE7",
+      "LE": "220ED797"
+    }
+  },
+  "fambo_fuse_bare": {
+    "error": null,
+    "failures": [
+      "Avalanche [3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 20, 64, 128]",
+      "BIC [3, 8, 11, 15]",
+      "Zeroes []",
+      "Sparse [6/2, 4/3, 4/4, 4/5, 3/6, 3/7, 3/8, 3/9, 3/10, 3/12, 3/14, 10/2, 20/3, 9/4, 5/9, 4/14, 4/16, 3/32, 3/48, 3/64, 3/96, 2/128, 2/256, 2/512, 2/1024, 2/1280]",
+      "Permutation [4-bytes [3 low bits; LE], 4-bytes [3 low bits; BE], 4-bytes [3 high bits; LE], 4-bytes [3 high bits; BE], 4-bytes [3 high+low bits; LE], 4-bytes [3 high+low bits; BE], 4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+      "Text [dictionary, numbers without commas, numbers with commas, FXXXXB, FBXXXX, XXXXFB, FooXXXXBar, FooBarXXXX, XXXXFooBar, FooooXXXXBaaar, FooooBaaarXXXX, XXXXFooooBaaar, FooooooBaaaaarXXXX, FooooooooBaaaaaaarXXXX, FooooooooooBaaaaaaaaarXXXX, Words alnum 1-4, Long alnum last 1968-2128, Long alnum last 4016-4176, Long alnum last 8112-8272]",
+      "TwoBytes [20, 32, 48]",
+      "PerlinNoise [2]",
+      "Bitflip [3, 4, 8]",
+      "SeedZeroes [1280, 8448]",
+      "SeedBlockOffset [0, 1, 2, 3, 4, 5]"
+    ],
+    "log": "quality/full-fambo_fuse_bare-default.log.xz",
+    "passed": 96,
+    "returncode": 99,
+    "scope": "full",
+    "score": "96 / 188",
+    "total": 188,
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "134A583B",
+      "LE": "3CE25107"
+    }
+  },
+  "fambo_fuse_d158s": {
+    "logs": [
+      "quality-domain/screen-fambo_fuse_d158s-SeedBlockOffset.log.xz",
+      "quality-domain/screen-fambo_fuse_d158s-Avalanche.log.xz",
+      "quality-domain/screen-fambo_fuse_d158s-TwoBytes.log.xz",
+      "quality-domain/screen-fambo_fuse_d158s-BIC.log.xz",
+      "quality-domain/screen-fambo_fuse_d158s-Permutation.log.xz"
+    ],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "EE498623",
+      "LE": "3B4A4E3C"
+    }
+  },
+  "fambo_fuse_d201s": {
+    "logs": [
+      "quality-domain/screen-fambo_fuse_d201s-SeedBlockOffset.log.xz",
+      "quality-domain/screen-fambo_fuse_d201s-Avalanche.log.xz",
+      "quality-domain/screen-fambo_fuse_d201s-TwoBytes.log.xz"
+    ],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "03640F01",
+      "LE": "231DAD5E"
+    }
+  },
+  "fambo_fuse_d211s": {
+    "error": null,
+    "failures": [],
+    "log": "quality-domain/full-fambo_fuse_d211s-default.log.xz",
+    "passed": 188,
+    "returncode": 0,
+    "scope": "full",
+    "score": "188 / 188",
+    "total": 188,
+    "verdict": "PASS",
+    "verification": {
+      "BE": "DA4AABE0",
+      "LE": "ABD6F018"
+    }
+  },
+  "fambo_fuse_keep_short": {
+    "error": null,
+    "failures": [
+      "Avalanche [20, 64, 128]",
+      "Zeroes []",
+      "Sparse [3/32, 3/48, 3/64]",
+      "Permutation [4-bytes [3 low bits; LE], 4-bytes [3 low bits; BE], 4-bytes [3 high bits; LE], 4-bytes [3 high bits; BE], 4-bytes [3 high+low bits; LE], 4-bytes [3 high+low bits; BE], 4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+      "Text [FooooooooBaaaaaaarXXXX, FooooooooooBaaaaaaaaarXXXX, Long alnum last 1968-2128, Long alnum last 4016-4176, Long alnum last 8112-8272]",
+      "TwoBytes [20, 32, 48]",
+      "SeedZeroes [1280, 8448]"
+    ],
+    "log": "quality/full-fambo_fuse_keep_short-default.log.xz",
+    "passed": 157,
+    "returncode": 99,
+    "scope": "full",
+    "score": "157 / 188",
+    "total": 188,
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "57C19685",
+      "LE": "5B91AA44"
+    }
+  },
+  "fambo_fuse_l001": {
+    "logs": ["quality-lean/screen-fambo_fuse_l001-Avalanche.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "045BF9EF",
+      "LE": "5A0DE04F"
+    }
+  },
+  "fambo_fuse_l008": {
+    "logs": [
+      "quality-lean/screen-fambo_fuse_l008-Avalanche.log.xz",
+      "quality-lean/screen-fambo_fuse_l008-SeedBlockOffset.log.xz",
+      "quality-lean/screen-fambo_fuse_l008-TwoBytes.log.xz"
+    ],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "D5CA743D",
+      "LE": "759A3EF8"
+    }
+  },
+  "fambo_fuse_l012": {
+    "logs": [
+      "quality-lean/screen-fambo_fuse_l012-Avalanche.log.xz",
+      "quality-lean/screen-fambo_fuse_l012-SeedBlockOffset.log.xz",
+      "quality-lean/screen-fambo_fuse_l012-TwoBytes.log.xz"
+    ],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "97442C60",
+      "LE": "16BCCAA1"
+    }
+  },
+  "fambo_fuse_l100": {
+    "logs": [
+      "quality-lean/screen-fambo_fuse_l100-Avalanche.log.xz",
+      "quality-lean/screen-fambo_fuse_l100-SeedBlockOffset.log.xz",
+      "quality-lean/screen-fambo_fuse_l100-TwoBytes.log.xz"
+    ],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "FAC112DF",
+      "LE": "7552F83E"
+    }
+  },
+  "fambo_fuse_l102": {
+    "error": null,
+    "failures": [],
+    "log": "quality-lean/full-fambo_fuse_l102-default.log.xz",
+    "passed": 188,
+    "returncode": 0,
+    "scope": "full",
+    "score": "188 / 188",
+    "total": 188,
+    "verdict": "PASS",
+    "verification": {
+      "BE": "112CC8C2",
+      "LE": "BD61A526"
+    }
+  },
+  "fambo_fuse_l110": {
+    "logs": [
+      "quality-lean/screen-fambo_fuse_l110-Avalanche.log.xz",
+      "quality-lean/screen-fambo_fuse_l110-SeedBlockOffset.log.xz",
+      "quality-lean/screen-fambo_fuse_l110-TwoBytes.log.xz"
+    ],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "B252D55A",
+      "LE": "F0B66A4D"
+    }
+  },
+  "fambo_fuse_l128": {
+    "logs": [
+      "quality-lean/screen-fambo_fuse_l128-Avalanche.log.xz",
+      "quality-lean/screen-fambo_fuse_l128-SeedBlockOffset.log.xz",
+      "quality-lean/screen-fambo_fuse_l128-TwoBytes.log.xz"
+    ],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "F7D4E7C3",
+      "LE": "FC7C05C1"
+    }
+  },
+  "fambo_fuse_l133": {
+    "logs": [
+      "quality-lean/screen-fambo_fuse_l133-Avalanche.log.xz",
+      "quality-lean/screen-fambo_fuse_l133-SeedBlockOffset.log.xz",
+      "quality-lean/screen-fambo_fuse_l133-TwoBytes.log.xz",
+      "quality-lean/screen-fambo_fuse_l133-Permutation.log.xz"
+    ],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "D5CAAEF7",
+      "LE": "C0BCC6B7"
+    }
+  },
+  "fambo_fuse_m074": {
+    "logs": ["quality-mix/screen-fambo_fuse_m074-Avalanche.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "840BBC60",
+      "LE": "EEFF68AA"
+    }
+  },
+  "fambo_fuse_m075": {
+    "logs": ["quality-mix/screen-fambo_fuse_m075-Avalanche.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "A9EADF57",
+      "LE": "2E357C9C"
+    }
+  },
+  "fambo_fuse_m099": {
+    "logs": ["quality-mix/screen-fambo_fuse_m099-Avalanche.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "B4AE41A0",
+      "LE": "8625E2A5"
+    }
+  },
+  "fambo_fuse_m111": {
+    "logs": ["quality-mix/screen-fambo_fuse_m111-Avalanche.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "08569AC6",
+      "LE": "6AB5C34D"
+    }
+  },
+  "fambo_fuse_m141": {
+    "logs": ["quality-mix/screen-fambo_fuse_m141-Avalanche.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "07874E5C",
+      "LE": "586B7C61"
+    }
+  },
+  "fambo_fuse_m158": {
+    "logs": ["quality-mix/screen-fambo_fuse_m158-Avalanche.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "E9B1D1E1",
+      "LE": "457B8CF8"
+    }
+  },
+  "fambo_fuse_m158s": {
+    "logs": [
+      "quality-mix-short/screen-fambo_fuse_m158s-Avalanche.log.xz",
+      "quality-mix-short/screen-fambo_fuse_m158s-TwoBytes.log.xz",
+      "quality-mix-short/screen-fambo_fuse_m158s-SeedBlockOffset.log.xz"
+    ],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "0220D12E",
+      "LE": "D4C40346"
+    }
+  },
+  "fambo_fuse_m201": {
+    "logs": ["quality-mix/screen-fambo_fuse_m201-Avalanche.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "212ABD56",
+      "LE": "2E3A91EE"
+    }
+  },
+  "fambo_fuse_m201s": {
+    "logs": [
+      "quality-mix-short/screen-fambo_fuse_m201s-Avalanche.log.xz",
+      "quality-mix-short/screen-fambo_fuse_m201s-TwoBytes.log.xz"
+    ],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "F2DE3685",
+      "LE": "682EA6AC"
+    }
+  },
+  "fambo_fuse_m211": {
+    "logs": [
+      "quality-mix/screen-fambo_fuse_m211-Avalanche.log.xz",
+      "quality-mix/screen-fambo_fuse_m211-TwoBytes.log.xz"
+    ],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "F7907E42",
+      "LE": "3C672431"
+    }
+  },
+  "fambo_fuse_m211s": {
+    "logs": [
+      "quality-mix-short/screen-fambo_fuse_m211s-Avalanche.log.xz",
+      "quality-mix-short/screen-fambo_fuse_m211s-TwoBytes.log.xz",
+      "quality-mix-short/screen-fambo_fuse_m211s-SeedBlockOffset.log.xz"
+    ],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "E19658B0",
+      "LE": "29C80BE6"
+    }
+  },
+  "fambo_fuse_m231": {
+    "logs": ["quality-mix/screen-fambo_fuse_m231-Avalanche.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "64B5DB4C",
+      "LE": "59918B62"
+    }
+  },
+  "fambo_fuse_m251": {
+    "logs": ["quality-mix/screen-fambo_fuse_m251-Avalanche.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "1D63B8CE",
+      "LE": "962A16CA"
+    }
+  },
+  "fambo_fuse_post_arx2": {
+    "error": null,
+    "failures": [
+      "Avalanche [3, 4, 5, 6, 7, 8, 9, 10]",
+      "BIC [3, 8, 11]",
+      "Zeroes []",
+      "Sparse [6/2, 4/3, 4/4, 4/5, 3/8, 3/12, 3/14, 10/2, 20/3, 9/4, 5/9, 4/14, 4/16, 3/96]",
+      "Permutation [4-bytes [3 low bits; LE], 4-bytes [3 low bits; BE], 4-bytes [3 high bits; LE], 4-bytes [3 high bits; BE], 4-bytes [3 high+low bits; LE], 4-bytes [3 high+low bits; BE], 4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+      "Text [numbers without commas, XXXXFB, FooooBaaarXXXX, XXXXFooooBaaar, FooooooooooBaaaaaaaaarXXXX]",
+      "TwoBytes [20, 32, 48]",
+      "Bitflip [3, 4, 8]",
+      "SeedZeroes [1280, 8448]",
+      "SeedBlockOffset [0, 1, 2, 3, 4, 5]"
+    ],
+    "log": "quality-post/full-fambo_fuse_post_arx2-default.log.xz",
+    "passed": 129,
+    "returncode": 99,
+    "scope": "full",
+    "score": "129 / 188",
+    "total": 188,
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "F1349A63",
+      "LE": "71BCB45E"
+    }
+  },
+  "fambo_fuse_post_arx4": {
+    "error": null,
+    "failures": [
+      "Avalanche [3, 4, 5, 6, 7, 8, 9, 10]",
+      "BIC [3, 8]",
+      "Zeroes []",
+      "Sparse [10/2, 20/3, 9/4]",
+      "Permutation [4-bytes [3 low bits; LE], 4-bytes [3 low bits; BE], 4-bytes [3 high bits; LE], 4-bytes [3 high bits; BE], 4-bytes [3 high+low bits; LE], 4-bytes [3 high+low bits; BE], 4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+      "Text [numbers without commas]",
+      "TwoBytes [20, 32, 48]",
+      "Bitflip [3, 4, 8]",
+      "SeedZeroes [1280, 8448]",
+      "SeedBlockOffset [0, 1, 2, 3, 4, 5]"
+    ],
+    "log": "quality-post/full-fambo_fuse_post_arx4-default.log.xz",
+    "passed": 145,
+    "returncode": 99,
+    "scope": "full",
+    "score": "145 / 188",
+    "total": 188,
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "9744B20A",
+      "LE": "7E917581"
+    }
+  },
+  "fambo_fuse_post_xor": {
+    "error": null,
+    "failures": [
+      "Avalanche [3, 4, 5, 6, 7, 8, 9, 10]",
+      "BIC [3, 8, 11]",
+      "Zeroes []",
+      "Sparse [6/2, 4/3, 4/4, 4/5, 3/7, 3/8, 3/9, 3/10, 3/12, 3/14, 10/2, 20/3, 9/4, 5/9, 4/14, 4/16, 3/32, 3/48, 3/64, 3/96, 2/128, 2/256, 2/512, 2/1024, 2/1280]",
+      "Permutation [4-bytes [3 low bits; LE], 4-bytes [3 low bits; BE], 4-bytes [3 high bits; LE], 4-bytes [3 high bits; BE], 4-bytes [3 high+low bits; LE], 4-bytes [3 high+low bits; BE], 4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+      "Text [numbers without commas, FXXXXB, FBXXXX, XXXXFooBar, FooooBaaarXXXX, XXXXFooooBaaar, FooooooooBaaaaaaarXXXX, FooooooooooBaaaaaaaaarXXXX]",
+      "TwoBytes [20, 32, 48]",
+      "PerlinNoise [2]",
+      "Bitflip [3, 4, 8]",
+      "SeedZeroes [1280, 8448]",
+      "SeedBlockOffset [0, 1, 2, 3, 4, 5]"
+    ],
+    "log": "quality-post/full-fambo_fuse_post_xor-default.log.xz",
+    "passed": 114,
+    "returncode": 99,
+    "scope": "full",
+    "score": "114 / 188",
+    "total": 188,
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "B56C942B",
+      "LE": "45DD9075"
+    }
+  },
+  "fambo_fuse_r23": {
+    "error": null,
+    "failures": [
+      "Avalanche [3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 20, 64, 128]",
+      "BIC [3, 8, 11, 15]",
+      "Zeroes []",
+      "Sparse [6/2, 4/3, 4/4, 4/5, 3/6, 3/7, 3/8, 3/9, 3/10, 3/12, 3/14, 10/2, 20/3, 9/4, 5/9, 4/14, 4/16, 3/32, 3/48, 3/64, 3/96, 2/128, 2/256, 2/512, 2/1024, 2/1280]",
+      "Permutation [4-bytes [3 low bits; LE], 4-bytes [3 low bits; BE], 4-bytes [3 high bits; LE], 4-bytes [3 high bits; BE], 4-bytes [3 high+low bits; LE], 4-bytes [3 high+low bits; BE], 4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+      "Text [dictionary, numbers without commas, FXXXXB, FBXXXX, XXXXFB, FooBarXXXX, XXXXFooBar, FooooXXXXBaaar, FooooBaaarXXXX, XXXXFooooBaaar, FooooooBaaaaarXXXX, FooooooooBaaaaaaarXXXX, FooooooooooBaaaaaaaaarXXXX, Long alnum last 1968-2128, Long alnum last 4016-4176, Long alnum last 8112-8272]",
+      "TwoBytes [20, 32, 48, 1024, 2048, 4096]",
+      "PerlinNoise [2]",
+      "Bitflip [3, 4, 8]",
+      "SeedZeroes [1280, 8448]",
+      "SeedBlockOffset [0, 1, 2, 3, 4, 5]"
+    ],
+    "log": "quality/full-fambo_fuse_r23-default.log.xz",
+    "passed": 96,
+    "returncode": 99,
+    "scope": "full",
+    "score": "96 / 188",
+    "total": 188,
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "60FDE4F0",
+      "LE": "B3234C13"
+    }
+  },
+  "fambo_fuse_shift": {
+    "error": null,
+    "failures": [
+      "Avalanche [3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 20, 64, 128]",
+      "BIC [3, 8, 11, 15]",
+      "Zeroes []",
+      "Sparse [4/3, 4/4, 4/5, 3/6, 3/7, 3/8, 3/9, 3/10, 3/12, 3/14, 10/2, 20/3, 9/4, 5/9, 4/14, 4/16, 3/32, 3/48, 3/64]",
+      "Permutation [4-bytes [3 low bits; LE], 4-bytes [3 low bits; BE], 4-bytes [3 high bits; LE], 4-bytes [3 high bits; BE], 4-bytes [3 high+low bits; LE], 4-bytes [3 high+low bits; BE], 4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+      "Text [dictionary, numbers without commas, numbers with commas]",
+      "TwoBytes [20, 32, 48]",
+      "Bitflip [3, 4, 8]",
+      "SeedZeroes [1280, 8448]",
+      "SeedBlockOffset [0, 1, 2, 3, 4, 5]"
+    ],
+    "log": "quality/full-fambo_fuse_shift-default.log.xz",
+    "passed": 120,
+    "returncode": 99,
+    "scope": "full",
+    "score": "120 / 188",
+    "total": 188,
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "C0A2842B",
+      "LE": "D0C6FAB7"
+    }
+  },
+  "fambo_fuse_t001s": {
+    "logs": ["quality-tune-v1/screen-fambo_fuse_t001s.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "A5A4652D",
+      "LE": "E77D2BE6"
+    }
+  },
+  "fambo_fuse_t019s": {
+    "logs": ["quality-tune-v1/screen-fambo_fuse_t019s.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "9BDC8571",
+      "LE": "3427178B"
+    }
+  },
+  "fambo_fuse_t036s": {
+    "logs": ["quality-tune-v1/screen-fambo_fuse_t036s.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "C0B62404",
+      "LE": "12B7417C"
+    }
+  },
+  "fambo_fuse_t059s": {
+    "logs": ["quality-tune-v1/screen-fambo_fuse_t059s.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "D56AB944",
+      "LE": "3381C202"
+    }
+  },
+  "fambo_fuse_t065s": {
+    "logs": ["quality-tune-v1/screen-fambo_fuse_t065s.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "C9F1FDE5",
+      "LE": "534EE6AD"
+    }
+  },
+  "fambo_fuse_t080s": {
+    "logs": ["quality-tune-v1/screen-fambo_fuse_t080s.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "57DA5E81",
+      "LE": "309863BC"
+    }
+  },
+  "fambo_fuse_t115s": {
+    "logs": ["quality-tune-v1/screen-fambo_fuse_t115s.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "001F7D5A",
+      "LE": "9B6EE27E"
+    }
+  },
+  "fambo_fuse_t120s": {
+    "logs": ["quality-tune-v1/screen-fambo_fuse_t120s.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "F52B858E",
+      "LE": "BFBC2142"
+    }
+  },
+  "fambo_fuse_t136s": {
+    "logs": ["quality-tune-v1/screen-fambo_fuse_t136s.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "918993EF",
+      "LE": "6D50D47A"
+    }
+  },
+  "fambo_fuse_t156s": {
+    "logs": ["quality-tune-v1/screen-fambo_fuse_t156s.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "2B94E9F9",
+      "LE": "5DE3337F"
+    }
+  },
+  "fambo_fuse_t178s": {
+    "logs": ["quality-tune-v1/screen-fambo_fuse_t178s.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "90BAA099",
+      "LE": "334876DB"
+    }
+  },
+  "fambo_fuse_t187s": {
+    "logs": ["quality-tune-v1/screen-fambo_fuse_t187s.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "A8762FFA",
+      "LE": "42C510E1"
+    }
+  },
+  "fambo_fuse_t200s": {
+    "logs": ["quality-tune-v1/screen-fambo_fuse_t200s.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "90299BC1",
+      "LE": "A5CC53EC"
+    }
+  },
+  "fambo_fuse_t209s": {
+    "logs": ["quality-tune-v1/screen-fambo_fuse_t209s.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "72D8D63B",
+      "LE": "EDA432FB"
+    }
+  },
+  "fambo_fuse_t237s": {
+    "logs": ["quality-tune-v1/screen-fambo_fuse_t237s.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "53A58526",
+      "LE": "A15E7A28"
+    }
+  },
+  "fambo_fuse_t239s": {
+    "logs": ["quality-tune-v1/screen-fambo_fuse_t239s.log.xz"],
+    "scope": "focused",
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "DCF387C3",
+      "LE": "FF2E4060"
+    }
+  },
+  "fambo_fuse_u1": {
+    "equivalent_to": "fambo_fuse",
+    "error": null,
+    "failures": [
+      "Avalanche [3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 20, 64, 128]",
+      "BIC [3, 8, 11, 15]",
+      "Zeroes []",
+      "Sparse [6/2, 4/3, 4/4, 4/5, 3/6, 3/7, 3/8, 3/9, 3/10, 3/12, 3/14, 10/2, 20/3, 9/4, 5/9, 4/14, 4/16, 3/32, 3/48, 3/64]",
+      "Permutation [4-bytes [3 low bits; LE], 4-bytes [3 low bits; BE], 4-bytes [3 high bits; LE], 4-bytes [3 high bits; BE], 4-bytes [3 high+low bits; LE], 4-bytes [3 high+low bits; BE], 4-bytes [0, low bit; LE], 4-bytes [0, low bit; BE], 4-bytes [0, high bit; LE], 4-bytes [0, high bit; BE], 8-bytes [0, low bit; LE], 8-bytes [0, low bit; BE], 8-bytes [0, high bit; LE], 8-bytes [0, high bit; BE]]",
+      "Text [dictionary, numbers without commas, numbers with commas, XXXXFooooBaaar, FooooooooBaaaaaaarXXXX, FooooooooooBaaaaaaaaarXXXX, Long alnum last 1968-2128, Long alnum last 4016-4176, Long alnum last 8112-8272]",
+      "TwoBytes [20, 32, 48]",
+      "Bitflip [3, 4, 8]",
+      "SeedZeroes [1280, 8448]",
+      "SeedBlockOffset [0, 1, 2, 3, 4, 5]"
+    ],
+    "log": "quality/full-fambo_fuse-default.log.xz",
+    "passed": 113,
+    "returncode": 99,
+    "scope": "full",
+    "score": "113 / 188",
+    "total": 188,
+    "verdict": "FAIL",
+    "verification": {
+      "BE": "977D3CC2",
+      "LE": "6EA41951"
+    }
+  }
+}

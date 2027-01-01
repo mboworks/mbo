@@ -1,0 +1,170 @@
+{
+  "screen-macos": {
+    "phase": "screen",
+    "kind": "screen",
+    "registry": "screen_benchmark",
+    "label": "M5 Pro / Clang23.1.5 / initial dispatch screen (previous Tembo API)",
+    "library_version": "1.10.0"
+  },
+  "screen-linux-gcc": {
+    "phase": "screen",
+    "kind": "screen",
+    "registry": "screen_benchmark",
+    "label": "Zen5 / GCC15.2 / initial dispatch screen (previous Tembo API)",
+    "library_version": "1.9.5"
+  },
+  "screen-linux-clang": {
+    "phase": "screen",
+    "kind": "screen",
+    "registry": "screen_benchmark",
+    "label": "Zen5 / Clang23.1.7 / initial dispatch screen (previous Tembo API)",
+    "library_version": "1.9.5"
+  },
+  "family-macos": {
+    "phase": "screen",
+    "kind": "family",
+    "registry": "family_benchmark",
+    "label": "M5 Pro / Clang23.1.5 / family",
+    "library_version": "1.10.0"
+  },
+  "family-linux-gcc": {
+    "phase": "screen",
+    "kind": "family",
+    "registry": "family_benchmark",
+    "label": "Zen5 / GCC15.2 / family",
+    "library_version": "1.9.5"
+  },
+  "family-linux-clang": {
+    "phase": "screen",
+    "kind": "family",
+    "registry": "family_benchmark",
+    "label": "Zen5 / Clang23.1.7 / family",
+    "library_version": "1.9.5"
+  },
+  "mask-macos": {
+    "phase": "screen",
+    "kind": "mask",
+    "registry": "mask_benchmark",
+    "label": "M5 Pro / Clang23.1.5 / mask",
+    "library_version": "1.10.0"
+  },
+  "mask-linux-gcc": {
+    "phase": "screen",
+    "kind": "mask",
+    "registry": "mask_benchmark",
+    "label": "Zen5 / GCC15.2 / mask",
+    "library_version": "1.10.0"
+  },
+  "mask-linux-clang": {
+    "phase": "screen",
+    "kind": "mask",
+    "registry": "mask_benchmark",
+    "label": "Zen5 / Clang23.1.7 / mask",
+    "library_version": "1.10.0"
+  },
+  "family_api-macos": {
+    "phase": "screen",
+    "kind": "family_api",
+    "registry": "family_api_benchmark",
+    "label": "M5 Pro / Clang23.1.5 / family_api",
+    "library_version": "1.10.0"
+  },
+  "family_api-linux-gcc": {
+    "phase": "screen",
+    "kind": "family_api",
+    "registry": "family_api_benchmark",
+    "label": "Zen5 / GCC15.2 / family_api",
+    "library_version": "1.10.0"
+  },
+  "family_api-linux-clang": {
+    "phase": "screen",
+    "kind": "family_api",
+    "registry": "family_api_benchmark",
+    "label": "Zen5 / Clang23.1.7 / family_api",
+    "library_version": "1.10.0"
+  },
+  "macos-generic": {
+    "phase": "confirmation",
+    "kind": "confirmations",
+    "registry": "confirmation_benchmark",
+    "label": "M5 Pro / Clang23.1.5 / generic",
+    "library_version": "1.10.0"
+  },
+  "macos-zero": {
+    "phase": "confirmation",
+    "kind": "confirmations",
+    "registry": "confirmation_benchmark",
+    "label": "M5 Pro / Clang23.1.5 / zero",
+    "library_version": "1.10.0"
+  },
+  "macos-runtime": {
+    "phase": "confirmation",
+    "kind": "confirmations",
+    "registry": "confirmation_benchmark",
+    "label": "M5 Pro / Clang23.1.5 / runtime",
+    "library_version": "1.10.0"
+  },
+  "macos-reverse": {
+    "phase": "confirmation",
+    "kind": "confirmations",
+    "registry": "reverse_benchmark",
+    "label": "M5 Pro / Clang23.1.5 / reverse",
+    "library_version": "1.10.0"
+  },
+  "linux-gcc-generic": {
+    "phase": "confirmation",
+    "kind": "confirmations",
+    "registry": "confirmation_benchmark",
+    "label": "Zen5 / GCC15.2 / generic",
+    "library_version": "1.10.0"
+  },
+  "linux-gcc-zero": {
+    "phase": "confirmation",
+    "kind": "confirmations",
+    "registry": "confirmation_benchmark",
+    "label": "Zen5 / GCC15.2 / zero",
+    "library_version": "1.10.0"
+  },
+  "linux-gcc-runtime": {
+    "phase": "confirmation",
+    "kind": "confirmations",
+    "registry": "confirmation_benchmark",
+    "label": "Zen5 / GCC15.2 / runtime",
+    "library_version": "1.10.0"
+  },
+  "linux-gcc-reverse": {
+    "phase": "confirmation",
+    "kind": "confirmations",
+    "registry": "reverse_benchmark",
+    "label": "Zen5 / GCC15.2 / reverse",
+    "library_version": "1.10.0"
+  },
+  "linux-clang-generic": {
+    "phase": "confirmation",
+    "kind": "confirmations",
+    "registry": "confirmation_benchmark",
+    "label": "Zen5 / Clang23.1.7 / generic",
+    "library_version": "1.10.0"
+  },
+  "linux-clang-zero": {
+    "phase": "confirmation",
+    "kind": "confirmations",
+    "registry": "confirmation_benchmark",
+    "label": "Zen5 / Clang23.1.7 / zero",
+    "library_version": "1.10.0"
+  },
+  "linux-clang-runtime": {
+    "phase": "confirmation",
+    "kind": "confirmations",
+    "registry": "confirmation_benchmark",
+    "label": "Zen5 / Clang23.1.7 / runtime",
+    "library_version": "1.10.0"
+  },
+  "linux-clang-reverse": {
+    "phase": "confirmation",
+    "kind": "confirmations",
+    "registry": "reverse_benchmark",
+    "label": "Zen5 / Clang23.1.7 / reverse",
+    "library_version": "1.10.0"
+  }
+}

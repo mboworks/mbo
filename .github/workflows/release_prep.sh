@@ -73,6 +73,7 @@ EXCLUDES=(
   ".pre-commit-config.yaml"
   ".trunk"
   "bazelmod/BUILD.bazel"
+  "mbo/hash/experimental"
   "mbo/hash/measurements"
   "tools"
 )

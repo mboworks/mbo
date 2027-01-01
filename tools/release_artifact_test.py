@@ -91,6 +91,11 @@ class ReleaseArtifactTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dev-only Hedron"):
             artifact.extract(self.archive(), self.root / "extracted")
 
+    def test_reject_standalone_hash_research(self):
+        self.files["mbo/hash/experimental/hash_tembo.h"] = "standalone research"
+        with self.assertRaisesRegex(ValueError, "standalone hash research"):
+            artifact.extract(self.archive(), self.root / "extracted")
+
     def test_consumer_uses_the_archive_without_dependency_compatibility_overrides(self):
         source = artifact.extract(self.archive(), self.root / "extracted")
         consumer = self.root / "consumer"

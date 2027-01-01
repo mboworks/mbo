@@ -1,0 +1,267 @@
+# SPDX-FileCopyrightText: Copyright (c) M. Boerger, the MBO Works authors
+# SPDX-License-Identifier: Apache-2.0
+"""Index every retained interactive measurement without pooling separate captures."""
+
+import argparse
+import copy
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import re
+import shlex
+
+ROOT = Path(__file__).resolve().parent
+MEASUREMENTS = ROOT.parent
+
+
+def module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    result = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(result)
+    return result
+
+
+external = module('catalog_external', ROOT / 'external_viewer.py')
+viewer = module('catalog_render', MEASUREMENTS / 'fambo_search_20261230/viewer_report.py')
+tables = module('catalog_tables', MEASUREMENTS / 'fambo_search_20261230/generate_report.py')
+
+
+def scope(name):
+    result = re.sub(r'(^|-)(macos|linux-(?:gcc|clang))(?=-|$)', '-', name)
+    result = re.sub(r'(^|-)(m5|zen5)(?=-|$)', '-targeted', result)
+    return re.sub('-+', '-', result).strip('-') or 'default'
+
+
+def recorded_builds():
+    result = {}
+    for path in MEASUREMENTS.rglob('*.provenance.json'):
+        record = json.loads(path.read_text())
+        key = (record.get('started'), record.get('base_revision'))
+        if not all(key):
+            continue
+        command = record.get('compile_command', [])
+        if isinstance(command, str):
+            command = json.loads(command) if command.startswith('[') else shlex.split(command)
+        targets = [arg for arg in command if arg.startswith(('-mcpu=', '-march='))]
+        optimizations = [arg[1:] for arg in command if arg in ('-O0', '-O1', '-O2', '-O3', '-Os', '-Oz')]
+        build = {}
+        if len(targets) == 1:
+            target = targets[0].split('=', 1)[1]
+            build['architecture'] = 'x86-64-v1' if target == 'x86-64' else target
+        elif not targets and command:
+            build['architecture'] = 'compiler-default'
+        if len(optimizations) == 1:
+            build['optimization'] = optimizations[0]
+        if key in result and result[key] != build:
+            raise ValueError('conflicting build records for one capture')
+        result[key] = build
+    return result
+
+
+def import_recordings(destination, include_pending=False):
+    profiles, metadata, measurements, machines, origins, seen, labels = {}, {}, {}, {}, {}, {}, {}
+    aliases, source_names, alias_candidates = {}, {}, []
+    pending = {}
+    builds = recorded_builds()
+    for priority, source in enumerate(json.loads((ROOT / 'catalog_sources.json').read_text())):
+        for page in source['pages']:
+            path = MEASUREMENTS / page
+            if not path.exists():
+                if include_pending:
+                    pending[page] = {'missing_viewer': True}
+                    continue
+                raise ValueError('missing measurement viewer: ' + page)
+            data = external.read(path)
+            status = data.get('capture_status', {})
+            if status.get('missing_profiles'):
+                if not include_pending:
+                    raise ValueError('source viewer has pending captures: ' + page)
+                pending[page] = status
+            alias_candidates += [(priority, alias, source['id'], target)
+                for alias, target in data.get('profile_aliases', {}).items()]
+            for group in data.get('groups', []):
+                labels.setdefault(group.get('id', group['label']), group['label'])
+            for original, raw in data['profiles'].items():
+                if raw.get('deferred'):
+                    continue
+                profile = copy.deepcopy(raw)
+                local = {algorithm: copy.deepcopy(data['algorithm_metadata'].get(algorithm, {}))
+                         for algorithm in profile['algorithms']}
+                origin = {'page': page, 'profile': original,
+                    'algorithm_groups': {algorithm: meta.get('group') for algorithm, meta in local.items()}}
+                for field, value in builds.get((profile['measured'], profile['revision']), {}).items():
+                    profile.setdefault(field, value)
+                identity = {key: profile.get(key) for key in
+                    ('measured', 'revision', 'algorithms', 'aggregation', 'sample_encoding',
+                     'point_sizes', 'rate_predictors')}
+                identity['algorithm_metadata'] = {algorithm: {key: value for key, value in meta.items() if key != 'group'}
+                    for algorithm, meta in local.items()}
+                fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+                if fingerprint in seen:
+                    name = seen[fingerprint]
+                    origins[name].append(origin)
+                    source_names.setdefault((source['id'], original), name)
+                    alias_candidates.append((priority, original, source['id'], original))
+                    continue
+                name = source['id'] + '--' + original
+                if name in profiles:
+                    name += '--' + fingerprint[:12]
+                seen[fingerprint] = name
+                origins[name] = [origin]
+                source_names.setdefault((source['id'], original), name)
+                alias_candidates.append((priority, original, source['id'], original))
+                # The first two label components record physical host and compiler.
+                host, compiler = [part.strip() for part in profile['label'].split('/')[:2]]
+                host = re.sub(r'^Zen\s+5$', 'Zen5', host)
+                compiler = re.sub(r'^(Clang|GCC)(?=\d)', r'\1 ', compiler)
+                compiler = re.sub(r'^GCC (\d+\.\d+)\.0$', r'GCC \1', compiler)
+                machine = host + ' / ' + compiler
+                machines.setdefault(machine, name)
+                variant = profile.get('measurement_set', '')
+                if not variant and source.get('split'):
+                    variant = scope(original)
+                measurement = source['id'] + ('--' + variant if variant else '')
+                label = source['label']
+                if variant:
+                    label = data.get('measurement_sets', {}).get(variant, {}).get('label', variant) + ' · ' + label
+                measurements[measurement] = {'label': label,
+                    'description': 'Each curve uses only the selected capture. All its algorithms share the executable and input generator. '
+                        'Original results, including rejected experiments, remain available; captures from separate runs are not pooled.'}
+                profile.update(profile_family=machines[machine], selector_label=machine, measurement_set=measurement,
+                    architecture=profile.get('architecture', 'compiler-default' if profile.get('optimization') else 'recorded'),
+                    optimization=profile.get('optimization', 'recorded'))
+                profile['sample_choices'] = data.get('sample_choices') or ['3']
+                profile.setdefault('aggregation', {'repetitions': 9, 'kept': 3})
+                profile['algorithm_metadata'] = local
+                for algorithm, meta in local.items():
+                    metadata.setdefault(algorithm, meta)
+                profiles[name] = profile
+    for _, alias, source, original in sorted(alias_candidates):
+        if (source, original) in source_names:
+            aliases.setdefault(alias, source_names[(source, original)])
+    names = sorted(metadata)
+    groups = {}
+    for name, meta in metadata.items():
+        group = meta.get('group', 'other')
+        groups.setdefault(group, []).append(name)
+    default = next((name for name in profiles if name == 'dense--dense-macos-apple-m5-o2'), next(iter(profiles)))
+    data = {'title': 'Hash measurements · complete catalog', 'profiles': profiles,
+        'algorithms': names, 'algorithm_metadata': metadata,
+        'profile_aliases': aliases,
+        'profile_groups': [{'label': 'Physical machine / compiler', 'profiles': list(machines.values())}],
+        'measurement_sets': measurements,
+        'architecture_labels': {'compiler-default': 'Compiler default', 'recorded': 'Recorded target'},
+        'optimization_labels': {'recorded': 'Recorded build flags'},
+        'groups': [{'id': group, 'label': labels.get(group, group.replace('_', ' ').title()), 'algorithms': sorted(algorithms)}
+                   for group, algorithms in sorted(groups.items())],
+        'sample_choices': ['3', '5', '7', '9', 'all'], 'default_best': 7,
+        'default_profile': default, 'default_bits': '64', 'default_mode': 'relative',
+        'default_baseline': 'rapid_inline', 'default_highlight': 'fambo_next6',
+        'default_selected': ['fambo_next6', 'fambo_next7', 'f6_split_c6', 'f6_split_e6',
+            'f7_split_c7', 'f7_split_e7', 'rapid_inline', 'tembo5_inline'],
+        'maximum_bytes': 1048576,
+        'button_labels': {'tembo': 'MBO entries', 'references': 'All entries'},
+        'selection_groups': {'tembo': [name for name in names if metadata[name].get('license') == 'Apache-2.0'],
+            'references': names},
+        'scope_note': 'All retained interactive profiles are selectable by physical machine/compiler, CPU target, '
+            'optimization and measurement set. The dense sweep measures 119 entries at 459 exact lengths plus '
+            'Short/Web mixtures. Each comparison uses algorithms measured together; separate captures remain separate. '
+            'The M1 and M5 targets run on physical M5 Pro; x86 targets run on physical Zen5. '
+            'Keep this HTML and its adjacent measurement files together for offline use.',
+        'quality_note': 'Quality, width, licenses, notices and capabilities follow the selected capture. '
+            'Eleven-sample captures support average best 3/5/7/9 or all 11. Original nine-sample viewers '
+            'retain their recorded best-3 mean; unavailable averaging choices are not synthesized. '
+            'All data files use gzip and native browser decompression.'}
+    data['capture_status'] = {'pending_sources': pending}
+    if pending:
+        data['scope_note'] = 'Partial local catalog: requested captures are still pending. ' + data['scope_note']
+    index = {'profiles': origins, 'algorithms': names, 'measurements': measurements,
+             'source_profiles': sum(len(rows) for rows in origins.values()), 'unique_profiles': len(profiles),
+             'pending_sources': pending}
+    render_catalog(data, index, destination)
+
+
+def render_catalog(data, index, destination):
+    profiles, names, measurements = data['profiles'], data['algorithms'], data['measurement_sets']
+    pending = data.get('capture_status', {}).get('pending_sources', {})
+    external.write(data, destination, viewer.html)
+    (destination / 'catalog-index.json').write_text(json.dumps(index, indent=2, sort_keys=True) + '\n')
+    rows = []
+    for identifier, measurement in measurements.items():
+        matching = [profile for profile in profiles.values() if profile['measurement_set'] == identifier]
+        algorithms = {name for profile in matching for name in profile['algorithms']}
+        counts = sorted({len(profile['point_sizes']['exact']) if profile.get('sample_encoding') else
+            len(next(iter(profile['algorithms'].values()))['exact']) for profile in matching})
+        averages = sorted({','.join(profile['sample_choices']) for profile in matching})
+        rows.append([measurement['label'], str(len(matching)), str(len(algorithms)),
+            ', '.join(map(str, counts)), '; '.join(averages)])
+    document = ['# Complete hash measurement catalog', '',
+        '[Open the interactive viewer](visualizer.html) · [Dense Next6/Next7 study](../fambo_dual_loop_20261231/README.md)', '',
+        'The catalog contains ' + str(len(profiles)) + ' distinct captured profiles, ' + str(len(names)) +
+        ' algorithm names and ' + str(len(measurements)) + ' measurement sets. Each profile keeps its '
+        'own measurements, physical host, compiler, CPU target, optimization and recorded averaging choices.', '',
+        '## Controls', '',
+        '- Machine/compiler, CPU target, optimization, averaging and measurement set are independent selectors.',
+        '- Chevron buttons independently collapse the left controls and right comparison panel into narrow rails, '
+        'giving the middle chart the released width. Bookmarks preserve both panel states. Collapsing the '
+        'comparison panel in table-only mode reveals the focused chart; reopening restores the table layout.',
+        '- Exact displays every measured coordinate. Short mix and Web mix retain their original input distributions.',
+        '- Relative CPU, absolute CPU and throughput use the selected capture and averaging policy. '
+        'Hover highlights the curve and legend temporarily; bookmarks retain the chosen comparison.',
+        '- Output width, recorded quality, license, notice, seeding, Starlark, streaming and constexpr filters '
+        'use metadata attached to the selected capture.',
+        '- Earlier nine-sample viewers retain their recorded best-three mean. Eleven-sample profiles '
+        'provide mean best 3/5/7/9 and all eleven.', '',
+        '- Configuration comparison mode chooses multiple configurations within one measurement set, '
+        'including any subset of the twenty dense runs. Algorithm/group selections and capability filters '
+        'apply across every checked configuration. The focused chart remains optional.',
+        '- The right-side table reports Exact, Web and Short improvement, point-win percentages and '
+        'configuration wins against the chosen reference. Exact follows the byte range; mixed workloads '
+        'keep all recorded bounds. Overall gives equal weight to each workload and configuration, '
+        'rather than balancing physical hosts. Ties are not wins; incomplete measurements are excluded explicitly.',
+        '- Workload and ranking criterion are independent: rank by CPU improvement (or throughput gain), '
+        'point-win percentage or configuration wins. Overall point wins average the three workload percentages; '
+        'an overall configuration win uses the three-workload geometric mean. Hover or focus a table '
+        'algorithm to highlight its chart curve and legend temporarily without changing the bookmark.', '',
+        '- Select an algorithm name for its configuration breakdown. Download table CSV for both aggregate '
+        'and per-configuration rows. Bookmarks include configurations, table ordering and averaging. '
+        'Eleven-sample data uses the v3 display precision: at most five significant digits, capped at four decimal places. '
+        'Point wins use the published values; rounding can turn very close results into ties.', '',
+        '## Data and offline use', '',
+        '- `measurements.json.gz` is the single Git LFS source for all numerical profiles, original view metadata, '
+        'capture provenance, source-validation receipts and import/publication digests. Raw repetition JSON, logs, assembly, source snapshots '
+        'and redundant CSV/SVG exports remain local research evidence.',
+        '- Run `git lfs pull --include="mbo/hash/measurements/hash_all_20261231/measurements.json.gz"`, then '
+        '`python3 mbo/hash/measurements/hash_all_20261231/bundle.py` to prepare all viewers. '
+        'The generated browser files are ignored by Git. No third-party Python packages are required.',
+        '- Keep the generated measurement directory structure for offline use. Focused viewers share the catalog\'s '
+        'gzip `.data.js` files; the measurements are stored only once. Both HTTP and direct file access work.',
+        '- Only the selected configurations\' files load, with at most two configurations loading concurrently. '
+        'Native browser decompression reports a missing file explicitly. Each HTML/data file stays below 500 KiB.',
+        '- Export SVG and CSV from the viewer instead of retaining duplicated static representations. '
+        '`catalog-index.json` maps every profile to its recorded viewer and identifier; mirrored captures share '
+        'one profile while retaining every source reference and presentation group.', '',
+        '## Measurement sets', '',
+        tables.table(['Measurement set', 'Profiles', 'Algorithm names', 'Exact coordinates', 'Available means'],
+                     sorted(rows, key=lambda row: row[0].casefold())), '']
+    if pending:
+        document[2:2] = ['**Partial local catalog:** requested source captures are still pending. '
+            '`catalog-index.json` identifies the missing inputs.', '']
+    (destination / 'README.md').write_text('\n'.join(document))
+    print(json.dumps({'profiles': len(profiles), 'source_profiles': index['source_profiles'],
+        'algorithms': len(names), 'measurement_sets': len(measurements)}))
+
+
+def generate(destination, include_pending=False):
+    bundle = module('published_catalog_bundle', MEASUREMENTS / 'hash_all_20261231/bundle.py')
+    data = bundle.read()
+    render_catalog(data['catalog'], data['index'], destination)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, default=MEASUREMENTS / 'hash_all_20261231')
+    parser.add_argument('--include-pending', action='store_true')
+    args = parser.parse_args()
+    generate(args.output.resolve(), args.include_pending)

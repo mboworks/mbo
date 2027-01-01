@@ -1,2 +1,3 @@
 bazel-mbo
+mbo/hash/experimental
 tools/coverage_web/node_modules

@@ -169,7 +169,8 @@ repos:
           clang-tidy gate, which reaches headers only through an including translation unit. Found
           a real one on first run: hash_tembo.h, orphaned since #306. Textual and package-scoped,
           mirroring bazel's package-relative labels; exceptions live in the tool's _ALLOWLIST with
-          reasons. No bazel needed.
+          reasons. Standalone hash research under mbo/hash/experimental intentionally has no build
+          targets and is excluded. No bazel needed.
         language: system
         entry: tools/check_headers_claimed.py
         files: ^(mbo/.*\.h|.*/BUILD\.bazel)$
@@ -183,6 +184,7 @@ repos:
           exempted from it there. llvm-header-guard is likewise disabled, deriving the guard from
           the absolute checkout path. This enforces the actual rule, including that the closing
           `#endif` comment names the guard.
+          Recorded research headers use the original include paths in experimental/sources.json.
         language: python
         entry: .pre-commit/check_header_guards.py
         files: \.h$
@@ -338,14 +340,15 @@ repos:
           * To run `pre-commit` without this hook, run `SKIP="clang-tidy" pre-commit`.
         language: script
         entry: tools/clang_tidy.sh
+        exclude: ^mbo/hash/experimental/
         require_serial: true
         types: [file]
         files: (\.(cc|cpp|cxx|h|hh|hpp|hxx|inc|ipp|bzl)$|\.h\.in$)
       - id: clang-tidy-scope-test
         name: Test clang-tidy orchestration
         language: system
-        entry: python3 -m unittest tools/clang_tidy_compdb_test.py tools/clang_tidy_scope_test.py tools/clang_tidy_runner_test.py
-        files: ^tools/clang_tidy_(compdb|scope|runner)(_test)?\.py$
+        entry: python3 -m unittest tools/clang_tidy_compdb_test.py tools/clang_tidy_scope_test.py tools/clang_tidy_runner_test.py tools/hash_research_isolation_test.py
+        files: ^(tools/(clang_tidy_(compdb|scope|runner)(_test)?|check_headers_claimed|hash_research_isolation_test)\.py|\.pre-commit/check_header_guards\.py|mbo/hash/experimental/sources\.json)$
         pass_filenames: false
       - id: trunk-fmt
         name: trunk fmt

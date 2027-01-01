@@ -49,6 +49,8 @@ def evaluate(node, compiler, require_throws):
 def declarations(root, compiler, require_throws):
     targets = {}
     for path in sorted((root / "mbo").rglob("BUILD.bazel")):
+        if path.is_relative_to(root / "mbo/hash/experimental"):
+            continue
         for statement in ast.parse(path.read_text()).body:
             if not isinstance(statement, ast.Expr) or not isinstance(
                 statement.value, ast.Call

@@ -45,8 +45,20 @@ class SiteArtworkTest(unittest.TestCase):
                 snapshot.write_text("release viewer")
             hash_viewers.stage(public)
             for route, name in hash_viewers.VIEWERS.items():
-                self.assertEqual((public / route / "index.html").read_bytes(), (repo / name).read_bytes())
+                prefix = 'data/' if route == 'hash/' else '../data/'
+                self.assertEqual((public / route / "index.html").read_text(),
+                                 hash_viewers.relocate((repo / name).read_text(), prefix))
                 self.assertEqual((release / files[name]).read_text(), "release viewer")
+                for pattern in hash_viewers.COMPANIONS:
+                    for companion in (repo / name).parent.glob(pattern):
+                        self.assertEqual((public / route / companion.name).read_text(),
+                                         hash_viewers.relocate(companion.read_text(), prefix))
+                        self.assertIn(str(companion.relative_to(repo)), files)
+            central = repo / 'mbo/hash/measurements/hash_all_20261231'
+            for companion in central.glob('*.data.js'):
+                self.assertEqual((public / 'hash/data' / companion.name).read_bytes(), companion.read_bytes())
+            self.assertFalse(any(path.name.endswith('.data.js') for path in public.glob('hash/*/*.data.js')
+                                 if path.parent.name != 'data'))
 
     def test_nested_pages_and_idempotence(self):
         with tempfile.TemporaryDirectory() as temporary:

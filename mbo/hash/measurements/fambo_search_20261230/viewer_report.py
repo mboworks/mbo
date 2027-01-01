@@ -57,12 +57,14 @@ def publish_documentation(directory):
             target = Path(href.split('#')[0])
             if target.is_absolute() or '://' in href:
                 return match[0]
+            if target.parts and target.parts[0] == 'proofs':
+                return f'[{label}](../hash_all_20261231/README.md#data-and-offline-use)'
             if target.parts and target.parts[0] in ('codegen', 'captures', 'runners', 'summaries'):
                 return f'`{href}` (local evidence)'
             if target.suffix not in ('.svg', '.csv') and not href.endswith('.csv.xz'):
                 return match[0]
             name = next((name for name in sorted(profiles, key=len, reverse=True)
-                         if target.name.removeprefix('comparison-').startswith(name + '-'
+                         if target.name.removeprefix('comparison-').removeprefix('candidates-').startswith(name + '-'
                          ) or target.name == name + '.csv'), None)
             if not name:
                 return match[0]

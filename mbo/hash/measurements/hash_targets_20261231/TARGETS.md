@@ -2,7 +2,7 @@
 
 CPU relative to the same algorithm at `apple-m1` or `x86-64-v1`, with the same optimization level on the same physical host. Negative uses less CPU. Exact, Short and Web receive equal weight. Target comparisons span separate captures; they do not establish statistical significance.
 
-### M5 Pro / Clang 23.1.5 / -O2
+## M5 Pro / Clang 23.1.5 / -O2
 
 | Algorithm              | apple-m1 | apple-m5 |
 | ---------------------- | -------: | -------: |
@@ -66,7 +66,7 @@ CPU relative to the same algorithm at `apple-m1` or `x86-64-v1`, with the same o
 | `xxh3_128`             |   +0.00% |   -0.24% |
 | `xxh64`                |   +0.00% |   -1.80% |
 
-### M5 Pro / Clang 23.1.5 / -O3
+## M5 Pro / Clang 23.1.5 / -O3
 
 | Algorithm              | apple-m1 | apple-m5 |
 | ---------------------- | -------: | -------: |
@@ -130,7 +130,7 @@ CPU relative to the same algorithm at `apple-m1` or `x86-64-v1`, with the same o
 | `xxh3_128`             |   +0.00% |   +0.59% |
 | `xxh64`                |   +0.00% |   +1.00% |
 
-### Zen5 / GCC 15.2 / -O2
+## Zen5 / GCC 15.2 / -O2
 
 | Algorithm              | x86-64-v1 | x86-64-v2 | x86-64-v3 | x86-64-v4 |
 | ---------------------- | --------: | --------: | --------: | --------: |
@@ -194,7 +194,7 @@ CPU relative to the same algorithm at `apple-m1` or `x86-64-v1`, with the same o
 | `xxh3_128`             |    +0.00% |    -0.55% |    -0.34% |    -2.03% |
 | `xxh64`                |    +0.00% |    -0.38% |    +0.08% |    +0.17% |
 
-### Zen5 / GCC 15.2 / -O3
+## Zen5 / GCC 15.2 / -O3
 
 | Algorithm              | x86-64-v1 | x86-64-v2 | x86-64-v3 | x86-64-v4 |
 | ---------------------- | --------: | --------: | --------: | --------: |
@@ -258,7 +258,7 @@ CPU relative to the same algorithm at `apple-m1` or `x86-64-v1`, with the same o
 | `xxh3_128`             |    +0.00% |    -0.60% |    +1.24% |    -5.61% |
 | `xxh64`                |    +0.00% |    -0.54% |    -0.61% |    -0.30% |
 
-### Zen5 / Clang 23.1.7 / -O2
+## Zen5 / Clang 23.1.7 / -O2
 
 | Algorithm              | x86-64-v1 | x86-64-v2 | x86-64-v3 | x86-64-v4 |
 | ---------------------- | --------: | --------: | --------: | --------: |
@@ -322,7 +322,7 @@ CPU relative to the same algorithm at `apple-m1` or `x86-64-v1`, with the same o
 | `xxh3_128`             |    +0.00% |    +0.26% |    -3.11% |    +1.19% |
 | `xxh64`                |    +0.00% |   +42.32% |    +1.28% |    +1.57% |
 
-### Zen5 / Clang 23.1.7 / -O3
+## Zen5 / Clang 23.1.7 / -O3
 
 | Algorithm              | x86-64-v1 | x86-64-v2 | x86-64-v3 | x86-64-v4 |
 | ---------------------- | --------: | --------: | --------: | --------: |

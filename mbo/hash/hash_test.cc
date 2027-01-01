@@ -52,6 +52,7 @@
 namespace mbo::hash {
 namespace {
 
+using ::testing::ElementsAre;
 using ::testing::Eq;
 using ::testing::Gt;
 using ::testing::Le;
@@ -105,6 +106,8 @@ struct Hash64To32Test : ::testing::Test {};
 
 struct HasherTest : ::testing::Test {};
 
+struct HashRegistryTest : ::testing::Test {};
+
 struct KnownAnswerTest : ::testing::Test {};
 
 struct MumboHashTest : ::testing::Test {};
@@ -112,6 +115,12 @@ struct MumboHashTest : ::testing::Test {};
 struct Murmur3HashTest : ::testing::Test {};
 
 struct StreamerTest : ::testing::Test {};
+
+TEST_F(HashRegistryTest, NamesContainOnlySupportedAlgorithms) {
+  EXPECT_THAT(
+      algo::GetAlgoNames(),
+      ElementsAre("dumbo", "fambo", "mumbo", "fnv1a", "xxh64", "xxh3", "rapidhash", "siphash24", "murmur3"));
+}
 
 // The exact-window fast path and the bulk loop must observe every input byte,
 // including when the input starts at an unaligned address.

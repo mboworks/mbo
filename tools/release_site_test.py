@@ -3,6 +3,7 @@
 """Regression tests for release snapshots, configured links, and retained history."""
 
 import json
+import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
@@ -75,6 +76,66 @@ class ReleaseSiteTest(unittest.TestCase):
         self.build(renderer=mock.Mock(side_effect=AssertionError("must not render again")))
         self.assertEqual(before, {p.relative_to(output): p.read_bytes()
                                   for p in output.rglob("*") if p.is_file()})
+
+    def test_generated_assets_require_a_tracked_checksum_manifest(self):
+        self.config['generated_files'] = 'generated-manifest.json'
+        self.write('generated/data.js', 'const measured = 1;')
+        self.write('generated-manifest.json', json.dumps({'generated/data.js': hashlib.sha256(
+            b'const measured = 1;').hexdigest()}))
+        self.write('release-site.json', json.dumps(self.config))
+        with self.assertRaisesRegex(ValueError, 'manifest must be tracked'):
+            self.build()
+        subprocess.run(['git', '-C', str(self.source), 'add', 'generated-manifest.json'], check=True)
+        self.write('generated/data.js', 'changed')
+        with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
+            self.build()
+        self.write('generated/data.js', 'const measured = 1;')
+        output = self.build()
+        self.assertEqual((output / 'generated/data.js').read_text(), 'const measured = 1;')
+        self.assertEqual(json.loads((output / 'release-site.json').read_text()).get('files', {}), {})
+
+    def test_generated_manifest_cannot_add_unsafe_or_reserved_destinations(self):
+        self.config['generated_files'] = 'generated-manifest.json'
+        self.write('release-site.json', json.dumps(self.config))
+        subprocess.run(['git', '-C', str(self.source), 'add', 'release-site.json'], check=True)
+        for name in ('../escape.js', 'release.json', 'README.md'):
+            self.write('generated-manifest.json', json.dumps({name: '0' * 64}))
+            subprocess.run(['git', '-C', str(self.source), 'add', 'generated-manifest.json'], check=True)
+            with self.subTest(path=name), self.assertRaises(ValueError):
+                self.build()
+
+    def test_arbitrary_untracked_and_symlinked_assets_still_fail(self):
+        self.config['files'] = {'untracked.js': 'untracked.js'}
+        self.write('untracked.js', 'untracked')
+        self.write('release-site.json', json.dumps(self.config))
+        with self.assertRaisesRegex(ValueError, 'untracked'):
+            self.build()
+        self.config['files'] = {'symlink.svg': 'symlink.svg'}
+        (self.source / 'symlink.svg').symlink_to(self.source / 'image.svg')
+        self.write('release-site.json', json.dumps(self.config))
+        with self.assertRaisesRegex(ValueError, 'symlinked'):
+            self.build()
+
+    def test_generated_viewer_state_is_distinct_from_ordinary_document_anchors(self):
+        self.config['files'] = {'generated/viewer.html': 'app.html'}
+        self.config['generated_files'] = 'generated-manifest.json'
+
+        def asset(text):
+            self.write('generated/viewer.html', text)
+            self.write('generated-manifest.json', json.dumps({'generated/viewer.html':
+                       hashlib.sha256(text.encode()).hexdigest()}))
+            self.write('release-site.json', json.dumps(self.config))
+
+        def renderer(markdown, _repository):
+            prefix = '../' if markdown == 'release guide' else ''
+            return f'<a href="{prefix}generated/viewer.html#profile=test">View</a>'
+
+        asset('<script id="measurement-data" type="application/json">{}</script>')
+        subprocess.run(['git', '-C', str(self.source), 'add', 'generated-manifest.json'], check=True)
+        self.build(renderer=renderer)
+        asset('<h1>Ordinary generated document</h1>')
+        with self.assertRaisesRegex(ValueError, 'missing generated anchor'):
+            self.build(tag='v1.2.4', renderer=renderer)
 
     def test_changed_commit_cannot_replace_retained_release(self):
         self.build()

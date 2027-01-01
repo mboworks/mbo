@@ -22,6 +22,8 @@ import {
   completeViewerHref,
   csvText,
   decodeState,
+  encodeSavedUi,
+  decodeSavedUi,
   encodeState,
   normalizeState,
   loadProfileMeasurements,
@@ -146,6 +148,150 @@ function sampleFixture() {
   data.profiles["test-o3"] = optimized;
   return data;
 }
+
+test("saved UI round-trips all controls and selections within a cookie-sized payload", () => {
+  const data = bundleData().catalog;
+  const state = normalizeState(data, {
+    profile: "dense--dense-macos-apple-m5-o3",
+    analysis: "matrix",
+    selected: data.algorithms,
+    metric: "throughput",
+    mode: "relative",
+    baseline: "fambo_next6",
+    highlight: "fambo_next7",
+    best: "all",
+    workload: "web",
+    minimum: 17,
+    maximum: 1048576,
+    table_sort: "short",
+    table_rank: "points",
+    left_panel: "closed",
+    right_panel: "open",
+  });
+  const ui = {
+    details: ["algorithm-details", "configuration-breakdown"],
+    breakdown: "fambo_next7",
+    scroll: { window: [0, 720], elements: [[220, 0]] },
+  };
+  const encoded = encodeSavedUi(data, state, ui);
+  assert(encoded.length < 3600);
+  assert.deepEqual(decodeSavedUi(data, encoded), { state, ui });
+  assert.equal(decodeSavedUi(data, "broken"), null);
+  assert.equal(
+    decodeSavedUi(
+      { ...data, algorithms: [...data.algorithms, "new-entry"] },
+      encoded,
+    ),
+    null,
+  );
+});
+
+test("viewer cookies restore controls, panels, disclosures and scroll while explicit bookmarks win", async () => {
+  const data = sampleFixture();
+  data.default_selected = data.algorithms;
+  data.measurement_sets = {
+    fixture: { label: "Fixture", description: "Matched fixture captures" },
+  };
+  data.groups = [
+    { id: "all", label: "Algorithms", algorithms: data.algorithms },
+  ];
+  for (const profile of Object.values(data.profiles))
+    profile.measurement_set = "fixture";
+  const source = (name) =>
+    readFileSync(
+      new URL(name, new URL("visualizer/", measurementRoot)),
+      "utf8",
+    );
+  const html = source("template.html")
+    .replace("/*__STYLE__*/", source("style.css"))
+    .replace("/*__SCRIPT__*/", source("viewer.mjs"))
+    .replace('"__DATA__"', JSON.stringify(data));
+  const server = createServer((_request, response) => {
+    response.setHeader("Content-Type", "text/html");
+    response.end(html);
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const browser = await chromium.launch({ headless: true });
+  const directory = mkdtempSync(join(tmpdir(), "mbo-saved-ui-"));
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1920, height: 800 },
+    });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const base = `http://127.0.0.1:${server.address().port}/viewer.html`;
+    await page.goto(
+      base +
+        "#analysis=matrix&show_chart=yes&selected=fambo,tembo_3_4&baseline=fambo&best=9&workload=short&table_sort=web&table_rank=configs",
+    );
+    await page.waitForFunction(
+      () => !document.querySelector("#export-comparison").disabled,
+    );
+    await page.locator("#algorithm-details summary").click();
+    await page.locator('[data-breakdown="tembo_3_4"]').click();
+    await page.locator("#toggle-left-panel").click();
+    await page.evaluate(() => window.scrollTo(0, 300));
+    const bookmark = new URL(page.url()).hash;
+    await page.reload();
+    await page.waitForFunction(
+      () =>
+        !document.querySelector("#export-comparison").disabled &&
+        document.querySelector("#algorithm-details").open &&
+        document.querySelector("#configuration-breakdown").open,
+    );
+    assert.equal(new URL(page.url()).hash, bookmark);
+    assert.equal(await page.locator("#controls-content").isVisible(), false);
+    assert.match(
+      await page.locator("#breakdown-title").textContent(),
+      /tembo_3_4/,
+    );
+    await page.waitForFunction(() => scrollY >= 299);
+    const cookies = (await page.context().cookies()).filter((cookie) =>
+      cookie.name.startsWith("mbo_hash_viewer_"),
+    );
+    assert.equal(cookies.length, 1);
+    assert.equal(cookies[0].sameSite, "Lax");
+    assert(cookies[0].expires > Date.now() / 1000);
+    assert(cookies[0].value.length < 4096);
+    await page.goto("about:blank");
+    await page.goto(base);
+    await page.waitForFunction(
+      () => document.querySelector("#algorithm-details")?.open,
+    );
+    assert.equal(new URL(page.url()).hash, bookmark);
+    await page.goto("about:blank");
+    await page.goto(base + "#profile=test&selected=fambo&workload=exact");
+    await page.waitForSelector("#chart svg");
+    assert.equal(await page.locator("#workload").inputValue(), "exact");
+    assert.equal(await page.locator("#controls-content").isVisible(), true);
+    assert.equal(
+      await page.locator("#algorithm-details").evaluate((node) => node.open),
+      false,
+    );
+    assert.equal(await page.locator("#chart polyline").count(), 1);
+    const file = join(directory, "viewer.html");
+    writeFileSync(file, html);
+    const offline = new URL("file://" + file);
+    offline.hash = "selected=fambo&workload=web&best=all&left_panel=closed";
+    await page.goto(offline.href);
+    await page.waitForFunction(
+      () => document.querySelector("#chart svg") && localStorage.length > 0,
+    );
+    const offlineBookmark = new URL(page.url()).hash;
+    await page.goto("about:blank");
+    offline.hash = "";
+    await page.goto(offline.href);
+    await page.waitForSelector("#chart svg");
+    assert.equal(new URL(page.url()).hash, offlineBookmark);
+    assert.equal(await page.locator("#workload").inputValue(), "web");
+    assert.equal(await page.locator("#controls-content").isVisible(), false);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
 
 test("configuration tables count point wins, equal-weight configuration means, ranges and sample choices", () => {
   const data = sampleFixture();

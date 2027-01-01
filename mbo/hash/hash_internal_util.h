@@ -83,7 +83,7 @@ MBO_FORCE_INLINE constexpr uint64_t Load64(const char* ptr) noexcept {
 // dual-path byte-load logic exists exactly once. The runtime path is `memcpy`
 // plus a byteswap on little-endian targets (same rationale as `Load64`).
 MBO_FORCE_INLINE constexpr uint32_t Load32BE(const char* ptr) noexcept {
-  if (!std::is_constant_evaluated()) {
+  if !consteval {
     uint32_t result = 0;
     std::memcpy(&result, ptr, 4);
     if constexpr (std::endian::native == std::endian::little) {
@@ -100,7 +100,7 @@ MBO_FORCE_INLINE constexpr uint32_t Load32BE(const char* ptr) noexcept {
 // Loads 8 bytes as a **big-endian** `uint64_t` (same rationale as `Load32BE`;
 // used by the 64-bit-word digest specifications, e.g. SHA-512).
 MBO_FORCE_INLINE constexpr uint64_t Load64BE(const char* ptr) noexcept {
-  if (!std::is_constant_evaluated()) {
+  if !consteval {
     uint64_t result = 0;
     std::memcpy(&result, ptr, 8);
     if constexpr (std::endian::native == std::endian::little) {
@@ -142,7 +142,7 @@ MBO_FORCE_INLINE constexpr uint32_t Load32(const char* ptr) noexcept {
 // bit position, so the OR reproduces the exact little-endian value (the
 // canonical known-answer tests verify path equality).
 MBO_FORCE_INLINE constexpr uint64_t LoadTail(const char* ptr, std::size_t remaining) noexcept {
-  if (!std::is_constant_evaluated()) {
+  if !consteval {
     if constexpr (std::endian::native == std::endian::little) {
       if (remaining >= 4) {
         const uint64_t low = Load32(ptr);

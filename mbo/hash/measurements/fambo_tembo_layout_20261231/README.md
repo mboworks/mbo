@@ -1,5 +1,7 @@
 # Fambo and Tembo dispatch/layout study
 
+Chart and CSV links open the corresponding viewer selection. Use its SVG/CSV export controls. Raw repetitions, assembly and runner logs remain local research evidence.
+
 [Interactive confirmations](https://mboworks.github.io/mbo/hash/fambo-layout-20261231/)
 ([offline HTML](visualizer.html)); [exploratory screens](screens.html).
 
@@ -176,7 +178,7 @@ pinned verification values, source snapshots and the pinned SMHasher revision re
 Other layouts preserve the six/seven-lane or Tembo identities and have differential proof evidence.
 A failed candidate is retained as evidence and cannot become the selected implementation.
 
-The [offline proof index](proofs/index.json) retains three campaigns on each compiler:
+The [offline proof index](../hash_all_20261231/README.md#data-and-offline-use) retains three campaigns on each compiler:
 13,376,704 original layout comparisons; 18,883,968 comparisons including masked layouts;
 and 983,920 additional comparisons of the five XOR configurations used by the family screen.
 Inputs include affine, zero and incremental byte patterns, every length from 0 through 4096,
@@ -211,33 +213,33 @@ and compiler/binary/library hashes. Results describe these machines and sampled 
 
 ## M5 Pro / Clang23.1.5 / generic
 
-![relative measurements](candidates-macos-generic-relative.svg)
+[relative measurements](visualizer.html#profile=macos-generic&workload=exact)
 
-![medium measurements](candidates-macos-generic-medium.svg)
+[medium measurements](visualizer.html#profile=macos-generic&workload=exact&minimum=17&maximum=64)
 
-![bulk measurements](candidates-macos-generic-bulk.svg)
+[bulk measurements](visualizer.html#profile=macos-generic&workload=exact&minimum=8192&maximum=1048576)
 
-![web measurements](candidates-macos-generic-web.svg)
+[web measurements](visualizer.html#profile=macos-generic&workload=web)
 
 ## Zen5 / GCC15.2 / generic
 
-![relative measurements](candidates-linux-gcc-generic-relative.svg)
+[relative measurements](visualizer.html#profile=linux-gcc-generic&workload=exact)
 
-![medium measurements](candidates-linux-gcc-generic-medium.svg)
+[medium measurements](visualizer.html#profile=linux-gcc-generic&workload=exact&minimum=17&maximum=64)
 
-![bulk measurements](candidates-linux-gcc-generic-bulk.svg)
+[bulk measurements](visualizer.html#profile=linux-gcc-generic&workload=exact&minimum=8192&maximum=1048576)
 
-![web measurements](candidates-linux-gcc-generic-web.svg)
+[web measurements](visualizer.html#profile=linux-gcc-generic&workload=web)
 
 ## Zen5 / Clang23.1.7 / generic
 
-![relative measurements](candidates-linux-clang-generic-relative.svg)
+[relative measurements](visualizer.html#profile=linux-clang-generic&workload=exact)
 
-![medium measurements](candidates-linux-clang-generic-medium.svg)
+[medium measurements](visualizer.html#profile=linux-clang-generic&workload=exact&minimum=17&maximum=64)
 
-![bulk measurements](candidates-linux-clang-generic-bulk.svg)
+[bulk measurements](visualizer.html#profile=linux-clang-generic&workload=exact&minimum=8192&maximum=1048576)
 
-![web measurements](candidates-linux-clang-generic-web.svg)
+[web measurements](visualizer.html#profile=linux-clang-generic&workload=web)
 
 ## Reproduction
 

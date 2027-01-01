@@ -10,8 +10,8 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 #include "mbo/hash/measurements/fambo_fuse_20261231/fambo_fuse_domain.h"
-#include "mbo/hash/measurements/fambo_fuse_20261231/fambo_fuse_mix.h"
 #include "mbo/hash/measurements/fambo_fuse_20261231/fambo_fuse_lean.h"
+#include "mbo/hash/measurements/fambo_fuse_20261231/fambo_fuse_mix.h"
 #include "mbo/hash/measurements/fambo_fuse_20261231/fambo_fuse_post.h"
 #include "mbo/hash/measurements/fambo_fuse_20261231/fambo_fuse_rounds.h"
 #include "mbo/hash/measurements/fambo_fuse_20261231/fambo_fuse_tune.h"
@@ -129,14 +129,30 @@ TEST_F(FamboFuseTest, CandidatesAgreeAtCompileTimeAndRuntime) {
       .first_rotation = 13,
       .second_rotation = 37,
       .preserve_short = true}>>();
-  CheckRuntime<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanOptions{.pairs=2,.right_secret=40,.first_rotation=13,.second_rotation=37,.length_mode=2}>>();
-  CheckRuntime<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanOptions{.pairs=2,.right_secret=40,.first_rotation=23,.second_rotation=41,.length_mode=3}>>();
-  CheckRuntime<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanOptions{.pairs=2,.right_secret=40,.first_rotation=21,.second_rotation=35,.length_mode=0}>>();
-  CheckRuntime<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanOptions{.pairs=3,.right_secret=40,.first_rotation=17,.second_rotation=29,.length_mode=2}>>();
-  CheckRuntime<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanOptions{.pairs=3,.right_secret=40,.first_rotation=21,.second_rotation=35,.length_mode=3}>>();
-  CheckRuntime<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanOptions{.pairs=3,.right_secret=40,.first_rotation=23,.second_rotation=41,.length_mode=0}>>();
-  CheckRuntime<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanOptions{.pairs=3,.right_secret=0,.first_rotation=21,.second_rotation=35,.length_mode=2}>>();
-  CheckRuntime<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanOptions{.pairs=3,.right_secret=0,.first_rotation=23,.second_rotation=41,.length_mode=3}>>();
+  CheckRuntime<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanAlgorithm<
+      ::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanOptions{
+          .pairs = 2, .right_secret = 40, .first_rotation = 13, .second_rotation = 37, .length_mode = 2}>>();
+  CheckRuntime<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanAlgorithm<
+      ::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanOptions{
+          .pairs = 2, .right_secret = 40, .first_rotation = 23, .second_rotation = 41, .length_mode = 3}>>();
+  CheckRuntime<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanAlgorithm<
+      ::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanOptions{
+          .pairs = 2, .right_secret = 40, .first_rotation = 21, .second_rotation = 35, .length_mode = 0}>>();
+  CheckRuntime<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanAlgorithm<
+      ::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanOptions{
+          .pairs = 3, .right_secret = 40, .first_rotation = 17, .second_rotation = 29, .length_mode = 2}>>();
+  CheckRuntime<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanAlgorithm<
+      ::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanOptions{
+          .pairs = 3, .right_secret = 40, .first_rotation = 21, .second_rotation = 35, .length_mode = 3}>>();
+  CheckRuntime<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanAlgorithm<
+      ::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanOptions{
+          .pairs = 3, .right_secret = 40, .first_rotation = 23, .second_rotation = 41, .length_mode = 0}>>();
+  CheckRuntime<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanAlgorithm<
+      ::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanOptions{
+          .pairs = 3, .right_secret = 0, .first_rotation = 21, .second_rotation = 35, .length_mode = 2}>>();
+  CheckRuntime<::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanAlgorithm<
+      ::mbo::hash::measurements::fambo_fuse::fuse_internal::LeanOptions{
+          .pairs = 3, .right_secret = 0, .first_rotation = 23, .second_rotation = 41, .length_mode = 3}>>();
 }
 
 }  // namespace

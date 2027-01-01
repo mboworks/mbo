@@ -83,6 +83,9 @@ input[type="number"] {
   font-size: 14px;
   font-weight: 400;
 }
+select {
+  font-size: 13px;
+}
 button {
   cursor: pointer;
   font-size: 12px;
@@ -156,7 +159,7 @@ fieldset.wide .choices {
   gap: 0 4px;
 }
 .workspace {
-  --left-column: 280px;
+  --left-column: 336px;
   --right-column: clamp(360px, 32vw, 720px);
   display: grid;
   grid-template-columns: var(--left-column) minmax(0, 1fr) var(--right-column);

@@ -174,7 +174,7 @@ def target_impact(profiles, algorithms):
     for machine, targets in TARGETS.items():
         for optimization in OPTIMIZATIONS:
             baseline = profiles[profile_id(machine, targets[0], optimization)]
-            sections += ['### ' + MACHINES[machine] + ' / -' + optimization, '',
+            sections += ['## ' + MACHINES[machine] + ' / -' + optimization, '',
                 support.table(['Algorithm', *targets], [[f'`{algorithm}`', *[
                     layout.percent(target_ratio(profiles[profile_id(machine, target, optimization)], baseline, algorithm))
                     for target in targets]] for algorithm in algorithms]), '']

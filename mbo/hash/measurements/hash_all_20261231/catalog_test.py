@@ -80,6 +80,10 @@ class CatalogTest(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(hashlib.sha256(receipt['text'].encode()).hexdigest(), receipt['sha256'])
 
+    def test_generated_viewers_match_the_reviewed_checksum_manifest(self):
+        self.assertEqual(json.loads((self.directory / 'generated-files.json').read_text()),
+                         json.loads((ROOT / 'generated-files.json').read_text()))
+
     def test_pointer_and_missing_profile_are_explicit_errors(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / 'measurements.json.gz'

@@ -121,7 +121,7 @@ def focused(data, page):
     return result
 
 
-def prepare(*, measurements=MEASUREMENTS, bundle_path=None):
+def prepare(*, measurements=MEASUREMENTS, bundle_path=None, update_manifest=False):
     """Materialize browser files from the single LFS source, with no C++ builds."""
     data = read(bundle_path)
     central = measurements / 'hash_all_20261231'
@@ -137,14 +137,30 @@ def prepare(*, measurements=MEASUREMENTS, bundle_path=None):
         model = focused(data, page)
         external.write(model, path.parent, viewer.html, shared_directory=central, filename=path.name)
     (central / 'catalog-index.json').write_text(json.dumps(data['index'], indent=2, sort_keys=True) + '\n')
+    generated = {central / 'visualizer.html', central / 'viewer-files.json'}
+    generated.update(central.glob('*.data.js'))
+    generated.update(measurements / page for page in data['views'] if page not in SELF_CONTAINED)
+    generated.update(measurements / Path(page).parent / 'viewer-files.json'
+                     for page in data['views'] if page not in SELF_CONTAINED)
+    manifest = {str(Path('mbo/hash/measurements') / path.relative_to(measurements)):
+                hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in generated if path.is_file()}
+    manifest_path = central / 'generated-files.json'
+    if manifest_path.exists() and not update_manifest:
+        if json.loads(manifest_path.read_text()) != manifest:
+            raise ValueError('generated viewer checksums changed; review the sources and run bundle.py --update-manifest')
+    else:
+        manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
     return data
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--import-recordings', action='store_true')
+    parser.add_argument('--update-manifest', action='store_true',
+                        help='update reviewed generated-file checksums after changing viewer sources')
     args = parser.parse_args()
     if args.import_recordings:
         import_recordings()
     else:
-        prepare()
+        prepare(update_manifest=args.update_manifest)

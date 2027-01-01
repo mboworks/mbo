@@ -261,7 +261,9 @@ CPU-target comparisons use adjacent HTML pages. Generated views share gzip data 
 native browser decompression. Both publishers stage one shared copy under `hash/data/` and
 rebase only the deployment copies' data paths. Architecture routes and bookmarks are preserved.
 Tagged releases generate their own assets and retain their relative directory structure through
-`release-site.json`. Offline use requires keeping the generated directory structure together.
+`release-site.json`. Generated assets must match the tracked `generated-files.json` checksum
+manifest, which also supplies their publication mappings without listing hashed filenames in
+`release-site.json`. Missing files, mismatched bytes, arbitrary untracked inputs and symlinks remain errors. Offline use requires keeping the generated directory structure together.
 
 Both full-site publishers add shared MBO Works favicons to the staged deployment copy only.
 Retained release snapshots remain unchanged. The README uses the shared logo at 64 by 64 pixels.
@@ -286,6 +288,9 @@ evidence remains local. Measurement loading uses
 at most two concurrent configuration requests and discards stale comparison updates.
 Panel checks cover independent collapse/expansion, recovered chart width, keyboard operation,
 bookmarked panel states and mobile layout.
+The left controls use 336 px and dropdowns use 13 px text. Viewer preferences persist in a compact
+one-year cookie, with browser-storage fallback for direct files. Explicit URL state takes precedence.
+Tests cover all controls and selections, details/breakdown expansion, scrolling, reloads and return visits.
 Every generated HTML/data companion remains below 500 KiB. Data-only Bazel tests materialize
 viewers in temporary directories and verify all 1,626,574 points, metadata, recorded means,
 publication digests and deterministic regeneration directly from the LFS source.

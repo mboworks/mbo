@@ -42,12 +42,13 @@ metadata and provenance use the single compact Git LFS bundle documented in the
 Fetch that bundle and run `bundle.py` to generate the viewer assets without compiling C++.
 
 `prepare.py` creates an isolated workspace with the recorded include paths and original hash
-registry. The research sources keep their recorded bytes; `sources.json` maps each original path
-to its source here and records its digest. The normal checkout's supported headers and build
+registry. Algorithm and benchmark sources keep their recorded bytes; `sources.json` maps each original
+path to its source here and records its digest. A formatting-only unit-test cleanup records its
+current digest separately as `formatted_sha256`; the original digest remains recorded. The normal checkout's supported headers and build
 rules are not modified by workspace preparation.
 
 The workspace uses the reproduction copies in `recorded/` for the original umbrella, Tembo API,
-registry and tests. The namespaced `hash_tembo.h` at this directory's root is a separate experimental
+registry, shared load helpers and tests. The namespaced `hash_tembo.h` at this directory's root is a separate experimental
 entry point; drivers for changes to that entry point include it directly.
 Recorded headers keep their original logical guards, which the guard checker validates through
 `sources.json`. Live experimental headers follow the normal physical-path guard rule.

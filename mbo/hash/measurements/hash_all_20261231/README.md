@@ -7,6 +7,7 @@ The catalog contains 195 distinct captured profiles, 224 algorithm names and 44 
 ## Controls
 
 - Machine/compiler, CPU target, optimization, averaging and measurement set are independent selectors.
+- Each viewer remembers its full UI state in a one-year cookie: controls, algorithm/configuration selections, panel states, expanded sections, configuration breakdown and scroll positions. Direct file access uses browser storage instead. Explicit bookmark URLs take precedence over saved preferences. Invalid or incompatible saved state is ignored.
 - Chevron buttons independently collapse the left controls and right comparison panel into narrow rails, giving the middle chart the released width. Bookmarks preserve both panel states. Collapsing the comparison panel in table-only mode reveals the focused chart; reopening restores the table layout.
 - Exact displays every measured coordinate. Short mix and Web mix retain their original input distributions.
 - Relative CPU, absolute CPU and throughput use the selected capture and averaging policy. Hover highlights the curve and legend temporarily; bookmarks retain the chosen comparison.
@@ -25,6 +26,7 @@ The catalog contains 195 distinct captured profiles, 224 algorithm names and 44 
 - Run `git lfs pull --include="mbo/hash/measurements/hash_all_20261231/measurements.json.gz"`, then `python3 mbo/hash/measurements/hash_all_20261231/bundle.py` to prepare all viewers. The generated browser files are ignored by Git. No third-party Python packages are required.
 - Keep the generated measurement directory structure for offline use. Focused viewers share the catalog's gzip `.data.js` files; the measurements are stored only once. Both HTTP and direct file access work.
 - Only the selected configurations' files load, with at most two configurations loading concurrently. Native browser decompression reports a missing file explicitly. Each HTML/data file stays below 500 KiB.
+- After changing viewer sources, run `bundle.py --update-manifest` and commit the reviewed `generated-files.json` checksums. Normal preparation verifies that manifest. Publication accepts generated files only when their bytes match it; other untracked inputs and symlinks remain errors.
 - Export SVG and CSV from the viewer instead of retaining duplicated static representations. `catalog-index.json` maps every profile to its recorded viewer and identifier; mirrored captures share one profile while retaining every source reference and presentation group.
 
 ## Measurement sets

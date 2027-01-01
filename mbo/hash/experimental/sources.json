@@ -7,6 +7,10 @@
     "recorded_sha256": "1637ae2d306fb7cda782a62afbd6016766b1f86d42d375f7d704e3fb2ac3b67b",
     "source": "mbo/hash/experimental/recorded/hash_benchmark.cc"
   },
+  "mbo/hash/hash_internal_util.h": {
+    "recorded_sha256": "a6d25e1c4d1f9e608e60d396cefefbcb73176fe7d1b09346b3ff9b26cc638306",
+    "source": "mbo/hash/experimental/recorded/hash_internal_util.h"
+  },
   "mbo/hash/hash_tembo.h": {
     "recorded_sha256": "e02a244ac8ad5d716581cc00fa6a0ce73980a48ff5db2b747d57dd2e0a6dcb67",
     "source": "mbo/hash/experimental/recorded/hash_tembo.h"
@@ -128,6 +132,7 @@
     "source": "mbo/hash/experimental/fambo_fuse_20261231/fambo_fuse_rounds.h"
   },
   "mbo/hash/measurements/fambo_fuse_20261231/fambo_fuse_test.cc": {
+    "formatted_sha256": "2b118353e9244f01d25a1f8ec1b1dc9464fcf595938f1439d990a9f07967e932",
     "recorded_sha256": "8d171750f8c6e3d74bb72b2a80507efcc995cb7bd1ae40c765a9afbeaffb4058",
     "source": "mbo/hash/experimental/fambo_fuse_20261231/fambo_fuse_test.cc"
   },

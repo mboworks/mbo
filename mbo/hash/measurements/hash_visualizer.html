@@ -93,6 +93,9 @@ input[type="number"] {
   font-size: 14px;
   font-weight: 400;
 }
+select {
+  font-size: 13px;
+}
 button {
   cursor: pointer;
   font-size: 12px;
@@ -166,7 +169,7 @@ fieldset.wide .choices {
   gap: 0 4px;
 }
 .workspace {
-  --left-column: 280px;
+  --left-column: 336px;
   --right-column: clamp(360px, 32vw, 720px);
   display: grid;
   grid-template-columns: var(--left-column) minmax(0, 1fr) var(--right-column);
@@ -2059,6 +2062,96 @@ export async function loadProfileMeasurements(data, id, href, transport) {
   }
 }
 
+function stateKey(text) {
+  let value = 2166136261;
+  for (let index = 0; index < text.length; ++index)
+    value = Math.imul(value ^ text.charCodeAt(index), 16777619);
+  return (value >>> 0).toString(36);
+}
+
+function stateDictionary(data) {
+  return stateKey(
+    JSON.stringify([data.algorithms, Object.keys(data.profiles)]),
+  );
+}
+
+export function encodeSavedUi(data, state, ui = {}) {
+  const profiles = Object.keys(data.profiles);
+  const compact = {
+    ...state,
+    selected: state.selected.map((name) => data.algorithms.indexOf(name)),
+    configs: state.configs.map((name) => profiles.indexOf(name)),
+  };
+  const bytes = new TextEncoder().encode(
+    JSON.stringify({
+      version: 1,
+      dictionary: stateDictionary(data),
+      state: compact,
+      ui,
+    }),
+  );
+  return btoa(String.fromCharCode(...bytes));
+}
+
+export function decodeSavedUi(data, value) {
+  try {
+    const saved = JSON.parse(
+      new TextDecoder("utf-8", { fatal: true }).decode(
+        Uint8Array.from(atob(value), (letter) => letter.charCodeAt(0)),
+      ),
+    );
+    if (saved.version !== 1 || saved.dictionary !== stateDictionary(data))
+      return null;
+    const profiles = Object.keys(data.profiles);
+    for (const [key, names] of [
+      ["selected", data.algorithms],
+      ["configs", profiles],
+    ]) {
+      if (
+        !Array.isArray(saved.state[key]) ||
+        !saved.state[key].every(
+          (index) =>
+            Number.isInteger(index) && index >= 0 && index < names.length,
+        )
+      )
+        return null;
+      saved.state[key] = saved.state[key].map((index) => names[index]);
+    }
+    const ui = saved.ui || {};
+    if (typeof ui !== "object" || Array.isArray(ui)) return null;
+    ui.details = Array.isArray(ui.details)
+      ? ui.details.filter((id) => typeof id === "string")
+      : [];
+    ui.breakdown = typeof ui.breakdown === "string" ? ui.breakdown : undefined;
+    return { state: normalizeState(data, saved.state), ui };
+  } catch {
+    return null;
+  }
+}
+
+function readSavedUi(data, key) {
+  try {
+    const cookie = document.cookie
+      .split(";")
+      .map((part) => part.trim())
+      .find((part) => part.startsWith(key + "="));
+    if (cookie) {
+      const saved = decodeSavedUi(
+        data,
+        decodeURIComponent(cookie.slice(key.length + 1)),
+      );
+      if (saved) return saved;
+    }
+  } catch {
+    /* File URLs may not expose cookies. */
+  }
+  try {
+    return decodeSavedUi(data, localStorage.getItem(key));
+  } catch {
+    return null;
+  }
+}
+
 function startVisualizer(data) {
   const element = (id) => document.getElementById(id);
   for (const id of ["minimum", "maximum"]) {
@@ -2211,10 +2304,99 @@ function startVisualizer(data) {
       element("algorithms").append(fieldset);
     }
   };
-  let state = decodeState(data, location.hash),
+  const storageKey = "mbo_hash_viewer_" + stateKey(location.pathname);
+  const savedUi = readSavedUi(data, storageKey);
+  let state = location.hash
+      ? decodeState(data, location.hash)
+      : savedUi?.state || normalizeState(data, {}),
     view,
     comparison;
   let updateNumber = 0;
+  let restoredUi =
+    savedUi && encodeState(savedUi.state) === encodeState(state)
+      ? savedUi.ui
+      : null;
+  let persistenceReady = false,
+    currentBreakdown,
+    saveTimer;
+  const scrollElements = () => [
+    ...document.querySelectorAll(
+      "#chart, #controls-content, #comparison-content, #configurations, .table-scroll",
+    ),
+  ];
+  const persistUi = () => {
+    if (!persistenceReady) return;
+    const value = encodeSavedUi(data, state, {
+      details: [...document.querySelectorAll("details[id][open]")].map(
+        (item) => item.id,
+      ),
+      breakdown: currentBreakdown,
+      scroll: {
+        window: [scrollX, scrollY],
+        elements: scrollElements().map((item) => [
+          item.scrollLeft,
+          item.scrollTop,
+        ]),
+      },
+    });
+    try {
+      localStorage.setItem(storageKey, value);
+    } catch {
+      /* Storage can be disabled. */
+    }
+    try {
+      const path = `; Path=${location.pathname}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+      document.cookie =
+        value.length < 3600
+          ? `${storageKey}=${encodeURIComponent(value)}; Max-Age=31536000${path}`
+          : `${storageKey}=; Max-Age=0${path}`;
+    } catch {
+      /* Direct files use the browser-storage fallback. */
+    }
+  };
+  const finishUiRestore = () => {
+    if (persistenceReady) {
+      persistUi();
+      return;
+    }
+    if (restoredUi) {
+      if (restoredUi.breakdown) renderBreakdown(restoredUi.breakdown);
+      for (const item of document.querySelectorAll("details[id]"))
+        item.open = (restoredUi.details || []).includes(item.id);
+    }
+    requestAnimationFrame(() => {
+      const scroll = restoredUi?.scroll;
+      if (
+        Array.isArray(scroll?.window) &&
+        scroll.window.length === 2 &&
+        scroll.window.every(Number.isFinite)
+      )
+        window.scrollTo(...scroll.window);
+      scrollElements().forEach((item, index) => {
+        const position = scroll?.elements?.[index];
+        if (
+          Array.isArray(position) &&
+          position.length === 2 &&
+          position.every(Number.isFinite)
+        )
+          item.scrollTo(...position);
+      });
+      restoredUi = null;
+      persistenceReady = true;
+      persistUi();
+    });
+  };
+  const queueSaveUi = () => {
+    if (!persistenceReady) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(persistUi, 150);
+  };
+  document.addEventListener("toggle", queueSaveUi, true);
+  document.addEventListener("scroll", queueSaveUi, {
+    capture: true,
+    passive: true,
+  });
+  window.addEventListener("pagehide", persistUi);
   const loadQueue = [];
   let activeLoads = 0;
   const drainLoads = () => {
@@ -2244,6 +2426,7 @@ function startVisualizer(data) {
     `<strong class="${stats.change > 0 ? "gain" : stats.change < 0 ? "loss" : ""}">${changeText(stats.change)}</strong><small title="${stats.wins} of ${stats.points} measurement points won">${stats.win_percent.toFixed(1)}% points</small><small>${stats.config_wins}/${count} configs</small>`;
   const renderBreakdown = (name) => {
     const row = comparison?.rows.find((row) => row.name === name);
+    currentBreakdown = row ? name : undefined;
     element("configuration-breakdown").hidden = !row;
     if (!row) return;
     element("configuration-breakdown").open = true;
@@ -2267,6 +2450,7 @@ function startVisualizer(data) {
             .join("")}</tr>`,
       )
       .join("");
+    persistUi();
   };
   const renderPanels = () => {
     const workspace = document.querySelector(".workspace");
@@ -2426,11 +2610,16 @@ function startVisualizer(data) {
     } catch (error) {
       if (number === updateNumber)
         element("comparison-status").textContent = error.message;
+    } finally {
+      if (number === updateNumber) finishUiRestore();
     }
   };
   const update = (input) => {
     const number = ++updateNumber;
     state = normalizeState(data, input);
+    if (restoredUi && encodeState(state) !== encodeState(savedUi.state))
+      restoredUi = null;
+    currentBreakdown = undefined;
     renderConfigurations();
     comparison = undefined;
     element("configuration-breakdown").hidden = true;
@@ -2690,6 +2879,7 @@ function startVisualizer(data) {
     details.querySelector("tbody").innerHTML = detailRows.join("");
     tooltip.hidden = true;
     history.replaceState(null, "", `#${encodeState(state)}`);
+    persistUi();
   };
   const readControls = (event) => {
     event.preventDefault();
@@ -2744,6 +2934,7 @@ function startVisualizer(data) {
       };
       renderPanels();
       history.replaceState(null, "", `#${encodeState(state)}`);
+      persistUi();
     });
   element("configs-all").addEventListener("click", () =>
     update({ ...state, configs: comparisonConfigs(data, state.profile) }),

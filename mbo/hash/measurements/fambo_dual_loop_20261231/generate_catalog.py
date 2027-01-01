@@ -203,6 +203,10 @@ def render_catalog(data, index, destination):
         'own measurements, physical host, compiler, CPU target, optimization and recorded averaging choices.', '',
         '## Controls', '',
         '- Machine/compiler, CPU target, optimization, averaging and measurement set are independent selectors.',
+        '- Each viewer remembers its full UI state in a one-year cookie: controls, algorithm/configuration selections, '
+        'panel states, expanded sections, configuration breakdown and scroll positions. Direct file access uses '
+        'browser storage instead. Explicit bookmark URLs take precedence over saved preferences. '
+        'Invalid or incompatible saved state is ignored.',
         '- Chevron buttons independently collapse the left controls and right comparison panel into narrow rails, '
         'giving the middle chart the released width. Bookmarks preserve both panel states. Collapsing the '
         'comparison panel in table-only mode reveals the focused chart; reopening restores the table layout.',
@@ -239,6 +243,11 @@ def render_catalog(data, index, destination):
         'gzip `.data.js` files; the measurements are stored only once. Both HTTP and direct file access work.',
         '- Only the selected configurations\' files load, with at most two configurations loading concurrently. '
         'Native browser decompression reports a missing file explicitly. Each HTML/data file stays below 500 KiB.',
+        '- After changing viewer sources, run `bundle.py --update-manifest` and commit the reviewed '
+        '`generated-files.json` checksums. Normal preparation verifies that manifest. Publication accepts '
+        'generated files only when their bytes match it. The manifest supplies generated asset mappings '
+        'automatically, so `release-site.json` does not list measurement-chunk filenames. '
+        'Other untracked inputs and symlinks remain errors.',
         '- Export SVG and CSV from the viewer instead of retaining duplicated static representations. '
         '`catalog-index.json` maps every profile to its recorded viewer and identifier; mirrored captures share '
         'one profile while retaining every source reference and presentation group.', '',

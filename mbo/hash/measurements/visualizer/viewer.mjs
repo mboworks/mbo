@@ -261,7 +261,11 @@ export function normalizeState(data, input = {}) {
       ["off", "3", "5", "9", "17", "33"],
       "off",
     ),
-    bands: choose(input.bands, ["off", "focus"], "off"),
+    bands: choose(
+      input.bands,
+      ["off", "highlight", "reference", "focus"],
+      "off",
+    ),
     baseline: choose(input.baseline, [...names, "fastest"], baseline),
     highlight: choose(input.highlight, [...visible, "none"], highlight),
     show_chart: choose(String(input.show_chart), ["yes", "no"], "no"),
@@ -607,11 +611,15 @@ export function smoothPoints(points, span) {
 }
 
 export function rangeSeries(view, highlight = view.state.highlight) {
-  return view.state.bands === "focus"
-    ? view.series.filter(
-        (line) => line.name === view.state.baseline || line.name === highlight,
-      )
-    : [];
+  const reference =
+    view.state.bands === "reference" || view.state.bands === "focus";
+  const highlighted =
+    view.state.bands === "highlight" || view.state.bands === "focus";
+  return view.series.filter(
+    (line) =>
+      (reference && line.name === view.state.baseline) ||
+      (highlighted && line.name === highlight),
+  );
 }
 
 export function buildView(data, input) {
@@ -821,25 +829,29 @@ function formatAxisTick(value, geometry, relative) {
 }
 
 export function chartGeometry(view) {
-  const points = view.series.flatMap((line) => line.chartPoints);
-  if (!points.length) return null;
   let xMin = Infinity,
     xMax = -Infinity,
     low = Infinity,
     high = -Infinity;
-  for (const point of points) {
-    xMin = Math.min(xMin, point.bytes);
-    xMax = Math.max(xMax, point.bytes);
-    const values =
-      view.state.bands === "focus" &&
-      Number.isFinite(point.lower) &&
-      Number.isFinite(point.upper) &&
-      point.lower > 0
-        ? [point.value, point.lower, point.upper]
-        : [point.value];
-    low = Math.min(low, ...values);
-    high = Math.max(high, ...values);
+  for (const line of view.series) {
+    const ranged =
+      view.state.bands !== "off" &&
+      (view.state.bands !== "reference" || line.name === view.state.baseline);
+    for (const point of line.chartPoints) {
+      xMin = Math.min(xMin, point.bytes);
+      xMax = Math.max(xMax, point.bytes);
+      const values =
+        ranged &&
+        Number.isFinite(point.lower) &&
+        Number.isFinite(point.upper) &&
+        point.lower > 0
+          ? [point.value, point.lower, point.upper]
+          : [point.value];
+      low = Math.min(low, ...values);
+      high = Math.max(high, ...values);
+    }
   }
+  if (xMin === Infinity) return null;
   const logarithmic =
     view.state.scale === "log" ||
     (view.state.scale === "auto" &&
@@ -966,10 +978,10 @@ export function chartOptionsText(view, highlight = view.state.highlight) {
     state.smoothing !== "off"
       ? `Chart only: centered ${state.smoothing}-point weighted average. Tooltips, rankings and CSV retain measured values.`
       : "",
-    state.bands === "focus"
+    state.bands !== "off"
       ? bandNames.length
-        ? `Observed min–max over all repetitions: ${bandNames.join(", ")}. ${state.mode === "relative" ? "Bounds use the same reference mean as the curves. " : ""}${state.smoothing !== "off" ? "Bounds use the same smoothing. " : ""}Axes include all displayed ranges to keep hover stable. Shading is not a confidence interval.`
-        : "No recorded sample ranges for the displayed reference/highlight. Historical means alone cannot supply a range."
+        ? `Observed min–max over all repetitions: ${bandNames.join(", ")}. ${state.mode === "relative" ? "Bounds use the same reference mean as the curves. " : ""}${state.smoothing !== "off" ? "Bounds use the same smoothing. " : ""}${state.bands === "reference" ? "Axes include the reference range." : "Axes include all displayed ranges to keep hover stable."} Shading is not a confidence interval.`
+        : "No recorded sample ranges for this band selection. Historical means alone cannot supply a range."
       : "",
   ]
     .filter(Boolean)
@@ -1029,7 +1041,7 @@ function highlightHoveredSeries(svg, name, view) {
   const hovered = active ? name : null;
   if ((svg.dataset.hoveredAlgorithm || null) === hovered) return;
   svg.dataset.hoveredAlgorithm = hovered || "";
-  if (view.state.bands === "focus") {
+  if (view.state.bands === "highlight" || view.state.bands === "focus") {
     const focus = hovered || view.state.highlight;
     svg.querySelector("[data-range-layer]").innerHTML = renderRangeBands(
       view,
@@ -2228,7 +2240,12 @@ function startVisualizer(data) {
       point: line.points.find((point) => point.bytes === closest.bytes),
       chart: line.chartPoints.find((point) => point.bytes === closest.bytes),
     }));
-    tooltip.innerHTML = `<strong>${closest.bytes} bytes · measured values</strong><table>${rows.map(({ name, point, chart }) => `<tr><td>${escapeHtml(name)}</td><td>${format(point.value)} ${escapeHtml(view.unit)}${state.smoothing !== "off" ? `<small>Smoothed: ${format(chart.value)} ${escapeHtml(view.unit)}</small>` : ""}${state.bands === "focus" && (name === state.baseline || name === (svg.dataset.hoveredAlgorithm || state.highlight)) && Number.isFinite(point.lower) && Number.isFinite(point.upper) ? `<small>Range: ${format(point.lower)}–${format(point.upper)} ${escapeHtml(view.unit)}</small>` : ""}</td></tr>`).join("")}</table>`;
+    const bandNames = new Set(
+      rangeSeries(view, svg.dataset.hoveredAlgorithm || state.highlight).map(
+        (line) => line.name,
+      ),
+    );
+    tooltip.innerHTML = `<strong>${closest.bytes} bytes · measured values</strong><table>${rows.map(({ name, point, chart }) => `<tr><td>${escapeHtml(name)}</td><td>${format(point.value)} ${escapeHtml(view.unit)}${state.smoothing !== "off" ? `<small>Smoothed: ${format(chart.value)} ${escapeHtml(view.unit)}</small>` : ""}${bandNames.has(name) && Number.isFinite(point.lower) && Number.isFinite(point.upper) ? `<small>Range: ${format(point.lower)}–${format(point.upper)} ${escapeHtml(view.unit)}</small>` : ""}</td></tr>`).join("")}</table>`;
     tooltip.hidden = false;
     tooltip.style.left = `${Math.min(event.clientX + 15, innerWidth - tooltip.offsetWidth - 12)}px`;
     tooltip.style.top = `${Math.min(event.clientY + 15, innerHeight - tooltip.offsetHeight - 12)}px`;

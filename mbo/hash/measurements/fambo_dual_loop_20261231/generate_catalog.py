@@ -216,13 +216,15 @@ def render_catalog(data, index, destination):
         '- Line smoothing is off by default. Choose a centered, triangular weighted average over 3, 5, 9, 17 or 33 '
         'neighboring measurement points. Only the chart and SVG change; tooltips, rankings and CSV retain measured values. '
         'Edges renormalize the available weights; sparse captures therefore smooth over wider byte ranges.',
-        '- Measurement range optionally shades only the displayed reference and active highlight at 18% opacity. '
+        '- Measurement range is independent of line smoothing: choose Off, Highlight only, Reference only or Both. '
+        'Bands use 18% opacity. Highlight-only follows the active highlight and hover; reference-only keeps the reference band. '
         'Bands show observed min–max over all repetitions, not a confidence interval or a range of selectable means. '
         'Relative bounds use the same reference mean as the lines. Smoothing applies the same weights to both bounds. '
         'Fastest has no single reference band; historical captures without retained extrema stay line-only. '
         'Hover a curve, legend entry or comparison row, or focus its algorithm button, to move both highlight and band. '
         'Leaving hover or focus restores the selected highlight and its band without changing the bookmark. '
-        'Axes include every displayed algorithm range to keep curves stationary during hover. '
+        'Highlight and Both modes include every displayed algorithm range in the axes to keep curves stationary during hover; '
+        'Reference-only uses the reference bounds. '
         'Tooltips show unsmoothed means and bounds; bookmarks and saved UI retain both chart options.',
         '- Output width, recorded quality, license, notice, seeding, Starlark, streaming and constexpr filters '
         'use metadata attached to the selected capture.',

@@ -35,7 +35,8 @@ rankings, tooltips and CSV retain measured values. Measurement-range shading sho
 for the displayed reference and highlighted algorithm where raw repetitions are retained. Relative
 bounds use the same reference mean; smoothing applies equally to the line and bounds. Hovering
 a curve, legend or comparison row moves its highlight and band together; leaving restores the saved
-selection while the reference band remains visible.
+selection. Measurement range independently selects Off, Highlight only, Reference only or Both;
+line smoothing does not enable or disable bands.
 
 ## Fambo/Tembo development candidates
 

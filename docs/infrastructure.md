@@ -298,9 +298,11 @@ Every generated HTML/data companion remains below 500 KiB. Data-only Bazel tests
 viewers in temporary directories and verify all 1,626,574 points, metadata, recorded means,
 publication digests and deterministic regeneration directly from the LFS source.
 Optional centered weighted smoothing has 3/5/9/17/33-point scales and affects the chart/SVG only.
-Range bands cover the displayed reference and active highlight at 18% opacity. Curve, legend and table
+The Measurement range selector independently chooses Off, Highlight only, Reference only or Both;
+line smoothing does not enable or disable bands. Bands use 18% opacity. Curve, legend and table
 hover/focus move the temporary highlight and band together; leaving or cancelling restores the saved choice.
-Axes include all displayed ranges and stay fixed during hover, including large displays that exceed
+Highlight/Both axes include all displayed ranges and stay fixed during hover; Reference-only uses
+reference bounds. This also covers large displays that exceed
 JavaScript argument-count limits. They retain all-sample
 min–max bounds, with the same reference normalization and smoothing as the curves. Historical profiles
 without raw-archive identities stay line-only. Tests verify source checksums, complete repetitions,

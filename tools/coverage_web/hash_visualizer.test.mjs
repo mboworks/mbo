@@ -269,6 +269,34 @@ test("range hover keeps geometry stable and large displays avoid argument-count 
   );
   assert(chartOptionsText(view, "tembo_3_4").includes("fambo, tembo_3_4"));
   assert.equal(view.state.highlight, "fambo");
+  for (const [mode, names] of [
+    ["off", []],
+    ["highlight", ["tembo_3_4"]],
+    ["reference", ["fambo"]],
+    ["focus", ["fambo", "tembo_3_4"]],
+  ]) {
+    const configured = buildView(data, {
+      ...state,
+      bands: mode,
+      highlight: "tembo_3_4",
+    });
+    assert.deepEqual(
+      rangeSeries(configured).map((line) => line.name),
+      names,
+    );
+    assert.equal(decodeState(data, encodeState(configured.state)).bands, mode);
+  }
+  const reference = buildView(data, {
+    ...state,
+    bands: "reference",
+    highlight: "tembo_3_4",
+  });
+  assert(chartGeometry(reference).yMax < geometry.yMax);
+  assert.equal(
+    (renderRangeBands(reference, "tembo_3_4").match(/data-band=/g) || [])
+      .length,
+    1,
+  );
   view.series = [
     {
       chartPoints: Array.from({ length: 56000 }, (_, index) => ({
@@ -2355,6 +2383,35 @@ test("hover and table focus move range bands with the highlight and restore the 
     await page.mouse.move(1, 1);
     assert.deepEqual(await names(), ["fambo"]);
     assert.equal(await page.locator("#highlight").inputValue(), "none");
+    await page.selectOption("#highlight", "tembo_3_4");
+    await page.selectOption("#bands", "highlight");
+    assert.deepEqual(await names(), ["tembo_3_4"]);
+    await page.selectOption("#smoothing", "off");
+    assert.equal(await page.locator("#bands").inputValue(), "highlight");
+    assert.deepEqual(await names(), ["tembo_3_4"]);
+    await page.reload();
+    await page.waitForFunction(
+      () => !document.querySelector("#export-comparison").disabled,
+    );
+    assert.equal(await page.locator("#bands").inputValue(), "highlight");
+    assert.equal(await page.locator("#smoothing").inputValue(), "off");
+    await chart.locator('[data-highlight="hovered"]').hover();
+    assert.deepEqual(await names(), ["hovered"]);
+    await page.mouse.move(1, 1);
+    assert.deepEqual(await names(), ["tembo_3_4"]);
+    await page.selectOption("#highlight", "none");
+    assert.deepEqual(await names(), []);
+    await chart.locator('[data-highlight="hovered"]').hover();
+    assert.deepEqual(await names(), ["hovered"]);
+    await page.mouse.move(1, 1);
+    assert.deepEqual(await names(), []);
+    await page.selectOption("#bands", "reference");
+    assert.deepEqual(await names(), ["fambo"]);
+    await chart.locator('[data-highlight="hovered"]').hover();
+    assert.equal(await chart.getAttribute("data-hovered-algorithm"), "hovered");
+    assert.deepEqual(await names(), ["fambo"]);
+    await page.mouse.move(1, 1);
+    assert.deepEqual(await names(), ["fambo"]);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

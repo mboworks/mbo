@@ -39,9 +39,14 @@
           </select></label
         >
         <label id="pinned-algorithm-control" hidden
-          >Algorithm<select id="chart_algorithm"></select
+          >Algorithm<select
+            id="chart_algorithm"
+            aria-describedby="algorithm-preview"
+          ></select
+          ><small id="algorithm-preview" class="preview-note" hidden></small
         ></label>
         <p id="view-description" class="muted"></p>
+        <button id="reset" type="button">Reset view</button>
       </div>
       <div class="workspace">
         <aside
@@ -157,7 +162,7 @@
                 </select></label
               >
               <label
-                >Workload<select id="workload">
+                >Chart workload<select id="workload">
                   <option value="exact">Exact</option>
                   <option value="short">Short mix</option>
                   <option value="web">Web mix</option>
@@ -165,11 +170,20 @@
               >
               <label>Relative to<select id="baseline"></select></label>
               <label id="highlight-control"
-                >Highlight<select id="highlight"></select
+                >Highlight<select
+                  id="highlight"
+                  aria-describedby="highlight-preview"
+                ></select
+                ><small
+                  id="highlight-preview"
+                  class="preview-note"
+                  hidden
+                ></small
               ></label>
               <label
-                >Minimum bytes<input
+                >Chart minimum bytes<input
                   id="minimum"
+                  aria-describedby="range-scope"
                   type="number"
                   min="1"
                   max="4096"
@@ -177,14 +191,19 @@
                   required
               /></label>
               <label
-                >Maximum bytes<input
+                >Chart maximum bytes<input
                   id="maximum"
+                  aria-describedby="range-scope"
                   type="number"
                   min="1"
                   max="4096"
                   value="4096"
                   required
               /></label>
+              <p id="range-scope" class="muted">
+                These bounds limit the chart workload. In the comparison table
+                they limit Exact only; Short and Web retain all mixture bounds.
+              </p>
               <label id="relative-positive-control" hidden
                 >Max above 100%<select id="relative_positive">
                   <option value="auto">No restriction</option>
@@ -275,7 +294,15 @@
             </div>
             <div class="configuration-chart-options">
               <label
-                >Highlight configuration<select id="config_highlight"></select
+                >Highlight configuration<select
+                  id="config_highlight"
+                  aria-describedby="configuration-highlight-preview"
+                ></select
+                ><small
+                  id="configuration-highlight-preview"
+                  class="preview-note"
+                  hidden
+                ></small
               ></label>
             </div>
           </div>
@@ -283,8 +310,7 @@
             <div class="chart-toolbar">
               <p id="direction"></p>
               <div>
-                <button id="reset" type="button">Reset</button
-                ><button id="export-svg" type="button">Download SVG</button
+                <button id="export-svg" type="button">Download SVG</button
                 ><button id="export-csv" type="button">Download CSV</button>
               </div>
             </div>
@@ -296,9 +322,11 @@
               aria-label="Performance chart; use the Highlight menu or legend to focus one algorithm"
             ></div>
             <p class="muted">
-              Click a legend entry to save its highlight; hover previews it
-              temporarily. Hover over the plot for measured values. The address
-              bar records your selection for bookmarks and shared links.
+              Click a legend entry or press Enter or Space to save its
+              highlight. Hover or keyboard focus previews it temporarily;
+              preview indicators identify the saved choice. Hover over the plot
+              for measured values. The address bar records your selection for
+              bookmarks and shared links.
             </p>
           </section>
           <section aria-labelledby="ranking-title">
@@ -370,7 +398,8 @@
             </div>
             <div class="comparison-options">
               <label
-                >Rank workload<select id="table-sort">
+                >Ranking workload<select id="table-sort">
+                  <option value="chart">Follow chart workload</option>
                   <option value="overall">Overall</option>
                   <option value="exact">Exact</option>
                   <option value="web">Web mix</option>
@@ -429,10 +458,10 @@
               header and pin its chart across checked configurations. The
               adjacent details icon opens its configuration breakdown. Hover or
               focus another row to preview it; leaving restores the pinned
-              algorithm. Back restores the previous view. The existing
-              algorithm, group, and capability filters apply across every
-              selected configuration; missing or unmatched measurements are
-              excluded explicitly.
+              algorithm. The selected row follows the Algorithm in the header.
+              Back restores the previous view. The existing algorithm, group,
+              and capability filters apply across every selected configuration;
+              missing or unmatched measurements are excluded explicitly.
             </p>
             <details id="configuration-breakdown" hidden>
               <summary id="breakdown-title">Configuration breakdown</summary>

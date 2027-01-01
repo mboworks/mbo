@@ -340,6 +340,19 @@ hover restoration, reloads and the separate details action. Lines/Bands/Both and
 configuration focus are saved in the URL and compact cookie; Back restores the prior chart/layout.
 Per-configuration references preserve the full selected algorithm pool for Fastest. Curves use
 stable cohort colors, and hover focuses curves, bands and legends together with stationary axes.
+The table's selected row follows the header Algorithm and its temporary preview, independently of
+the algorithm Highlight selector. Algorithm/configuration Highlight selectors expose previews with
+saved-choice indicators. SVG legends are keyboard buttons; Enter/Space persists the selection and
+restores focus after redraw. Other control edits cannot persist a temporary highlight.
+Ranked selection replaces an excluded pin with the highest-ranked remaining algorithm and a notice.
+Chart workload and Ranking workload are named separately; ranking may follow the chart workload.
+Byte bounds apply to the chart workload and table Exact, with mixed bounds retained in the table.
+Bands-only falls back to Lines with a message when bounds are missing, retaining saved drawing
+preferences. Confidence averaging/smoothing overrides apply while confidence bands are enabled;
+turning bands off restores stored preferences. Panel folding explicitly exposes a focused chart
+in table-only mode and restores the prior table state on reopening, including across reloads.
+Reset view restores controls, panels, details and scroll positions and persists the default state.
+Duplicate all-entry presets are hidden. Focused model/browser tests cover these state transitions.
 The gray reference band follows the focused configuration. Sample choices unavailable in a capture
 are excluded explicitly. A bounded three-entry cache retains projected chart views; configuration
 loading continues to use the existing two-request limit. Browser tests cover pin/preview restoration,

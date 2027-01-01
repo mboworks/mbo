@@ -631,3 +631,29 @@ footer {
   margin: 0 0 8px;
   flex: 1 1 260px;
 }
+
+.preview-note {
+  color: #245bd6;
+  font-size: 11px;
+  font-weight: 400;
+  min-height: 1.5em;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Keep hover previews from moving the controls or sticky panel headers. */
+.preview-note[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+#range-scope {
+  grid-column: 1 / -1;
+}
+#chart [data-highlight]:focus-visible {
+  outline: none;
+}
+#chart [data-highlight]:focus-visible rect {
+  stroke: #245bd6;
+  stroke-width: 2;
+}

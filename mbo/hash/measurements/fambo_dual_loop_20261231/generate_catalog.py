@@ -209,16 +209,21 @@ def render_catalog(data, index, destination):
         '- Draw selects Lines, Bands or Lines and bands in every chart view. Measurement range stays visible in all '
         'views and controls which ranges appear. Choosing a drawing mode with bands enables ranges if they were off; '
         'turning Measurement range off selects Lines. Smoothing remains independent and never enables bands.',
+        '- Bands-only falls back to Lines with a visible message when requested bounds are unavailable. '
+        'The drawing preference remains saved for captures with ranges. Redundant all-entry presets are hidden; '
+        'Select all remains the bulk-selection action.',
         '- Each viewer remembers its full UI state in a one-year cookie: controls, algorithm/configuration selections, '
         'panel states, expanded sections, configuration breakdown and scroll positions. Direct file access uses '
         'browser storage instead. Explicit bookmark URLs take precedence over saved preferences. '
-        'Invalid or incompatible saved state is ignored.',
+        'Invalid or incompatible saved state is ignored. Reset view in the sticky header restores default controls, selections and panels, '
+        'closes detail sections and resets page, panel and table scroll positions; the reset state is saved.',
         '- Both desktop side panels scroll vertically within the viewport. Their headings and fold buttons stay '
         'at the top of the panel, below the sticky View selector. Panel scroll positions are saved with the UI. '
         'Narrow layouts use normal page scrolling.',
         '- Chevron buttons independently collapse the left controls and right comparison panel into narrow rails, '
         'giving the middle chart the released width. Bookmarks preserve both panel states. Collapsing the '
-        'comparison panel in table-only mode reveals the focused chart; reopening restores the table layout.',
+        'comparison panel in table-only mode enables Show algorithms and labels View as Workload table + focused chart. '
+        'Reopening restores table-only mode, including after reload. An already enabled focused chart remains enabled.',
         '- Exact displays every measured coordinate. Short mix and Web mix retain their original input distributions.',
         '- Relative CPU, absolute CPU and throughput use the selected capture and averaging policy. '
         'Hover highlights the curve and legend temporarily; bookmarks retain the chosen comparison.',
@@ -229,7 +234,8 @@ def render_catalog(data, index, destination):
         'Confidence level selects 90%, 95% or 99%. The browser computes pointwise mean +/- t(level,10) * '
         'standard error from retained all-repetition means, repetition counts and standard errors; '
         'interval endpoints are not stored or downloaded. Confidence mode uses all eleven repetitions and '
-        'suspends length smoothing; switching back restores stored best-N and smoothing preferences. '
+        'suspends length smoothing while confidence bands are enabled. Turning bands off or switching back restores '
+        'stored best-N and smoothing preferences. Selecting Confidence interval with bands off does not change these preferences. '
         'The [Student-t method](https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm) assumes independent, '
         'approximately normal repetitions. It describes uncertainty in a mean, not individual timings or systematic bias. '
         'Relative intervals hold the recorded reference mean fixed; they are not confidence intervals for a ratio. '
@@ -268,7 +274,10 @@ def render_catalog(data, index, destination):
         'configuration wins against the chosen reference. Exact follows the byte range; mixed workloads '
         'keep all recorded bounds. Overall gives equal weight to each workload and configuration, '
         'rather than balancing physical hosts. Ties are not wins; incomplete measurements are excluded explicitly.',
-        '- Workload and ranking criterion are independent: rank by CPU improvement (or throughput gain), '
+        '- Chart workload and Ranking workload are separate selectors. Ranking workload can Follow chart workload '
+        'or choose Overall, Exact, Web, Short or Algorithm name independently. Chart minimum/maximum bytes limit '
+        'the plotted workload; the table applies them to Exact only and keeps all mixed-workload bounds. '
+        'The ranking criterion independently chooses CPU improvement (or throughput gain), '
         'point-win percentage or configuration wins. Overall point wins average the three workload percentages; '
         'an overall configuration win uses the three-workload geometric mean. Hover or focus a table '
         'algorithm to highlight its chart curve and legend temporarily without changing the bookmark.', '',
@@ -278,11 +287,14 @@ def render_catalog(data, index, destination):
         'captures the current selection as a restricted pool. Reducing the count keeps that pool so increasing it '
         'restores candidates. Filters, configurations, averaging and ranking changes recompute the selection. '
         'Fastest uses the same candidate pool throughout. Manual algorithm/group changes return to Custom selection. '
-        'Bookmarks and saved UI retain the count, source and restricted pool.',
+        'Bookmarks and saved UI retain the count, source and restricted pool. If ranking removes the pinned '
+        'algorithm, Algorithm moves to the highest-ranked remaining entry with a visible message.',
         '- Click an algorithm name in the workload table to select it in the View header and pin its chart across every checked configuration. '
         'Each configuration has a stable color and retains its own CPU target, optimization and captured means. '
         'Choose Lines, Bands or Lines and bands. Hover or focus another table row to preview its algorithm and header selection temporarily; '
-        'leaving restores the pin. Hover a configuration curve, band or legend to emphasize it. '
+        'the table selection follows the Algorithm displayed in the header independently of the algorithm Highlight selector. '
+        'Leaving restores the pin. Preview indicators identify the saved algorithm or highlight. '
+        'Hover a configuration curve, band or legend to emphasize it. '
         'Highlight configuration saves a persistent focus. Back restores the previous view and layout.',
         '- Configuration charts use the same workload, byte range, smoothing and relative limits as the algorithm chart. '
         'Relative values use the chosen reference within each configuration; Fastest considers the eligible ranked '
@@ -292,8 +304,10 @@ def render_catalog(data, index, destination):
         'Missing recorded ranges remain line-only; unavailable means are excluded explicitly. '
         'SVG and CSV export the displayed algorithm and configurations, including per-capture provenance. '
         'Bookmarks and saved UI retain the pin, drawing mode and configuration focus; hover previews are temporary.',
-        '- Clicking an algorithm legend entry saves its highlight; hovering only previews it and leaving restores '
-        'the saved choice. Configuration legends similarly save the configuration highlight. Both selected algorithm '
+        '- Clicking an algorithm legend entry saves its highlight; hover or keyboard focus previews it and its Highlight selector, '
+        'with a saved-choice indicator. Leaving restores the saved choice. Legends support Enter/Space to save the highlight '
+        'and retain focus after redraw. Editing another control does not save a preview. '
+        'Configuration legends similarly save the configuration highlight. Both selected algorithm '
         'and highlight persist in bookmarks and saved UI.',
         '- The details icon beside each algorithm name opens its configuration breakdown. Download table CSV for both aggregate '
         'and per-configuration rows. Bookmarks include configurations, table ordering and averaging. '

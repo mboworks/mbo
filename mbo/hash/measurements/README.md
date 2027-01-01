@@ -54,6 +54,10 @@ current ranking workload and metric. It updates checked algorithms and chart cur
 can include all matching algorithms or a saved pool of checked algorithms. Increasing the count
 restores candidates; manual algorithm/group changes return to Custom selection. Bookmarks and
 saved UI preserve ranked selection and its pool.
+When ranking removes the pinned algorithm, Algorithm changes to the highest-ranked remaining entry
+with a visible message. Chart workload and Ranking workload have separate selectors; the latter can
+Follow chart workload. Chart byte bounds apply to the plotted workload and to Exact in the table;
+table Short and Web results keep all recorded mixture bounds.
 
 Click an algorithm name in the workload table to pin its chart across checked configurations
 and select it in the View header. Hover previews the chart and header selection temporarily. Choose Lines, Bands or Lines and bands; each configuration has its own color.
@@ -64,11 +68,21 @@ own reference; Fastest considers the eligible ranked candidate pool or selected 
 the focused configuration. Back restores the prior view and layout. Bookmarks and
 saved UI retain the pin, drawing mode and configuration focus. Chart CSV includes every displayed
 configuration and its provenance; the workload-table CSV remains available separately.
+The workload table's selected row follows the header Algorithm, including temporary previews;
+it is independent of the algorithm Highlight selector. Highlight selectors also follow hover or
+keyboard focus temporarily and identify the saved choice. Enter or Space on a focused legend
+entry saves its highlight. Editing other controls does not save a preview.
+Bands-only falls back to Lines with a message when the requested bounds are missing, retaining
+the band preference for captures with ranges. The complete catalog shows one Select all action.
+Folding the right panel from table-only mode explicitly enables its focused chart and updates
+the View label; reopening restores table-only mode, including after reload. Reset view in the sticky header restores
+default controls and panels, closes details, clears scroll positions and saves the reset state.
 
 Band statistic separately selects observed Min-max or a pointwise confidence interval for the
 all-repetition mean. Confidence level selects 90%, 95% or 99%; the browser calculates the endpoints
 from the existing mean, repetition count and retained standard error. Confidence mode temporarily
-uses all eleven repetitions and disables length smoothing; returning to Min-max restores those
+uses all eleven repetitions and disables length smoothing while bands are enabled;
+turning bands off or returning to Min-max restores those
 preferences. The Student-t interval is `mean +/- t(level,10) * standard_error` and assumes independent,
 approximately normal repetitions. Relative bounds use a fixed reference mean rather than a ratio
 confidence interval. Standard errors and provenance for 29 captures are retained in the compact

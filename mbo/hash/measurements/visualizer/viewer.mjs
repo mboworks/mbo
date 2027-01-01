@@ -107,7 +107,12 @@ const rankCandidates = (data, state) =>
 const fastestLabel = (state) =>
   rankedSelectionActive(state) ? "Fastest candidate" : "Fastest selected";
 
-export const confidenceMode = (state) => state.band_statistic === "confidence";
+export const confidenceMode = (state) =>
+  state.band_statistic === "confidence" &&
+  state.bands !== "off" &&
+  state.config_draw !== "lines";
+const rankingWorkload = (state) =>
+  state.table_sort === "chart" ? state.workload : state.table_sort;
 function effectivePolicy(data, state) {
   if (!confidenceMode(state)) return state;
   const choices =
@@ -143,7 +148,7 @@ export function intervalBounds(profile, state, point) {
   return [mean - radius, mean + radius];
 }
 const confidenceNote = (state) =>
-  `Pointwise ${state.confidence_level}% Student-t intervals for the all-repetition mean, calculated in the browser from the retained standard error. Best-N averaging and length smoothing are suspended; switching back restores their settings. Assumes independent, approximately normal repetitions. In relative mode the recorded reference mean is fixed; reference uncertainty is not propagated into a ratio interval.`;
+  `Pointwise ${state.confidence_level}% Student-t intervals for the all-repetition mean, calculated in the browser from the retained standard error. Best-N averaging and length smoothing are suspended while confidence bands are enabled; turning bands off or switching back restores their settings. Assumes independent, approximately normal repetitions. In relative mode the recorded reference mean is fixed; reference uncertainty is not propagated into a ratio interval.`;
 
 export function availableNames(data, state) {
   if (!matrixAnalysis(state)) return profileNames(data, state);
@@ -338,6 +343,9 @@ export function normalizeState(data, input = {}) {
     : visible.includes("fambo")
       ? "fambo"
       : "none";
+  const rightPanel = choose(input.right_panel, ["open", "closed"], "open");
+  const revealChart =
+    view === "matrix" && rightPanel === "closed" && input.show_chart !== "yes";
   return {
     ...filters,
     selected,
@@ -398,12 +406,20 @@ export function normalizeState(data, input = {}) {
       ["none", ...filters.configs],
       "none",
     ),
-    show_chart: choose(String(input.show_chart), ["yes", "no"], "no"),
+    show_chart: revealChart
+      ? "yes"
+      : choose(String(input.show_chart), ["yes", "no"], "no"),
+    folded_table:
+      rightPanel === "closed" &&
+      view === "matrix" &&
+      (revealChart || input.folded_table === "yes")
+        ? "yes"
+        : "no",
     left_panel: choose(input.left_panel, ["open", "closed"], "open"),
-    right_panel: choose(input.right_panel, ["open", "closed"], "open"),
+    right_panel: rightPanel,
     table_sort: choose(
       input.table_sort,
-      ["overall", "exact", "web", "short", "name"],
+      ["overall", "exact", "web", "short", "name", "chart"],
       "overall",
     ),
     table_rank: choose(
@@ -638,13 +654,13 @@ export function buildComparison(data, input) {
   }
   const score = (row, rank) => {
     const stats =
-      state.table_sort === "overall"
+      rankingWorkload(state) === "overall"
         ? {
             change: row.change,
             win_percent: row.overall_win_percent,
             config_wins: row.overall_config_wins,
           }
-        : row.workloads[state.table_sort];
+        : row.workloads[rankingWorkload(state)];
     return rank === "points"
       ? stats.win_percent
       : rank === "configs"
@@ -813,9 +829,29 @@ export function rangeSeries(view, highlight = view.state.highlight) {
   return result;
 }
 
+function bandFallback(view, rebuild) {
+  if (
+    view.state.config_draw !== "bands" ||
+    !view.series.some((line) => line.points.length) ||
+    rangeSeries(view).some((line) =>
+      line.points.some(
+        (point) => Number.isFinite(point.lower) && Number.isFinite(point.upper),
+      ),
+    )
+  )
+    return view;
+  const fallback = rebuild();
+  return {
+    ...fallback,
+    bandFallback:
+      "No recorded bounds for the requested bands. Showing lines instead; the band preference is retained.",
+  };
+}
+
 // Project drawn series without narrowing the pointwise Fastest reference pool.
 export function buildView(data, input, displayed = null) {
-  const state = effectivePolicy(data, normalizeState(data, input));
+  const preferences = normalizeState(data, input);
+  const state = effectivePolicy(data, preferences);
   const profile = data.profiles[state.profile];
   if (profile.deferred || profile.external_data)
     throw new Error(
@@ -939,28 +975,36 @@ export function buildView(data, input, displayed = null) {
   for (const line of series)
     line.chartPoints = smoothPoints(line.points, state.smoothing);
   const unit = state.metric === "cpu" ? "CPU ns / hash" : "GiB / second";
-  return {
-    state,
-    metadata: { ...data.algorithm_metadata, ...profile.algorithm_metadata },
-    title: data.title,
-    profile,
-    series,
-    referenceBand,
-    rankings,
-    unit: state.mode === "absolute" ? unit : "%",
-    yLabel:
-      state.mode === "absolute"
-        ? unit
-        : `${state.metric === "cpu" ? "CPU time" : "Throughput"} / ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() : state.baseline} (%)`,
-    xLabel:
-      state.workload === "exact"
-        ? "Key length (bytes)"
-        : "Maximum key length (bytes)",
-    direction:
-      state.metric === "cpu"
-        ? "Lower is less CPU time."
-        : "Higher is more bytes per second.",
-  };
+  return bandFallback(
+    {
+      state,
+      metadata: { ...data.algorithm_metadata, ...profile.algorithm_metadata },
+      title: data.title,
+      profile,
+      series,
+      referenceBand,
+      rankings,
+      unit: state.mode === "absolute" ? unit : "%",
+      yLabel:
+        state.mode === "absolute"
+          ? unit
+          : `${state.metric === "cpu" ? "CPU time" : "Throughput"} / ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() : state.baseline} (%)`,
+      xLabel:
+        state.workload === "exact"
+          ? "Key length (bytes)"
+          : "Maximum key length (bytes)",
+      direction:
+        state.metric === "cpu"
+          ? "Lower is less CPU time."
+          : "Higher is more bytes per second.",
+    },
+    () =>
+      buildView(
+        data,
+        { ...preferences, bands: "off", config_draw: "lines" },
+        displayed,
+      ),
+  );
 }
 
 function configurationLabel(profile) {
@@ -988,7 +1032,8 @@ export function buildConfigurationView(
   input,
   algorithm = input.chart_algorithm,
 ) {
-  const state = effectivePolicy(data, normalizeState(data, input)),
+  const preferences = normalizeState(data, input),
+    state = effectivePolicy(data, preferences),
     cohort = comparisonConfigs(data, state.profile);
   const selected = state.configs,
     excluded = [],
@@ -1071,27 +1116,36 @@ export function buildConfigurationView(
     series.find((line) => line.name === state.config_highlight) ||
     series.find((line) => line.name === state.profile) ||
     series[0];
-  return {
-    ...template,
-    state: {
-      ...state,
-      highlight: state.config_highlight,
-      bands: state.bands,
+  return bandFallback(
+    {
+      ...template,
+      bandFallback: undefined,
+      state: {
+        ...state,
+        highlight: state.config_highlight,
+        bands: state.bands,
+      },
+      title: algorithm + " across configurations",
+      profile: {
+        ...template.profile,
+        label: series.length + " checked configurations",
+      },
+      configAlgorithm: algorithm,
+      pinnedAlgorithm: state.chart_algorithm,
+      series,
+      rankings: ranks,
+      excluded,
+      unavailable: !eligible,
+      referenceBand: focus?.referenceBand,
+      referenceBands: series.map((line) => line.referenceBand).filter(Boolean),
     },
-    title: algorithm + " across configurations",
-    profile: {
-      ...template.profile,
-      label: series.length + " checked configurations",
-    },
-    configAlgorithm: algorithm,
-    pinnedAlgorithm: state.chart_algorithm,
-    series,
-    rankings: ranks,
-    excluded,
-    unavailable: !eligible,
-    referenceBand: focus?.referenceBand,
-    referenceBands: series.map((line) => line.referenceBand).filter(Boolean),
-  };
+    () =>
+      buildConfigurationView(
+        data,
+        { ...preferences, bands: "off", config_draw: "lines" },
+        algorithm,
+      ),
+  );
 }
 
 function csvRows(rows) {
@@ -1459,6 +1513,7 @@ export function chartOptionsText(view, highlight = view.state.highlight) {
         ),
     ).length;
     return [
+      view.bandFallback || "",
       confidenceMode(state) ? confidenceNote(state) : "",
       state.mode === "relative"
         ? `Each configuration uses ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() + " at each point" : state.baseline} from its own capture.${state.bands === "reference" || state.bands === "focus" ? " Gray reference shading follows the focused configuration." : ""}`
@@ -1492,6 +1547,7 @@ export function chartOptionsText(view, highlight = view.state.highlight) {
     )
     .map((line) => line.label || line.name);
   return [
+    view.bandFallback || "",
     confidenceMode(state) ? confidenceNote(state) : "",
     state.mode === "relative" &&
     (state.relative_positive !== "auto" || state.relative_negative !== "auto")
@@ -1693,7 +1749,7 @@ export function renderSvg(view) {
   svg.push("</g>");
   view.series.forEach((line, index) =>
     svg.push(
-      `<g data-highlight="${escapeHtml(line.name)}" style="cursor:pointer;--series-color:${line.color}"><rect x="818" y="${65 + index * 21}" width="174" height="20" fill="transparent"/><line x1="825" y1="${75 + index * 21}" x2="841" y2="${75 + index * 21}" stroke="${line.color}" stroke-width="${line.name === view.state.highlight ? 3.5 : 1.6}"/><text x="847" y="${79 + index * 21}" font-size="11" font-weight="${line.name === view.state.highlight ? 700 : 400}" fill="${line.name === view.state.highlight ? line.color : "#607087"}">${escapeHtml(line.label || line.name)}</text><title>${escapeHtml(line.tooltip_label || line.label || line.name)}</title></g>`,
+      `<g data-highlight="${escapeHtml(line.name)}" role="button" tabindex="0" aria-label="Highlight ${view.configAlgorithm ? "configuration " : ""}${escapeHtml(line.label || line.name)}" aria-pressed="${line.name === view.state.highlight}" style="cursor:pointer;--series-color:${line.color}"><rect x="818" y="${65 + index * 21}" width="174" height="20" fill="transparent"/><line x1="825" y1="${75 + index * 21}" x2="841" y2="${75 + index * 21}" stroke="${line.color}" stroke-width="${line.name === view.state.highlight ? 3.5 : 1.6}"/><text x="847" y="${79 + index * 21}" font-size="11" font-weight="${line.name === view.state.highlight ? 700 : 400}" fill="${line.name === view.state.highlight ? line.color : "#607087"}">${escapeHtml(line.label || line.name)}</text><title>${escapeHtml(line.tooltip_label || line.label || line.name)}</title></g>`,
     ),
   );
   svg.push(
@@ -2059,6 +2115,11 @@ function startVisualizer(data) {
     const button = document.querySelector(`[data-group="${id}"]`);
     if (button) button.textContent = label;
   }
+  for (const button of document.querySelectorAll("[data-group]")) {
+    const preset = data.selection_groups?.[button.dataset.group];
+    if (preset && data.algorithms.every((name) => preset.includes(name)))
+      button.hidden = true;
+  }
   const renderGroups = (names) => {
     element("algorithms").replaceChildren();
     for (const group of data.groups) {
@@ -2120,6 +2181,7 @@ function startVisualizer(data) {
     savedUi && encodeState(savedUi.state) === encodeState(state)
       ? savedUi.ui
       : null;
+  let restoreState = encodeState(state);
   let persistenceReady = false,
     currentBreakdown,
     saveTimer;
@@ -2277,8 +2339,7 @@ function startVisualizer(data) {
     const showChart =
       configurationChartActive(state) ||
       state.analysis === "single" ||
-      state.show_chart === "yes" ||
-      state.right_panel === "closed";
+      state.show_chart === "yes";
     workspace.classList.toggle("table-mode", !showChart);
     document.querySelector(".results").hidden = !showChart;
   };
@@ -2388,6 +2449,10 @@ function startVisualizer(data) {
     ]);
     element("config_highlight").value = state.config_highlight;
     element("config_draw").value = state.config_draw;
+    element("analysis").querySelector('option[value="matrix"]').textContent =
+      state.show_chart === "yes"
+        ? "Workload table + focused chart"
+        : "Workload comparison table";
     element("analysis").value = state.view;
     element("pinned-algorithm-control").hidden = !configChart;
     const algorithms = availableNames(data, state).filter((name) =>
@@ -2414,7 +2479,35 @@ function startVisualizer(data) {
       `Focused chart only: ${data.profiles[state.profile].label}. The table compares the checked configurations.`;
   };
   const chartCache = new Map();
-  let previewAlgorithm = null;
+  let previewAlgorithm = null,
+    pendingLegendFocus = null,
+    selectionNotice = "";
+  const comparisonSelection = (algorithm = state.chart_algorithm) => {
+    for (const row of element("comparison-table").querySelectorAll(
+      "tr[data-algorithm]",
+    )) {
+      const selected = row.dataset.algorithm === algorithm;
+      row.classList.toggle("selected", selected);
+      row
+        .querySelector("[data-chart-algorithm]")
+        .setAttribute("aria-pressed", String(selected));
+    }
+  };
+  const previewHighlight = (name) => {
+    const active = view?.series.some((line) => line.name === name)
+      ? name
+      : null;
+    highlightHoveredSeries(element("chart").querySelector("svg"), active, view);
+    const config = Boolean(view?.configAlgorithm),
+      saved = config ? state.config_highlight : state.highlight,
+      control = element(config ? "config_highlight" : "highlight"),
+      note = element(
+        config ? "configuration-highlight-preview" : "highlight-preview",
+      );
+    control.value = active || saved;
+    note.hidden = !active || active === saved;
+    note.textContent = note.hidden ? "" : `Preview; saved highlight: ${saved}`;
+  };
   const paintChart = (nextView) => {
     view = nextView;
     element("chart").hidden = false;
@@ -2437,6 +2530,10 @@ function startVisualizer(data) {
           : !count
             ? "No measured sizes fall in this range."
             : "";
+    if (view.bandFallback) element("message").textContent = view.bandFallback;
+    if (selectionNotice)
+      element("message").textContent +=
+        (element("message").textContent ? " " : "") + selectionNotice;
     element("chart").innerHTML = renderSvg(view);
     element("chart-options-note").textContent = chartOptionsText(view);
     element("export-svg").disabled = !count;
@@ -2450,6 +2547,32 @@ function startVisualizer(data) {
         : "");
     if (view.configAlgorithm)
       element("chart_algorithm").value = view.configAlgorithm;
+    const algorithmPreview = element("algorithm-preview");
+    algorithmPreview.hidden =
+      !view.configAlgorithm || view.configAlgorithm === state.chart_algorithm;
+    algorithmPreview.textContent = algorithmPreview.hidden
+      ? ""
+      : `Preview; saved algorithm: ${state.chart_algorithm}`;
+    comparisonSelection(view.configAlgorithm || state.chart_algorithm);
+    previewHighlight(null);
+    for (const field of ["best", "smoothing", "config_draw", "bands"]) {
+      if (view.state[field] !== undefined)
+        element(field).value =
+          view.bandFallback && ["config_draw", "bands"].includes(field)
+            ? state[field]
+            : view.state[field];
+      if (["best", "smoothing"].includes(field))
+        element(field).disabled = confidenceMode(view.state);
+    }
+    element("config_draw").querySelector('option[value="bands"]').textContent =
+      view.bandFallback ? "Bands (showing lines)" : "Bands";
+    if (pendingLegendFocus) {
+      const legend = [
+        ...element("chart").querySelectorAll("[data-highlight]"),
+      ].find((item) => item.dataset.highlight === pendingLegendFocus);
+      pendingLegendFocus = null;
+      legend?.focus({ preventScroll: true });
+    }
     element("configuration-chart-title").textContent = view.configAlgorithm
       ? `${view.configAlgorithm} · ${view.series.length} configurations${view.configAlgorithm !== state.chart_algorithm ? " (preview; pinned: " + state.chart_algorithm + ")" : ""}`
       : "";
@@ -2558,15 +2681,30 @@ function startVisualizer(data) {
         const selected = data.algorithms.filter((name) =>
           comparison.rows.some((row) => row.name === name),
         );
-        if (JSON.stringify(selected) !== JSON.stringify(state.selected)) {
-          update({ ...requested, selected }, comparison);
+        const pinChanged =
+          state.chart_algorithm !== "none" &&
+          !selected.includes(state.chart_algorithm);
+        const pin = pinChanged
+          ? comparison.rows[0]?.name || "none"
+          : state.chart_algorithm;
+        if (
+          pinChanged ||
+          JSON.stringify(selected) !== JSON.stringify(state.selected)
+        ) {
+          update(
+            { ...requested, selected, chart_algorithm: pin },
+            comparison,
+            pinChanged
+              ? `Ranked selection moved Algorithm from ${state.chart_algorithm} to ${pin}.`
+              : selectionNotice,
+          );
           return;
         }
         if (!configurationChartActive(state))
           paintChart(buildView(data, state));
       }
       element("rank-selection-note").textContent = rankedSelectionActive(state)
-        ? `${comparison.rows.length} of ${comparison.candidate_count} matching candidates selected by ${state.table_sort === "name" ? "algorithm name" : (state.table_sort === "overall" ? "Overall" : state.table_sort) + " / " + (state.table_rank === "points" ? "point wins" : state.table_rank === "configs" ? "configuration wins" : state.metric === "cpu" ? "CPU improvement" : "throughput gain")}. Increasing the count restores candidates. Fastest uses the same candidate pool. Manual algorithm/group changes return to Custom selection.`
+        ? `${comparison.rows.length} of ${comparison.candidate_count} matching candidates selected by ${state.table_sort === "name" ? "algorithm name" : (rankingWorkload(state) === "overall" ? "Overall" : rankingWorkload(state)) + " / " + (state.table_rank === "points" ? "point wins" : state.table_rank === "configs" ? "configuration wins" : state.metric === "cpu" ? "CPU improvement" : "throughput gain")}. Increasing the count restores candidates. Fastest uses the same candidate pool. Manual algorithm/group changes return to Custom selection.`
         : "Top 1–20 selects algorithms using the current ranking. Filters apply to every candidate; use Checked algorithms to restrict the pool before ranking.";
       const messages = [];
       if (!configs.length) messages.push("Choose at least one configuration.");
@@ -2586,9 +2724,10 @@ function startVisualizer(data) {
       element("comparison-table").tBodies[0].innerHTML = comparison.rows
         .map(
           (row) =>
-            `<tr data-algorithm="${escapeHtml(row.name)}"${row.name === (configurationChartActive(state) ? state.chart_algorithm : state.highlight) ? ' class="selected"' : ""}><th scope="row"><button class="select-algorithm" type="button" data-chart-algorithm="${escapeHtml(row.name)}" aria-label="Select ${escapeHtml(row.name)} across configurations" aria-pressed="${configurationChartActive(state) && row.name === state.chart_algorithm}" title="Select across configurations">${escapeHtml(row.name)}</button><button class="algorithm-breakdown" type="button" data-breakdown="${escapeHtml(row.name)}" aria-label="Configuration breakdown for ${escapeHtml(row.name)}" title="Configuration breakdown"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 8h14M8 3v14M3 12h14"/></svg></button></th><td><strong class="${row.change > 0 ? "gain" : row.change < 0 ? "loss" : ""}">${changeText(row.change)}</strong><small title="Equal-weight mean of the Exact, Web and Short point-win percentages">${row.overall_win_percent.toFixed(1)}% avg points</small><small>${row.overall_config_wins}/${configs.length} configs</small></td>${["exact", "web", "short"].map((workload) => `<td>${statCell(row.workloads[workload], configs.length)}</td>`).join("")}</tr>`,
+            `<tr data-algorithm="${escapeHtml(row.name)}"${row.name === state.chart_algorithm ? ' class="selected"' : ""}><th scope="row"><button class="select-algorithm" type="button" data-chart-algorithm="${escapeHtml(row.name)}" aria-label="Select ${escapeHtml(row.name)} across configurations" aria-pressed="${row.name === state.chart_algorithm}" title="Select across configurations">${escapeHtml(row.name)}</button><button class="algorithm-breakdown" type="button" data-breakdown="${escapeHtml(row.name)}" aria-label="Configuration breakdown for ${escapeHtml(row.name)}" title="Configuration breakdown"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 8h14M8 3v14M3 12h14"/></svg></button></th><td><strong class="${row.change > 0 ? "gain" : row.change < 0 ? "loss" : ""}">${changeText(row.change)}</strong><small title="Equal-weight mean of the Exact, Web and Short point-win percentages">${row.overall_win_percent.toFixed(1)}% avg points</small><small>${row.overall_config_wins}/${configs.length} configs</small></td>${["exact", "web", "short"].map((workload) => `<td>${statCell(row.workloads[workload], configs.length)}</td>`).join("")}</tr>`,
         )
         .join("");
+      comparisonSelection(view?.configAlgorithm || state.chart_algorithm);
       element("export-comparison").disabled = !comparison.rows.length;
     } catch (error) {
       if (number === updateNumber)
@@ -2598,14 +2737,14 @@ function startVisualizer(data) {
     }
   };
   let preparedRanking;
-  const update = (input, ranking = null) => {
+  const update = (input, ranking = null, notice = "") => {
+    selectionNotice = notice;
     const number = ++updateNumber;
     state = normalizeState(data, input);
     preparedRanking = ranking;
     chartCache.clear();
     previewAlgorithm = null;
-    if (restoredUi && encodeState(state) !== encodeState(savedUi.state))
-      restoredUi = null;
+    if (restoredUi && encodeState(state) !== restoreState) restoredUi = null;
     currentBreakdown = undefined;
     renderConfigurations();
     comparison = undefined;
@@ -2740,10 +2879,11 @@ function startVisualizer(data) {
       if (control.selectedOptions)
         control.title = control.selectedOptions[0]?.textContent || "";
     }
-    element("confidence-level-control").hidden = !confidenceMode(state);
+    element("confidence-level-control").hidden =
+      state.band_statistic !== "confidence";
     for (const id of ["best", "smoothing"])
       element(id).title = confidenceMode(state)
-        ? "Confidence intervals use the all-repetition mean at each measured length; best-N and smoothing preferences return in Min-max mode."
+        ? "Confidence intervals use the all-repetition mean at each measured length; best-N and smoothing preferences return when bands are off or in Min-max mode."
         : element(id).selectedOptions[0]?.textContent || "";
     element("relative-positive-control").hidden = state.mode !== "relative";
     element("relative-negative-control").hidden = state.mode !== "relative";
@@ -2851,7 +2991,12 @@ function startVisualizer(data) {
       ...Object.fromEntries(
         fields
           .filter((field) => !element(field).disabled)
-          .map((field) => [field, element(field).value]),
+          .map((field) => [
+            field,
+            field === "highlight" && event.target.id !== "highlight"
+              ? state.highlight
+              : element(field).value,
+          ]),
       ),
       selected: [
         ...state.selected.filter(
@@ -2864,6 +3009,13 @@ function startVisualizer(data) {
         ].map((input) => input.value),
       ],
     };
+    if (
+      view?.bandFallback &&
+      !["config_draw", "bands"].includes(event.target.id)
+    ) {
+      next.config_draw = state.config_draw;
+      next.bands = state.bands;
+    }
     if (event.target.closest("#algorithms")) next.rank_top = "custom";
     if (event.target.id === "config_draw") {
       next.bands =
@@ -2901,14 +3053,21 @@ function startVisualizer(data) {
   element("algorithms").addEventListener("change", readControls);
   for (const side of ["left", "right"])
     element(`toggle-${side}-panel`).addEventListener("click", () => {
-      state = {
-        ...state,
-        [`${side}_panel`]:
-          state[`${side}_panel`] === "closed" ? "open" : "closed",
-      };
-      renderPanels();
-      history.replaceState(null, "", `#${encodeState(state)}`);
-      persistUi();
+      const opening = state[`${side}_panel`] === "closed";
+      if (side === "right" && state.view === "matrix") {
+        update({
+          ...state,
+          right_panel: opening ? "open" : "closed",
+          show_chart:
+            opening && state.folded_table === "yes" ? "no" : state.show_chart,
+          folded_table: "no",
+        });
+      } else {
+        state = { ...state, [`${side}_panel`]: opening ? "open" : "closed" };
+        renderPanels();
+        history.replaceState(null, "", `#${encodeState(state)}`);
+        persistUi();
+      }
     });
   element("configs-all").addEventListener("click", () =>
     update({ ...state, configs: comparisonConfigs(data, state.profile) }),
@@ -2974,12 +3133,7 @@ function startVisualizer(data) {
         previewAlgorithm = algorithm;
         paintConfigurationChart(algorithm);
       }
-    } else
-      highlightHoveredSeries(
-        element("chart").querySelector("svg"),
-        row?.dataset.algorithm || null,
-        view,
-      );
+    } else previewHighlight(row?.dataset.algorithm || null);
   };
   element("comparison-table").addEventListener("pointerover", (event) =>
     comparisonHover(event.target.closest("tr[data-algorithm]")),
@@ -2993,9 +3147,16 @@ function startVisualizer(data) {
   element("comparison-table").addEventListener("focusin", (event) =>
     comparisonHover(event.target.closest("tr[data-algorithm]")),
   );
-  element("comparison-table").addEventListener("focusout", (event) =>
-    comparisonHover(event.relatedTarget?.closest?.("tr[data-algorithm]")),
-  );
+  element("comparison-table").addEventListener("focusout", (event) => {
+    const legend = event.relatedTarget?.closest?.("[data-highlight]");
+    if (
+      legend &&
+      configurationChartActive(state) &&
+      view.configAlgorithm !== state.chart_algorithm
+    )
+      pendingLegendFocus = legend.dataset.highlight;
+    comparisonHover(event.relatedTarget?.closest?.("tr[data-algorithm]"));
+  });
   element("comparison-table").addEventListener("click", (event) => {
     const chart = event.target.closest("[data-chart-algorithm]");
     if (chart) {
@@ -3031,16 +3192,50 @@ function startVisualizer(data) {
             ];
       update({ ...state, rank_top: "custom", selected });
     });
-  element("reset").addEventListener("click", () => update({}));
-  element("chart").addEventListener("click", (event) => {
-    const legend = event.target.closest("[data-highlight]");
-    if (legend)
-      update({
-        ...state,
-        [view.configAlgorithm ? "config_highlight" : "highlight"]:
-          legend.dataset.highlight,
-      });
+  element("reset").addEventListener("click", () => {
+    clearTimeout(saveTimer);
+    const defaults = normalizeState(data, {});
+    restoreState = encodeState(defaults);
+    restoredUi = {
+      details: [],
+      scroll: { window: [0, 0], elements: scrollElements().map(() => [0, 0]) },
+    };
+    for (const item of document.querySelectorAll("details[id]"))
+      item.open = false;
+    currentBreakdown = undefined;
+    persistenceReady = false;
+    update(defaults);
   });
+  const selectLegend = (legend, keyboard = false) => {
+    if (!legend) return;
+    if (keyboard) pendingLegendFocus = legend.dataset.highlight;
+    update({
+      ...state,
+      [view.configAlgorithm ? "config_highlight" : "highlight"]:
+        legend.dataset.highlight,
+    });
+  };
+  element("chart").addEventListener("click", (event) =>
+    selectLegend(event.target.closest("[data-highlight]")),
+  );
+  element("chart").addEventListener("keydown", (event) => {
+    const legend = event.target.closest("[data-highlight]");
+    if (legend && ["Enter", " "].includes(event.key)) {
+      event.preventDefault();
+      selectLegend(legend, true);
+    }
+  });
+  element("chart").addEventListener("focusin", (event) =>
+    previewHighlight(
+      event.target.closest("[data-highlight]")?.dataset.highlight || null,
+    ),
+  );
+  element("chart").addEventListener("focusout", (event) =>
+    previewHighlight(
+      event.relatedTarget?.closest?.("[data-highlight]")?.dataset.highlight ||
+        null,
+    ),
+  );
   element("chart").addEventListener("pointermove", (event) => {
     const svg = element("chart").querySelector("svg"),
       geometry = chartGeometry(view);
@@ -3051,12 +3246,10 @@ function startVisualizer(data) {
       y: ((event.clientY - box.top) / box.height) * geometry.height,
     };
     const legend = event.target.closest("[data-highlight]");
-    highlightHoveredSeries(
-      svg,
+    previewHighlight(
       legend?.dataset.highlight ||
         event.target.closest("[data-configuration]")?.dataset.configuration ||
         hoveredAlgorithm(view, position, (8 * geometry.width) / box.width),
-      view,
     );
     if (
       position.x < geometry.left ||
@@ -3113,11 +3306,11 @@ function startVisualizer(data) {
   });
   element("chart").addEventListener("pointerleave", () => {
     tooltip.hidden = true;
-    highlightHoveredSeries(element("chart").querySelector("svg"), null, view);
+    previewHighlight(null);
   });
   element("chart").addEventListener("pointercancel", () => {
     tooltip.hidden = true;
-    highlightHoveredSeries(element("chart").querySelector("svg"), null, view);
+    previewHighlight(null);
   });
   const download = (contents, type, extension) => {
     const url = URL.createObjectURL(new Blob([contents], { type })),

@@ -187,6 +187,383 @@ function confidenceFixture() {
   return data;
 }
 
+async function fixturePage(data, hash, run) {
+  const source = (name) =>
+    readFileSync(
+      new URL(name, new URL("visualizer/", measurementRoot)),
+      "utf8",
+    );
+  const html = source("template.html")
+    .replace("/*__STYLE__*/", source("style.css"))
+    .replace("/*__SCRIPT__*/", source("viewer.mjs"))
+    .replace('"__DATA__"', JSON.stringify(data));
+  const server = createServer((_request, response) => {
+    response.setHeader("Content-Type", "text/html");
+    response.end(html);
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1920, height: 1000 },
+    });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(`http://127.0.0.1:${server.address().port}/#${hash}`);
+    await page.waitForFunction(
+      () => !document.querySelector("#export-comparison").disabled,
+    );
+    await run(page);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+test("bands-only falls back to lines and confidence policy stops when bands are off", async () => {
+  const data = confidenceFixture();
+  const preferences = {
+    selected: data.algorithms,
+    best: "7",
+    smoothing: "5",
+    band_statistic: "confidence",
+    bands: "off",
+    config_draw: "lines",
+  };
+  const view = buildView(data, preferences);
+  assert.equal(view.state.best, "7");
+  assert.equal(view.state.smoothing, "5");
+  assert.equal(buildComparison(data, preferences).rows[0].name, "fambo");
+  const missing = structuredClone(data);
+  for (const profile of Object.values(missing.profiles)) {
+    delete profile.confidence_interval;
+    for (const workloads of Object.values(profile.algorithms))
+      for (const points of Object.values(workloads))
+        for (const point of points)
+          for (const key of Object.keys(point))
+            if (/_(?:min|max|standard_error|mean_rounding)_/.test(key))
+              delete point[key];
+  }
+  for (const mode of ["single", "configurations"]) {
+    const input = {
+      ...preferences,
+      view: mode,
+      chart_algorithm: "fambo",
+      bands: "focus",
+      config_draw: "bands",
+      band_statistic: "minmax",
+    };
+    const fallback =
+      mode === "single"
+        ? buildView(missing, input)
+        : buildConfigurationView(missing, input);
+    assert.match(fallback.bandFallback, /Showing lines/);
+    assert.equal(fallback.state.config_draw, "lines");
+    assert.match(renderSvg(fallback), /<polyline/);
+  }
+  await fixturePage(
+    missing,
+    "selected=fambo,tembo_3_4&view=single&config_draw=bands&bands=focus",
+    async (page) => {
+      assert.equal(await page.locator("#chart polyline").count(), 2);
+      assert.equal(await page.locator("#config_draw").inputValue(), "bands");
+      assert.match(
+        await page.locator("#config_draw option:checked").textContent(),
+        /showing lines/,
+      );
+      assert.match(
+        await page.locator("#message").textContent(),
+        /Showing lines/,
+      );
+      assert.equal(
+        new URLSearchParams(new URL(page.url()).hash.slice(1)).get(
+          "config_draw",
+        ),
+        "bands",
+      );
+      await page.selectOption("#metric", "throughput");
+      assert.match(
+        await page.locator("#message").textContent(),
+        /Showing lines/,
+      );
+      await page.selectOption("#config_draw", "lines");
+      assert.equal(await page.locator("#bands").inputValue(), "off");
+      assert.equal(await page.locator("#message").textContent(), "");
+    },
+  );
+  await fixturePage(
+    data,
+    "selected=fambo,tembo_3_4&best=7&smoothing=5&band_statistic=confidence&bands=focus",
+    async (page) => {
+      assert.equal(await page.locator("#best").inputValue(), "all");
+      await page.selectOption("#bands", "off");
+      assert.equal(await page.locator("#best").inputValue(), "7");
+      assert.equal(await page.locator("#smoothing").inputValue(), "5");
+      assert.equal(await page.locator("#best").isDisabled(), false);
+      assert.equal(await page.locator("#smoothing").isDisabled(), false);
+      await page.reload();
+      await page.waitForSelector("#chart svg");
+      assert.equal(await page.locator("#best").inputValue(), "7");
+      await page.selectOption("#config_draw", "both");
+      assert.equal(await page.locator("#best").inputValue(), "all");
+      assert.equal(await page.locator("#smoothing").inputValue(), "off");
+    },
+  );
+});
+
+test("ranking replaces an excluded pin and table selection follows the header preview", async () => {
+  await fixturePage(
+    confidenceFixture(),
+    "view=configurations&chart_algorithm=tembo_3_4&selected=fambo,tembo_3_4&highlight=fambo",
+    async (page) => {
+      const selected = () =>
+        page
+          .locator("#comparison-table tr.selected")
+          .getAttribute("data-algorithm");
+      assert.equal(await selected(), "tembo_3_4");
+      const toolbar = await page.locator(".view-toolbar").boundingBox();
+      await page.locator('[data-chart-algorithm="fambo"]').hover();
+      assert.equal(
+        (await page.locator(".view-toolbar").boundingBox()).height,
+        toolbar.height,
+      );
+      assert.equal(
+        await page.locator("#chart_algorithm").inputValue(),
+        "fambo",
+      );
+      assert.equal(await selected(), "fambo");
+      assert.match(
+        await page.locator("#algorithm-preview").textContent(),
+        /saved algorithm: tembo_3_4/,
+      );
+      await page.locator("h1").hover();
+      assert.equal(await selected(), "tembo_3_4");
+      await page.selectOption("#rank-top", "1");
+      await page.waitForFunction(
+        () => document.querySelector("#chart_algorithm").value === "fambo",
+      );
+      assert.equal(await page.locator("#chart [data-series]").count(), 2);
+      assert.equal(await selected(), "fambo");
+      assert.match(
+        await page.locator("#message").textContent(),
+        /moved Algorithm from tembo_3_4 to fambo/,
+      );
+      await page.selectOption("#rank-top", "2");
+      assert.equal(
+        await page.locator("#chart_algorithm").inputValue(),
+        "fambo",
+      );
+      await page.selectOption("#analysis", "single");
+      await page.selectOption("#highlight", "tembo_3_4");
+      assert.equal(await selected(), "fambo");
+      await page.reload();
+      await page.waitForSelector("#comparison-table tr.selected");
+      assert.equal(await selected(), "fambo");
+    },
+  );
+});
+
+test("folding the workload panel keeps the displayed chart state explicit and restores table-only mode", async () => {
+  await fixturePage(
+    confidenceFixture(),
+    "view=matrix&selected=fambo,tembo_3_4",
+    async (page) => {
+      assert.equal(await page.locator(".results").isVisible(), false);
+      await page.locator("#toggle-right-panel").click();
+      assert.equal(await page.locator(".results").isVisible(), true);
+      assert.equal(await page.locator("#show-chart").isChecked(), true);
+      assert.match(
+        await page.locator("#analysis option:checked").textContent(),
+        /focused chart/,
+      );
+      await page.reload();
+      await page.waitForSelector("#chart svg");
+      assert.equal(await page.locator("#show-chart").isChecked(), true);
+      await page.locator("#toggle-right-panel").click();
+      assert.equal(await page.locator("#show-chart").isChecked(), false);
+      assert.equal(await page.locator(".results").isVisible(), false);
+      await page.locator("#show-chart").check();
+      await page.locator("#toggle-right-panel").click();
+      await page.locator("#toggle-right-panel").click();
+      assert.equal(await page.locator("#show-chart").isChecked(), true);
+      assert.equal(await page.locator(".results").isVisible(), true);
+    },
+  );
+});
+
+test("legend keyboard selection and highlight previews preserve saved choices", async () => {
+  await fixturePage(
+    confidenceFixture(),
+    "selected=fambo,tembo_3_4&highlight=fambo&bands=focus",
+    async (page) => {
+      const legend = page.locator('#chart [data-highlight="tembo_3_4"]');
+      assert.equal(await legend.getAttribute("role"), "button");
+      assert.equal(await legend.getAttribute("tabindex"), "0");
+      const pinned = page.url();
+      await page.locator("#chart").focus();
+      await page.keyboard.press("Tab");
+      assert.equal(
+        await page
+          .locator('#chart [data-highlight="fambo"]')
+          .evaluate((item) => item === document.activeElement),
+        true,
+      );
+      await page.keyboard.press("Tab");
+      assert.equal(
+        await legend.evaluate((item) => item === document.activeElement),
+        true,
+      );
+      assert.equal(await page.locator("#highlight").inputValue(), "tembo_3_4");
+      assert.match(
+        await page.locator("#highlight-preview").textContent(),
+        /saved highlight: fambo/,
+      );
+      assert.equal(page.url(), pinned);
+      // Editing another control while previewing must not save the preview.
+      await page.selectOption("#metric", "throughput");
+      assert.equal(
+        new URLSearchParams(new URL(page.url()).hash.slice(1)).get("highlight"),
+        "fambo",
+      );
+      await legend.focus();
+      await legend.press("Enter");
+      assert.equal(
+        new URLSearchParams(new URL(page.url()).hash.slice(1)).get("highlight"),
+        "tembo_3_4",
+      );
+      assert.equal(await legend.getAttribute("aria-pressed"), "true");
+      assert.equal(
+        await legend.evaluate((item) => item === document.activeElement),
+        true,
+      );
+      const other = page.locator('#chart [data-highlight="fambo"]');
+      await other.focus();
+      await other.press("Space");
+      assert.equal(
+        new URLSearchParams(new URL(page.url()).hash.slice(1)).get("highlight"),
+        "fambo",
+      );
+      await page.selectOption("#analysis", "configurations");
+      const configuration = page.locator('#chart [data-highlight="test-o3"]');
+      await page.locator('[data-chart-algorithm="tembo_3_4"]').focus();
+      assert.equal(
+        await page.locator("#chart_algorithm").inputValue(),
+        "tembo_3_4",
+      );
+      await configuration.focus();
+      assert.equal(
+        await page.locator("#chart_algorithm").inputValue(),
+        "fambo",
+      );
+      assert.equal(
+        await configuration.evaluate((item) => item === document.activeElement),
+        true,
+      );
+      assert.equal(
+        await page.locator("#config_highlight").inputValue(),
+        "test-o3",
+      );
+      assert.match(
+        await page.locator("#configuration-highlight-preview").textContent(),
+        /saved highlight: none/,
+      );
+      await configuration.press("Enter");
+      await page.reload();
+      await page.waitForSelector('#chart [data-highlight="test-o3"]');
+      assert.equal(
+        await page.locator("#config_highlight").inputValue(),
+        "test-o3",
+      );
+    },
+  );
+});
+
+test("ranking workload can follow the chart and duplicate all-entry presets are hidden", async () => {
+  const data = confidenceFixture();
+  data.selection_groups = { references: data.algorithms };
+  data.button_labels = { references: "All entries" };
+  // Deliberately give Web the opposite winner from Exact.
+  for (const profile of Object.values(data.profiles))
+    for (const point of profile.algorithms.fambo.web) point.cpu_ns *= 10;
+  await fixturePage(
+    data,
+    "selected=fambo,tembo_3_4&rank_top=1&table_sort=chart&workload=exact",
+    async (page) => {
+      assert.match(
+        await page.locator("#workload").locator("..").textContent(),
+        /Chart workload/,
+      );
+      assert.match(
+        await page.locator("#table-sort").locator("..").textContent(),
+        /Ranking workload/,
+      );
+      assert.match(
+        await page.locator("#range-scope").textContent(),
+        /Exact only/,
+      );
+      assert.equal(
+        await page.locator('[data-group="references"]').isVisible(),
+        false,
+      );
+      assert.equal(await page.locator('[data-group="all"]').isVisible(), true);
+      assert.equal(
+        await page
+          .locator("#comparison-table tbody tr")
+          .getAttribute("data-algorithm"),
+        "fambo",
+      );
+      await page.selectOption("#workload", "web");
+      await page.waitForFunction(
+        () =>
+          document.querySelector("#comparison-table tbody tr")?.dataset
+            .algorithm === "tembo_3_4",
+      );
+      assert.equal(await page.locator("#table-sort").inputValue(), "chart");
+      await page.reload();
+      await page.waitForSelector("#comparison-table tbody tr");
+      assert.equal(await page.locator("#table-sort").inputValue(), "chart");
+      assert.equal(
+        await page
+          .locator("#comparison-table tbody tr")
+          .getAttribute("data-algorithm"),
+        "tembo_3_4",
+      );
+    },
+  );
+});
+
+test("Reset view clears open details, scroll positions and saved UI", async () => {
+  await fixturePage(
+    confidenceFixture(),
+    "selected=fambo,tembo_3_4&smoothing=5",
+    async (page) => {
+      await page.locator("#algorithm-details summary").click();
+      await page.locator('[data-breakdown="fambo"]').click();
+      await page.locator("h1").hover();
+      await page.evaluate(() => {
+        document.querySelector("#controls-panel").scrollTop = 300;
+        document.querySelector("#comparison-panel").scrollTop = 300;
+        window.scrollTo(0, 250);
+      });
+      await page.locator("#reset").click();
+      await page.waitForFunction(
+        () => window.scrollY === 0 && !document.querySelector("details[open]"),
+      );
+      assert.equal(await page.locator("#smoothing").inputValue(), "off");
+      for (const id of ["controls-panel", "comparison-panel"])
+        assert.equal(
+          await page.locator("#" + id).evaluate((item) => item.scrollTop),
+          0,
+        );
+      await page.reload();
+      await page.waitForSelector("#chart svg");
+      assert.equal(await page.locator("details[open]").count(), 0);
+      assert.equal(await page.locator("#smoothing").inputValue(), "off");
+    },
+  );
+});
+
 test("confidence bands use all-sample means without smoothing and retain the original preferences", () => {
   const data = confidenceFixture();
   const preferences = normalizeState(data, {
@@ -714,7 +1091,11 @@ test("algorithm names and legends persist clicks while hover only previews", asy
       await page.locator("#chart svg").getAttribute("data-hovered-algorithm"),
       "tembo_3_4",
     );
-    assert.equal(await page.locator("#highlight").inputValue(), "fambo");
+    assert.equal(await page.locator("#highlight").inputValue(), "tembo_3_4");
+    assert.match(
+      await page.locator("#highlight-preview").textContent(),
+      /saved highlight: fambo/,
+    );
     assert.equal(page.url(), beforeHover);
     await legend.click();
     await page.waitForFunction(
@@ -3272,12 +3653,14 @@ test("side panels collapse independently, maximize the chart and retain selectio
     assert.equal(await page.locator(".results").isVisible(), true);
     assert.equal(
       new URLSearchParams(new URL(page.url()).hash.slice(1)).get("show_chart"),
-      "no",
+      "yes",
     );
+    assert.equal(await page.locator("#show-chart").isChecked(), true);
     await page
       .getByRole("button", { name: "Expand comparison panel", exact: true })
       .click();
     assert.equal(await page.locator(".results").isVisible(), false);
+    assert.equal(await page.locator("#show-chart").isChecked(), false);
     await page.setViewportSize({ width: 390, height: 844 });
     await page
       .getByRole("button", { name: "Collapse controls panel", exact: true })
@@ -3784,7 +4167,11 @@ test("hover and table focus move range bands with the highlight and restore the 
       await chart.locator('[data-algorithm="hovered"]').getAttribute("points"),
       points,
     );
-    assert.equal(await page.locator("#highlight").inputValue(), "tembo_3_4");
+    assert.equal(await page.locator("#highlight").inputValue(), "hovered");
+    assert.match(
+      await page.locator("#highlight-preview").textContent(),
+      /saved highlight: tembo_3_4/,
+    );
     assert.equal(page.url(), bookmark);
     await page.mouse.move(1, 1);
     assert.deepEqual(await names(), original);
@@ -3935,9 +4322,10 @@ test("hover temporarily overrides persistent focus for both curve and legend", a
         .getAttribute("data-series"),
       "rapid_inline",
     );
-    assert.equal(
-      await page.locator("#highlight").inputValue(),
-      "tembo5_inline",
+    assert.equal(await page.locator("#highlight").inputValue(), "rapid_inline");
+    assert.match(
+      await page.locator("#highlight-preview").textContent(),
+      /saved highlight: tembo5_inline/,
     );
     assert.equal(await page.evaluate(() => location.hash), bookmark);
     await page.mouse.move(5, 5);

@@ -28,6 +28,21 @@
         <p id="provenance" class="muted"></p>
         <p id="measurement-note" class="muted" hidden></p>
       </header>
+      <div class="view-toolbar" aria-label="Viewer mode">
+        <label id="analysis-control"
+          >View<select id="analysis">
+            <option value="single">Algorithms on one configuration</option>
+            <option value="matrix">Workload comparison table</option>
+            <option value="configurations">
+              One algorithm across configurations
+            </option>
+          </select></label
+        >
+        <label id="pinned-algorithm-control" hidden
+          >Algorithm<select id="chart_algorithm"></select
+        ></label>
+        <p id="view-description" class="muted"></p>
+      </div>
       <div class="workspace">
         <aside
           id="controls-panel"
@@ -52,12 +67,6 @@
           </div>
           <div id="controls-content">
             <form id="controls" aria-label="Comparison settings">
-              <label id="analysis-control"
-                >Comparison mode<select id="analysis">
-                  <option value="single">Single configuration</option>
-                  <option value="matrix">Configuration comparison</option>
-                </select></label
-              >
               <label id="profile-control"
                 >Machine and compiler<select id="profile"></select
               ></label>
@@ -206,6 +215,13 @@
                   <option value="33">33 points</option>
                 </select></label
               >
+              <label
+                >Draw<select id="config_draw">
+                  <option value="lines">Lines</option>
+                  <option value="bands">Bands</option>
+                  <option value="both">Lines and bands</option>
+                </select></label
+              >
               <label id="bands-control"
                 >Measurement range<select id="bands">
                   <option value="off">Off</option>
@@ -241,17 +257,10 @@
             <div class="chart-toolbar">
               <strong id="configuration-chart-title"></strong
               ><button id="back-to-algorithms" type="button">
-                Back to algorithms
+                Back to algorithm chart
               </button>
             </div>
             <div class="configuration-chart-options">
-              <label
-                >Draw<select id="config_draw">
-                  <option value="lines">Lines</option>
-                  <option value="bands">Bands</option>
-                  <option value="both">Lines and bands</option>
-                </select></label
-              >
               <label
                 >Highlight configuration<select id="config_highlight"></select
               ></label>
@@ -342,8 +351,8 @@
                 aria-label="Configuration selection"
               ></div>
               <label class="chart-toggle"
-                ><input id="show-chart" type="checkbox" />Show focused
-                configuration chart</label
+                ><input id="show-chart" type="checkbox" />Show algorithms on the
+                focused configuration</label
               >
             </div>
             <div class="comparison-options">
@@ -364,6 +373,16 @@
                 </select></label
               >
             </div>
+            <div class="comparison-options">
+              <label>Ranked selection<select id="rank-top"></select></label>
+              <label
+                >Candidates<select id="rank-source">
+                  <option value="all">All matching algorithms</option>
+                  <option value="selected">Checked algorithms</option>
+                </select></label
+              >
+            </div>
+            <p id="rank-selection-note" class="muted"></p>
             <p id="comparison-status" role="status" aria-live="polite"></p>
             <p id="comparison-basis" class="muted"></p>
             <div class="table-scroll">
@@ -396,11 +415,10 @@
               mixture bound. Select an algorithm name for its configuration
               breakdown. Use the chart icon beside its name to pin its chart
               across checked configurations. Hover or focus another row to
-              preview it; leaving restores the pinned algorithm. Back to
-              algorithms restores the previous chart. The existing algorithm,
-              group, and capability filters apply across every selected
-              configuration; missing or unmatched measurements are excluded
-              explicitly.
+              preview it; leaving restores the pinned algorithm. Back restores
+              the previous view. The existing algorithm, group, and capability
+              filters apply across every selected configuration; missing or
+              unmatched measurements are excluded explicitly.
             </p>
             <details id="configuration-breakdown" hidden>
               <summary id="breakdown-title">Configuration breakdown</summary>

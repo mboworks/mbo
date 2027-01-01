@@ -93,9 +93,19 @@ export function comparisonConfigs(data, profileId) {
 }
 
 export const configurationChartActive = (state) =>
-  Boolean(state.chart_algorithm && state.chart_algorithm !== "none");
+  state.view === "configurations" ||
+  (!state.view &&
+    Boolean(state.chart_algorithm && state.chart_algorithm !== "none"));
 const matrixAnalysis = (state) =>
-  state.analysis === "matrix" || configurationChartActive(state);
+  (state.view || state.analysis) === "matrix" ||
+  configurationChartActive(state);
+
+const rankedSelectionActive = (state) =>
+  state.rank_top && state.rank_top !== "custom";
+const rankCandidates = (data, state) =>
+  state.rank_source === "selected" ? state.rank_pool : data.algorithms;
+const fastestLabel = (state) =>
+  rankedSelectionActive(state) ? "Fastest candidate" : "Fastest selected";
 
 export function availableNames(data, state) {
   if (!matrixAnalysis(state)) return profileNames(data, state);
@@ -175,10 +185,47 @@ export function normalizeState(data, input = {}) {
       ),
     );
   }
+  const view = choose(
+    input.view,
+    ["single", "matrix", "configurations"],
+    input.chart_algorithm && input.chart_algorithm !== "none"
+      ? "configurations"
+      : choose(input.analysis, ["single", "matrix"], "single"),
+  );
+  let bands = choose(
+    input.bands,
+    ["off", "highlight", "reference", "focus"],
+    "off",
+  );
+  let draw = choose(
+    input.config_draw,
+    ["lines", "bands", "both"],
+    !input.view && view === "configurations"
+      ? "both"
+      : bands === "off"
+        ? "lines"
+        : "both",
+  );
+  if (!input.view) {
+    // Older configuration charts had their own drawing setting; preserve what they actually showed.
+    if (view === "configurations") bands = draw === "lines" ? "off" : "focus";
+    else draw = bands === "off" ? "lines" : "both";
+  } else if (bands === "off") draw = "lines";
+  else if (draw === "lines") draw = "both";
+  const rankTop = choose(
+    String(input.rank_top),
+    ["custom", "all", ...Array.from({ length: 20 }, (_, i) => String(i + 1))],
+    "custom",
+  );
+  const rankSource = choose(input.rank_source, ["all", "selected"], "all");
   const filters = {
     profile,
     ...measurement,
-    analysis: choose(input.analysis, ["single", "matrix"], "single"),
+    view,
+    analysis:
+      view === "configurations"
+        ? choose(input.analysis, ["single", "matrix"], "single")
+        : view,
     chart_algorithm: choose(
       input.chart_algorithm,
       ["none", ...data.algorithms],
@@ -271,11 +318,7 @@ export function normalizeState(data, input = {}) {
       ["off", "3", "5", "9", "17", "33"],
       "off",
     ),
-    bands: choose(
-      input.bands,
-      ["off", "highlight", "reference", "focus"],
-      "off",
-    ),
+    bands,
     relative_positive: choose(
       String(input.relative_positive),
       ["auto", "5", "10", "20", "50", "100"],
@@ -288,7 +331,18 @@ export function normalizeState(data, input = {}) {
     ),
     baseline: choose(input.baseline, [...names, "fastest"], baseline),
     highlight: choose(input.highlight, [...visible, "none"], highlight),
-    config_draw: choose(input.config_draw, ["lines", "bands", "both"], "both"),
+    config_draw: draw,
+    rank_top: rankTop,
+    rank_source: rankSource,
+    rank_pool:
+      rankSource === "selected" && rankTop !== "custom"
+        ? data.algorithms.filter((name) =>
+            (Array.isArray(input.rank_pool)
+              ? input.rank_pool
+              : selected
+            ).includes(name),
+          )
+        : [],
     config_highlight: choose(
       input.config_highlight,
       ["none", ...filters.configs],
@@ -310,11 +364,28 @@ export function normalizeState(data, input = {}) {
   };
 }
 
+export function changeView(data, input, view) {
+  const state = normalizeState(data, input);
+  if (view !== "configurations")
+    return normalizeState(data, { ...state, view, analysis: view });
+  const names = availableNames(data, { ...state, view }).filter((name) =>
+    state.selected.includes(name),
+  );
+  const algorithm = names.includes(state.chart_algorithm)
+    ? state.chart_algorithm
+    : names.includes(state.highlight)
+      ? state.highlight
+      : names[0] || "none";
+  return normalizeState(data, { ...state, view, chart_algorithm: algorithm });
+}
+
 export function decodeState(data, hash) {
   const params = new URLSearchParams(hash.replace(/^#/, ""));
   const input = Object.fromEntries(params);
   if (params.has("selected"))
     input.selected = params.get("selected").split(",").filter(Boolean);
+  if (params.has("rank_pool"))
+    input.rank_pool = params.get("rank_pool").split(",").filter(Boolean);
   if (params.has("configs"))
     input.configs = params.get("configs").split(",").filter(Boolean);
   return normalizeState(data, input);
@@ -351,6 +422,22 @@ export function sampleValue(profile, best, point, metric) {
 
 export function buildComparison(data, input) {
   const state = normalizeState(data, input);
+  if (rankedSelectionActive(state)) {
+    const pool = buildComparison(data, {
+      ...state,
+      rank_top: "custom",
+      selected: rankCandidates(data, state),
+    });
+    return {
+      ...pool,
+      state,
+      candidate_count: pool.rows.length,
+      rows:
+        state.rank_top === "all"
+          ? pool.rows
+          : pool.rows.slice(0, Number(state.rank_top)),
+    };
+  }
   const configs = matrixAnalysis(state) ? state.configs : [state.profile];
   const names = availableNames(data, state).filter((name) =>
     state.selected.includes(name),
@@ -646,7 +733,16 @@ export function rangeSeries(view, highlight = view.state.highlight) {
     const ordered = [...view.series].sort(
       (a, b) => Number(a.name === highlight) - Number(b.name === highlight),
     );
-    return [...(focus?.referenceBand ? [focus.referenceBand] : []), ...ordered];
+    const reference =
+      (view.state.bands === "reference" || view.state.bands === "focus") &&
+      focus?.referenceBand;
+    const targets =
+      view.state.bands === "focus"
+        ? ordered
+        : view.state.bands === "highlight"
+          ? ordered.filter((line) => line.name === highlight)
+          : [];
+    return [...(reference ? [reference] : []), ...targets];
   }
   const reference =
     view.state.bands === "reference" || view.state.bands === "focus";
@@ -679,11 +775,15 @@ export function buildView(data, input, displayed = null) {
   const value = (point, metric) =>
     sampleValue(profile, state.best, point, metric);
   const names = availableNames(data, state);
-  const referenceNames = state.selected.filter(
-    (name) => names.includes(name) && profile.algorithms[name],
-  );
+  const referenceNames = (
+    rankedSelectionActive(state) ? rankCandidates(data, state) : state.selected
+  ).filter((name) => names.includes(name) && profile.algorithms[name]);
   const series = referenceNames
-    .filter((name) => !displayed || displayed.includes(name))
+    .filter(
+      (name) =>
+        state.selected.includes(name) &&
+        (!displayed || displayed.includes(name)),
+    )
     .map((name) => ({
       bits: algorithmBits(data, name, state.profile),
       name,
@@ -760,7 +860,8 @@ export function buildView(data, input, displayed = null) {
       .sort((a, b) => a.bytes - b.bytes);
     referenceBand = {
       name: state.baseline,
-      label: state.baseline === "fastest" ? "Fastest selected" : state.baseline,
+      label:
+        state.baseline === "fastest" ? fastestLabel(state) : state.baseline,
       color: "#64748b",
       reference: true,
       points: referencePoints,
@@ -808,7 +909,7 @@ export function buildView(data, input, displayed = null) {
     yLabel:
       state.mode === "absolute"
         ? unit
-        : `${state.metric === "cpu" ? "CPU time" : "Throughput"} / ${state.baseline === "fastest" ? "fastest selected" : state.baseline} (%)`,
+        : `${state.metric === "cpu" ? "CPU time" : "Throughput"} / ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() : state.baseline} (%)`,
     xLabel:
       state.workload === "exact"
         ? "Key length (bytes)"
@@ -908,6 +1009,7 @@ export function buildConfigurationView(
   template ||= buildView(data, {
     ...state,
     chart_algorithm: "none",
+    view: "single",
     analysis: "single",
     selected: [],
   });
@@ -932,7 +1034,7 @@ export function buildConfigurationView(
     state: {
       ...state,
       highlight: state.config_highlight,
-      bands: state.config_draw === "lines" ? "off" : "focus",
+      bands: state.bands,
     },
     title: algorithm + " across configurations",
     profile: {
@@ -1289,10 +1391,13 @@ export function chartOptionsText(view, highlight = view.state.highlight) {
     ).length;
     return [
       state.mode === "relative"
-        ? `Each configuration uses ${state.baseline === "fastest" ? "the fastest selected algorithm at each point" : state.baseline} from its own capture. Gray reference shading follows the focused configuration.`
+        ? `Each configuration uses ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() + " at each point" : state.baseline} from its own capture.${state.bands === "reference" || state.bands === "focus" ? " Gray reference shading follows the focused configuration." : ""}`
         : "Absolute values retain each configuration's recorded timings.",
       state.smoothing !== "off"
         ? `${state.smoothing}-point chart smoothing; tooltips, rankings and CSV retain measured values.`
+        : "",
+      state.bands === "off"
+        ? "Bands are off; enable them with Draw or Measurement range."
         : "",
       missing && state.config_draw !== "lines"
         ? `${missing} configurations have no recorded ranges; their lines remain available.`
@@ -1502,14 +1607,11 @@ export function renderSvg(view) {
     svg.push(
       `<g data-series="${escapeHtml(line.name)}"${line.configuration ? ` data-configuration="${escapeHtml(line.configuration)}"` : ""} data-series-order="${order}" style="--series-color:${line.color}">`,
     );
-    if (!view.configAlgorithm || view.state.config_draw !== "bands")
+    if (view.state.config_draw !== "bands")
       svg.push(
         `<polyline data-algorithm="${escapeHtml(line.name)}" points="${line.chartPoints.map((point) => `${x(point.bytes)},${y(point.value)}`).join(" ")}" fill="none" stroke="${muted ? "#94a3b8" : line.color}" opacity="${muted ? 0.3 : 1}" stroke-width="${selected ? 3.5 : 1.6}"/>`,
       );
-    if (
-      line.points.length === 1 &&
-      (!view.configAlgorithm || view.state.config_draw !== "bands")
-    )
+    if (line.points.length === 1 && view.state.config_draw !== "bands")
       svg.push(
         `<circle cx="${x(line.points[0].bytes)}" cy="${y(line.chartPoints[0].value)}" r="3" fill="${line.color}"/>`,
       );
@@ -1649,11 +1751,22 @@ export function encodeSavedUi(data, state, ui = {}) {
     selected: state.selected.map((name) => data.algorithms.indexOf(name)),
     configs: state.configs.map((name) => profiles.indexOf(name)),
   };
+  if (state.rank_top === "custom") delete compact.rank_top;
+  if (state.rank_source === "all") delete compact.rank_source;
+  if (
+    !state.rank_pool.length ||
+    JSON.stringify(state.rank_pool) === JSON.stringify(state.selected)
+  )
+    delete compact.rank_pool;
+  else
+    compact.rank_pool = state.rank_pool.map((name) =>
+      data.algorithms.indexOf(name),
+    );
   delete compact.chart_algorithm;
   delete compact.config_draw;
   delete compact.config_highlight;
   const chart =
-    configurationChartActive(state) ||
+    state.chart_algorithm !== "none" ||
     state.config_draw !== "both" ||
     state.config_highlight !== "none"
       ? [
@@ -1687,6 +1800,9 @@ export function decodeSavedUi(data, value) {
     for (const [key, names] of [
       ["selected", data.algorithms],
       ["configs", profiles],
+      ...(saved.state.rank_pool === undefined
+        ? []
+        : [["rank_pool", data.algorithms]]),
     ]) {
       if (
         !Array.isArray(saved.state[key]) ||
@@ -1768,7 +1884,6 @@ function startVisualizer(data) {
   element("all-algorithms").hidden = !data.complete_profile_map;
   element("quality-note").textContent = data.quality_note || "";
   const fields = [
-    "analysis",
     "profile",
     "bits",
     "quality",
@@ -1790,6 +1905,7 @@ function startVisualizer(data) {
     "relative_negative",
     "smoothing",
     "bands",
+    "config_draw",
   ];
   const hasOptimization = Object.values(data.profiles).some(
     (profile) => profile.optimization,
@@ -1889,6 +2005,7 @@ function startVisualizer(data) {
         event.stopPropagation();
         update({
           ...state,
+          rank_top: "custom",
           selected: groupToggle.checked
             ? [...new Set([...state.selected, ...members])]
             : state.selected.filter((name) => !members.includes(name)),
@@ -2153,19 +2270,31 @@ function startVisualizer(data) {
     element("table-sort").value = state.table_sort;
     element("table-rank").value = state.table_rank;
     element("table-rank").disabled = state.table_sort === "name";
+    options(element("rank-top"), [
+      ["custom", "Custom selection"],
+      ...Array.from({ length: 20 }, (_, i) => [
+        String(i + 1),
+        "Top " + (i + 1),
+      ]),
+      ["all", "All candidates"],
+    ]);
+    element("rank-top").value = state.rank_top;
+    element("rank-source").value = state.rank_source;
     element("table-rank").options[0].textContent =
       state.metric === "cpu" ? "CPU improvement" : "Throughput gain";
     renderPanels();
     const configChart = configurationChartActive(state);
     element("configuration-chart-controls").hidden = !configChart;
+    element("back-to-algorithms").textContent =
+      state.analysis === "matrix"
+        ? "Back to workload table"
+        : "Back to algorithm chart";
     element("show-chart").closest("label").hidden = configChart;
     for (const [id, visible] of [
-      ["analysis-control", true],
       ["profile-control", true],
       ["architecture-control", hasArchitecture],
       ["optimization-control", hasOptimization],
       ["highlight-control", true],
-      ["bands-control", true],
     ])
       element(id).hidden = configChart || !visible;
     options(element("config_highlight"), [
@@ -2174,6 +2303,27 @@ function startVisualizer(data) {
     ]);
     element("config_highlight").value = state.config_highlight;
     element("config_draw").value = state.config_draw;
+    element("analysis").value = state.view;
+    element("pinned-algorithm-control").hidden = !configChart;
+    const algorithms = availableNames(data, state).filter((name) =>
+      state.selected.includes(name),
+    );
+    options(element("chart_algorithm"), [
+      ["none", "Choose an algorithm"],
+      ...algorithms.map((name) => [name, name]),
+      ...(state.chart_algorithm !== "none" &&
+      !algorithms.includes(state.chart_algorithm)
+        ? [[state.chart_algorithm, state.chart_algorithm + " (unavailable)"]]
+        : []),
+    ]);
+    element("chart_algorithm").value = state.chart_algorithm;
+    element("bands").querySelector('option[value="focus"]').textContent =
+      configChart ? "All configurations + reference" : "Both";
+    element("view-description").textContent = configChart
+      ? "One algorithm; one curve per checked configuration. Hover table rows to preview another algorithm."
+      : state.view === "matrix"
+        ? "Rank algorithms across checked configurations. Enable the focused chart to inspect one configuration."
+        : "Compare selected algorithms on the machine, CPU target and optimization chosen below.";
     element("chart-focus").hidden = configChart || state.analysis !== "matrix";
     element("chart-focus").textContent =
       `Focused chart only: ${data.profiles[state.profile].label}. The table compares the checked configurations.`;
@@ -2189,7 +2339,9 @@ function startVisualizer(data) {
       ? !state.configs.length
         ? "Choose at least one configuration."
         : view.unavailable
-          ? "The pinned algorithm is not selected or does not match the current filters."
+          ? state.chart_algorithm === "none"
+            ? "Choose an algorithm above or select algorithms in the left panel."
+            : "The pinned algorithm is not selected or does not match the current filters."
           : !count
             ? "No matched measurements in the selected range."
             : ""
@@ -2208,7 +2360,7 @@ function startVisualizer(data) {
       view.direction +
       (state.mode === "relative"
         ? state.baseline === "fastest"
-          ? " 100% is fastest selected at each point."
+          ? ` 100% is ${fastestLabel(state).toLowerCase()} at each point.`
           : ` 100% is ${state.baseline}.`
         : "");
     element("configuration-chart-title").textContent = view.configAlgorithm
@@ -2294,7 +2446,7 @@ function startVisualizer(data) {
     const matching = availableNames(data, state);
     const hidden = state.selected.filter((name) => !matching.includes(name));
     element("comparison-basis").textContent =
-      `${configs.length} configuration${configs.length === 1 ? "" : "s"} · ${state.baseline === "fastest" ? "fastest selected at each point" : "reference: " + state.baseline} · ${state.metric === "cpu" ? "CPU reduction" : "throughput gain"} (+ is better) · Exact ${state.minimum}–${state.maximum} B · ${state.best ? "average " + (state.best === "all" ? "all samples" : "best " + state.best) : "recorded mean"}.`;
+      `${configs.length} configuration${configs.length === 1 ? "" : "s"} · ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() + " at each point" : "reference: " + state.baseline} · ${state.metric === "cpu" ? "CPU reduction" : "throughput gain"} (+ is better) · Exact ${state.minimum}–${state.maximum} B · ${state.best ? "average " + (state.best === "all" ? "all samples" : "best " + state.best) : "recorded mean"}.`;
     if (data.numeric_precision)
       element("comparison-basis").textContent +=
         " Compact means use at most five significant digits, capped at four decimal places. Rounded ties are not wins.";
@@ -2314,7 +2466,21 @@ function startVisualizer(data) {
       await Promise.all([worker(), worker()]);
       if (number !== updateNumber) return;
       if (configurationChartActive(state)) paintConfigurationChart();
-      comparison = buildComparison(data, requested);
+      comparison = preparedRanking || buildComparison(data, requested);
+      if (rankedSelectionActive(state)) {
+        const selected = data.algorithms.filter((name) =>
+          comparison.rows.some((row) => row.name === name),
+        );
+        if (JSON.stringify(selected) !== JSON.stringify(state.selected)) {
+          update({ ...requested, selected }, comparison);
+          return;
+        }
+        if (!configurationChartActive(state))
+          paintChart(buildView(data, state));
+      }
+      element("rank-selection-note").textContent = rankedSelectionActive(state)
+        ? `${comparison.rows.length} of ${comparison.candidate_count} matching candidates selected by ${state.table_sort === "name" ? "algorithm name" : (state.table_sort === "overall" ? "Overall" : state.table_sort) + " / " + (state.table_rank === "points" ? "point wins" : state.table_rank === "configs" ? "configuration wins" : state.metric === "cpu" ? "CPU improvement" : "throughput gain")}. Increasing the count restores candidates. Fastest uses the same candidate pool. Manual algorithm/group changes return to Custom selection.`
+        : "Top 1–20 selects algorithms using the current ranking. Filters apply to every candidate; use Checked algorithms to restrict the pool before ranking.";
       const messages = [];
       if (!configs.length) messages.push("Choose at least one configuration.");
       else if (!comparison.rows.length)
@@ -2344,9 +2510,11 @@ function startVisualizer(data) {
       if (number === updateNumber) finishUiRestore();
     }
   };
-  const update = (input) => {
+  let preparedRanking;
+  const update = (input, ranking = null) => {
     const number = ++updateNumber;
     state = normalizeState(data, input);
+    preparedRanking = ranking;
     chartCache.clear();
     previewAlgorithm = null;
     if (restoredUi && encodeState(state) !== encodeState(savedUi.state))
@@ -2488,7 +2656,7 @@ function startVisualizer(data) {
       'input[name="algorithm"]',
     ))
       checkbox.checked = state.selected.includes(checkbox.value);
-    if (configurationChartActive(state)) {
+    if (configurationChartActive(state) || rankedSelectionActive(state)) {
       element("chart").hidden = true;
       element("ranking").closest("section").hidden = true;
       element("message").textContent = "Loading checked configurations…";
@@ -2586,6 +2754,22 @@ function startVisualizer(data) {
         ].map((input) => input.value),
       ],
     };
+    if (event.target.closest("#algorithms")) next.rank_top = "custom";
+    if (event.target.id === "config_draw") {
+      next.bands =
+        next.config_draw === "lines"
+          ? "off"
+          : state.bands === "off"
+            ? "focus"
+            : state.bands;
+    } else if (event.target.id === "bands") {
+      next.config_draw =
+        next.bands === "off"
+          ? "lines"
+          : state.config_draw === "lines"
+            ? "both"
+            : state.config_draw;
+    }
     if (event.target.id === "profile") {
       const previousMaximum =
         data.profiles[state.profile].maximum_bytes || 4096;
@@ -2634,10 +2818,35 @@ function startVisualizer(data) {
   element("table-rank").addEventListener("change", () =>
     update({ ...state, table_rank: element("table-rank").value }),
   );
-  element("back-to-algorithms").addEventListener("click", () =>
-    update({ ...state, chart_algorithm: "none" }),
+  element("rank-top").addEventListener("change", () =>
+    update({
+      ...state,
+      rank_top: element("rank-top").value,
+      rank_pool:
+        state.rank_source === "selected"
+          ? rankedSelectionActive(state)
+            ? state.rank_pool
+            : state.selected
+          : [],
+    }),
   );
-  for (const field of ["config_draw", "config_highlight"])
+  element("rank-source").addEventListener("change", () =>
+    update({
+      ...state,
+      rank_source: element("rank-source").value,
+      rank_pool: state.selected,
+    }),
+  );
+  element("analysis").addEventListener("change", () =>
+    update(changeView(data, state, element("analysis").value)),
+  );
+  element("chart_algorithm").addEventListener("change", () =>
+    update({ ...state, chart_algorithm: element("chart_algorithm").value }),
+  );
+  element("back-to-algorithms").addEventListener("click", () =>
+    update(changeView(data, state, state.analysis)),
+  );
+  for (const field of ["config_highlight"])
     element(field).addEventListener("change", () =>
       update({ ...state, [field]: element(field).value }),
     );
@@ -2680,7 +2889,11 @@ function startVisualizer(data) {
   element("comparison-table").addEventListener("click", (event) => {
     const chart = event.target.closest("[data-chart-algorithm]");
     if (chart) {
-      update({ ...state, chart_algorithm: chart.dataset.chartAlgorithm });
+      update({
+        ...state,
+        view: "configurations",
+        chart_algorithm: chart.dataset.chartAlgorithm,
+      });
       return;
     }
     const button = event.target.closest("[data-breakdown]");
@@ -2706,7 +2919,7 @@ function startVisualizer(data) {
                       (group === "references" && !name.startsWith("tembo_"))),
               ),
             ];
-      update({ ...state, selected });
+      update({ ...state, rank_top: "custom", selected });
     });
   element("reset").addEventListener("click", () => update({}));
   element("chart").addEventListener("click", (event) => {

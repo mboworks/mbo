@@ -40,12 +40,23 @@ line smoothing does not enable or disable bands. Relative views show enabled ref
 even when their algorithm curve is hidden. Independent percentage limits above and below 100%
 clip only the plot; tooltips, rankings and CSV retain every measurement.
 
+The View selector above the panels switches directly between algorithms on one configuration,
+the workload comparison table, and one algorithm across configurations. The last view has an
+Algorithm selector. Draw, Measurement range and smoothing are shared across views; enabling bands
+once keeps them enabled when switching. Smoothing itself does not enable bands.
+
+Ranked selection in the workload table chooses Top 1 through Top 20 or All candidates using the
+current ranking workload and metric. It updates checked algorithms and chart curves. Candidates
+can include all matching algorithms or a saved pool of checked algorithms. Increasing the count
+restores candidates; manual algorithm/group changes return to Custom selection. Bookmarks and
+saved UI preserve ranked selection and its pool.
+
 Use the chart icon beside an algorithm in the workload table to pin its chart across checked
 configurations. Choose Lines, Bands or Lines and bands; each configuration has its own color.
 Hover or focus another algorithm row to preview it, then leave to restore the pin. Configuration
 curve, band and legend hover emphasize that configuration. Relative values use each capture's
-own reference; Fastest considers all selected eligible algorithms. Gray reference shading follows
-the focused configuration. Back to algorithms restores the prior chart and layout. Bookmarks and
+own reference; Fastest considers the eligible ranked candidate pool or selected algorithms. Gray reference shading follows
+the focused configuration. Back restores the prior view and layout. Bookmarks and
 saved UI retain the pin, drawing mode and configuration focus. Chart CSV includes every displayed
 configuration and its provenance; the workload-table CSV remains available separately.
 

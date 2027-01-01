@@ -312,6 +312,7 @@ form > label:has(#profile),
 }
 .comparison-options {
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   margin: 14px 0;
 }
@@ -590,4 +591,34 @@ footer {
 .configuration-chart-options select {
   font-size: 13px;
   max-width: 100%;
+}
+
+.view-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 10px;
+  border: 1px solid #dce3ee;
+  border-radius: 8px;
+  background: white;
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin: 20px 0;
+}
+.view-toolbar label {
+  display: grid;
+  gap: 6px;
+  min-width: 240px;
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 650;
+}
+.view-toolbar select {
+  max-width: 100%;
+}
+.view-toolbar p {
+  margin: 0 0 8px;
+  flex: 1 1 260px;
 }

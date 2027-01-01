@@ -314,6 +314,20 @@ the winning algorithm at each coordinate. Independent upper/lower limits offer 5
 or unrestricted; clipping changes only the plot. Logarithmic axes keep a positive floor at a
 100-percent lower limit. Tests cover both metrics/scales, asymmetric caps, gray hidden/fastest
 references, saved limits, tooltip values and complete CSV data.
+A View selector above both panels directly switches between algorithms on one configuration,
+the workload table and one algorithm across configurations. Draw and Measurement range are shared
+across chart modes, while smoothing remains independent. The pinned algorithm is remembered even
+when the algorithm chart or table is active. Older URLs and cookies retain their displayed drawing
+behavior. Tests switch all modes with panels collapsed, verify smoothed lines and bands, and check
+reloads and pin restoration.
+The workload table selects Top 1 through Top 20, All candidates or Custom selection. The candidate
+source is either all matching algorithms or a captured pool of checked algorithms. Selecting fewer
+entries retains that pool for later expansion. Ranking workload/criterion, filters, configurations
+and sample means recompute the selection; manual algorithm/group changes restore Custom selection.
+Fastest uses the same eligible candidate pool for chart and table references. Ranked results are
+reused when updating the checked selection; saved UI encodes restricted candidate names by index.
+Tests cover growth/shrinkage, CPU and throughput, all ranking criteria, mixtures, restricted pools,
+manual overrides, chart/checkbox synchronization and persistent state.
 The workload table also opens a pinned, single-algorithm chart across checked configurations.
 Table row hover/focus previews another algorithm without persisting it. Lines/Bands/Both and a
 configuration focus are saved in the URL and compact cookie; Back restores the prior chart/layout.

@@ -202,7 +202,13 @@ def render_catalog(data, index, destination):
         ' algorithm names and ' + str(len(measurements)) + ' measurement sets. Each profile keeps its '
         'own measurements, physical host, compiler, CPU target, optimization and recorded averaging choices.', '',
         '## Controls', '',
-        '- Machine/compiler, CPU target, optimization, averaging and measurement set are independent selectors.',
+        '- The View selector stays above the panels: Algorithms on one configuration, Workload comparison table, '
+        'or One algorithm across configurations. The across-configurations view has an explicit Algorithm selector; '
+        'switching views remembers the pin and does not reset smoothing or drawing choices. '
+        'Machine/compiler, CPU target, optimization, averaging and measurement set are independent selectors.',
+        '- Draw selects Lines, Bands or Lines and bands in every chart view. Measurement range stays visible in all '
+        'views and controls which ranges appear. Choosing a drawing mode with bands enables ranges if they were off; '
+        'turning Measurement range off selects Lines. Smoothing remains independent and never enables bands.',
         '- Each viewer remembers its full UI state in a one-year cookie: controls, algorithm/configuration selections, '
         'panel states, expanded sections, configuration breakdown and scroll positions. Direct file access uses '
         'browser storage instead. Explicit bookmark URLs take precedence over saved preferences. '
@@ -237,7 +243,7 @@ def render_catalog(data, index, destination):
         'use metadata attached to the selected capture.',
         '- Earlier nine-sample viewers retain their recorded best-three mean. Eleven-sample profiles '
         'provide mean best 3/5/7/9 and all eleven.', '',
-        '- Configuration comparison mode chooses multiple configurations within one measurement set, '
+        '- Workload comparison table chooses multiple configurations within one measurement set, '
         'including any subset of the twenty dense runs. Algorithm/group selections and capability filters '
         'apply across every checked configuration. The focused chart remains optional.',
         '- The right-side table reports Exact, Web and Short improvement, point-win percentages and '
@@ -248,14 +254,21 @@ def render_catalog(data, index, destination):
         'point-win percentage or configuration wins. Overall point wins average the three workload percentages; '
         'an overall configuration win uses the three-workload geometric mean. Hover or focus a table '
         'algorithm to highlight its chart curve and legend temporarily without changing the bookmark.', '',
+        '- Ranked selection chooses Top 1 through Top 20, All candidates or Custom selection. It changes checked '
+        'algorithms and chart curves using the selected ranking workload and CPU/throughput, point-win or '
+        'configuration-win criterion. All matching algorithms is the default candidate source; Checked algorithms '
+        'captures the current selection as a restricted pool. Reducing the count keeps that pool so increasing it '
+        'restores candidates. Filters, configurations, averaging and ranking changes recompute the selection. '
+        'Fastest uses the same candidate pool throughout. Manual algorithm/group changes return to Custom selection. '
+        'Bookmarks and saved UI retain the count, source and restricted pool.',
         '- Use the chart icon beside an algorithm name to pin a chart across every checked configuration. '
         'Each configuration has a stable color and retains its own CPU target, optimization and captured means. '
         'Choose Lines, Bands or Lines and bands. Hover or focus another table row to preview its algorithm; '
         'leaving restores the pin. Hover a configuration curve, band or legend to emphasize it. '
-        'Highlight configuration saves a persistent focus. Back to algorithms restores the previous chart and layout.',
+        'Highlight configuration saves a persistent focus. Back restores the previous view and layout.',
         '- Configuration charts use the same workload, byte range, smoothing and relative limits as the algorithm chart. '
-        'Relative values use the chosen reference within each configuration; Fastest still considers every selected '
-        'eligible algorithm, independently of the pinned or previewed algorithm. Gray reference shading follows '
+        'Relative values use the chosen reference within each configuration; Fastest considers the eligible ranked '
+        'candidate pool or selected algorithms, independently of the pinned or previewed algorithm. Gray reference shading follows '
         'the focused configuration. Axes include all checked ranges and stay stationary during hover. '
         'Target bands use 12% opacity, rising to 22% for the focused configuration while others dim to 3.5%. '
         'Missing recorded ranges remain line-only; unavailable means are excluded explicitly. '

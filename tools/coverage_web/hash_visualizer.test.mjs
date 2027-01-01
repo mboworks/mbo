@@ -13,6 +13,7 @@ import {
   availableNames,
   buildView,
   buildConfigurationView,
+  changeView,
   buildComparison,
   comparisonConfigs,
   comparisonCsv,
@@ -375,6 +376,412 @@ test("configuration chart pins, previews, bands, subsets and Back preserve the p
     await page.locator("#back-to-algorithms").click();
     assert.equal(await page.locator("#analysis").inputValue(), "single");
     assert.equal(await page.locator("#profile-control").isVisible(), true);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+function rankedFixture() {
+  const data = structuredClone(fixture);
+  data.algorithms = [
+    ...Array.from(
+      { length: 25 },
+      (_, i) => "algorithm_" + String(i + 1).padStart(2, "0"),
+    ),
+    "reference",
+  ];
+  data.default_selected = [data.algorithms[0], data.algorithms[10]];
+  data.default_baseline = "reference";
+  data.groups = [
+    { id: "all", label: "Algorithms", algorithms: data.algorithms },
+  ];
+  data.profiles.test.algorithms = Object.fromEntries(
+    data.algorithms.map((name, index) => [
+      name,
+      Object.fromEntries(
+        ["exact", "web", "short"].map((workload) => {
+          const cost =
+            name === "reference"
+              ? 100
+              : workload === "web"
+                ? 25 - index
+                : workload === "short"
+                  ? Math.abs(index - 12) + 1
+                  : index + 1;
+          return [workload, cases(cost, 100 / cost)];
+        }),
+      ),
+    ]),
+  );
+  return data;
+}
+
+test("ranked selection grows and shrinks from a stable candidate pool and follows every ranking criterion", () => {
+  const data = rankedFixture();
+  const selected = data.default_selected;
+  const base = {
+    selected,
+    baseline: "reference",
+    rank_top: "1",
+    rank_source: "all",
+    table_sort: "exact",
+  };
+  assert.deepEqual(
+    buildComparison(data, base).rows.map((row) => row.name),
+    ["algorithm_01"],
+  );
+  const twenty = buildComparison(data, { ...base, rank_top: "20" });
+  assert.deepEqual(
+    twenty.rows.map((row) => row.name),
+    data.algorithms.slice(0, 20),
+  );
+  assert.equal(twenty.candidate_count, 26);
+  assert.equal(
+    buildComparison(data, { ...base, table_sort: "overall" }).rows[0].name,
+    "algorithm_13",
+  );
+  assert.equal(
+    buildComparison(data, { ...base, rank_top: "all" }).rows.length,
+    26,
+  );
+  for (const table_rank of ["metric", "points", "configs"])
+    for (const metric of ["cpu", "throughput"])
+      assert.equal(
+        buildComparison(data, {
+          ...base,
+          table_sort: "web",
+          table_rank,
+          metric,
+        }).rows[0].name,
+        "algorithm_25",
+      );
+  assert.equal(
+    buildComparison(data, { ...base, table_sort: "short" }).rows[0].name,
+    "algorithm_13",
+  );
+  const checked = normalizeState(data, {
+    ...base,
+    rank_top: "2",
+    rank_source: "selected",
+    rank_pool: ["algorithm_20", "algorithm_22", "algorithm_24"],
+    selected: ["algorithm_20"],
+  });
+  assert.deepEqual(
+    buildComparison(data, checked).rows.map((row) => row.name),
+    ["algorithm_20", "algorithm_22"],
+  );
+  assert.equal(
+    buildComparison(data, { ...checked, rank_top: "20" }).rows.length,
+    3,
+  );
+  assert.deepEqual(
+    decodeSavedUi(data, encodeSavedUi(data, checked)).state,
+    checked,
+  );
+  assert.deepEqual(decodeState(data, "#" + encodeState(checked)), checked);
+  const fastest = buildView(data, {
+    ...base,
+    selected: ["algorithm_20"],
+    baseline: "fastest",
+    mode: "relative",
+  });
+  assert.equal(fastest.series.length, 1);
+  assert.equal(fastest.series[0].points[0].value, 2000);
+  assert.equal(
+    fastest.referenceBand.points[0].source_algorithm,
+    "algorithm_01",
+  );
+});
+
+test("Top 1 through Top 20 changes checked algorithms and charts, restores candidates and persists custom pools", async () => {
+  const data = rankedFixture();
+  const source = (name) =>
+    readFileSync(
+      new URL(name, new URL("visualizer/", measurementRoot)),
+      "utf8",
+    );
+  const html = source("template.html")
+    .replace("/*__STYLE__*/", source("style.css"))
+    .replace("/*__SCRIPT__*/", source("viewer.mjs"))
+    .replace('"__DATA__"', JSON.stringify(data));
+  const server = createServer((_request, response) => {
+    response.setHeader("Content-Type", "text/html");
+    response.end(html);
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1920, height: 1080 },
+    });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(`http://127.0.0.1:${server.address().port}/#smoothing=3`);
+    await page.waitForFunction(
+      () => !document.querySelector("#export-comparison").disabled,
+    );
+    await page.selectOption("#rank-top", "20");
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll('#algorithms input[name="algorithm"]:checked')
+          .length === 20,
+    );
+    assert.equal(await page.locator("#comparison-table tbody tr").count(), 20);
+    assert.equal(await page.locator("#chart polyline").count(), 20);
+    assert.match(
+      await page.locator("#rank-selection-note").textContent(),
+      /20 of 26/,
+    );
+    await page.selectOption("#rank-top", "1");
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll('#algorithms input[name="algorithm"]:checked')
+          .length === 1,
+    );
+    assert.equal(await page.locator("#chart polyline").count(), 1);
+    await page.selectOption("#rank-top", "20");
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll('#algorithms input[name="algorithm"]:checked')
+          .length === 20,
+    );
+    await page.selectOption("#table-sort", "web");
+    await page.waitForFunction(
+      () =>
+        document.querySelector("#comparison-table tbody tr").dataset
+          .algorithm === "algorithm_25",
+    );
+    assert.equal(
+      await page
+        .locator('input[name="algorithm"][value="algorithm_25"]')
+        .isChecked(),
+      true,
+    );
+    await page.selectOption("#rank-source", "selected");
+    await page.waitForFunction(() =>
+      document
+        .querySelector("#rank-selection-note")
+        .textContent.includes("20 of 20"),
+    );
+    await page.selectOption("#rank-top", "1");
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll('#algorithms input[name="algorithm"]:checked')
+          .length === 1,
+    );
+    await page.reload();
+    await page.waitForFunction(
+      () => !document.querySelector("#export-comparison").disabled,
+    );
+    assert.equal(await page.locator("#rank-source").inputValue(), "selected");
+    assert.equal(await page.locator("#rank-top").inputValue(), "1");
+    assert.equal(await page.locator("#smoothing").inputValue(), "3");
+    await page.selectOption("#rank-top", "20");
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll('#algorithms input[name="algorithm"]:checked')
+          .length === 20,
+    );
+    await page
+      .locator('input[name="algorithm"][value="algorithm_25"]')
+      .uncheck();
+    await page.waitForFunction(
+      () => document.querySelector("#rank-top").value === "custom",
+    );
+    assert.equal(
+      await page.locator('input[name="algorithm"]:checked').count(),
+      19,
+    );
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test("explicit view modes preserve drawing choices, pins and legacy bookmarks", () => {
+  const data = sampleFixture();
+  let state = normalizeState(data, {
+    selected: data.algorithms,
+    bands: "focus",
+    smoothing: "9",
+    highlight: "tembo_3_4",
+  });
+  for (const mode of [
+    "configurations",
+    "single",
+    "matrix",
+    "configurations",
+    "single",
+  ]) {
+    state = changeView(data, state, mode);
+    assert.equal(state.view, mode);
+    assert.equal(state.bands, "focus");
+    assert.equal(state.config_draw, "both");
+    assert.equal(state.smoothing, "9");
+    assert.equal(state.chart_algorithm, "tembo_3_4");
+    assert.deepEqual(state.selected, data.algorithms);
+    assert.deepEqual(decodeState(data, "#" + encodeState(state)), state);
+    assert.deepEqual(
+      decodeSavedUi(data, encodeSavedUi(data, state)).state,
+      state,
+    );
+  }
+  const legacy = normalizeState(data, {
+    chart_algorithm: "fambo",
+    bands: "off",
+    config_draw: "bands",
+  });
+  assert.equal(legacy.view, "configurations");
+  assert.equal(legacy.bands, "focus");
+  assert.equal(legacy.config_draw, "bands");
+  const oldSingle = normalizeState(data, {
+    analysis: "single",
+    bands: "off",
+    config_draw: "both",
+  });
+  assert.equal(oldSingle.view, "single");
+  assert.equal(oldSingle.config_draw, "lines");
+});
+
+test("the always-visible View selector preserves smoothing and bands across all chart and table modes", async () => {
+  const data = sampleFixture();
+  data.default_selected = data.algorithms;
+  data.groups = [
+    { id: "all", label: "Algorithms", algorithms: data.algorithms },
+  ];
+  for (const profile of Object.values(data.profiles))
+    for (const [name, workloads] of Object.entries(profile.algorithms))
+      for (const points of Object.values(workloads))
+        for (const [index, point] of points.entries()) {
+          if (name === "fambo" && index === 1) point.cpu_ns *= 10;
+          point.cpu_min_ns = point.cpu_ns / 2;
+          point.cpu_max_ns = point.cpu_ns * 2;
+        }
+  const source = (name) =>
+    readFileSync(
+      new URL(name, new URL("visualizer/", measurementRoot)),
+      "utf8",
+    );
+  const html = source("template.html")
+    .replace("/*__STYLE__*/", source("style.css"))
+    .replace("/*__SCRIPT__*/", source("viewer.mjs"))
+    .replace('"__DATA__"', JSON.stringify(data));
+  const server = createServer((_request, response) => {
+    response.setHeader("Content-Type", "text/html");
+    response.end(html);
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1920, height: 1080 },
+    });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(
+      `http://127.0.0.1:${server.address().port}/#view=single&selected=fambo,tembo_3_4&highlight=fambo&bands=focus&best=7`,
+    );
+    await page.waitForSelector("#chart svg");
+    const curve = await page
+      .locator('#chart polyline[data-algorithm="fambo"]')
+      .getAttribute("points");
+    const band = await page
+      .locator('#chart [data-band="fambo"]')
+      .getAttribute("points");
+    await page.selectOption("#smoothing", "5");
+    assert.notEqual(
+      await page
+        .locator('#chart polyline[data-algorithm="fambo"]')
+        .getAttribute("points"),
+      curve,
+    );
+    assert.notEqual(
+      await page.locator('#chart [data-band="fambo"]').getAttribute("points"),
+      band,
+    );
+    await page.selectOption("#analysis", "configurations");
+    await page.waitForFunction(
+      () => document.querySelectorAll("#chart [data-series]").length === 2,
+    );
+    assert.equal(await page.locator("#bands-control").isVisible(), true);
+    assert.equal(await page.locator("#smoothing").inputValue(), "5");
+    assert.equal(await page.locator("#bands").inputValue(), "focus");
+    assert.equal(await page.locator("#chart [data-band]").count(), 2);
+    await page.selectOption("#chart_algorithm", "tembo_3_4");
+    await page.waitForFunction(() =>
+      document
+        .querySelector("#configuration-chart-title")
+        .textContent.startsWith("tembo_3_4"),
+    );
+    const smoothed = await page
+      .locator("#chart polyline")
+      .first()
+      .getAttribute("points");
+    await page.selectOption("#smoothing", "off");
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector("#chart-options-note")
+          .textContent.includes("Recorded timings") ||
+        !document
+          .querySelector("#chart-options-note")
+          .textContent.includes("chart smoothing"),
+    );
+    assert.notEqual(
+      await page.locator("#chart polyline").first().getAttribute("points"),
+      smoothed,
+    );
+    await page.selectOption("#smoothing", "3");
+    await page.selectOption("#config_draw", "bands");
+    await page.waitForFunction(
+      () => !document.querySelector("#chart polyline"),
+    );
+    await page.selectOption("#analysis", "single");
+    assert.equal(await page.locator("#chart polyline").count(), 0);
+    assert.equal(await page.locator("#chart [data-band]").count(), 1);
+    assert.equal(await page.locator("#config_draw").inputValue(), "bands");
+    await page.selectOption("#config_draw", "both");
+    assert.equal(await page.locator("#chart polyline").count(), 2);
+    await page.selectOption("#analysis", "matrix");
+    assert.equal(await page.locator(".results").isVisible(), false);
+    assert.equal(await page.locator("#analysis-control").isVisible(), true);
+    await page.locator("#show-chart").check();
+    assert.equal(await page.locator(".results").isVisible(), true);
+    assert.equal(await page.locator("#smoothing").inputValue(), "3");
+    await page.locator("#toggle-left-panel").click();
+    await page.locator("#toggle-right-panel").click();
+    assert.equal(await page.locator("#analysis-control").isVisible(), true);
+    await page.selectOption("#analysis", "configurations");
+    await page.waitForSelector("#chart svg");
+    assert.equal(
+      await page.locator("#chart_algorithm").inputValue(),
+      "tembo_3_4",
+    );
+    await page.reload();
+    await page.waitForSelector("#chart svg");
+    assert.equal(
+      await page.locator("#analysis").inputValue(),
+      "configurations",
+    );
+    assert.equal(
+      await page.locator("#chart_algorithm").inputValue(),
+      "tembo_3_4",
+    );
+    await page.locator("#toggle-left-panel").click();
+    await page.selectOption("#bands", "off");
+    await page.waitForFunction(
+      () => !document.querySelector("#chart [data-band]"),
+    );
+    assert.equal(await page.locator("#config_draw").inputValue(), "lines");
+    await page.selectOption("#analysis", "single");
+    assert.equal(await page.locator("#bands").inputValue(), "off");
+    assert.equal(await page.locator("#chart [data-band]").count(), 0);
+    await page.selectOption("#config_draw", "both");
+    assert.equal(await page.locator("#bands").inputValue(), "focus");
+    assert.equal(await page.locator("#chart [data-band]").count(), 1);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
@@ -773,6 +1180,16 @@ test("saved UI round-trips all controls and selections within a cookie-sized pay
   const encoded = encodeSavedUi(data, state, ui);
   assert(encoded.length < 3600);
   assert.deepEqual(decodeSavedUi(data, encoded), { state, ui });
+  const ranked = normalizeState(data, {
+    ...state,
+    rank_top: "20",
+    rank_source: "selected",
+    rank_pool: data.algorithms,
+    selected: data.algorithms.slice(0, 20),
+  });
+  const rankedCookie = encodeSavedUi(data, ranked, ui);
+  assert(rankedCookie.length < 3600);
+  assert.deepEqual(decodeSavedUi(data, rankedCookie), { state: ranked, ui });
   assert.equal(decodeSavedUi(data, "broken"), null);
   assert.equal(
     decodeSavedUi(

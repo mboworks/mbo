@@ -26,7 +26,7 @@ The catalog contains 195 distinct captured profiles, 224 algorithm names and 44 
 - Run `git lfs pull --include="mbo/hash/measurements/hash_all_20261231/measurements.json.gz"`, then `python3 mbo/hash/measurements/hash_all_20261231/bundle.py` to prepare all viewers. The generated browser files are ignored by Git. No third-party Python packages are required.
 - Keep the generated measurement directory structure for offline use. Focused viewers share the catalog's gzip `.data.js` files; the measurements are stored only once. Both HTTP and direct file access work.
 - Only the selected configurations' files load, with at most two configurations loading concurrently. Native browser decompression reports a missing file explicitly. Each HTML/data file stays below 500 KiB.
-- After changing viewer sources, run `bundle.py --update-manifest` and commit the reviewed `generated-files.json` checksums. Normal preparation verifies that manifest. Publication accepts generated files only when their bytes match it; other untracked inputs and symlinks remain errors.
+- After changing viewer sources, run `bundle.py --update-manifest` and commit the reviewed `generated-files.json` checksums. Normal preparation verifies that manifest. Publication accepts generated files only when their bytes match it. The manifest supplies generated asset mappings automatically, so `release-site.json` does not list measurement-chunk filenames. Other untracked inputs and symlinks remain errors.
 - Export SVG and CSV from the viewer instead of retaining duplicated static representations. `catalog-index.json` maps every profile to its recorded viewer and identifier; mirrored captures share one profile while retaining every source reference and presentation group.
 
 ## Measurement sets

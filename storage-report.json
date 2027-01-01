@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "total_bytes": 85025760,
+  "total_bytes": 85191598,
   "sections": {
     "root": {
       "files": 30,
@@ -35,8 +35,8 @@
       "bytes": 3865
     },
     "coverage": {
-      "files": 5687,
-      "bytes": 77675139
+      "files": 5694,
+      "bytes": 77840977
     },
     ".bcr": {
       "files": 4,

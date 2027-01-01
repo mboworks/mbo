@@ -22,7 +22,7 @@ package(default_visibility = ["//visibility:private"])
 
 exports_files(
     ["generated_artifacts.py"],
-    visibility = ["//mbo/hash/measurements:__pkg__"],
+    visibility = ["//visibility:public"],
 )
 
 cc_binary(

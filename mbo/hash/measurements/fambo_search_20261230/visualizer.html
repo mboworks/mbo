@@ -736,7 +736,7 @@ fieldset.wide .choices { grid-template-columns: 1fr; }
               /></label>
               <label
                 >Line smoothing<select id="smoothing">
-                  <option value="off">Off — measured points</option>
+                  <option value="off">Off (measured points)</option>
                   <option value="3">3 points</option>
                   <option value="5">5 points</option>
                   <option value="9">9 points</option>
@@ -1600,12 +1600,10 @@ export function smoothPoints(points, span) {
   });
 }
 
-export function rangeSeries(view) {
+export function rangeSeries(view, highlight = view.state.highlight) {
   return view.state.bands === "focus"
     ? view.series.filter(
-        (line) =>
-          line.name === view.state.baseline ||
-          line.name === view.state.highlight,
+        (line) => line.name === view.state.baseline || line.name === highlight,
       )
     : [];
 }
@@ -1818,30 +1816,34 @@ function formatAxisTick(value, geometry, relative) {
 
 export function chartGeometry(view) {
   const points = view.series.flatMap((line) => line.chartPoints);
-  const bounds = rangeSeries(view).flatMap((line) =>
-    line.chartPoints.flatMap((point) =>
+  if (!points.length) return null;
+  let xMin = Infinity,
+    xMax = -Infinity,
+    low = Infinity,
+    high = -Infinity;
+  for (const point of points) {
+    xMin = Math.min(xMin, point.bytes);
+    xMax = Math.max(xMax, point.bytes);
+    const values =
+      view.state.bands === "focus" &&
       Number.isFinite(point.lower) &&
       Number.isFinite(point.upper) &&
       point.lower > 0
-        ? [point.lower, point.upper]
-        : [],
-    ),
-  );
-  if (!points.length) return null;
-  const xs = points.map((point) => point.bytes),
-    ys = [...points.map((point) => point.value), ...bounds];
-  const xMin = Math.min(...xs),
-    xMax = Math.max(...xs);
+        ? [point.value, point.lower, point.upper]
+        : [point.value];
+    low = Math.min(low, ...values);
+    high = Math.max(high, ...values);
+  }
   const logarithmic =
     view.state.scale === "log" ||
     (view.state.scale === "auto" &&
       view.state.metric === "cpu" &&
       view.state.mode === "absolute");
-  let yMin = logarithmic ? Math.min(...ys) * 0.9 : 0;
-  let yMax = Math.max(...ys) * 1.05;
+  let yMin = logarithmic ? low * 0.9 : 0;
+  let yMax = high * 1.05;
   if (view.state.mode === "relative") {
-    const minimum = Math.min(...ys, 100);
-    const maximum = Math.max(...ys, 100);
+    const minimum = Math.min(low, 100);
+    const maximum = Math.max(high, 100);
     const padding = maximum > minimum ? (maximum - minimum) * 0.05 : 1;
     yMin = Math.max(Number.MIN_VALUE * 10, minimum / 2, minimum - padding);
     yMax = maximum + padding;
@@ -1945,13 +1947,91 @@ export function hoveredAlgorithm(view, position, tolerance = 8) {
   return nearest;
 }
 
-function highlightHoveredSeries(svg, name) {
+export function chartOptionsText(view, highlight = view.state.highlight) {
+  const state = view.state;
+  const bandNames = rangeSeries(view, highlight)
+    .filter((line) =>
+      line.points.some(
+        (point) => Number.isFinite(point.lower) && Number.isFinite(point.upper),
+      ),
+    )
+    .map((line) => line.name);
+  return [
+    state.smoothing !== "off"
+      ? `Chart only: centered ${state.smoothing}-point weighted average. Tooltips, rankings and CSV retain measured values.`
+      : "",
+    state.bands === "focus"
+      ? bandNames.length
+        ? `Observed min–max over all repetitions: ${bandNames.join(", ")}. ${state.mode === "relative" ? "Bounds use the same reference mean as the curves. " : ""}${state.smoothing !== "off" ? "Bounds use the same smoothing. " : ""}Axes include all displayed ranges to keep hover stable. Shading is not a confidence interval.`
+        : "No recorded sample ranges for the displayed reference/highlight. Historical means alone cannot supply a range."
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export function renderRangeBands(
+  view,
+  highlight = view.state.highlight,
+  geometry = chartGeometry(view),
+) {
+  if (!geometry) return "";
+  const { x, y } = geometry;
+  const fragments = [];
+  for (const line of rangeSeries(view, highlight)) {
+    const segments = [];
+    let segment = [];
+    for (const point of line.chartPoints) {
+      if (
+        Number.isFinite(point.lower) &&
+        Number.isFinite(point.upper) &&
+        point.lower > 0
+      ) {
+        segment.push(point);
+      } else if (segment.length) {
+        segments.push(segment);
+        segment = [];
+      }
+    }
+    if (segment.length) segments.push(segment);
+    for (const points of segments) {
+      if (points.length === 1) {
+        const point = points[0];
+        fragments.push(
+          `<rect data-band="${escapeHtml(line.name)}" x="${x(point.bytes) - 2}" y="${y(point.upper)}" width="4" height="${y(point.lower) - y(point.upper)}" fill="${line.color}" opacity="0.18"/>`,
+        );
+      } else {
+        const outline = [
+          ...points.map((point) => `${x(point.bytes)},${y(point.upper)}`),
+          ...points
+            .toReversed()
+            .map((point) => `${x(point.bytes)},${y(point.lower)}`),
+        ];
+        fragments.push(
+          `<polygon data-band="${escapeHtml(line.name)}" points="${outline.join(" ")}" fill="${line.color}" opacity="0.18"/>`,
+        );
+      }
+    }
+  }
+  return fragments.join("\n");
+}
+
+function highlightHoveredSeries(svg, name, view) {
   if (!svg) return;
   const lines = [...svg.querySelectorAll("[data-series]")];
   const active = lines.find((line) => line.dataset.series === name);
   const hovered = active ? name : null;
   if ((svg.dataset.hoveredAlgorithm || null) === hovered) return;
   svg.dataset.hoveredAlgorithm = hovered || "";
+  if (view.state.bands === "focus") {
+    const focus = hovered || view.state.highlight;
+    svg.querySelector("[data-range-layer]").innerHTML = renderRangeBands(
+      view,
+      focus,
+    );
+    svg.ownerDocument.getElementById("chart-options-note").textContent =
+      chartOptionsText(view, focus);
+  }
   svg.classList.toggle("has-hover", Boolean(active));
   for (const line of lines) line.classList.toggle("hovered", line === active);
   for (const legend of svg.querySelectorAll("[data-highlight]"))
@@ -2027,41 +2107,7 @@ export function renderSvg(view) {
       Number(b.name === view.state.highlight),
   );
   svg.push('<g data-range-layer="" pointer-events="none">');
-  for (const line of bands) {
-    const segments = [];
-    let segment = [];
-    for (const point of line.chartPoints) {
-      if (
-        Number.isFinite(point.lower) &&
-        Number.isFinite(point.upper) &&
-        point.lower > 0
-      ) {
-        segment.push(point);
-      } else if (segment.length) {
-        segments.push(segment);
-        segment = [];
-      }
-    }
-    if (segment.length) segments.push(segment);
-    for (const points of segments) {
-      if (points.length === 1) {
-        const point = points[0];
-        svg.push(
-          `<rect data-band="${escapeHtml(line.name)}" x="${x(point.bytes) - 2}" y="${y(point.upper)}" width="4" height="${y(point.lower) - y(point.upper)}" fill="${line.color}" opacity="0.18"/>`,
-        );
-      } else {
-        const outline = [
-          ...points.map((point) => `${x(point.bytes)},${y(point.upper)}`),
-          ...points
-            .toReversed()
-            .map((point) => `${x(point.bytes)},${y(point.lower)}`),
-        ];
-        svg.push(
-          `<polygon data-band="${escapeHtml(line.name)}" points="${outline.join(" ")}" fill="${line.color}" opacity="0.18"/>`,
-        );
-      }
-    }
-  }
+  svg.push(renderRangeBands(view, view.state.highlight, geometry));
   svg.push("</g>");
   svg.push('<g data-series-layer="">');
   for (const [order, line] of ordered.entries()) {
@@ -2891,26 +2937,7 @@ function startVisualizer(data) {
           ? "No measured sizes fall in this range."
           : "";
     element("chart").innerHTML = renderSvg(view);
-    const bandNames = rangeSeries(view)
-      .filter((line) =>
-        line.points.some(
-          (point) =>
-            Number.isFinite(point.lower) && Number.isFinite(point.upper),
-        ),
-      )
-      .map((line) => line.name);
-    element("chart-options-note").textContent = [
-      state.smoothing !== "off"
-        ? `Chart only: centered ${state.smoothing}-point weighted average. Tooltips, rankings and CSV retain measured values.`
-        : "",
-      state.bands === "focus"
-        ? bandNames.length
-          ? `Observed min–max over all repetitions: ${bandNames.join(", ")}. ${state.mode === "relative" ? "Bounds use the same reference mean as the curves. " : ""}${state.smoothing !== "off" ? "Bounds use the same smoothing. " : ""}Shading is not a confidence interval.`
-          : "No recorded sample ranges for the displayed reference/highlight. Historical means alone cannot supply a range."
-        : "",
-    ]
-      .filter(Boolean)
-      .join(" ");
+    element("chart-options-note").textContent = chartOptionsText(view);
     element("export-svg").disabled = !pointCount;
     element("export-csv").disabled = !pointCount;
     element("direction").textContent =
@@ -3110,6 +3137,7 @@ function startVisualizer(data) {
     highlightHoveredSeries(
       element("chart").querySelector("svg"),
       row?.dataset.algorithm || null,
+      view,
     );
   };
   element("comparison-table").addEventListener("pointerover", (event) =>
@@ -3172,6 +3200,7 @@ function startVisualizer(data) {
       svg,
       legend?.dataset.highlight ||
         hoveredAlgorithm(view, position, (8 * geometry.width) / box.width),
+      view,
     );
     if (
       position.x < geometry.left ||
@@ -3193,18 +3222,18 @@ function startVisualizer(data) {
       point: line.points.find((point) => point.bytes === closest.bytes),
       chart: line.chartPoints.find((point) => point.bytes === closest.bytes),
     }));
-    tooltip.innerHTML = `<strong>${closest.bytes} bytes · measured values</strong><table>${rows.map(({ name, point, chart }) => `<tr><td>${escapeHtml(name)}</td><td>${format(point.value)} ${escapeHtml(view.unit)}${state.smoothing !== "off" ? `<small>Smoothed: ${format(chart.value)} ${escapeHtml(view.unit)}</small>` : ""}${state.bands === "focus" && (name === state.baseline || name === state.highlight) && Number.isFinite(point.lower) && Number.isFinite(point.upper) ? `<small>Range: ${format(point.lower)}–${format(point.upper)} ${escapeHtml(view.unit)}</small>` : ""}</td></tr>`).join("")}</table>`;
+    tooltip.innerHTML = `<strong>${closest.bytes} bytes · measured values</strong><table>${rows.map(({ name, point, chart }) => `<tr><td>${escapeHtml(name)}</td><td>${format(point.value)} ${escapeHtml(view.unit)}${state.smoothing !== "off" ? `<small>Smoothed: ${format(chart.value)} ${escapeHtml(view.unit)}</small>` : ""}${state.bands === "focus" && (name === state.baseline || name === (svg.dataset.hoveredAlgorithm || state.highlight)) && Number.isFinite(point.lower) && Number.isFinite(point.upper) ? `<small>Range: ${format(point.lower)}–${format(point.upper)} ${escapeHtml(view.unit)}</small>` : ""}</td></tr>`).join("")}</table>`;
     tooltip.hidden = false;
     tooltip.style.left = `${Math.min(event.clientX + 15, innerWidth - tooltip.offsetWidth - 12)}px`;
     tooltip.style.top = `${Math.min(event.clientY + 15, innerHeight - tooltip.offsetHeight - 12)}px`;
   });
   element("chart").addEventListener("pointerleave", () => {
     tooltip.hidden = true;
-    highlightHoveredSeries(element("chart").querySelector("svg"), null);
+    highlightHoveredSeries(element("chart").querySelector("svg"), null, view);
   });
   element("chart").addEventListener("pointercancel", () => {
     tooltip.hidden = true;
-    highlightHoveredSeries(element("chart").querySelector("svg"), null);
+    highlightHoveredSeries(element("chart").querySelector("svg"), null, view);
   });
   const download = (contents, type, extension) => {
     const url = URL.createObjectURL(new Blob([contents], { type })),

@@ -33,7 +33,9 @@ Chevron buttons collapse either side panel into an edge rail to give the chart m
 bookmarks also retain those panel states. Optional 3/5/9/17/33-point smoothing changes only the chart;
 rankings, tooltips and CSV retain measured values. Measurement-range shading shows observed min–max
 for the displayed reference and highlighted algorithm where raw repetitions are retained. Relative
-bounds use the same reference mean; smoothing applies equally to the line and bounds.
+bounds use the same reference mean; smoothing applies equally to the line and bounds. Hovering
+a curve, legend or comparison row moves its highlight and band together; leaving restores the saved
+selection while the reference band remains visible.
 
 ## Fambo/Tembo development candidates
 

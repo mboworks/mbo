@@ -19,6 +19,8 @@ import {
   chartGeometry,
   smoothPoints,
   rangeSeries,
+  renderRangeBands,
+  chartOptionsText,
   linearAxis,
   hoveredAlgorithm,
   completeViewerHref,
@@ -237,6 +239,49 @@ test("smoothing and observed range bands change only chart geometry and preserve
   const missing = buildView(fixture, { bands: "focus", smoothing: "33" });
   assert.equal((renderSvg(missing).match(/data-band=/g) || []).length, 0);
   assert(!renderSvg(missing).includes("Shading:"));
+});
+
+test("range hover keeps geometry stable and large displays avoid argument-count limits", () => {
+  const data = structuredClone(fixture);
+  for (const [name, workloads] of Object.entries(data.profiles.test.algorithms))
+    for (const points of Object.values(workloads))
+      for (const point of points) {
+        point.cpu_min_ns = point.cpu_ns / 2;
+        point.cpu_max_ns = point.cpu_ns * (name === "tembo_3_4" ? 10 : 2);
+      }
+  const state = {
+    selected: data.algorithms,
+    baseline: "fambo",
+    highlight: "fambo",
+    bands: "focus",
+    scale: "linear",
+  };
+  const view = buildView(data, state);
+  const other = buildView(data, { ...state, highlight: "tembo_3_4" });
+  const geometry = chartGeometry(view);
+  assert.equal(geometry.yMax, chartGeometry(other).yMax);
+  assert.equal(geometry.yMin, chartGeometry(other).yMin);
+  assert(geometry.yMax >= 120);
+  assert.equal((renderRangeBands(view).match(/data-band=/g) || []).length, 1);
+  assert.equal(
+    (renderRangeBands(view, "tembo_3_4").match(/data-band=/g) || []).length,
+    2,
+  );
+  assert(chartOptionsText(view, "tembo_3_4").includes("fambo, tembo_3_4"));
+  assert.equal(view.state.highlight, "fambo");
+  view.series = [
+    {
+      chartPoints: Array.from({ length: 56000 }, (_, index) => ({
+        bytes: index + 1,
+        value: 2,
+        lower: 1,
+        upper: 3,
+      })),
+    },
+  ];
+  const large = chartGeometry(view);
+  assert.equal(large.xMax, 56000);
+  assert(large.yMin <= 1 && large.yMax >= 3);
 });
 
 test("observed range payloads decode independently of sample means and reject corrupt encodings", async () => {
@@ -2170,6 +2215,151 @@ test("hover finds rendered segments and isolated points without changing selecti
     hoveredAlgorithm(buildView(fixture, { selected: [] }), midpoint),
     null,
   );
+});
+
+test("hover and table focus move range bands with the highlight and restore the saved selection", async () => {
+  const data = structuredClone(fixture);
+  data.algorithms = ["fambo", "tembo_3_4", "hovered", "unrecorded"];
+  data.default_selected = data.algorithms;
+  data.groups = [
+    { id: "all", label: "Algorithms", algorithms: data.algorithms },
+  ];
+  data.profiles.test.algorithms = {};
+  for (const [name, factor] of [
+    ["fambo", 1],
+    ["tembo_3_4", 4],
+    ["hovered", 2],
+    ["unrecorded", 3],
+  ]) {
+    data.profiles.test.algorithms[name] = {};
+    for (const workload of ["exact", "web", "short"])
+      data.profiles.test.algorithms[name][workload] = cases(
+        2 * factor,
+        4 * factor,
+      ).map((point) => ({
+        ...point,
+        ...(name === "unrecorded"
+          ? {}
+          : {
+              cpu_min_ns: point.cpu_ns * 0.75,
+              cpu_max_ns: point.cpu_ns * 1.25,
+            }),
+      }));
+  }
+  const source = (name) =>
+    readFileSync(new URL("visualizer/" + name, measurementRoot), "utf8");
+  const html = source("template.html")
+    .replace("/*__STYLE__*/", source("style.css"))
+    .replace("/*__SCRIPT__*/", source("viewer.mjs"))
+    .replace('"__DATA__"', JSON.stringify(data));
+  const directory = mkdtempSync(join(tmpdir(), "mbo-hover-bands-"));
+  const file = join(directory, "viewer.html");
+  writeFileSync(file, html);
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1920, height: 1100 },
+    });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const url = new URL("file://" + file);
+    url.hash =
+      "analysis=matrix&show_chart=yes&selected=fambo,tembo_3_4,hovered,unrecorded&baseline=fambo&highlight=tembo_3_4&mode=absolute&scale=linear&smoothing=3&bands=focus";
+    await page.goto(url.href);
+    await page.waitForFunction(
+      () => !document.querySelector("#export-comparison").disabled,
+    );
+    const chart = page.locator("#chart svg");
+    const names = async () =>
+      (
+        await chart
+          .locator("[data-band]")
+          .evaluateAll((nodes) => nodes.map((node) => node.dataset.band))
+      ).sort();
+    const original = ["fambo", "tembo_3_4"];
+    const temporary = ["fambo", "hovered"];
+    assert.deepEqual(await names(), original);
+    const bookmark = page.url();
+    const points = await chart
+      .locator('[data-algorithm="hovered"]')
+      .getAttribute("points");
+    await chart.locator('[data-highlight="hovered"]').hover();
+    assert.equal(await chart.getAttribute("data-hovered-algorithm"), "hovered");
+    assert.deepEqual(await names(), temporary);
+    assert.match(
+      await page.locator("#chart-options-note").textContent(),
+      /fambo, hovered/,
+    );
+    assert.equal(
+      await chart.locator('[data-algorithm="hovered"]').getAttribute("points"),
+      points,
+    );
+    assert.equal(await page.locator("#highlight").inputValue(), "tembo_3_4");
+    assert.equal(page.url(), bookmark);
+    await page.mouse.move(1, 1);
+    assert.deepEqual(await names(), original);
+    const screen = await chart
+      .locator('[data-algorithm="hovered"]')
+      .evaluate((node) => {
+        const point = node
+          .getPointAtLength(node.getTotalLength() / 2)
+          .matrixTransform(node.getScreenCTM());
+        return { x: point.x, y: point.y };
+      });
+    await page.mouse.move(screen.x, screen.y);
+    assert.deepEqual(await names(), temporary);
+    assert.match(
+      await page
+        .locator("#tooltip tr")
+        .filter({ hasText: "hovered" })
+        .textContent(),
+      /Range:/,
+    );
+    assert(
+      !(
+        await page
+          .locator("#tooltip tr")
+          .filter({ hasText: "tembo_3_4" })
+          .textContent()
+      ).includes("Range:"),
+    );
+    await page.mouse.move(1, 1);
+    const row = page.locator('#comparison-table tr[data-algorithm="hovered"]');
+    await row.hover();
+    assert.deepEqual(await names(), temporary);
+    await page.locator("#comparison-title").hover();
+    assert.deepEqual(await names(), original);
+    await row.locator("button").focus();
+    assert.deepEqual(await names(), temporary);
+    await page.locator("#table-sort").focus();
+    assert.deepEqual(await names(), original);
+    await chart.locator('[data-highlight="fambo"]').hover();
+    assert.deepEqual(await names(), ["fambo"]);
+    await chart.locator('[data-highlight="unrecorded"]').hover();
+    assert.equal(
+      await chart.getAttribute("data-hovered-algorithm"),
+      "unrecorded",
+    );
+    assert.deepEqual(await names(), ["fambo"]);
+    await chart.dispatchEvent("pointercancel");
+    assert.deepEqual(await names(), original);
+    assert.equal(page.url(), bookmark);
+    await page.selectOption("#bands", "off");
+    await chart.locator('[data-highlight="hovered"]').hover();
+    assert.deepEqual(await names(), []);
+    await page.mouse.move(1, 1);
+    await page.selectOption("#bands", "focus");
+    await page.selectOption("#highlight", "none");
+    await chart.locator('[data-highlight="hovered"]').hover();
+    assert.deepEqual(await names(), temporary);
+    await page.mouse.move(1, 1);
+    assert.deepEqual(await names(), ["fambo"]);
+    assert.equal(await page.locator("#highlight").inputValue(), "none");
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test("hover temporarily overrides persistent focus for both curve and legend", async () => {

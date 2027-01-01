@@ -296,7 +296,9 @@ one-year cookie, with browser-storage fallback for direct files. Explicit URL st
 Tests cover all controls and selections, details/breakdown expansion, scrolling, reloads and return visits.
 Every generated HTML/data companion remains below 500 KiB. Data-only Bazel tests materialize
 viewers in temporary directories and verify all 1,626,574 points, metadata, recorded means,
-publication digests and deterministic regeneration directly from the LFS source.
+publication digests and deterministic regeneration directly from the LFS source. The complete
+catalog and regeneration targets have medium size; regeneration renders the entire catalog twice
+and compares every output, which exceeds the small-test 60-second budget on hosted macOS runners.
 Optional centered weighted smoothing has 3/5/9/17/33-point scales and affects the chart/SVG only.
 The Measurement range selector independently chooses Off, Highlight only, Reference only or Both;
 line smoothing does not enable or disable bands. Bands use 18% opacity. Curve, legend and table
@@ -312,6 +314,19 @@ the winning algorithm at each coordinate. Independent upper/lower limits offer 5
 or unrestricted; clipping changes only the plot. Logarithmic axes keep a positive floor at a
 100-percent lower limit. Tests cover both metrics/scales, asymmetric caps, gray hidden/fastest
 references, saved limits, tooltip values and complete CSV data.
+The workload table also opens a pinned, single-algorithm chart across checked configurations.
+Table row hover/focus previews another algorithm without persisting it. Lines/Bands/Both and a
+configuration focus are saved in the URL and compact cookie; Back restores the prior chart/layout.
+Per-configuration references preserve the full selected algorithm pool for Fastest. Curves use
+stable cohort colors, and hover focuses curves, bands and legends together with stationary axes.
+The gray reference band follows the focused configuration. Sample choices unavailable in a capture
+are excluded explicitly. A bounded three-entry cache retains projected chart views; configuration
+loading continues to use the existing two-request limit. Browser tests cover pin/preview restoration,
+subsets, drawing modes, reloads and configuration emphasis; model tests check captured means,
+matched references, empty/filtered choices and per-configuration CSV provenance.
+Historical self-contained pages use lossless gzip transport if template compaction alone exceeds
+the 500 KiB budget. Regeneration checks preserve all wrapper bytes and decompressed data while
+allowing compressor implementations to produce different deflate streams.
 The visualizer adds no client library dependency or separate browser provisioning step.
 
 ## Contributor rules

@@ -59,6 +59,7 @@ bashtest(
         "hash_benchmark_report.py",
         "tembo_reduction_20261229.md",
         ":legacy_metadata",
+        "//tools:generated_artifacts.py",
     ] + glob([
         "tembo_reduction_20261229/*",
         "tembo_reduction_20261229/quality/*",
@@ -76,6 +77,7 @@ bashtest(
         "fambo_comparison_20261229.md",
         "hash_benchmark_report.py",
         ":legacy_metadata",
+        "//tools:generated_artifacts.py",
     ] + glob([
         "fambo_comparison_20261229/*",
         "visualizer/*.css",

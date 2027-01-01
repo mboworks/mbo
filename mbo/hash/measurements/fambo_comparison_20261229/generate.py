@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Generate matched Fambo comparison charts, tables, and the offline visualizer."""
 
+import base64
 import csv
+import gzip
 import hashlib
 import importlib.util
 import io
@@ -250,6 +252,13 @@ def visualizer_html(data):
         # Keep all captured values and embedded string literals unchanged.
         template = re.sub(r'  <body>.*?</body>', lambda match: '  <!-- prettier-ignore -->\n  '
             + '\n'.join(line.lstrip() for line in match[0].splitlines()), template, flags=re.DOTALL)
+        html = render(template)
+    if len(html.encode()) >= 500 * 1024:
+        # Lossless transport compression keeps larger historical pages within
+        # the publication budget without dropping measurements or precision.
+        payload = base64.b64encode(gzip.compress(payload.encode(), mtime=0)).decode()
+        template = template.replace('id="measurement-data" type="application/json"',
+            'id="measurement-data" type="application/json" data-encoding="gzip-base64"')
         html = render(template)
     return html
 

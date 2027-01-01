@@ -560,3 +560,34 @@ footer {
   cursor: pointer;
   font-weight: 600;
 }
+
+.chart-algorithm {
+  padding: 3px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.chart-algorithm svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.chart-algorithm[aria-pressed="true"] {
+  color: #245bd6;
+  background: #e8efff;
+}
+.configuration-chart-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 10px 0;
+}
+.configuration-chart-options label {
+  display: grid;
+  gap: 4px;
+}
+.configuration-chart-options select {
+  font-size: 13px;
+  max-width: 100%;
+}

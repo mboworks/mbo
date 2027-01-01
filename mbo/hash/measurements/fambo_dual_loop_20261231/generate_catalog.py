@@ -248,6 +248,19 @@ def render_catalog(data, index, destination):
         'point-win percentage or configuration wins. Overall point wins average the three workload percentages; '
         'an overall configuration win uses the three-workload geometric mean. Hover or focus a table '
         'algorithm to highlight its chart curve and legend temporarily without changing the bookmark.', '',
+        '- Use the chart icon beside an algorithm name to pin a chart across every checked configuration. '
+        'Each configuration has a stable color and retains its own CPU target, optimization and captured means. '
+        'Choose Lines, Bands or Lines and bands. Hover or focus another table row to preview its algorithm; '
+        'leaving restores the pin. Hover a configuration curve, band or legend to emphasize it. '
+        'Highlight configuration saves a persistent focus. Back to algorithms restores the previous chart and layout.',
+        '- Configuration charts use the same workload, byte range, smoothing and relative limits as the algorithm chart. '
+        'Relative values use the chosen reference within each configuration; Fastest still considers every selected '
+        'eligible algorithm, independently of the pinned or previewed algorithm. Gray reference shading follows '
+        'the focused configuration. Axes include all checked ranges and stay stationary during hover. '
+        'Target bands use 12% opacity, rising to 22% for the focused configuration while others dim to 3.5%. '
+        'Missing recorded ranges remain line-only; unavailable means are excluded explicitly. '
+        'SVG and CSV export the displayed algorithm and configurations, including per-capture provenance. '
+        'Bookmarks and saved UI retain the pin, drawing mode and configuration focus; hover previews are temporary.',
         '- Select an algorithm name for its configuration breakdown. Download table CSV for both aggregate '
         'and per-configuration rows. Bookmarks include configurations, table ordering and averaging. '
         'Eleven-sample data uses the v3 display precision: at most five significant digits, capped at four decimal places. '

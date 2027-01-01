@@ -92,8 +92,13 @@ export function comparisonConfigs(data, profileId) {
   });
 }
 
+export const configurationChartActive = (state) =>
+  Boolean(state.chart_algorithm && state.chart_algorithm !== "none");
+const matrixAnalysis = (state) =>
+  state.analysis === "matrix" || configurationChartActive(state);
+
 export function availableNames(data, state) {
-  if (state.analysis !== "matrix") return profileNames(data, state);
+  if (!matrixAnalysis(state)) return profileNames(data, state);
   const profiles = state.configs?.length
     ? state.configs
     : comparisonConfigs(data, state.profile);
@@ -174,6 +179,11 @@ export function normalizeState(data, input = {}) {
     profile,
     ...measurement,
     analysis: choose(input.analysis, ["single", "matrix"], "single"),
+    chart_algorithm: choose(
+      input.chart_algorithm,
+      ["none", ...data.algorithms],
+      "none",
+    ),
     bits: choose(input.bits, ["64", "128", "all"], data.default_bits || "64"),
     quality: choose(input.quality, ["any", "pass", "fail", "unknown"], "any"),
     license: choose(
@@ -278,6 +288,12 @@ export function normalizeState(data, input = {}) {
     ),
     baseline: choose(input.baseline, [...names, "fastest"], baseline),
     highlight: choose(input.highlight, [...visible, "none"], highlight),
+    config_draw: choose(input.config_draw, ["lines", "bands", "both"], "both"),
+    config_highlight: choose(
+      input.config_highlight,
+      ["none", ...filters.configs],
+      "none",
+    ),
     show_chart: choose(String(input.show_chart), ["yes", "no"], "no"),
     left_panel: choose(input.left_panel, ["open", "closed"], "open"),
     right_panel: choose(input.right_panel, ["open", "closed"], "open"),
@@ -335,7 +351,7 @@ export function sampleValue(profile, best, point, metric) {
 
 export function buildComparison(data, input) {
   const state = normalizeState(data, input);
-  const configs = state.analysis === "matrix" ? state.configs : [state.profile];
+  const configs = matrixAnalysis(state) ? state.configs : [state.profile];
   const names = availableNames(data, state).filter((name) =>
     state.selected.includes(name),
   );
@@ -621,6 +637,17 @@ export function smoothPoints(points, span) {
 }
 
 export function rangeSeries(view, highlight = view.state.highlight) {
+  if (view.configAlgorithm) {
+    if (view.state.config_draw === "lines") return [];
+    const focus =
+      view.series.find((line) => line.name === highlight) ||
+      view.series.find((line) => line.name === view.state.profile) ||
+      view.series[0];
+    const ordered = [...view.series].sort(
+      (a, b) => Number(a.name === highlight) - Number(b.name === highlight),
+    );
+    return [...(focus?.referenceBand ? [focus.referenceBand] : []), ...ordered];
+  }
   const reference =
     view.state.bands === "reference" || view.state.bands === "focus";
   const highlighted =
@@ -640,7 +667,8 @@ export function rangeSeries(view, highlight = view.state.highlight) {
   return result;
 }
 
-export function buildView(data, input) {
+// Project drawn series without narrowing the pointwise Fastest reference pool.
+export function buildView(data, input, displayed = null) {
   const state = normalizeState(data, input);
   const profile = data.profiles[state.profile];
   if (profile.deferred || profile.external_data)
@@ -651,8 +679,11 @@ export function buildView(data, input) {
   const value = (point, metric) =>
     sampleValue(profile, state.best, point, metric);
   const names = availableNames(data, state);
-  const series = state.selected
-    .filter((name) => names.includes(name) && profile.algorithms[name])
+  const referenceNames = state.selected.filter(
+    (name) => names.includes(name) && profile.algorithms[name],
+  );
+  const series = referenceNames
+    .filter((name) => !displayed || displayed.includes(name))
     .map((name) => ({
       bits: algorithmBits(data, name, state.profile),
       name,
@@ -682,17 +713,18 @@ export function buildView(data, input) {
   let referenceBand;
   if (state.mode === "relative") {
     const fastest = new Map();
-    for (const line of series)
-      for (const point of line.points) {
-        const previous = fastest.get(point.bytes);
+    for (const name of referenceNames)
+      for (const point of profile.algorithms[name][state.workload]) {
+        if (point.bytes < state.minimum || point.bytes > state.maximum)
+          continue;
+        const raw = value(point, metricKey),
+          previous = fastest.get(point.bytes);
         if (
-          Number.isFinite(point.raw) &&
+          Number.isFinite(raw) &&
           (!previous ||
-            (state.metric === "cpu"
-              ? point.raw < previous.point.raw
-              : point.raw > previous.point.raw))
+            (state.metric === "cpu" ? raw < previous.raw : raw > previous.raw))
         )
-          fastest.set(point.bytes, { point, name: line.name });
+          fastest.set(point.bytes, { point, name, raw });
       }
     const sources =
       state.baseline === "fastest"
@@ -704,9 +736,9 @@ export function buildView(data, input) {
             )
             .map((point) => ({ point, name: state.baseline }));
     const referencePoints = sources
-      .map(({ point, name }) => {
+      .map(({ point, name, raw }) => {
         const base =
-          state.baseline === "fastest" ? point.raw : value(point, metricKey);
+          state.baseline === "fastest" ? raw : value(point, metricKey);
         return {
           ...point,
           value: 100,
@@ -738,7 +770,7 @@ export function buildView(data, input) {
       for (const point of line.points) {
         const base =
           state.baseline === "fastest"
-            ? fastest.get(point.bytes)?.point.raw
+            ? fastest.get(point.bytes)?.raw
             : reference.get(point.bytes);
         if (!(base > 0) || !Number.isFinite(point.raw))
           throw new Error(
@@ -788,7 +820,194 @@ export function buildView(data, input) {
   };
 }
 
+function configurationLabel(profile) {
+  const [host, compiler = ""] = profile.label
+    .split("/")
+    .map((part) => part.trim());
+  const target = (profile.architecture || "")
+    .replace("apple-", "")
+    .replace("x86-64-", "")
+    .replace("compiler-default", "default");
+  return [
+    host,
+    compiler.split(" ")[0],
+    target === "recorded" ? "" : target,
+    profile.optimization && profile.optimization !== "recorded"
+      ? "-" + profile.optimization
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export function buildConfigurationView(
+  data,
+  input,
+  algorithm = input.chart_algorithm,
+) {
+  const state = normalizeState(data, input),
+    cohort = comparisonConfigs(data, state.profile);
+  const selected = state.configs,
+    excluded = [],
+    series = [];
+  const eligible =
+    state.selected.includes(algorithm) &&
+    availableNames(data, state).includes(algorithm);
+  let template;
+  if (eligible)
+    for (const id of selected) {
+      const profile = data.profiles[id],
+        choices = profile.sample_choices || data.sample_choices;
+      if (profile.external_data || profile.deferred)
+        throw new Error(
+          "Selected configuration measurements are still loading.",
+        );
+      if (state.best && choices && !choices.map(String).includes(state.best)) {
+        excluded.push({ id, reason: "Selected sample mean is unavailable" });
+        continue;
+      }
+      // Override every coordinate so the focused O2/ISA selection cannot remap this capture.
+      const local = buildView(
+        data,
+        {
+          ...state,
+          profile: id,
+          architecture: profile.architecture,
+          optimization: profile.optimization,
+          measurement_set: profile.measurement_set,
+        },
+        [algorithm],
+      );
+      template ||= local;
+      const measured = local.series[0];
+      if (!measured?.points.length) {
+        excluded.push({ id, reason: "No measured sizes in this range" });
+        continue;
+      }
+      const referenceBand = local.referenceBand && {
+        ...local.referenceBand,
+        name: "reference:" + id,
+        label:
+          configurationLabel(profile) +
+          " reference: " +
+          local.referenceBand.label,
+        configuration: id,
+      };
+      series.push({
+        ...measured,
+        name: id,
+        label: configurationLabel(profile),
+        tooltip_label: profile.label,
+        configuration: id,
+        capture: profile,
+        algorithm,
+        color: COLORS[cohort.indexOf(id) % COLORS.length],
+        referenceBand,
+      });
+    }
+  template ||= buildView(data, {
+    ...state,
+    chart_algorithm: "none",
+    analysis: "single",
+    selected: [],
+  });
+  const ranks = series
+    .map((line) => ({
+      name: line.name,
+      label: line.label,
+      bits: line.bits,
+      mean: geometricMean(line.points.map((point) => point.value)),
+      rawMean: geometricMean(line.points.map((point) => point.raw)),
+      count: line.points.length,
+    }))
+    .sort((a, b) =>
+      state.metric === "cpu" ? a.mean - b.mean : b.mean - a.mean,
+    );
+  const focus =
+    series.find((line) => line.name === state.config_highlight) ||
+    series.find((line) => line.name === state.profile) ||
+    series[0];
+  return {
+    ...template,
+    state: {
+      ...state,
+      highlight: state.config_highlight,
+      bands: state.config_draw === "lines" ? "off" : "focus",
+    },
+    title: algorithm + " across configurations",
+    profile: {
+      ...template.profile,
+      label: series.length + " checked configurations",
+    },
+    configAlgorithm: algorithm,
+    pinnedAlgorithm: state.chart_algorithm,
+    series,
+    rankings: ranks,
+    excluded,
+    unavailable: !eligible,
+    referenceBand: focus?.referenceBand,
+    referenceBands: series.map((line) => line.referenceBand).filter(Boolean),
+  };
+}
+
+function csvRows(rows) {
+  const cell = (value) =>
+    /[",\n]/.test(String(value))
+      ? `"${String(value).replaceAll('"', '""')}"`
+      : String(value);
+  return rows.map((row) => row.map(cell).join(",")).join("\n") + "\n";
+}
+
 export function csvText(view) {
+  if (view.configAlgorithm) {
+    const rows = [
+      [
+        "configuration",
+        "configuration_label",
+        "algorithm",
+        "bits",
+        "workload",
+        "bytes",
+        "cpu_ns",
+        "gib_per_second",
+        "displayed_value",
+        "displayed_unit",
+        "optimization",
+        "averaged_samples",
+        "total_samples",
+        "architecture",
+        "measurement_set",
+        "revision",
+        "measured",
+      ],
+    ];
+    for (const line of view.series)
+      for (const point of line.points) {
+        const profile = line.capture;
+        rows.push([
+          line.name,
+          profile.label,
+          view.configAlgorithm,
+          line.bits,
+          view.state.workload,
+          point.bytes,
+          point.cpu_ns,
+          point.gib_per_second,
+          point.value,
+          view.unit,
+          profile.optimization || "recorded",
+          view.state.best === "all"
+            ? profile.aggregation?.repetitions
+            : view.state.best || profile.aggregation?.kept || 3,
+          profile.aggregation?.repetitions || 9,
+          profile.architecture || "recorded",
+          profile.measurement_set || "recorded",
+          profile.revision,
+          profile.measured,
+        ]);
+      }
+    return csvRows(rows);
+  }
   const rows = [
     [
       "algorithm",
@@ -829,11 +1048,7 @@ export function csvText(view) {
       if (view.state.measurement_set) row.push(view.state.measurement_set);
       rows.push(row);
     }
-  const cell = (value) =>
-    /[",\n]/.test(String(value))
-      ? `"${String(value).replaceAll('"', '""')}"`
-      : String(value);
-  return rows.map((row) => row.map(cell).join(",")).join("\n") + "\n";
+  return csvRows(rows);
 }
 
 const escapeHtml = (value) =>
@@ -916,21 +1131,22 @@ export function chartGeometry(view) {
     }
   }
   if (xMin === Infinity) return null;
-  if (
-    view.referenceBand &&
-    (view.state.bands === "reference" || view.state.bands === "focus")
-  )
-    for (const point of view.referenceBand.chartPoints)
-      if (
-        point.bytes >= xMin &&
-        point.bytes <= xMax &&
-        point.lower > 0 &&
-        Number.isFinite(point.lower) &&
-        Number.isFinite(point.upper)
-      ) {
-        low = Math.min(low, point.lower);
-        high = Math.max(high, point.upper);
-      }
+  const references = view.configAlgorithm
+    ? view.referenceBands
+    : [view.referenceBand];
+  if (view.state.bands === "reference" || view.state.bands === "focus")
+    for (const reference of references || [])
+      for (const point of reference?.chartPoints || [])
+        if (
+          point.bytes >= xMin &&
+          point.bytes <= xMax &&
+          point.lower > 0 &&
+          Number.isFinite(point.lower) &&
+          Number.isFinite(point.upper)
+        ) {
+          low = Math.min(low, point.lower);
+          high = Math.max(high, point.upper);
+        }
   const logarithmic =
     view.state.scale === "log" ||
     (view.state.scale === "auto" &&
@@ -1063,6 +1279,36 @@ export function hoveredAlgorithm(view, position, tolerance = 8) {
 
 export function chartOptionsText(view, highlight = view.state.highlight) {
   const state = view.state;
+  if (view.configAlgorithm) {
+    const missing = view.series.filter(
+      (line) =>
+        !line.points.some(
+          (point) =>
+            Number.isFinite(point.lower) && Number.isFinite(point.upper),
+        ),
+    ).length;
+    return [
+      state.mode === "relative"
+        ? `Each configuration uses ${state.baseline === "fastest" ? "the fastest selected algorithm at each point" : state.baseline} from its own capture. Gray reference shading follows the focused configuration.`
+        : "Absolute values retain each configuration's recorded timings.",
+      state.smoothing !== "off"
+        ? `${state.smoothing}-point chart smoothing; tooltips, rankings and CSV retain measured values.`
+        : "",
+      missing && state.config_draw !== "lines"
+        ? `${missing} configurations have no recorded ranges; their lines remain available.`
+        : "",
+      view.excluded.length
+        ? `${view.excluded.length} configurations are excluded: ${view.excluded.map((item) => item.reason).join("; ")}.`
+        : "",
+      state.mode === "relative" &&
+      (state.relative_positive !== "auto" || state.relative_negative !== "auto")
+        ? "Relative display limits clip the plot only."
+        : "",
+      "Hover a configuration's curve, band or legend to emphasize it.",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
   const bandNames = rangeSeries(view, highlight)
     .filter((line) =>
       line.points.some(
@@ -1097,6 +1343,21 @@ export function renderRangeBands(
   const { x, y } = geometry;
   const fragments = [];
   for (const line of rangeSeries(view, highlight)) {
+    const focused =
+      highlight !== "none" &&
+      (line.name === highlight || line.configuration === highlight);
+    const opacity = view.configAlgorithm
+      ? highlight !== "none"
+        ? focused
+          ? 0.22
+          : 0.035
+        : line.reference
+          ? 0.1
+          : 0.12
+      : 0.18;
+    const configuration = line.configuration
+      ? ` data-configuration="${escapeHtml(line.configuration)}"`
+      : "";
     const segments = [];
     let segment = [];
     for (const point of line.chartPoints) {
@@ -1116,7 +1377,7 @@ export function renderRangeBands(
       if (points.length === 1) {
         const point = points[0];
         fragments.push(
-          `<rect data-band="${escapeHtml(line.name)}"${line.reference ? ' data-reference-band=""' : ""} x="${x(point.bytes) - 2}" y="${y(point.upper)}" width="4" height="${y(point.lower) - y(point.upper)}" fill="${line.color}" opacity="0.18"/>`,
+          `<rect data-band="${escapeHtml(line.name)}"${configuration}${line.reference ? ' data-reference-band=""' : ""} x="${x(point.bytes) - 2}" y="${y(point.upper)}" width="4" height="${y(point.lower) - y(point.upper)}" fill="${line.color}" opacity="${opacity}"/>`,
         );
       } else {
         const outline = [
@@ -1126,7 +1387,7 @@ export function renderRangeBands(
             .map((point) => `${x(point.bytes)},${y(point.lower)}`),
         ];
         fragments.push(
-          `<polygon data-band="${escapeHtml(line.name)}"${line.reference ? ' data-reference-band=""' : ""} points="${outline.join(" ")}" fill="${line.color}" opacity="0.18"/>`,
+          `<polygon data-band="${escapeHtml(line.name)}"${configuration}${line.reference ? ' data-reference-band=""' : ""} points="${outline.join(" ")}" fill="${line.color}" opacity="${opacity}"/>`,
         );
       }
     }
@@ -1174,15 +1435,19 @@ export function renderSvg(view) {
     ),
   );
   const policy = view.profile.aggregation;
-  const rounds = policy
-    ? `${policy.repetitions} randomized samples`
-    : "nine rounds";
+  const rounds = view.configAlgorithm
+    ? "per-configuration captures"
+    : policy
+      ? `${policy.repetitions} randomized samples`
+      : "nine rounds";
   const kept = view.state.best || policy?.kept;
-  const statistic = policy
-    ? kept === "all"
-      ? `CPU and throughput: mean of all ${policy.repetitions} samples.`
-      : `CPU: mean fastest ${kept}/${policy.repetitions}; throughput: mean highest ${kept}/${policy.repetitions}.`
-    : "CPU: mean fastest 3; throughput: mean highest 3.";
+  const statistic = view.configAlgorithm
+    ? "Recorded sample policies are retained in CSV."
+    : policy
+      ? kept === "all"
+        ? `CPU and throughput: mean of all ${policy.repetitions} samples.`
+        : `CPU: mean fastest ${kept}/${policy.repetitions}; throughput: mean highest ${kept}/${policy.repetitions}.`
+      : "CPU: mean fastest 3; throughput: mean highest 3.";
   const { x, y, left, right, top, bottom, width, height } = geometry;
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="system-ui,sans-serif" role="img" aria-label="${escapeHtml(view.yLabel)}">`,
@@ -1226,7 +1491,7 @@ export function renderSvg(view) {
       Number(b.name === view.state.highlight),
   );
   svg.push(
-    '<g data-range-layer="" pointer-events="none" clip-path="url(#plot-clip)">',
+    `<g data-range-layer="" pointer-events="${view.configAlgorithm ? "visiblePainted" : "none"}" clip-path="url(#plot-clip)">`,
   );
   svg.push(renderRangeBands(view, view.state.highlight, geometry));
   svg.push("</g>");
@@ -1235,10 +1500,16 @@ export function renderSvg(view) {
     const selected = line.name === view.state.highlight,
       muted = view.state.highlight !== "none" && !selected;
     svg.push(
-      `<g data-series="${escapeHtml(line.name)}" data-series-order="${order}" style="--series-color:${line.color}">`,
-      `<polyline data-algorithm="${escapeHtml(line.name)}" points="${line.chartPoints.map((point) => `${x(point.bytes)},${y(point.value)}`).join(" ")}" fill="none" stroke="${muted ? "#94a3b8" : line.color}" opacity="${muted ? 0.3 : 1}" stroke-width="${selected ? 3.5 : 1.6}"/>`,
+      `<g data-series="${escapeHtml(line.name)}"${line.configuration ? ` data-configuration="${escapeHtml(line.configuration)}"` : ""} data-series-order="${order}" style="--series-color:${line.color}">`,
     );
-    if (line.points.length === 1)
+    if (!view.configAlgorithm || view.state.config_draw !== "bands")
+      svg.push(
+        `<polyline data-algorithm="${escapeHtml(line.name)}" points="${line.chartPoints.map((point) => `${x(point.bytes)},${y(point.value)}`).join(" ")}" fill="none" stroke="${muted ? "#94a3b8" : line.color}" opacity="${muted ? 0.3 : 1}" stroke-width="${selected ? 3.5 : 1.6}"/>`,
+      );
+    if (
+      line.points.length === 1 &&
+      (!view.configAlgorithm || view.state.config_draw !== "bands")
+    )
       svg.push(
         `<circle cx="${x(line.points[0].bytes)}" cy="${y(line.chartPoints[0].value)}" r="3" fill="${line.color}"/>`,
       );
@@ -1247,7 +1518,7 @@ export function renderSvg(view) {
   svg.push("</g>");
   view.series.forEach((line, index) =>
     svg.push(
-      `<g data-highlight="${escapeHtml(line.name)}" style="cursor:pointer;--series-color:${line.color}"><rect x="818" y="${65 + index * 21}" width="174" height="20" fill="transparent"/><line x1="825" y1="${75 + index * 21}" x2="841" y2="${75 + index * 21}" stroke="${line.color}" stroke-width="${line.name === view.state.highlight ? 3.5 : 1.6}"/><text x="847" y="${79 + index * 21}" font-size="11" font-weight="${line.name === view.state.highlight ? 700 : 400}" fill="${line.name === view.state.highlight ? line.color : "#607087"}">${escapeHtml(line.name)}</text></g>`,
+      `<g data-highlight="${escapeHtml(line.name)}" style="cursor:pointer;--series-color:${line.color}"><rect x="818" y="${65 + index * 21}" width="174" height="20" fill="transparent"/><line x1="825" y1="${75 + index * 21}" x2="841" y2="${75 + index * 21}" stroke="${line.color}" stroke-width="${line.name === view.state.highlight ? 3.5 : 1.6}"/><text x="847" y="${79 + index * 21}" font-size="11" font-weight="${line.name === view.state.highlight ? 700 : 400}" fill="${line.name === view.state.highlight ? line.color : "#607087"}">${escapeHtml(line.label || line.name)}</text><title>${escapeHtml(line.tooltip_label || line.label || line.name)}</title></g>`,
     ),
   );
   svg.push(
@@ -1276,6 +1547,9 @@ export function completeViewerHref(data, state, href) {
       ...state,
       profile,
       configs: state.configs.map((id) => data.complete_profile_map[id] || id),
+      config_highlight:
+        data.complete_profile_map[state.config_highlight] ||
+        state.config_highlight,
     });
   return target.href;
 }
@@ -1375,8 +1649,22 @@ export function encodeSavedUi(data, state, ui = {}) {
     selected: state.selected.map((name) => data.algorithms.indexOf(name)),
     configs: state.configs.map((name) => profiles.indexOf(name)),
   };
+  delete compact.chart_algorithm;
+  delete compact.config_draw;
+  delete compact.config_highlight;
+  const chart =
+    configurationChartActive(state) ||
+    state.config_draw !== "both" ||
+    state.config_highlight !== "none"
+      ? [
+          data.algorithms.indexOf(state.chart_algorithm),
+          ["lines", "bands", "both"].indexOf(state.config_draw),
+          profiles.indexOf(state.config_highlight),
+        ]
+      : undefined;
   const bytes = new TextEncoder().encode(
     JSON.stringify({
+      chart,
       version: 1,
       dictionary: stateDictionary(data),
       state: compact,
@@ -1409,6 +1697,26 @@ export function decodeSavedUi(data, value) {
       )
         return null;
       saved.state[key] = saved.state[key].map((index) => names[index]);
+    }
+    if (saved.chart) {
+      const [algorithm, draw, highlight] = saved.chart;
+      if (
+        !Array.isArray(saved.chart) ||
+        saved.chart.length !== 3 ||
+        !saved.chart.every(Number.isInteger) ||
+        algorithm < -1 ||
+        algorithm >= data.algorithms.length ||
+        draw < 0 ||
+        draw > 2 ||
+        highlight < -1 ||
+        highlight >= profiles.length
+      )
+        return null;
+      Object.assign(saved.state, {
+        chart_algorithm: data.algorithms[algorithm] || "none",
+        config_draw: ["lines", "bands", "both"][draw],
+        config_highlight: profiles[highlight] || "none",
+      });
     }
     const ui = saved.ui || {};
     if (typeof ui !== "object" || Array.isArray(ui)) return null;
@@ -1765,6 +2073,7 @@ function startVisualizer(data) {
       button.setAttribute("aria-label", button.title);
     }
     const showChart =
+      configurationChartActive(state) ||
       state.analysis === "single" ||
       state.show_chart === "yes" ||
       state.right_panel === "closed";
@@ -1773,7 +2082,7 @@ function startVisualizer(data) {
   };
   const renderConfigurations = () => {
     const cohort = comparisonConfigs(data, state.profile);
-    element("configuration-controls").hidden = state.analysis !== "matrix";
+    element("configuration-controls").hidden = !matrixAnalysis(state);
     element("config-count").textContent =
       `${state.configs.length} / ${cohort.length} configurations`;
     element("configurations").replaceChildren();
@@ -1847,9 +2156,133 @@ function startVisualizer(data) {
     element("table-rank").options[0].textContent =
       state.metric === "cpu" ? "CPU improvement" : "Throughput gain";
     renderPanels();
-    element("chart-focus").hidden = state.analysis !== "matrix";
+    const configChart = configurationChartActive(state);
+    element("configuration-chart-controls").hidden = !configChart;
+    element("show-chart").closest("label").hidden = configChart;
+    for (const [id, visible] of [
+      ["analysis-control", true],
+      ["profile-control", true],
+      ["architecture-control", hasArchitecture],
+      ["optimization-control", hasOptimization],
+      ["highlight-control", true],
+      ["bands-control", true],
+    ])
+      element(id).hidden = configChart || !visible;
+    options(element("config_highlight"), [
+      ["none", "None: show all colors"],
+      ...state.configs.map((id) => [id, configurationLabel(data.profiles[id])]),
+    ]);
+    element("config_highlight").value = state.config_highlight;
+    element("config_draw").value = state.config_draw;
+    element("chart-focus").hidden = configChart || state.analysis !== "matrix";
     element("chart-focus").textContent =
       `Focused chart only: ${data.profiles[state.profile].label}. The table compares the checked configurations.`;
+  };
+  const chartCache = new Map();
+  let previewAlgorithm = null;
+  const paintChart = (nextView) => {
+    view = nextView;
+    element("chart").hidden = false;
+    element("ranking").closest("section").hidden = false;
+    const count = view.series[0]?.points.length || 0;
+    element("message").textContent = view.configAlgorithm
+      ? !state.configs.length
+        ? "Choose at least one configuration."
+        : view.unavailable
+          ? "The pinned algorithm is not selected or does not match the current filters."
+          : !count
+            ? "No matched measurements in the selected range."
+            : ""
+      : !availableNames(data, state).length
+        ? "No measured algorithms match these filters."
+        : !view.series.length
+          ? "Select at least one algorithm."
+          : !count
+            ? "No measured sizes fall in this range."
+            : "";
+    element("chart").innerHTML = renderSvg(view);
+    element("chart-options-note").textContent = chartOptionsText(view);
+    element("export-svg").disabled = !count;
+    element("export-csv").disabled = !count;
+    element("direction").textContent =
+      view.direction +
+      (state.mode === "relative"
+        ? state.baseline === "fastest"
+          ? " 100% is fastest selected at each point."
+          : ` 100% is ${state.baseline}.`
+        : "");
+    element("configuration-chart-title").textContent = view.configAlgorithm
+      ? `${view.configAlgorithm} · ${view.series.length} configurations${view.configAlgorithm !== state.chart_algorithm ? " (preview; pinned: " + state.chart_algorithm + ")" : ""}`
+      : "";
+    if (view.configAlgorithm) {
+      element("provenance").textContent =
+        `${view.configAlgorithm} / ${view.series.length} checked configurations / per-capture measurements`;
+      element("measurement-protocol").textContent =
+        "Each configuration retains its recorded sample policy. Relative values use the reference from the same capture. CSV includes per-configuration revision, date, target and optimization.";
+      element("source").textContent =
+        "Capture revisions and dates are retained per configuration in the chart CSV and comparison report.";
+    }
+    tooltip.hidden = true;
+    const headers = [
+      view.configAlgorithm ? "Configuration" : "Algorithm",
+      "Bits",
+      "Samples",
+      `Geometric mean (${view.unit})`,
+      state.metric === "cpu" ? "Extra CPU vs fastest" : "Throughput vs fastest",
+    ];
+    const header = document.createElement("tr");
+    for (const label of headers) {
+      const cell = document.createElement("th");
+      cell.scope = "col";
+      cell.textContent = label;
+      header.append(cell);
+    }
+    element("ranking").tHead.replaceChildren(header);
+    const rows = view.rankings.map((row) => {
+      const tr = document.createElement("tr");
+      if (row.name === view.state.highlight) tr.className = "selected";
+      const label = document.createElement("td"),
+        button = document.createElement("button");
+      button.type = "button";
+      button.textContent = row.label || row.name;
+      button.setAttribute("aria-label", `Highlight ${row.name}`);
+      button.addEventListener("click", () =>
+        update({
+          ...state,
+          [view.configAlgorithm ? "config_highlight" : "highlight"]: row.name,
+        }),
+      );
+      label.append(button);
+      tr.append(label);
+      const delta = 100 * (row.mean / view.rankings[0].mean - 1);
+      for (const value of [
+        String(row.bits),
+        String(row.count),
+        format(row.mean),
+        `${delta >= 0 ? "+" : ""}${delta.toFixed(2)}%`,
+      ]) {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        tr.append(cell);
+      }
+      return tr;
+    });
+    element("ranking").tBodies[0].replaceChildren(...rows);
+  };
+  const paintConfigurationChart = (algorithm = state.chart_algorithm) => {
+    if (!configurationChartActive(state)) return;
+    let next = chartCache.get(algorithm);
+    if (!next) {
+      next = buildConfigurationView(data, state, algorithm);
+      chartCache.set(algorithm, next);
+      if (chartCache.size > 3) {
+        const oldest = [...chartCache.keys()].find(
+          (name) => name !== state.chart_algorithm && name !== algorithm,
+        );
+        if (oldest) chartCache.delete(oldest);
+      }
+    }
+    paintChart(next);
   };
   const updateComparison = async (number) => {
     comparison = undefined;
@@ -1857,8 +2290,7 @@ function startVisualizer(data) {
     element("configuration-breakdown").hidden = true;
     element("export-comparison").disabled = true;
     const requested = state;
-    const configs =
-      state.analysis === "matrix" ? state.configs : [state.profile];
+    const configs = matrixAnalysis(state) ? state.configs : [state.profile];
     const matching = availableNames(data, state);
     const hidden = state.selected.filter((name) => !matching.includes(name));
     element("comparison-basis").textContent =
@@ -1881,6 +2313,7 @@ function startVisualizer(data) {
       };
       await Promise.all([worker(), worker()]);
       if (number !== updateNumber) return;
+      if (configurationChartActive(state)) paintConfigurationChart();
       comparison = buildComparison(data, requested);
       const messages = [];
       if (!configs.length) messages.push("Choose at least one configuration.");
@@ -1900,7 +2333,7 @@ function startVisualizer(data) {
       element("comparison-table").tBodies[0].innerHTML = comparison.rows
         .map(
           (row) =>
-            `<tr data-algorithm="${escapeHtml(row.name)}"${row.name === state.highlight ? ' class="selected"' : ""}><th scope="row"><button type="button" data-breakdown="${escapeHtml(row.name)}">${escapeHtml(row.name)}</button></th><td><strong class="${row.change > 0 ? "gain" : row.change < 0 ? "loss" : ""}">${changeText(row.change)}</strong><small title="Equal-weight mean of the Exact, Web and Short point-win percentages">${row.overall_win_percent.toFixed(1)}% avg points</small><small>${row.overall_config_wins}/${configs.length} configs</small></td>${["exact", "web", "short"].map((workload) => `<td>${statCell(row.workloads[workload], configs.length)}</td>`).join("")}</tr>`,
+            `<tr data-algorithm="${escapeHtml(row.name)}"${row.name === state.highlight ? ' class="selected"' : ""}><th scope="row"><button class="chart-algorithm" type="button" data-chart-algorithm="${escapeHtml(row.name)}" aria-label="Chart ${escapeHtml(row.name)} across selected configurations" aria-pressed="${row.name === state.chart_algorithm}" title="Chart across selected configurations"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2v16h16M4 14l4-6 4 3 5-7"/></svg></button><button type="button" data-breakdown="${escapeHtml(row.name)}">${escapeHtml(row.name)}</button></th><td><strong class="${row.change > 0 ? "gain" : row.change < 0 ? "loss" : ""}">${changeText(row.change)}</strong><small title="Equal-weight mean of the Exact, Web and Short point-win percentages">${row.overall_win_percent.toFixed(1)}% avg points</small><small>${row.overall_config_wins}/${configs.length} configs</small></td>${["exact", "web", "short"].map((workload) => `<td>${statCell(row.workloads[workload], configs.length)}</td>`).join("")}</tr>`,
         )
         .join("");
       element("export-comparison").disabled = !comparison.rows.length;
@@ -1914,6 +2347,8 @@ function startVisualizer(data) {
   const update = (input) => {
     const number = ++updateNumber;
     state = normalizeState(data, input);
+    chartCache.clear();
+    previewAlgorithm = null;
     if (restoredUi && encodeState(state) !== encodeState(savedUi.state))
       restoredUi = null;
     currentBreakdown = undefined;
@@ -2053,25 +2488,13 @@ function startVisualizer(data) {
       'input[name="algorithm"]',
     ))
       checkbox.checked = state.selected.includes(checkbox.value);
-    const pointCount = view.series[0]?.points.length || 0;
-    element("message").textContent = !names.length
-      ? "No measured algorithms match these filters."
-      : !view.series.length
-        ? "Select at least one algorithm."
-        : !pointCount
-          ? "No measured sizes fall in this range."
-          : "";
-    element("chart").innerHTML = renderSvg(view);
-    element("chart-options-note").textContent = chartOptionsText(view);
-    element("export-svg").disabled = !pointCount;
-    element("export-csv").disabled = !pointCount;
-    element("direction").textContent =
-      view.direction +
-      (state.mode === "relative"
-        ? state.baseline === "fastest"
-          ? " 100% is fastest selected at each point."
-          : ` 100% is ${state.baseline}.`
-        : "");
+    if (configurationChartActive(state)) {
+      element("chart").hidden = true;
+      element("ranking").closest("section").hidden = true;
+      element("message").textContent = "Loading checked configurations…";
+      element("export-svg").disabled = true;
+      element("export-csv").disabled = true;
+    } else paintChart(view);
     element("provenance").textContent =
       `${view.profile.label} / ${names.length} matching algorithms / ${Object.keys(view.profile.algorithms).length} measured / ${view.profile.aggregation ? view.profile.aggregation.repetitions + " randomized samples" : "nine rounds"}`;
     const measurementNote = element("measurement-note");
@@ -2098,54 +2521,11 @@ function startVisualizer(data) {
       state,
       location.href,
     );
-    const headers = [
-      "Algorithm",
-      "Bits",
-      "Samples",
-      `Geometric mean (${view.unit})`,
-      state.metric === "cpu" ? "Extra CPU vs fastest" : "Throughput vs fastest",
-    ];
-    const header = document.createElement("tr");
-    for (const label of headers) {
-      const cell = document.createElement("th");
-      cell.scope = "col";
-      cell.textContent = label;
-      header.append(cell);
-    }
-    element("ranking").tHead.replaceChildren(header);
-    const rows = view.rankings.map((row) => {
-      const tr = document.createElement("tr");
-      if (row.name === state.highlight) tr.className = "selected";
-      const label = document.createElement("td"),
-        button = document.createElement("button");
-      button.type = "button";
-      button.textContent = row.name;
-      button.setAttribute("aria-label", `Highlight ${row.name}`);
-      button.addEventListener("click", () =>
-        update({ ...state, highlight: row.name }),
-      );
-      label.append(button);
-      tr.append(label);
-      const delta = 100 * (row.mean / view.rankings[0].mean - 1);
-      for (const value of [
-        String(row.bits),
-        String(row.count),
-        format(row.mean),
-        `${delta >= 0 ? "+" : ""}${delta.toFixed(2)}%`,
-      ]) {
-        const cell = document.createElement("td");
-        cell.textContent = value;
-        tr.append(cell);
-      }
-      return tr;
-    });
-    element("ranking").tBodies[0].replaceChildren(...rows);
     updateComparison(number);
     const details = element("algorithm-details");
-    const metadataProfile =
-      state.analysis === "matrix"
-        ? state.configs[0] || state.profile
-        : state.profile;
+    const metadataProfile = matrixAnalysis(state)
+      ? state.configs[0] || state.profile
+      : state.profile;
     element("metadata-scope").textContent =
       `Metadata shown for ${data.profiles[metadataProfile].label}. Comparison filters must match every checked configuration.`;
     const detailRows = state.selected
@@ -2254,16 +2634,33 @@ function startVisualizer(data) {
   element("table-rank").addEventListener("change", () =>
     update({ ...state, table_rank: element("table-rank").value }),
   );
+  element("back-to-algorithms").addEventListener("click", () =>
+    update({ ...state, chart_algorithm: "none" }),
+  );
+  for (const field of ["config_draw", "config_highlight"])
+    element(field).addEventListener("change", () =>
+      update({ ...state, [field]: element(field).value }),
+    );
   const comparisonHover = (row) => {
     for (const item of element("comparison-table").querySelectorAll(
       "tr[data-algorithm]",
     ))
       item.classList.toggle("hovered", item === row);
-    highlightHoveredSeries(
-      element("chart").querySelector("svg"),
-      row?.dataset.algorithm || null,
-      view,
-    );
+    if (configurationChartActive(state)) {
+      const algorithm = row?.dataset.algorithm || state.chart_algorithm;
+      if (
+        algorithm !== previewAlgorithm &&
+        !state.configs.some((id) => data.profiles[id].external_data)
+      ) {
+        previewAlgorithm = algorithm;
+        paintConfigurationChart(algorithm);
+      }
+    } else
+      highlightHoveredSeries(
+        element("chart").querySelector("svg"),
+        row?.dataset.algorithm || null,
+        view,
+      );
   };
   element("comparison-table").addEventListener("pointerover", (event) =>
     comparisonHover(event.target.closest("tr[data-algorithm]")),
@@ -2281,6 +2678,11 @@ function startVisualizer(data) {
     comparisonHover(event.relatedTarget?.closest?.("tr[data-algorithm]")),
   );
   element("comparison-table").addEventListener("click", (event) => {
+    const chart = event.target.closest("[data-chart-algorithm]");
+    if (chart) {
+      update({ ...state, chart_algorithm: chart.dataset.chartAlgorithm });
+      return;
+    }
     const button = event.target.closest("[data-breakdown]");
     if (button) renderBreakdown(button.dataset.breakdown);
   });
@@ -2309,7 +2711,12 @@ function startVisualizer(data) {
   element("reset").addEventListener("click", () => update({}));
   element("chart").addEventListener("click", (event) => {
     const legend = event.target.closest("[data-highlight]");
-    if (legend) update({ ...state, highlight: legend.dataset.highlight });
+    if (legend)
+      update({
+        ...state,
+        [view.configAlgorithm ? "config_highlight" : "highlight"]:
+          legend.dataset.highlight,
+      });
   });
   element("chart").addEventListener("pointermove", (event) => {
     const svg = element("chart").querySelector("svg"),
@@ -2324,6 +2731,7 @@ function startVisualizer(data) {
     highlightHoveredSeries(
       svg,
       legend?.dataset.highlight ||
+        event.target.closest("[data-configuration]")?.dataset.configuration ||
         hoveredAlgorithm(view, position, (8 * geometry.width) / box.width),
       view,
     );
@@ -2344,12 +2752,13 @@ function startVisualizer(data) {
     );
     const rows = view.series.map((line) => ({
       name: line.name,
+      label: line.tooltip_label || line.label,
       point: line.points.find((point) => point.bytes === closest.bytes),
       chart: line.chartPoints.find((point) => point.bytes === closest.bytes),
     }));
     const activeBands = rangeSeries(
       view,
-      svg.dataset.hoveredAlgorithm || state.highlight,
+      svg.dataset.hoveredAlgorithm || view.state.highlight,
     );
     const bandNames = new Set(activeBands.map((line) => line.name));
     const reference = activeBands.find((line) => line.reference);
@@ -2368,7 +2777,13 @@ function startVisualizer(data) {
           chart,
         });
     }
-    tooltip.innerHTML = `<strong>${closest.bytes} bytes · measured values</strong><table>${rows.map(({ name, label, point, chart }) => `<tr><td>${escapeHtml(label || name)}</td><td>${format(point.value)} ${escapeHtml(view.unit)}${state.smoothing !== "off" ? `<small>Smoothed: ${format(chart.value)} ${escapeHtml(view.unit)}</small>` : ""}${bandNames.has(name) && Number.isFinite(point.lower) && Number.isFinite(point.upper) ? `<small>Range: ${format(point.lower)}–${format(point.upper)} ${escapeHtml(view.unit)}</small>` : ""}</td></tr>`).join("")}</table>`;
+    tooltip.innerHTML = `<strong>${closest.bytes} bytes · measured values</strong><table>${rows
+      .filter(({ point }) => point)
+      .map(
+        ({ name, label, point, chart }) =>
+          `<tr><td>${escapeHtml(label || name)}</td><td>${format(point.value)} ${escapeHtml(view.unit)}${state.smoothing !== "off" ? `<small>Smoothed: ${format(chart.value)} ${escapeHtml(view.unit)}</small>` : ""}${bandNames.has(name) && Number.isFinite(point.lower) && Number.isFinite(point.upper) ? `<small>Range: ${format(point.lower)}–${format(point.upper)} ${escapeHtml(view.unit)}</small>` : ""}</td></tr>`,
+      )
+      .join("")}</table>`;
     tooltip.hidden = false;
     tooltip.style.left = `${Math.min(event.clientX + 15, innerWidth - tooltip.offsetWidth - 12)}px`;
     tooltip.style.top = `${Math.min(event.clientY + 15, innerHeight - tooltip.offsetHeight - 12)}px`;
@@ -2385,7 +2800,7 @@ function startVisualizer(data) {
     const url = URL.createObjectURL(new Blob([contents], { type })),
       anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `fambo-${state.profile}${state.best ? `-${state.best === "all" ? "all" : "best" + state.best}` : ""}-${state.metric}-${state.mode}-${state.workload}.${extension}`;
+    anchor.download = `fambo-${view.configAlgorithm && extension !== "comparison.csv" ? "configurations-" + view.configAlgorithm : state.profile}${state.best ? `-${state.best === "all" ? "all" : "best" + state.best}` : ""}-${state.metric}-${state.mode}-${state.workload}.${extension}`;
     document.body.append(anchor);
     anchor.click();
     anchor.remove();

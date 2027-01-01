@@ -7,10 +7,14 @@ import io
 import json
 import lzma
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 
 import generate
+
+sys.path.insert(0, str(generate.ROOT.parents[3] / "tools"))
+from generated_artifacts import content_digest
 
 
 class ReductionTest(unittest.TestCase):
@@ -81,7 +85,7 @@ class ReductionTest(unittest.TestCase):
             for artifact in files:
                 expected = generate.ROOT / artifact.name if artifact.parent == destination else generate.ROOT.with_suffix(".md")
                 with self.subTest(artifact=artifact.name):
-                    self.assertEqual(artifact.read_text(), expected.read_text())
+                    self.assertEqual(content_digest(artifact), content_digest(expected))
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ filegroup(
 
 [bashtest(
     name = stem + "_test",
-    size = "medium" if stem == "catalog" else "small",
+    size = "medium",
     srcs = [stem + "_test.sh"],
     data = [":report_data"],
     tags = ["lfs"],

@@ -58,7 +58,9 @@
                   <option value="matrix">Configuration comparison</option>
                 </select></label
               >
-              <label>Machine and compiler<select id="profile"></select></label>
+              <label id="profile-control"
+                >Machine and compiler<select id="profile"></select
+              ></label>
               <label id="architecture-control" hidden
                 >CPU target<select id="architecture"></select
               ></label>
@@ -153,7 +155,9 @@
                 </select></label
               >
               <label>Relative to<select id="baseline"></select></label>
-              <label>Highlight<select id="highlight"></select></label>
+              <label id="highlight-control"
+                >Highlight<select id="highlight"></select
+              ></label>
               <label
                 >Minimum bytes<input
                   id="minimum"
@@ -202,7 +206,7 @@
                   <option value="33">33 points</option>
                 </select></label
               >
-              <label
+              <label id="bands-control"
                 >Measurement range<select id="bands">
                   <option value="off">Off</option>
                   <option value="highlight">Highlight only</option>
@@ -233,6 +237,26 @@
         </aside>
         <div class="results">
           <p id="chart-focus" class="muted" hidden></p>
+          <div id="configuration-chart-controls" hidden>
+            <div class="chart-toolbar">
+              <strong id="configuration-chart-title"></strong
+              ><button id="back-to-algorithms" type="button">
+                Back to algorithms
+              </button>
+            </div>
+            <div class="configuration-chart-options">
+              <label
+                >Draw<select id="config_draw">
+                  <option value="lines">Lines</option>
+                  <option value="bands">Bands</option>
+                  <option value="both">Lines and bands</option>
+                </select></label
+              >
+              <label
+                >Highlight configuration<select id="config_highlight"></select
+              ></label>
+            </div>
+          </div>
           <section aria-label="Performance chart">
             <div class="chart-toolbar">
               <p id="direction"></p>
@@ -370,9 +394,13 @@
             <p class="muted">
               Exact follows the byte range. Short and Web retain every recorded
               mixture bound. Select an algorithm name for its configuration
-              breakdown. The existing algorithm, group, and capability filters
-              apply across every selected configuration; missing or unmatched
-              measurements are excluded explicitly.
+              breakdown. Use the chart icon beside its name to pin its chart
+              across checked configurations. Hover or focus another row to
+              preview it; leaving restores the pinned algorithm. Back to
+              algorithms restores the previous chart. The existing algorithm,
+              group, and capability filters apply across every selected
+              configuration; missing or unmatched measurements are excluded
+              explicitly.
             </p>
             <details id="configuration-breakdown" hidden>
               <summary id="breakdown-title">Configuration breakdown</summary>

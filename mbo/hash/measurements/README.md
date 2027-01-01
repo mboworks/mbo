@@ -40,6 +40,15 @@ line smoothing does not enable or disable bands. Relative views show enabled ref
 even when their algorithm curve is hidden. Independent percentage limits above and below 100%
 clip only the plot; tooltips, rankings and CSV retain every measurement.
 
+Use the chart icon beside an algorithm in the workload table to pin its chart across checked
+configurations. Choose Lines, Bands or Lines and bands; each configuration has its own color.
+Hover or focus another algorithm row to preview it, then leave to restore the pin. Configuration
+curve, band and legend hover emphasize that configuration. Relative values use each capture's
+own reference; Fastest considers all selected eligible algorithms. Gray reference shading follows
+the focused configuration. Back to algorithms restores the prior chart and layout. Bookmarks and
+saved UI retain the pin, drawing mode and configuration focus. Chart CSV includes every displayed
+configuration and its provenance; the workload-table CSV remains available separately.
+
 ## Fambo/Tembo development candidates
 
 The [candidate report](fambo_search_20261230.md) contains the qualified implementations,

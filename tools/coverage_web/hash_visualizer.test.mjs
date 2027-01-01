@@ -12,6 +12,7 @@ import { chromium } from "playwright";
 import {
   availableNames,
   buildView,
+  buildConfigurationView,
   buildComparison,
   comparisonConfigs,
   comparisonCsv,
@@ -152,6 +153,234 @@ function sampleFixture() {
   data.profiles["test-o3"] = optimized;
   return data;
 }
+
+test("configuration charts retain each capture, reference pool, samples and display settings", () => {
+  const data = sampleFixture();
+  data.profiles.test.label = "Fixture / Clang / O2";
+  data.profiles["test-o3"].label = "Fixture / Clang / O3";
+  for (const profile of Object.values(data.profiles))
+    for (const workloads of Object.values(profile.algorithms))
+      for (const points of Object.values(workloads))
+        for (const point of points) {
+          point.cpu_min_ns = point.cpu_ns / 2;
+          point.cpu_max_ns = point.cpu_ns * 2;
+        }
+  const input = {
+    chart_algorithm: "tembo_3_4",
+    selected: data.algorithms,
+    profile: "test",
+    optimization: "O2",
+    best: "5",
+    mode: "relative",
+    baseline: "fastest",
+    smoothing: "3",
+    relative_positive: "20",
+    relative_negative: "10",
+  };
+  const view = buildConfigurationView(data, input);
+  assert.deepEqual(
+    view.series.map((line) => line.name),
+    ["test", "test-o3"],
+  );
+  for (const line of view.series) {
+    const original = buildView(data, {
+      ...input,
+      profile: line.name,
+      optimization: data.profiles[line.name].optimization,
+    });
+    assert.deepEqual(
+      line.points,
+      original.series.find((item) => item.name === "tembo_3_4").points,
+    );
+    assert.equal(line.points[0].value, 150);
+  }
+  assert.equal(view.series[1].points[0].raw, view.series[0].points[0].raw / 2);
+  assert.equal(
+    view.series[0].referenceBand.points[0].source_algorithm,
+    "fambo",
+  );
+  assert.equal(
+    view.series[0].color,
+    buildConfigurationView(data, { ...input, configs: ["test"] }).series[0]
+      .color,
+  );
+  assert.equal(chartGeometry(view).yMin, 90);
+  assert.equal(chartGeometry(view).yMax, 120);
+  assert.equal(rangeSeries(view).length, 3);
+  assert.equal(rangeSeries(view, "test-o3")[0].configuration, "test-o3");
+  assert.match(csvText(view), /configuration,configuration_label,algorithm/);
+  assert.match(csvText(view), /test-o3,Fixture \/ Clang \/ O3,tembo_3_4/);
+  assert.match(csvText(view), /O3,5,11/);
+  assert.equal((renderSvg(view).match(/<polyline /g) || []).length, 2);
+  const bands = buildConfigurationView(data, {
+    ...input,
+    config_draw: "bands",
+  });
+  assert.equal((renderSvg(bands).match(/<polyline /g) || []).length, 0);
+  assert.match(renderSvg(bands), /data-configuration="test-o3"/);
+  assert.deepEqual(
+    rangeSeries(
+      buildConfigurationView(data, { ...input, config_draw: "lines" }),
+    ),
+    [],
+  );
+  assert.equal(
+    buildConfigurationView(data, { ...input, configs: [] }).series.length,
+    0,
+  );
+  assert.equal(
+    buildConfigurationView(data, { ...input, selected: ["fambo"] }).unavailable,
+    true,
+  );
+  data.profiles["test-o3"].sample_choices = ["7"];
+  const missing = buildConfigurationView(data, input);
+  assert.equal(missing.series.length, 1);
+  assert.match(missing.excluded[0].reason, /mean is unavailable/);
+  const state = normalizeState(data, {
+    ...input,
+    config_draw: "bands",
+    config_highlight: "test-o3",
+  });
+  assert.deepEqual(
+    decodeSavedUi(data, encodeSavedUi(data, state)).state,
+    state,
+  );
+  assert.deepEqual(decodeState(data, "#" + encodeState(state)), state);
+});
+
+test("configuration chart pins, previews, bands, subsets and Back preserve the prior UI", async () => {
+  const data = sampleFixture();
+  data.default_selected = data.algorithms;
+  data.groups = [
+    { id: "all", label: "Algorithms", algorithms: data.algorithms },
+  ];
+  for (const [id, profile] of Object.entries(data.profiles)) {
+    profile.label = "Fixture / Clang / " + profile.optimization;
+    for (const workloads of Object.values(profile.algorithms))
+      for (const points of Object.values(workloads))
+        for (const point of points) {
+          point.cpu_min_ns = point.cpu_ns / 2;
+          point.cpu_max_ns = point.cpu_ns * 2;
+        }
+  }
+  const source = (name) =>
+    readFileSync(
+      new URL(name, new URL("visualizer/", measurementRoot)),
+      "utf8",
+    );
+  const html = source("template.html")
+    .replace("/*__STYLE__*/", source("style.css"))
+    .replace("/*__SCRIPT__*/", source("viewer.mjs"))
+    .replace('"__DATA__"', JSON.stringify(data));
+  const server = createServer((_request, response) => {
+    response.setHeader("Content-Type", "text/html");
+    response.end(html);
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1920, height: 1000 },
+    });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(
+      `http://127.0.0.1:${server.address().port}/#profile=test&analysis=matrix&selected=fambo,tembo_3_4&highlight=fambo&smoothing=3&bands=reference&baseline=fambo&mode=relative&relative_positive=20&relative_negative=10`,
+    );
+    await page.waitForSelector('[data-chart-algorithm="tembo_3_4"]');
+    const before = new URL(page.url()).hash;
+    assert.equal(await page.locator(".results").isVisible(), false);
+    await page.locator('[data-chart-algorithm="tembo_3_4"]').click();
+    await page.waitForFunction(
+      () => document.querySelectorAll("#chart [data-series]").length === 2,
+    );
+    assert.equal(
+      await page.locator("#configuration-chart-controls").isVisible(),
+      true,
+    );
+    assert.equal(await page.locator("#profile-control").isVisible(), false);
+    assert.equal(
+      await page.locator("#configuration-controls").isVisible(),
+      true,
+    );
+    const pinned = page.url();
+    await page.locator('tr[data-algorithm="fambo"] [data-breakdown]').hover();
+    assert.match(
+      await page.locator("#configuration-chart-title").textContent(),
+      /fambo.*preview/,
+    );
+    assert.equal(page.url(), pinned);
+    await page.locator("h1").hover();
+    assert.match(
+      await page.locator("#configuration-chart-title").textContent(),
+      /^tembo_3_4/,
+    );
+    await page.locator('tr[data-algorithm="fambo"] [data-breakdown]').focus();
+    assert.match(
+      await page.locator("#configuration-chart-title").textContent(),
+      /fambo.*preview/,
+    );
+    await page.locator("#config_draw").selectOption("bands");
+    await page.waitForFunction(
+      () => !document.querySelector("#chart polyline"),
+    );
+    assert.ok((await page.locator("#chart [data-band]").count()) > 0);
+    await page.locator('#chart [data-highlight="test-o3"]').hover();
+    assert.equal(
+      await page.locator("#chart svg").getAttribute("data-hovered-algorithm"),
+      "test-o3",
+    );
+    await page.locator('#chart [data-highlight="test-o3"]').click();
+    await page.waitForFunction(
+      () => document.querySelector("#config_highlight").value === "test-o3",
+    );
+    await page.reload();
+    await page.waitForSelector('#chart [data-highlight="test-o3"]');
+    assert.equal(await page.locator("#config_draw").inputValue(), "bands");
+    assert.equal(
+      await page.locator("#config_highlight").inputValue(),
+      "test-o3",
+    );
+    await page
+      .locator('input[name="configuration"][value="test-o3"]')
+      .uncheck();
+    await page.waitForFunction(
+      () => document.querySelectorAll("#chart [data-series]").length === 1,
+    );
+    await page.locator("#configs-all").click();
+    await page.waitForFunction(
+      () => document.querySelectorAll("#chart [data-series]").length === 2,
+    );
+    await page.locator("#back-to-algorithms").click();
+    assert.equal(await page.locator(".results").isVisible(), false);
+    const restored = new URLSearchParams(new URL(page.url()).hash.slice(1));
+    const original = new URLSearchParams(before.slice(1));
+    for (const key of [
+      "analysis",
+      "profile",
+      "highlight",
+      "show_chart",
+      "bands",
+      "smoothing",
+      "relative_positive",
+      "relative_negative",
+    ])
+      assert.equal(restored.get(key), original.get(key), key);
+    await page.locator("#analysis").selectOption("single");
+    await page.waitForSelector('[data-chart-algorithm="fambo"]');
+    await page.locator('[data-chart-algorithm="fambo"]').click();
+    await page.waitForFunction(
+      () => document.querySelectorAll("#chart [data-series]").length === 2,
+    );
+    await page.locator("#back-to-algorithms").click();
+    assert.equal(await page.locator("#analysis").inputValue(), "single");
+    assert.equal(await page.locator("#profile-control").isVisible(), true);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
 
 test("smoothing and observed range bands change only chart geometry and preserve measured comparisons", () => {
   const data = structuredClone(fixture);
@@ -516,6 +745,9 @@ test("saved UI round-trips all controls and selections within a cookie-sized pay
     profile: "dense--dense-macos-apple-m5-o3",
     analysis: "matrix",
     selected: data.algorithms,
+    chart_algorithm: "fambo_next6",
+    config_draw: "bands",
+    config_highlight: "dense--dense-macos-apple-m5-o3",
     metric: "throughput",
     mode: "relative",
     baseline: "fambo_next6",
@@ -2215,13 +2447,30 @@ test("configuration comparison reproduces measured win counts, filters, subsets,
         "1 selected entries are hidden",
       ),
     );
-    await row.locator("button").click();
+    await row.locator("[data-breakdown]").click();
     assert.equal(await page.locator("#breakdown-table tbody tr").count(), 20);
     const download = page.waitForEvent("download");
     await page.locator("#export-comparison").click();
     const csv = readFileSync(await (await download).path(), "utf8");
     assert(csv.includes('"3239","5340"'));
     assert.equal(csv.trim().split("\n").length, 1 + 3 * 3 * 21);
+    await row.locator("[data-chart-algorithm]").click();
+    await page.waitForFunction(
+      () => document.querySelectorAll("#chart [data-series]").length === 20,
+    );
+    const configurations = await page
+      .locator("#chart [data-series]")
+      .evaluateAll((items) => items.map((item) => item.dataset.series));
+    assert.equal(new Set(configurations).size, 20);
+    assert.ok(configurations.some((id) => id.includes("apple-m1-o3")));
+    assert.ok(configurations.some((id) => id.includes("v4-o2")));
+    const chartDownload = page.waitForEvent("download");
+    await page.locator("#export-csv").click();
+    const chartCsv = readFileSync(await (await chartDownload).path(), "utf8");
+    assert.equal(chartCsv.trim().split("\n").length, 1 + 5340);
+    for (const id of configurations) assert.ok(chartCsv.includes(id + ","));
+    await page.locator("#back-to-algorithms").click();
+    assert.equal(await page.locator(".results").isVisible(), false);
     await page.locator("#show-chart").check();
     assert.equal(await page.locator(".results").isVisible(), true);
     assert(
@@ -2271,7 +2520,7 @@ test("configuration comparison reproduces measured win counts, filters, subsets,
         ),
       seriesOrder,
     );
-    await hoveredRow.locator("button").focus();
+    await hoveredRow.locator("[data-breakdown]").focus();
     assert.equal(
       await chart.getAttribute("data-hovered-algorithm"),
       "fambo_next7",
@@ -2619,7 +2868,7 @@ test("hover and table focus move range bands with the highlight and restore the 
     assert.deepEqual(await names(), temporary);
     await page.locator("#comparison-title").hover();
     assert.deepEqual(await names(), original);
-    await row.locator("button").focus();
+    await row.locator("[data-breakdown]").focus();
     assert.deepEqual(await names(), temporary);
     await page.locator("#table-sort").focus();
     assert.deepEqual(await names(), original);

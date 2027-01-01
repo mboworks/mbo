@@ -90,11 +90,12 @@ MBO_FORCE_INLINE constexpr uint32_t Load32BE(const char* ptr) noexcept {
       result = std::byteswap(result);
     }
     return result;
+  } else {
+    return (static_cast<uint32_t>(static_cast<uint8_t>(ptr[0])) << 24U)
+           | (static_cast<uint32_t>(static_cast<uint8_t>(ptr[1])) << 16U)
+           | (static_cast<uint32_t>(static_cast<uint8_t>(ptr[2])) << 8U)
+           | static_cast<uint32_t>(static_cast<uint8_t>(ptr[3]));
   }
-  return (static_cast<uint32_t>(static_cast<uint8_t>(ptr[0])) << 24U)
-         | (static_cast<uint32_t>(static_cast<uint8_t>(ptr[1])) << 16U)
-         | (static_cast<uint32_t>(static_cast<uint8_t>(ptr[2])) << 8U)
-         | static_cast<uint32_t>(static_cast<uint8_t>(ptr[3]));
 }
 
 // Loads 8 bytes as a **big-endian** `uint64_t` (same rationale as `Load32BE`;
@@ -107,8 +108,9 @@ MBO_FORCE_INLINE constexpr uint64_t Load64BE(const char* ptr) noexcept {
       result = std::byteswap(result);
     }
     return result;
+  } else {
+    return (static_cast<uint64_t>(Load32BE(ptr)) << 32U) | static_cast<uint64_t>(Load32BE(ptr + 4));
   }
-  return (static_cast<uint64_t>(Load32BE(ptr)) << 32U) | static_cast<uint64_t>(Load32BE(ptr + 4));
 }
 
 // Loads 4 bytes as a **little-endian** `uint32_t` (same rationale as `Load64`).

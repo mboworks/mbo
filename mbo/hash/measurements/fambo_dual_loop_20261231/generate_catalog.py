@@ -213,6 +213,9 @@ def render_catalog(data, index, destination):
         'panel states, expanded sections, configuration breakdown and scroll positions. Direct file access uses '
         'browser storage instead. Explicit bookmark URLs take precedence over saved preferences. '
         'Invalid or incompatible saved state is ignored.',
+        '- Both desktop side panels scroll vertically within the viewport. Their headings and fold buttons stay '
+        'at the top of the panel, below the sticky View selector. Panel scroll positions are saved with the UI. '
+        'Narrow layouts use normal page scrolling.',
         '- Chevron buttons independently collapse the left controls and right comparison panel into narrow rails, '
         'giving the middle chart the released width. Bookmarks preserve both panel states. Collapsing the '
         'comparison panel in table-only mode reveals the focused chart; reopening restores the table layout.',
@@ -225,6 +228,9 @@ def render_catalog(data, index, destination):
         '- Measurement range is independent of line smoothing: choose Off, Highlight only, Reference only or Both. '
         'Bands use 18% opacity. Highlight-only follows the active highlight and hover; reference-only keeps the reference band. '
         'Bands show observed min–max over all repetitions, not a confidence interval or a range of selectable means. '
+        'Average of best N changes the central line without trimming the band repetitions. CPU and throughput '
+        'have separate extrema. In relative mode, both edges are 100 times the observed edge divided by the '
+        'chosen reference mean; changing that mean can therefore rescale the band. '
         'Relative bounds use the same reference mean as the lines. Smoothing applies the same weights to both bounds. '
         'Historical captures without retained extrema stay line-only. '
         'Hover a curve, legend entry or comparison row, or focus its algorithm button, to move both highlight and band. '

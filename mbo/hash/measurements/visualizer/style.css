@@ -191,12 +191,15 @@ fieldset.wide .choices {
   gap: 12px;
   margin-bottom: 12px;
 }
-#controls-panel > .panel-header {
+.side-panel > .panel-header {
   position: sticky;
   top: 0;
   z-index: 1;
   background: #f6f8fc;
   padding: 4px 0;
+}
+#comparison-panel > .panel-header {
+  background: white;
 }
 .panel-toggle {
   display: grid;
@@ -241,11 +244,13 @@ fieldset.wide .choices {
   justify-content: flex-end;
 }
 .workspace > aside {
-  position: sticky;
-  top: 16px;
-  max-height: calc(100vh - 32px);
-  overflow: auto;
   padding-right: 4px;
+}
+.workspace > .side-panel {
+  position: sticky;
+  top: calc(var(--view-toolbar-height, 80px) + 16px);
+  max-height: calc(100dvh - var(--view-toolbar-height, 80px) - 32px);
+  overflow: auto;
 }
 form > label:first-child,
 form > label:has(#profile),
@@ -355,11 +360,16 @@ form > label:has(#profile),
   .workspace.table-mode {
     display: block;
   }
-  .workspace > aside {
+  .workspace > .side-panel {
     position: static;
     max-height: none;
     overflow: visible;
+  }
+  #controls-panel {
     padding: 0;
+  }
+  .side-panel > .panel-header {
+    position: static;
   }
   form {
     grid-template-columns: repeat(3, minmax(0, 1fr));

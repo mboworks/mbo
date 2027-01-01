@@ -29,6 +29,8 @@ and Short improvement, individual point-win percentages and configuration wins. 
 name for its configuration breakdown; download the table as CSV. Choose the ranking workload
 and rank by CPU improvement, individual point wins or configuration wins. Hover a table row
 to highlight its curve and legend temporarily. The focused configuration chart is optional. Bookmarks retain the selected configurations and averaging policy.
+Both desktop side panels scroll independently with their heading and fold button fixed at the top,
+below the View selector. Saved UI restores both panel scroll positions; narrow layouts use page scrolling.
 Chevron buttons collapse either side panel into an edge rail to give the chart more width;
 bookmarks also retain those panel states. Optional 3/5/9/17/33-point smoothing changes only the chart;
 rankings, tooltips and CSV retain measured values. Measurement-range shading shows observed min–max

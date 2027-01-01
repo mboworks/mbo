@@ -2647,6 +2647,142 @@ test("complete catalog loads all dense coordinates offline and keeps machine, ta
   }
 });
 
+test("both side panels scroll independently with visible sticky headers and restore their positions", async () => {
+  const data = rankedFixture();
+  const source = (name) =>
+    readFileSync(
+      new URL(name, new URL("visualizer/", measurementRoot)),
+      "utf8",
+    );
+  const html = source("template.html")
+    .replace("/*__STYLE__*/", source("style.css"))
+    .replace("/*__SCRIPT__*/", source("viewer.mjs"))
+    .replace('"__DATA__"', JSON.stringify(data));
+  const server = createServer((_request, response) => {
+    response.setHeader("Content-Type", "text/html");
+    response.end(html);
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1920, height: 800 },
+    });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(
+      `http://127.0.0.1:${server.address().port}/#selected=${data.algorithms.join(",")}`,
+    );
+    await page.waitForFunction(
+      () => !document.querySelector("#export-comparison").disabled,
+    );
+    await page.evaluate(() =>
+      window.scrollTo(
+        0,
+        document.querySelector(".workspace").getBoundingClientRect().top +
+          scrollY,
+      ),
+    );
+    for (const side of ["controls", "comparison"]) {
+      const dimensions = await page
+        .locator(`#${side}-panel`)
+        .evaluate((node) => ({
+          scroll: node.scrollHeight,
+          height: node.clientHeight,
+          bottom: node.getBoundingClientRect().bottom,
+        }));
+      assert.ok(dimensions.scroll > dimensions.height + 400);
+      assert.ok(dimensions.bottom <= 785);
+    }
+    const scrollY = await page.evaluate(() => window.scrollY);
+    const right = await page.locator("#comparison-panel").boundingBox();
+    await page.mouse.move(
+      right.x + right.width / 2,
+      right.y + right.height / 2,
+    );
+    await page.mouse.wheel(0, 250);
+    await page.waitForFunction(
+      () => document.querySelector("#comparison-panel").scrollTop >= 100,
+    );
+    assert.equal(
+      await page.locator("#controls-panel").evaluate((node) => node.scrollTop),
+      0,
+    );
+    assert.equal(await page.evaluate(() => window.scrollY), scrollY);
+    for (const side of ["controls", "comparison"]) {
+      await page.locator(`#${side}-panel`).evaluate((node) => {
+        node.scrollTop = 200;
+      });
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+      const header = await page
+        .locator(`#${side}-panel > .panel-header`)
+        .boundingBox();
+      await page.locator(`#${side}-panel`).evaluate((node) => {
+        node.scrollTop = 400;
+      });
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+      const scrolled = await page
+        .locator(`#${side}-panel > .panel-header`)
+        .boundingBox();
+      const toolbar = await page.locator(".view-toolbar").boundingBox();
+      assert.ok(Math.abs(header.y - scrolled.y) < 1);
+      assert.ok(scrolled.y >= toolbar.y + toolbar.height);
+      const button = page.locator(
+        `#toggle-${side === "controls" ? "left" : "right"}-panel`,
+      );
+      assert.equal(
+        await button.evaluate((node) => {
+          const box = node.getBoundingClientRect();
+          return node.contains(
+            document.elementFromPoint(
+              box.x + box.width / 2,
+              box.y + box.height / 2,
+            ),
+          );
+        }),
+        true,
+      );
+    }
+    await page.waitForFunction(() => {
+      const key = Object.keys(localStorage).find((key) =>
+        key.startsWith("mbo_hash_viewer_"),
+      );
+      const saved = key && JSON.parse(atob(localStorage.getItem(key)));
+      return saved?.ui.scroll.elements
+        .slice(-2)
+        .every((position) => position[1] === 400);
+    });
+    await page.reload();
+    await page.waitForFunction(() =>
+      ["controls-panel", "comparison-panel"].every(
+        (id) => document.getElementById(id).scrollTop === 400,
+      ),
+    );
+    await page.locator("#toggle-right-panel").click();
+    assert.equal(await page.locator("#comparison-content").isVisible(), false);
+    await page.locator("#toggle-right-panel").click();
+    assert.equal(await page.locator("#comparison-content").isVisible(), true);
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const side of ["controls", "comparison"])
+      assert.deepEqual(
+        await page.locator(`#${side}-panel`).evaluate((node) => ({
+          position: getComputedStyle(node).position,
+          maximum: getComputedStyle(node).maxHeight,
+        })),
+        { position: "static", maximum: "none" },
+      );
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    );
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
 test("side panels collapse independently, maximize the chart and retain selections and bookmarks", async () => {
   const profile = "dense--dense-macos-apple-m5-o2";
   const url = new URL(

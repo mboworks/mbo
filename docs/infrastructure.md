@@ -290,7 +290,10 @@ published values; rounding can turn very close measurements into ties. Original 
 evidence remains local. Measurement loading uses
 at most two concurrent configuration requests and discards stale comparison updates.
 Panel checks cover independent collapse/expansion, recovered chart width, keyboard operation,
-bookmarked panel states and mobile layout.
+bookmarked panel states and mobile layout. Both desktop panels have bounded vertical scrolling
+and sticky headings/fold controls. Their viewport offset follows the View toolbar's measured height,
+including wrapping after a resize. Narrow layouts retain normal page scrolling. Panel scroll positions
+are appended to the saved scroll list so older entries keep their existing indices.
 The left controls use 336 px and dropdowns use 13 px text. Viewer preferences persist in a compact
 one-year cookie, with browser-storage fallback for direct files. Explicit URL state takes precedence.
 Tests cover all controls and selections, details/breakdown expansion, scrolling, reloads and return visits.

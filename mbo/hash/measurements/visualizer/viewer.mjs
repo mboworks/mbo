@@ -1871,6 +1871,13 @@ function readSavedUi(data, key) {
 
 function startVisualizer(data) {
   const element = (id) => document.getElementById(id);
+  const viewToolbar = document.querySelector(".view-toolbar");
+  new ResizeObserver(() =>
+    document.documentElement.style.setProperty(
+      "--view-toolbar-height",
+      `${viewToolbar.getBoundingClientRect().height}px`,
+    ),
+  ).observe(viewToolbar);
   for (const id of ["minimum", "maximum"]) {
     element(id).max = String(data.maximum_bytes || 4096);
   }
@@ -2045,6 +2052,9 @@ function startVisualizer(data) {
     ...document.querySelectorAll(
       "#chart, #controls-content, #comparison-content, #configurations, .table-scroll",
     ),
+    // Append panel scroll areas to preserve indices in older saved UI states.
+    element("controls-panel"),
+    element("comparison-panel"),
   ];
   const persistUi = () => {
     if (!persistenceReady) return;

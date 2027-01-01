@@ -4,6 +4,7 @@
 
 import hashlib
 import json
+import lzma
 from pathlib import Path
 import tempfile
 import unittest
@@ -46,6 +47,17 @@ class PrepareTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'empty'):
             prepare.prepare(self.repo, output)
         self.assertEqual((output / 'keep').read_text(), 'existing work')
+
+    def test_compressed_snapshots_restore_the_exact_original_source(self):
+        text = b'original shared header\n'
+        (self.experimental / 'original.h.xz').write_bytes(lzma.compress(text))
+        (self.experimental / 'sources.json').write_text(json.dumps({
+            'mbo/hash/hash.h': {'source': 'mbo/hash/experimental/original.h.xz', 'compression': 'xz'},
+        }))
+        output = prepare.prepare(self.repo, self.root / 'workspace')
+        self.assertEqual((output / 'mbo/hash/hash.h').read_bytes(), text)
+        hashes = json.loads((output / 'experimental-workspace.json').read_text())
+        self.assertEqual(hashes['mbo/hash/hash.h'], hashlib.sha256(text).hexdigest())
 
     def test_invalid_paths_are_rejected_before_writing(self):
         (self.experimental / 'sources.json').write_text(json.dumps({

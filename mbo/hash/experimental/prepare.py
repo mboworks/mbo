@@ -6,6 +6,7 @@
 import argparse
 import hashlib
 import json
+import lzma
 from pathlib import Path, PurePosixPath
 import shutil
 
@@ -22,6 +23,8 @@ def prepare(repo, output):
         raise ValueError('the workspace must be empty')
     records = json.loads((repo / 'mbo/hash/experimental/sources.json').read_text())
     for original, entry in records.items():
+        if entry.get('compression') not in (None, 'xz'):
+            raise ValueError('unsupported source snapshot compression')
         for name in (original, entry['source']):
             path = PurePosixPath(name)
             if path.is_absolute() or '..' in path.parts or not path.is_relative_to('mbo/hash'):
@@ -47,7 +50,10 @@ def prepare(repo, output):
     for original, entry in records.items():
         target = output / original
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(output / entry['source'], target)
+        if entry.get('compression') == 'xz':
+            target.write_bytes(lzma.decompress((output / entry['source']).read_bytes()))
+        else:
+            shutil.copyfile(output / entry['source'], target)
         hashes[original] = hashlib.sha256(target.read_bytes()).hexdigest()
     (output / 'experimental-workspace.json').write_text(json.dumps(hashes, indent=2, sort_keys=True) + '\n')
     return output

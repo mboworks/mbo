@@ -8,8 +8,9 @@
     "source": "mbo/hash/experimental/recorded/hash_benchmark.cc"
   },
   "mbo/hash/hash_internal_util.h": {
+    "compression": "xz",
     "recorded_sha256": "a6d25e1c4d1f9e608e60d396cefefbcb73176fe7d1b09346b3ff9b26cc638306",
-    "source": "mbo/hash/experimental/recorded/hash_internal_util.h"
+    "source": "mbo/hash/experimental/recorded/hash_internal_util.h.xz"
   },
   "mbo/hash/hash_tembo.h": {
     "recorded_sha256": "e02a244ac8ad5d716581cc00fa6a0ce73980a48ff5db2b747d57dd2e0a6dcb67",

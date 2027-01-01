@@ -44,7 +44,8 @@ Fetch that bundle and run `bundle.py` to generate the viewer assets without comp
 `prepare.py` creates an isolated workspace with the recorded include paths and original hash
 registry. Algorithm and benchmark sources keep their recorded bytes; `sources.json` maps each original
 path to its source here and records its digest. A formatting-only unit-test cleanup records its
-current digest separately as `formatted_sha256`; the original digest remains recorded. The normal checkout's supported headers and build
+current digest separately as `formatted_sha256`; the original digest remains recorded.
+The original shared load header is an XZ snapshot, restored only in standalone workspaces. The normal checkout's supported headers and build
 rules are not modified by workspace preparation.
 
 The workspace uses the reproduction copies in `recorded/` for the original umbrella, Tembo API,

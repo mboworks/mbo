@@ -278,7 +278,13 @@ repos:
         name: Test release compiler and module templates
         language: system
         entry: python3 -m unittest discover -s tools -p release_configuration_test.py
-        files: ^(\.bcr/|\.github/workflows/(release\.yml|release_prep\.sh|bazelmod\.patch)|\.github/release-notes\.md\.template|MODULE\.bazel|bazelmod/llvm\.MODULE\.bazel|\.bazelrc$|tools/release_configuration_test\.py)
+        files: ^(\.bcr/|\.github/workflows/(release\.yml|release_prep\.sh|bazelmod\.patch)|\.github/release-notes\.md\.template|MODULE\.bazel|bazelmod/llvm\.MODULE\.bazel|\.bazelrc$|tools/(release_(archive|artifact|configuration)(_test)?|align_markdown_tables)\.py)
+        pass_filenames: false
+      - id: release-archive-tests
+        name: Test release archive exclusions and local references
+        language: system
+        entry: python3 -m unittest discover -s tools -p 'release_a*test.py'
+        files: ^(\.github/workflows/(release_prep\.sh|bazelmod\.patch)|tools/(release_(archive|artifact)(_test)?|align_markdown_tables)\.py)
         pass_filenames: false
       - id: coverage-policy-tests
         name: coverage policy tests

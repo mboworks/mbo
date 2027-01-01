@@ -143,8 +143,11 @@ consumers run on both platforms. They exercise new public containers and string 
 inheriting mbo's `.bazelrc`, toolchain, or root overrides. The archive stores version metadata as
 `VERSION.txt`, never `VERSION`, which would shadow `<version>` on case-insensitive filesystems.
 The dev-only `bazelmod/BUILD.bazel` is excluded so recursive external queries do not load Hedron.
+Checkout-only `.bazelrc`, `.bazelignore`, the compilation-database launcher and its target list
+are excluded. The reusable LLVM and development module declarations remain available; the latter
+also provides CMake's test-only xxHash reference URL. Patching does not retain `.orig` backups.
 Bazel verification traverses the dependency closure of every non-test target in the extracted
-archive, so references to excluded files or development repositories fail. The CMake consumer
+archive, so dangling dependencies in that closure fail. The CMake consumer
 links the overall `mbo::mbo` target and executes its public-container/string checks.
 Every `measurements` directory is excluded recursively at any depth, including raw captures,
 LFS pointers, charts, viewers, generators and reports. Website-only `release-site.json`, tools
@@ -154,6 +157,16 @@ exercises the real packager against all five current measurement locations and a
 location while checking that adjacent public headers survive. CMake generation ignores measurement
 packages, and the dependency guard covers measurement labels across all libraries. Measurements
 remain available from the repository and published website rather than the library source tarball.
+`tools/release_archive.py` owns the exclusion policy used by both packaging and extraction checks.
+During packaging, relative Markdown links and inline code paths to excluded content become links
+to the matching source tag; excluded chart images use tag-pinned raw URLs. Public links remain
+local. The root archive README explains that commands using omitted tooling require a checkout.
+Before packaging and again after extraction, verification checks every retained Markdown link,
+including reference links and HTML resources, for a local target. It rejects local Bazel labels
+and input paths, C++ includes, known CMake source-directory paths and shell Bazel labels that
+resolve into excluded content. Fenced documentation examples, external repositories and test
+fixture strings are not local dependencies. These static checks complement the native consumer
+builds; they do not execute every documented development command or validate remote URLs/anchors.
 Run `python3 tools/release_artifact.py` locally on committed changes; use `--archive PATH` to
 validate an existing or downloaded release. These jobs do not tag, upload, or publish releases.
 `tools/trigger_release.sh`, including its dry run, requires the latest main-push CI run for the

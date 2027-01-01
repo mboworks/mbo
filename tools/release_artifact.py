@@ -18,6 +18,8 @@ import sys
 import tarfile
 import tempfile
 
+import release_archive
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -69,6 +71,9 @@ def extract(archive, directory):
                 raise ValueError(f"release archive exposes measurement data: {member.name}")
             if len(path.parts) == 2 and path.name == "release-site.json":
                 raise ValueError("release archive exposes website publication metadata")
+            relative = PurePosixPath(*path.parts[1:]).as_posix()
+            if release_archive.excluded(relative):
+                raise ValueError(f"release archive exposes excluded development content: {member.name}")
         # All paths, entry types, and the unique prefix were checked before extraction.
         package.extractall(directory)
     source = directory / prefix
@@ -80,10 +85,7 @@ def extract(archive, directory):
                  "mbo/container/experimental/hamt/hamt_flat_map.h"):
         if not (source / name).is_file():
             raise ValueError(f"release archive is missing {name}")
-    if (source / "bazelmod/BUILD.bazel").exists():
-        raise ValueError("release archive exposes the dev-only Hedron package")
-    if (source / "mbo/hash/experimental").exists():
-        raise ValueError("release archive exposes standalone hash research")
+    release_archive.verify_references(source)
     return source
 
 

@@ -88,12 +88,12 @@ class ReleaseArtifactTest(unittest.TestCase):
 
     def test_reject_dev_only_bazel_package(self):
         self.files["bazelmod/BUILD.bazel"] = 'load("@hedron_compile_commands//:unused.bzl", "unused")'
-        with self.assertRaisesRegex(ValueError, "dev-only Hedron"):
+        with self.assertRaisesRegex(ValueError, "excluded development content"):
             artifact.extract(self.archive(), self.root / "extracted")
 
     def test_reject_standalone_hash_research(self):
         self.files["mbo/hash/experimental/hash_tembo.h"] = "standalone research"
-        with self.assertRaisesRegex(ValueError, "standalone hash research"):
+        with self.assertRaisesRegex(ValueError, "excluded development content"):
             artifact.extract(self.archive(), self.root / "extracted")
 
     def test_reject_measurement_data_before_extraction(self):
@@ -123,6 +123,22 @@ class ReleaseArtifactTest(unittest.TestCase):
     def test_reject_website_publication_metadata(self):
         self.files["release-site.json"] = "{}"
         with self.assertRaisesRegex(ValueError, "website publication metadata"):
+            artifact.extract(self.archive(), self.root / "extracted")
+
+    def test_reject_checkout_configuration_and_tools_before_extraction(self):
+        original = self.files.copy()
+        for name in (".bazelrc", ".bazelignore", "tools/helper.py", "compile_commands-update.sh",
+                     "bazelmod/clang_tidy_targets.bzl", "MODULE.bazel.orig"):
+            with self.subTest(name=name):
+                self.files = {**original, name: ""}
+                destination = self.root / "extracted"
+                with self.assertRaisesRegex(ValueError, "excluded development content"):
+                    artifact.extract(self.archive(), destination)
+                self.assertFalse(destination.exists())
+
+    def test_extract_checks_retained_local_references_before_consumer_builds(self):
+        self.files["README.md"] = "[Measurements](mbo/hash/measurements/README.md)\n"
+        with self.assertRaisesRegex(ValueError, "dangling local references"):
             artifact.extract(self.archive(), self.root / "extracted")
 
     def test_consumer_uses_the_archive_without_dependency_compatibility_overrides(self):

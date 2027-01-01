@@ -60,33 +60,13 @@ fi
 
 # Apply patches
 for patch in ${PATCHES[@]+"${PATCHES[@]}"}; do
-  patch -s -p 1 <"${patch}"
+  patch -s -p 1 -V never <"${patch}"
 done
 
-# Exclude some dev stuff from the archive.
-EXCLUDES=(
-  ".bcr"
-  ".gitattributes"
-  ".github"
-  ".gitignore"
-  ".pre-commit"
-  ".pre-commit-config.yaml"
-  ".trunk"
-  "bazelmod/BUILD.bazel"
-  "mbo/hash/experimental"
-  "**/measurements"
-  "**/measurements/**"
-  "release-site.json"
-  "tools"
-)
-{
-  for exclude in "${EXCLUDES[@]}"; do
-    echo "${exclude} export-ignore"
-    if [[ -d ${exclude} ]]; then
-      echo "${exclude}/** export-ignore"
-    fi
-  done
-} >>.gitattributes
+# Keep the exclusion policy shared with the extracted-archive verifier. Rewrite
+# documentation links to excluded material to the corresponding source tag;
+# fail packaging if retained local links or build references are dangling.
+python3 tools/release_archive.py --version "${TAG}"
 
 # Build the archive from the patched/generated worktree, not the committed
 # "${TAG}" tree: `git archive "${TAG}"` reads the commit and would silently drop

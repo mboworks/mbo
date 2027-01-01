@@ -3755,7 +3755,7 @@ function startVisualizer(data) {
   const changeText = (value) => `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`;
   const statCell = (stats) =>
     !stats.points
-      ? "—<small>No measurements</small>"
+      ? "&ndash;<small>No measurements</small>"
       : `<strong class="${stats.change > 0 ? "gain" : stats.change < 0 ? "loss" : ""}">${changeText(stats.change)}</strong><small title="${stats.wins} of ${stats.points} measurement points won">${stats.win_percent.toFixed(1)}% points</small><small>${stats.config_wins}/${stats.configurations} configs</small>`;
   const renderBreakdown = (name) => {
     const row = comparison?.rows.find((row) => row.name === name);
@@ -3776,7 +3776,7 @@ function startVisualizer(data) {
             .map((workload) => {
               const point = row.workloads[workload].profiles[index];
               if (!point.points)
-                return "<td>—<small>No measurements in range</small></td>";
+                return "<td>&ndash;<small>No measurements in range</small></td>";
               const change =
                 100 *
                 (state.metric === "cpu" ? 1 - point.ratio : point.ratio - 1);

@@ -201,8 +201,10 @@ The adapter's tests check component and binary coverage, compiler and policy sel
 translation, and canonical hash header generation.
 Measurement directories and standalone hash research do not contribute CMake targets. Release
 verification extracts the real source archive, checks that it contains no measurement files or
-website publication metadata, and builds/runs an independent consumer of `mbo::mbo` on Linux
-and macOS. Run `python3 tools/release_artifact.py --build-system cmake` from a checkout to verify
+website publication metadata, verifies retained local documentation/build references, and
+builds/runs an independent consumer of `mbo::mbo` on Linux and macOS. Archive documentation links
+to omitted files use the matching source tag; checkout-only Bazel configuration is excluded.
+Run `python3 tools/release_artifact.py --build-system cmake` from a checkout to verify
 committed changes, or add `--archive PATH` to verify a packaged release.
 
 CMake does not provide installation/package-export rules, Bazel/Starlark tests, shell integration

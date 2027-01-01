@@ -2448,6 +2448,8 @@ function startVisualizer(data) {
           ? ` 100% is ${fastestLabel(state).toLowerCase()} at each point.`
           : ` 100% is ${state.baseline}.`
         : "");
+    if (view.configAlgorithm)
+      element("chart_algorithm").value = view.configAlgorithm;
     element("configuration-chart-title").textContent = view.configAlgorithm
       ? `${view.configAlgorithm} · ${view.series.length} configurations${view.configAlgorithm !== state.chart_algorithm ? " (preview; pinned: " + state.chart_algorithm + ")" : ""}`
       : "";
@@ -2584,7 +2586,7 @@ function startVisualizer(data) {
       element("comparison-table").tBodies[0].innerHTML = comparison.rows
         .map(
           (row) =>
-            `<tr data-algorithm="${escapeHtml(row.name)}"${row.name === state.highlight ? ' class="selected"' : ""}><th scope="row"><button class="chart-algorithm" type="button" data-chart-algorithm="${escapeHtml(row.name)}" aria-label="Chart ${escapeHtml(row.name)} across selected configurations" aria-pressed="${row.name === state.chart_algorithm}" title="Chart across selected configurations"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2v16h16M4 14l4-6 4 3 5-7"/></svg></button><button type="button" data-breakdown="${escapeHtml(row.name)}">${escapeHtml(row.name)}</button></th><td><strong class="${row.change > 0 ? "gain" : row.change < 0 ? "loss" : ""}">${changeText(row.change)}</strong><small title="Equal-weight mean of the Exact, Web and Short point-win percentages">${row.overall_win_percent.toFixed(1)}% avg points</small><small>${row.overall_config_wins}/${configs.length} configs</small></td>${["exact", "web", "short"].map((workload) => `<td>${statCell(row.workloads[workload], configs.length)}</td>`).join("")}</tr>`,
+            `<tr data-algorithm="${escapeHtml(row.name)}"${row.name === (configurationChartActive(state) ? state.chart_algorithm : state.highlight) ? ' class="selected"' : ""}><th scope="row"><button class="select-algorithm" type="button" data-chart-algorithm="${escapeHtml(row.name)}" aria-label="Select ${escapeHtml(row.name)} across configurations" aria-pressed="${configurationChartActive(state) && row.name === state.chart_algorithm}" title="Select across configurations">${escapeHtml(row.name)}</button><button class="algorithm-breakdown" type="button" data-breakdown="${escapeHtml(row.name)}" aria-label="Configuration breakdown for ${escapeHtml(row.name)}" title="Configuration breakdown"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 8h14M8 3v14M3 12h14"/></svg></button></th><td><strong class="${row.change > 0 ? "gain" : row.change < 0 ? "loss" : ""}">${changeText(row.change)}</strong><small title="Equal-weight mean of the Exact, Web and Short point-win percentages">${row.overall_win_percent.toFixed(1)}% avg points</small><small>${row.overall_config_wins}/${configs.length} configs</small></td>${["exact", "web", "short"].map((workload) => `<td>${statCell(row.workloads[workload], configs.length)}</td>`).join("")}</tr>`,
         )
         .join("");
       element("export-comparison").disabled = !comparison.rows.length;

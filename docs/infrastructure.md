@@ -332,7 +332,11 @@ reused when updating the checked selection; saved UI encodes restricted candidat
 Tests cover growth/shrinkage, CPU and throughput, all ranking criteria, mixtures, restricted pools,
 manual overrides, chart/checkbox synchronization and persistent state.
 The workload table also opens a pinned, single-algorithm chart across checked configurations.
-Table row hover/focus previews another algorithm without persisting it. Lines/Bands/Both and a
+Table algorithm-name clicks pin the algorithm and update the View header selector; the adjacent
+details icon opens the configuration breakdown. Hover/focus previews another algorithm and header
+selection without persisting it. Algorithm legend clicks save the highlight; hover previews it and
+leaving restores the saved choice. Tests verify pointer/keyboard activation, highlight persistence,
+hover restoration, reloads and the separate details action. Lines/Bands/Both and a
 configuration focus are saved in the URL and compact cookie; Back restores the prior chart/layout.
 Per-configuration references preserve the full selected algorithm pool for Fastest. Curves use
 stable cohort colors, and hover focuses curves, bands and legends together with stationary axes.

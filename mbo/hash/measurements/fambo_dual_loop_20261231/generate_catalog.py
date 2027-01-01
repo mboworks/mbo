@@ -279,9 +279,9 @@ def render_catalog(data, index, destination):
         'restores candidates. Filters, configurations, averaging and ranking changes recompute the selection. '
         'Fastest uses the same candidate pool throughout. Manual algorithm/group changes return to Custom selection. '
         'Bookmarks and saved UI retain the count, source and restricted pool.',
-        '- Use the chart icon beside an algorithm name to pin a chart across every checked configuration. '
+        '- Click an algorithm name in the workload table to select it in the View header and pin its chart across every checked configuration. '
         'Each configuration has a stable color and retains its own CPU target, optimization and captured means. '
-        'Choose Lines, Bands or Lines and bands. Hover or focus another table row to preview its algorithm; '
+        'Choose Lines, Bands or Lines and bands. Hover or focus another table row to preview its algorithm and header selection temporarily; '
         'leaving restores the pin. Hover a configuration curve, band or legend to emphasize it. '
         'Highlight configuration saves a persistent focus. Back restores the previous view and layout.',
         '- Configuration charts use the same workload, byte range, smoothing and relative limits as the algorithm chart. '
@@ -292,7 +292,10 @@ def render_catalog(data, index, destination):
         'Missing recorded ranges remain line-only; unavailable means are excluded explicitly. '
         'SVG and CSV export the displayed algorithm and configurations, including per-capture provenance. '
         'Bookmarks and saved UI retain the pin, drawing mode and configuration focus; hover previews are temporary.',
-        '- Select an algorithm name for its configuration breakdown. Download table CSV for both aggregate '
+        '- Clicking an algorithm legend entry saves its highlight; hovering only previews it and leaving restores '
+        'the saved choice. Configuration legends similarly save the configuration highlight. Both selected algorithm '
+        'and highlight persist in bookmarks and saved UI.',
+        '- The details icon beside each algorithm name opens its configuration breakdown. Download table CSV for both aggregate '
         'and per-configuration rows. Bookmarks include configurations, table ordering and averaging. '
         'Eleven-sample data uses the v3 display precision: at most five significant digits, capped at four decimal places. '
         'Point wins use the published values; rounding can turn very close results into ties.', '',

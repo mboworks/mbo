@@ -26,7 +26,8 @@ The [complete interactive viewer](hash_all_20261231/visualizer.html) includes a 
 mode. Select any subset of the twenty dense configurations and use the existing algorithm/group,
 quality, capability and license filters to choose entries. The right-side table reports Exact, Web
 and Short improvement, individual point-win percentages and configuration wins. Select an algorithm
-name for its configuration breakdown; download the table as CSV. Choose the ranking workload
+name to select it in the View header; use its details icon for the configuration breakdown.
+Download the table as CSV. Choose the ranking workload
 and rank by CPU improvement, individual point wins or configuration wins. Hover a table row
 to highlight its curve and legend temporarily. The focused configuration chart is optional. Bookmarks retain the selected configurations and averaging policy.
 Both desktop side panels place an opaque heading and fold button outside their control cards and
@@ -54,9 +55,10 @@ can include all matching algorithms or a saved pool of checked algorithms. Incre
 restores candidates; manual algorithm/group changes return to Custom selection. Bookmarks and
 saved UI preserve ranked selection and its pool.
 
-Use the chart icon beside an algorithm in the workload table to pin its chart across checked
-configurations. Choose Lines, Bands or Lines and bands; each configuration has its own color.
-Hover or focus another algorithm row to preview it, then leave to restore the pin. Configuration
+Click an algorithm name in the workload table to pin its chart across checked configurations
+and select it in the View header. Hover previews the chart and header selection temporarily. Choose Lines, Bands or Lines and bands; each configuration has its own color.
+Hover or focus another algorithm row to preview it, then leave to restore the pin.
+Click an algorithm legend entry to save its highlight; hover only previews it. Configuration
 curve, band and legend hover emphasize that configuration. Relative values use each capture's
 own reference; Fastest considers the eligible ranked candidate pool or selected algorithms. Gray reference shading follows
 the focused configuration. Back restores the prior view and layout. Bookmarks and

@@ -625,6 +625,131 @@ test("configuration chart pins, previews, bands, subsets and Back preserve the p
   }
 });
 
+test("algorithm names and legends persist clicks while hover only previews", async () => {
+  const data = confidenceFixture();
+  const source = (name) =>
+    readFileSync(
+      new URL(name, new URL("visualizer/", measurementRoot)),
+      "utf8",
+    );
+  const html = source("template.html")
+    .replace("/*__STYLE__*/", source("style.css"))
+    .replace("/*__SCRIPT__*/", source("viewer.mjs"))
+    .replace('"__DATA__"', JSON.stringify(data));
+  const server = createServer((_request, response) => {
+    response.setHeader("Content-Type", "text/html");
+    response.end(html);
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1920, height: 1000 },
+    });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(
+      `http://127.0.0.1:${server.address().port}/#view=configurations&chart_algorithm=fambo&selected=fambo,tembo_3_4&highlight=fambo&bands=focus`,
+    );
+    const name = page.locator('[data-chart-algorithm="tembo_3_4"]');
+    await name.waitFor();
+    assert.equal(await name.textContent(), "tembo_3_4");
+    const pinned = page.url();
+    await name.hover();
+    assert.equal(
+      await page.locator("#chart_algorithm").inputValue(),
+      "tembo_3_4",
+    );
+    assert.match(
+      await page.locator("#configuration-chart-title").textContent(),
+      /tembo_3_4.*preview; pinned: fambo/,
+    );
+    assert.equal(page.url(), pinned);
+    await page.locator("h1").hover();
+    assert.equal(await page.locator("#chart_algorithm").inputValue(), "fambo");
+    await name.click();
+    await page.waitForFunction(
+      () => document.querySelector("#chart_algorithm").value === "tembo_3_4",
+    );
+    assert.equal(
+      new URLSearchParams(new URL(page.url()).hash.slice(1)).get(
+        "chart_algorithm",
+      ),
+      "tembo_3_4",
+    );
+    await page.locator("h1").hover();
+    assert.equal(
+      await page.locator("#chart_algorithm").inputValue(),
+      "tembo_3_4",
+    );
+    await page.reload();
+    await name.waitFor();
+    assert.equal(
+      await page.locator("#chart_algorithm").inputValue(),
+      "tembo_3_4",
+    );
+    assert.equal(await name.getAttribute("aria-pressed"), "true");
+    await page.locator('[data-breakdown="fambo"]').click();
+    await page.locator("h1").hover();
+    assert.equal(
+      await page.locator("#configuration-breakdown").getAttribute("open"),
+      "",
+    );
+    assert.equal(
+      await page.locator("#chart_algorithm").inputValue(),
+      "tembo_3_4",
+    );
+    assert.equal(
+      new URLSearchParams(new URL(page.url()).hash.slice(1)).get(
+        "chart_algorithm",
+      ),
+      "tembo_3_4",
+    );
+    await page.selectOption("#analysis", "single");
+    const legend = page.locator('#chart [data-highlight="tembo_3_4"]');
+    await legend.waitFor();
+    const beforeHover = page.url();
+    await legend.hover();
+    assert.equal(
+      await page.locator("#chart svg").getAttribute("data-hovered-algorithm"),
+      "tembo_3_4",
+    );
+    assert.equal(await page.locator("#highlight").inputValue(), "fambo");
+    assert.equal(page.url(), beforeHover);
+    await legend.click();
+    await page.waitForFunction(
+      () => document.querySelector("#highlight").value === "tembo_3_4",
+    );
+    await page.locator("h1").hover();
+    assert.equal(await page.locator("#highlight").inputValue(), "tembo_3_4");
+    assert.equal(
+      new URLSearchParams(new URL(page.url()).hash.slice(1)).get("highlight"),
+      "tembo_3_4",
+    );
+    await page.locator('#chart [data-highlight="fambo"]').hover();
+    await page.locator("h1").hover();
+    assert.equal(await page.locator("#highlight").inputValue(), "tembo_3_4");
+    assert.equal(
+      await legend.locator("text").getAttribute("font-weight"),
+      "700",
+    );
+    await page.reload();
+    await legend.waitFor();
+    assert.equal(await page.locator("#highlight").inputValue(), "tembo_3_4");
+    const keyboardName = page.locator('[data-chart-algorithm="fambo"]');
+    await keyboardName.focus();
+    await keyboardName.press("Enter");
+    await page.waitForFunction(
+      () => document.querySelector("#analysis").value === "configurations",
+    );
+    assert.equal(await page.locator("#chart_algorithm").inputValue(), "fambo");
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
 function rankedFixture() {
   const data = structuredClone(fixture);
   data.algorithms = [

@@ -93,6 +93,73 @@ class CatalogTest(unittest.TestCase):
             for encoded in profile['sample_ranges'].values():
                 self.assertEqual(len(ranges.unpack(encoded, count)), count)
 
+    def test_statistics_extraction_uses_every_verified_repetition(self):
+        import lzma
+        module = CATALOG.module('tested_statistics_capture', ROOT / 'sample_statistics.py')
+        with tempfile.TemporaryDirectory() as temporary:
+            evidence = Path(temporary)
+            directory = evidence / 'captures'
+            directory.mkdir()
+            rows = [{'run_name': 'BmHash64<fixture>/' + ('' if workload == 'exact' else workload.upper() + ':') + '17',
+                     'run_type': 'iteration', 'repetition_index': index, 'cpu_time': index + 1,
+                     'bytes_per_second': 2 * (index + 1) * 1024**3, 'time_unit': 'ns'}
+                    for workload in module.ranges.WORKLOADS for index in range(11)]
+            raw = lzma.compress(json.dumps({'benchmarks': rows}).encode())
+            (directory / 'samples.json.xz').write_bytes(raw)
+            archives = [{'file': 'samples.json.xz', 'sha256': hashlib.sha256(raw).hexdigest()}]
+            provenance = {'archives': archives, 'measurement_protocol': {'repetitions': 11}}
+            path = directory / 'profile.provenance.json'
+            path.write_text(json.dumps(provenance))
+            identity = hashlib.sha256(path.read_bytes()).hexdigest()
+            profile = {'capture_provenance_sha256': identity, 'algorithms': {'fixture': {
+                workload: [{'bytes': 17, 'cpu_ns': 4, 'gib_per_second': 16, 'mean_cpu_ns': 6, 'mean_gib_per_second': 12}]
+                for workload in module.ranges.WORKLOADS}}}
+            bundle = {'catalog': {'profiles': {'fixture': profile}}}
+            observed = {'receipts': {'fixture': {'source': 'captures/profile.provenance.json',
+                'archives': archives, 'capture_provenance_sha256': identity, 'repetitions': 11}}}
+            captured = module.extract(bundle, observed, evidence)
+            decoded = module.unpack(captured['profiles']['fixture']['sample_statistics']['fixture'], 3)
+            for cpu, rate in decoded:
+                self.assertAlmostEqual(cpu * 4, 1)
+                self.assertAlmostEqual(rate * 16, 2)
+            (directory / 'samples.json.xz').write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'archive differs'):
+                module.extract(bundle, observed, evidence)
+
+    def test_standard_errors_match_verified_profiles_and_round_up(self):
+        import gzip
+        module = CATALOG.module('tested_statistics', ROOT / 'sample_statistics.py')
+        self.assertEqual(module.standard_error(list(range(1, 12))), 1)
+        self.assertEqual(module.standard_error([4] * 11), 0)
+        for values in ([1] * 10, [0] * 11, [float('nan')] * 11):
+            with self.assertRaisesRegex(ValueError, 'eleven valid'):
+                module.standard_error(values)
+        rows, centers = [(.12345678, .98765432), (0, 4.111111)], [(1, 2), (3, 4)]
+        decoded = module.unpack(module.pack(rows, centers), 2)
+        for row, center, encoded in zip(rows, centers, decoded):
+            for value, scale, rounded in zip(row, center, encoded):
+                self.assertGreaterEqual(rounded * scale + 1e-15, value)
+                self.assertLessEqual(rounded * scale - value, scale / module.SCALE + 1e-15)
+        source = json.loads(gzip.decompress((ROOT / 'statistics.json.gz').read_bytes()))
+        ranges = json.loads(gzip.decompress((ROOT / 'ranges.json.gz').read_bytes()))
+        self.assertEqual(source['format'], 'mbo-hash-statistics-v1')
+        self.assertEqual(set(source['profiles']), set(ranges['profiles']))
+        self.assertEqual(len(source['profiles']), 29)
+        for name, profile in source['profiles'].items():
+            original = self.source['catalog']['profiles'][name]
+            receipt = source['receipts'][name]
+            self.assertEqual(receipt['capture_provenance_sha256'], original['capture_provenance_sha256'])
+            self.assertEqual(receipt['archives'], ranges['receipts'][name]['archives'])
+            self.assertEqual(profile['confidence_interval']['repetitions'], 11)
+            self.assertEqual(profile['confidence_interval']['degrees_of_freedom'], 10)
+            self.assertEqual(hashlib.sha256(json.dumps(profile['sample_statistics'], sort_keys=True).encode()).hexdigest(),
+                             receipt['published_standard_errors_sha256'])
+            count = sum(map(len, original['point_sizes'].values()))
+            self.assertEqual(receipt['points'], count * len(original['algorithms']))
+            self.assertEqual(set(profile['sample_statistics']), set(original['algorithms']))
+            for value in profile['sample_statistics'].values():
+                self.assertEqual(len(module.unpack(value, count)), count)
+
     def test_observed_bounds_round_outward_and_reject_corrupt_data(self):
         ranges = CATALOG.module('tested_range_codec', ROOT / 'sample_ranges.py')
         values = [(0.999999, 1.000001, 31.123456, 31.124567), (123456, 128999, .123456, .223456)]

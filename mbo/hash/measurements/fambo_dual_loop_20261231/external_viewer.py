@@ -45,7 +45,10 @@ def write(data, destination, render, *, shared_directory=None, filename='visuali
             ranges = ({'range_encoding': profile['range_encoding'],
                       'sample_ranges': {name: profile['sample_ranges'][name] for name, _ in algorithms}}
             if 'sample_ranges' in profile else {})
-            key, payload = encoded({'profiles': {'measurements': {**common, **ranges, 'algorithms': dict(algorithms)}}})
+            statistics = ({'statistics_encoding': profile['statistics_encoding'],
+                           'sample_statistics': {name: profile['sample_statistics'][name] for name, _ in algorithms}}
+                          if 'sample_statistics' in profile else {})
+            key, payload = encoded({'profiles': {'measurements': {**common, **ranges, **statistics, 'algorithms': dict(algorithms)}}})
             text = ('// SPDX-FileCopyrightText: Copyright (c) M. Boerger, the MBO Works authors\n'
                     '// SPDX-License-Identifier: Apache-2.0\n'
                     'globalThis.MBO_HASH_CHUNKS ??= {};\n'
@@ -66,7 +69,7 @@ def write(data, destination, render, *, shared_directory=None, filename='visuali
 
         chunk(list(profile['algorithms'].items()))
         stub = {key: value for key, value in profile.items()
-                if key not in ('context', 'binary_sha256', 'sample_encoding', 'point_sizes', 'rate_predictors', 'range_encoding', 'sample_ranges', 'algorithms')}
+                if key not in ('context', 'binary_sha256', 'sample_encoding', 'point_sizes', 'rate_predictors', 'range_encoding', 'sample_ranges', 'statistics_encoding', 'sample_statistics', 'algorithms')}
         stub.update(algorithms={algorithm: True for algorithm in profile['algorithms']}, external_data=parts)
         catalog['profiles'][name] = stub
     document = render(catalog)
@@ -93,13 +96,14 @@ def read(path):
             continue
         profile = {}
         algorithms = {}
-        ranges = {}
+        ranges, statistics = {}, {}
         for part in stub['external_data']:
             text = (path.parent / part['file']).read_text()
             payload = re.search(r'MBO_HASH_CHUNKS\["' + re.escape(part['key']) + r'"\] = "(.*?)";', text)[1]
             value = json.loads(gzip.decompress(base64.b64decode(payload)))['profiles'][part.get('profile', name)]
             ranges.update(value.get('sample_ranges', {}))
-            current = {key: value for key, value in value.items() if key not in ('algorithms', 'sample_ranges')}
+            statistics.update(value.get('sample_statistics', {}))
+            current = {key: value for key, value in value.items() if key not in ('algorithms', 'sample_ranges', 'sample_statistics')}
             if profile and current != profile:
                 raise ValueError('incompatible data-file headers')
             profile = current
@@ -108,6 +112,7 @@ def read(path):
             algorithms.update(value['algorithms'])
         if set(algorithms) != set(stub['algorithms']):
             raise ValueError('data files omit measured algorithms')
-        data['profiles'][name] = {**stub, **profile, 'algorithms': algorithms, **({'sample_ranges': ranges} if ranges else {})}
+        data['profiles'][name] = {**stub, **profile, 'algorithms': algorithms, **({'sample_ranges': ranges} if ranges else {}),
+                                 **({'sample_statistics': statistics} if statistics else {})}
         del data['profiles'][name]['external_data']
     return data

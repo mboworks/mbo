@@ -225,9 +225,21 @@ def render_catalog(data, index, destination):
         '- Line smoothing is off by default. Choose a centered, triangular weighted average over 3, 5, 9, 17 or 33 '
         'neighboring measurement points. Only the chart and SVG change; tooltips, rankings and CSV retain measured values. '
         'Edges renormalize the available weights; sparse captures therefore smooth over wider byte ranges.',
+        '- Band statistic independently chooses Observed min-max or Confidence interval for the mean. '
+        'Confidence level selects 90%, 95% or 99%. The browser computes pointwise mean +/- t(level,10) * '
+        'standard error from retained all-repetition means, repetition counts and standard errors; '
+        'interval endpoints are not stored or downloaded. Confidence mode uses all eleven repetitions and '
+        'suspends length smoothing; switching back restores stored best-N and smoothing preferences. '
+        'The [Student-t method](https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm) assumes independent, '
+        'approximately normal repetitions. It describes uncertainty in a mean, not individual timings or systematic bias. '
+        'Relative intervals hold the recorded reference mean fixed; they are not confidence intervals for a ratio. '
+        'Unavailable captures disable this option rather than inferring variance from min/max. '
+        'Signed lower limits are retained; automatic axes use linear scale when needed, while logarithmic plots clip '
+        'nonpositive limits at their visible floor. CSV retains the full signed interval. '
+        'Confidence CSV/SVG filenames include the level (`ci90`/`ci95`/`ci99`) and effective all-sample policy.',
         '- Measurement range is independent of line smoothing: choose Off, Highlight only, Reference only or Both. '
         'Bands use 18% opacity. Highlight-only follows the active highlight and hover; reference-only keeps the reference band. '
-        'Bands show observed min–max over all repetitions, not a confidence interval or a range of selectable means. '
+        'In Observed min-max mode, bands show extrema over all repetitions, not confidence intervals or a range of selectable means. '
         'Average of best N changes the central line without trimming the band repetitions. CPU and throughput '
         'have separate extrema. In relative mode, both edges are 100 times the observed edge divided by the '
         'chosen reference mean; changing that mean can therefore rescale the band. '
@@ -239,7 +251,7 @@ def render_catalog(data, index, destination):
         'Reference-only uses the reference bounds. '
         'Tooltips show unsmoothed means and bounds; bookmarks and saved UI retain both chart options.',
         '- Relative views keep a gray reference band around 100% when the selected range mode includes the reference, '
-        'even if its algorithm curve is hidden. The same smoothing applies to that band. Fastest uses the observed '
+        'even if its algorithm curve is hidden. The same band statistic and any permitted smoothing apply to that band. Fastest uses the '
         'range of the winning selected algorithm at each coordinate; missing extrema are not synthesized.',
         '- Max above 100% and Max below 100% independently choose 5, 10, 20, 50, 100 percent or No restriction. '
         'For example, below 10 and above 20 fixes the axis at 90–120%. Curves and bands are clipped to the plot; '
@@ -292,6 +304,11 @@ def render_catalog(data, index, destination):
         'provenance identities (all twenty CPU/compiler configurations in the dense set). Its receipts retain the raw '
         'archive checksums and repetition count. Bounds round outward at 0.01% of the published primary mean and '
         'use signed delta coding. Regenerate from retained archives with `sample_ranges.py --evidence PATH`.',
+        '- `statistics.json.gz` adds two standard errors per coordinate, one for CPU and one for throughput, '
+        'plus sample counts and provenance receipts for the same 29 verified eleven-repetition captures. '
+        'It contains no raw repetitions or confidence-interval endpoints. Standard errors round upward '
+        'at 0.0001% of the primary mean; the browser adds a half-unit allowance for the encoded mean precision. '
+        'Regenerate with `sample_statistics.py --evidence PATH`; original archives and all repetition indices are verified.',
         '- Run `git lfs pull --include="mbo/hash/measurements/hash_all_20261231/*.json.gz"`, then '
         '`python3 mbo/hash/measurements/hash_all_20261231/bundle.py` to prepare all viewers. '
         'The generated browser files are ignored by Git. No third-party Python packages are required.',

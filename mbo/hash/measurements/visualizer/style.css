@@ -46,6 +46,7 @@ footer {
   font-size: 13px;
 }
 form,
+.panel-card,
 .algorithms,
 section[aria-label="Performance chart"],
 section[aria-labelledby] {
@@ -197,9 +198,6 @@ fieldset.wide .choices {
   z-index: 1;
   background: #f6f8fc;
   padding: 4px 0;
-}
-#comparison-panel > .panel-header {
-  background: white;
 }
 .panel-toggle {
   display: grid;
@@ -365,7 +363,7 @@ form > label:has(#profile),
     max-height: none;
     overflow: visible;
   }
-  #controls-panel {
+  .workspace > aside {
     padding: 0;
   }
   .side-panel > .panel-header {
@@ -547,6 +545,7 @@ footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   form,
+  .panel-card,
   .algorithms,
   section[aria-label="Performance chart"],
   section[aria-labelledby] {

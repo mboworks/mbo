@@ -11,6 +11,8 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import {
   availableNames,
+  CONFIDENCE_T,
+  intervalBounds,
   buildView,
   buildConfigurationView,
   changeView,
@@ -154,6 +156,246 @@ function sampleFixture() {
   data.profiles["test-o3"] = optimized;
   return data;
 }
+
+function confidenceFixture() {
+  const data = sampleFixture();
+  data.default_selected = data.algorithms;
+  data.groups = [
+    { id: "all", label: "Algorithms", algorithms: data.algorithms },
+  ];
+  for (const profile of Object.values(data.profiles)) {
+    profile.confidence_interval = {
+      method: "student-t",
+      degrees_of_freedom: 10,
+      repetitions: 11,
+      mean: "all",
+    };
+    for (const workloads of Object.values(profile.algorithms))
+      for (const points of Object.values(workloads))
+        for (const point of points)
+          Object.assign(point, {
+            cpu_min_ns: point.cpu_ns / 2,
+            cpu_max_ns: point.mean_cpu_ns * 2,
+            gib_min_per_second: point.mean_gib_per_second / 2,
+            gib_max_per_second: point.gib_per_second * 2,
+            cpu_standard_error_ns: point.mean_cpu_ns * 0.05,
+            gib_standard_error_per_second: point.mean_gib_per_second * 0.05,
+            cpu_mean_rounding_ns: 0,
+            gib_mean_rounding_per_second: 0,
+          });
+  }
+  return data;
+}
+
+test("confidence bands use all-sample means without smoothing and retain the original preferences", () => {
+  const data = confidenceFixture();
+  const preferences = normalizeState(data, {
+    selected: data.algorithms,
+    best: "7",
+    smoothing: "5",
+    bands: "focus",
+    band_statistic: "confidence95",
+  });
+  const view = buildView(data, preferences);
+  assert.equal(preferences.best, "7");
+  assert.equal(preferences.smoothing, "5");
+  assert.equal(view.state.best, "all");
+  assert.equal(view.state.smoothing, "off");
+  assert.equal(view.series[0].points[0].raw, 9);
+  assert.equal(view.series[0].points[0].lower, 9 - CONFIDENCE_T["95"] * 0.45);
+  assert.match(csvText(view), /band_statistic,interval_lower,interval_upper/);
+  assert.match(csvText(view), /confidence95/);
+  const width = (level) => {
+    const bounds = intervalBounds(
+      data.profiles.test,
+      { ...preferences, confidence_level: level },
+      data.profiles.test.algorithms.fambo.exact[0],
+    );
+    return bounds[1] - bounds[0];
+  };
+  assert.ok(width("90") < width("95"));
+  assert.ok(width("95") < width("99"));
+  assert.match(renderSvg(view), /95% confidence interval for mean/);
+  assert.match(
+    chartOptionsText(view),
+    /reference uncertainty is not propagated/,
+  );
+  const relative = buildView(data, {
+    ...preferences,
+    mode: "relative",
+    baseline: "fambo",
+  });
+  assert.equal(relative.series[0].points[0].value, 100);
+  assert.equal(
+    relative.series[0].points[0].lower,
+    (100 * (9 - CONFIDENCE_T["95"] * 0.45)) / 9,
+  );
+  const configurations = buildConfigurationView(data, {
+    ...preferences,
+    view: "configurations",
+    chart_algorithm: "fambo",
+  });
+  assert.equal(configurations.series.length, 2);
+  assert.equal(configurations.series[1].points[0].raw, 4.5);
+  assert.equal(configurations.state.best, "all");
+  assert.equal(
+    buildComparison(data, {
+      ...preferences,
+      rank_top: "1",
+      rank_source: "all",
+      table_sort: "exact",
+    }).rows[0].name,
+    "tembo_3_4",
+  );
+  const minmax = buildView(data, { ...preferences, band_statistic: "minmax" });
+  assert.equal(minmax.state.best, "7");
+  assert.equal(minmax.state.smoothing, "5");
+  assert.equal(minmax.series[0].points[0].raw, 3);
+  data.profiles.test.algorithms.fambo.exact[0].cpu_standard_error_ns = 9;
+  const signed = buildView(data, preferences);
+  assert.ok(chartGeometry(signed).yMin <= signed.series[0].points[0].lower);
+  assert.equal(chartGeometry(signed).logarithmic, false);
+  assert.ok(!/NaN|Infinity/.test(renderSvg(signed)));
+  const logarithmic = buildView(data, { ...preferences, scale: "log" });
+  assert.ok(chartGeometry(logarithmic).yMin > 0);
+  assert.ok(!/NaN|Infinity/.test(renderSvg(logarithmic)));
+  assert.ok(
+    csvText(logarithmic).includes(
+      "confidence95," + logarithmic.series[0].points[0].lower,
+    ),
+  );
+  assert.deepEqual(
+    decodeSavedUi(data, encodeSavedUi(data, preferences)).state,
+    preferences,
+  );
+});
+
+test("the Band statistic control restores best-N and smoothing settings after confidence mode", async () => {
+  const data = confidenceFixture();
+  const source = (name) =>
+    readFileSync(
+      new URL(name, new URL("visualizer/", measurementRoot)),
+      "utf8",
+    );
+  const html = source("template.html")
+    .replace("/*__STYLE__*/", source("style.css"))
+    .replace("/*__SCRIPT__*/", source("viewer.mjs"))
+    .replace('"__DATA__"', JSON.stringify(data));
+  const server = createServer((_request, response) => {
+    response.setHeader("Content-Type", "text/html");
+    response.end(html);
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1920, height: 1080 },
+      acceptDownloads: true,
+    });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(
+      `http://127.0.0.1:${server.address().port}/#selected=fambo,tembo_3_4&best=7&smoothing=5&bands=focus&highlight=fambo`,
+    );
+    await page.waitForSelector("#chart svg");
+    await page.selectOption("#band_statistic", "confidence");
+    assert.equal(await page.locator("#best").inputValue(), "all");
+    assert.equal(await page.locator("#smoothing").inputValue(), "off");
+    assert.equal(await page.locator("#best").isDisabled(), true);
+    assert.equal(await page.locator("#smoothing").isDisabled(), true);
+    assert.equal(
+      await page.locator('#chart [data-band-statistic="confidence"]').count(),
+      1,
+    );
+    const download = page.waitForEvent("download");
+    await page.locator("#export-csv").click();
+    const file = await download;
+    assert.match(file.suggestedFilename(), /all.*ci95/);
+    const csv = readFileSync(await file.path(), "utf8");
+    assert.match(csv, /band_statistic,interval_lower,interval_upper/);
+    assert.match(csv, /,11,11/);
+    await page.selectOption("#analysis", "configurations");
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll('#chart [data-band-statistic="confidence"]')
+          .length === 2,
+    );
+    await page.selectOption("#mode", "relative");
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll('#chart [data-band-statistic="confidence"]')
+          .length === 3,
+    );
+    assert.equal(await page.locator("#confidence_level").inputValue(), "95");
+    await page.selectOption("#confidence_level", "90");
+    await page.waitForFunction(() =>
+      document
+        .querySelector("#chart-options-note")
+        .textContent.startsWith("Pointwise 90%"),
+    );
+    await page.selectOption("#confidence_level", "99");
+    await page.waitForFunction(() =>
+      document
+        .querySelector("#chart-options-note")
+        .textContent.startsWith("Pointwise 99%"),
+    );
+    assert.match(
+      await page.locator("#comparison-basis").textContent(),
+      /99% CI/,
+    );
+    await page.reload();
+    await page.waitForSelector("#chart svg");
+    assert.equal(
+      await page.locator("#band_statistic").inputValue(),
+      "confidence",
+    );
+    assert.equal(await page.locator("#best").inputValue(), "all");
+    assert.equal(await page.locator("#confidence_level").inputValue(), "99");
+    assert.equal(
+      new URLSearchParams(new URL(page.url()).hash.slice(1)).get("best"),
+      "7",
+    );
+    assert.equal(
+      new URLSearchParams(new URL(page.url()).hash.slice(1)).get("smoothing"),
+      "5",
+    );
+    await page.selectOption("#band_statistic", "minmax");
+    await page.waitForSelector('#chart [data-band-statistic="minmax"]');
+    assert.equal(await page.locator("#best").inputValue(), "7");
+    assert.equal(await page.locator("#smoothing").inputValue(), "5");
+    assert.equal(await page.locator("#best").isDisabled(), false);
+    assert.equal(await page.locator("#smoothing").isDisabled(), false);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test("standard-error payloads decode independent metrics and reject invalid values", async () => {
+  const data = structuredClone(fixture);
+  data.profiles.test.statistics_encoding = "standard-error-v1";
+  data.profiles.test.sample_statistics = Object.fromEntries(
+    data.algorithms.map((name) => [name, "oMIeAAAAAAAAAADI0AcAAAAAAAAAAA=="]),
+  );
+  const decoded = await decodePayload(JSON.stringify(data));
+  const first = decoded.profiles.test.algorithms.fambo.exact[0];
+  assert.equal(first.cpu_standard_error_ns, 0.5);
+  assert.equal(first.gib_standard_error_per_second, 0.25);
+  assert.equal(decoded.profiles.test.sample_statistics, undefined);
+  data.profiles.test.statistics_encoding = "invalid";
+  await assert.rejects(decodePayload(JSON.stringify(data)), /Unknown/);
+  data.profiles.test.statistics_encoding = "standard-error-v1";
+  data.profiles.test.sample_statistics.fambo = "";
+  await assert.rejects(decodePayload(JSON.stringify(data)), /Truncated/);
+  data.profiles.test.sample_statistics.fambo = btoa(
+    String.fromCharCode(1, ...Array(17).fill(0)),
+  );
+  await assert.rejects(
+    decodePayload(JSON.stringify(data)),
+    /Invalid standard error/,
+  );
+});
 
 test("configuration charts retain each capture, reference pool, samples and display settings", () => {
   const data = sampleFixture();
@@ -2691,6 +2933,24 @@ test("both side panels scroll independently with visible sticky headers and rest
           height: node.clientHeight,
           bottom: node.getBoundingClientRect().bottom,
         }));
+      assert.equal(
+        await page.locator(`#${side}-panel`).evaluate((node) => node.tagName),
+        "ASIDE",
+      );
+      assert.equal(
+        await page
+          .locator(`#${side}-panel > .panel-header`)
+          .evaluate((node) => getComputedStyle(node).backgroundColor),
+        "rgb(246, 248, 252)",
+      );
+      assert.equal(
+        await page
+          .locator(`#${side}-content`)
+          .evaluate((node) =>
+            node.contains(node.parentElement.querySelector(".panel-header")),
+          ),
+        false,
+      );
       assert.ok(dimensions.scroll > dimensions.height + 400);
       assert.ok(dimensions.bottom <= 785);
     }
@@ -2727,6 +2987,19 @@ test("both side panels scroll independently with visible sticky headers and rest
       const toolbar = await page.locator(".view-toolbar").boundingBox();
       assert.ok(Math.abs(header.y - scrolled.y) < 1);
       assert.ok(scrolled.y >= toolbar.y + toolbar.height);
+      assert.equal(
+        await page
+          .locator(`#${side}-panel > .panel-header`)
+          .evaluate((node) => {
+            const box = node.getBoundingClientRect();
+            return [box.x + 5, box.right - 5].every((x) =>
+              node.contains(
+                document.elementFromPoint(x, box.y + box.height / 2),
+              ),
+            );
+          }),
+        true,
+      );
       const button = page.locator(
         `#toggle-${side === "controls" ? "left" : "right"}-panel`,
       );

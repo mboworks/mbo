@@ -56,6 +56,7 @@ footer {
   font-size: 13px;
 }
 form,
+.panel-card,
 .algorithms,
 section[aria-label="Performance chart"],
 section[aria-labelledby] {
@@ -207,9 +208,6 @@ fieldset.wide .choices {
   z-index: 1;
   background: #f6f8fc;
   padding: 4px 0;
-}
-#comparison-panel > .panel-header {
-  background: white;
 }
 .panel-toggle {
   display: grid;
@@ -375,7 +373,7 @@ form > label:has(#profile),
     max-height: none;
     overflow: visible;
   }
-  #controls-panel {
+  .workspace > aside {
     padding: 0;
   }
   .side-panel > .panel-header {
@@ -557,6 +555,7 @@ footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   form,
+  .panel-card,
   .algorithms,
   section[aria-label="Performance chart"],
   section[aria-labelledby] {
@@ -856,6 +855,19 @@ fieldset.wide .choices { grid-template-columns: 1fr; }
                   <option value="both">Lines and bands</option>
                 </select></label
               >
+              <label
+                >Band statistic<select id="band_statistic">
+                  <option value="minmax">Observed min-max</option>
+                  <option value="confidence">Confidence interval (mean)</option>
+                </select></label
+              >
+              <label id="confidence-level-control" hidden
+                >Confidence level<select id="confidence_level">
+                  <option value="90">90%</option>
+                  <option value="95">95%</option>
+                  <option value="99">99%</option>
+                </select></label
+              >
               <label id="bands-control"
                 >Measurement range<select id="bands">
                   <option value="off">Off</option>
@@ -940,7 +952,7 @@ fieldset.wide .choices { grid-template-columns: 1fr; }
             </div>
           </section>
         </div>
-        <section
+        <aside
           id="comparison-panel"
           class="side-panel"
           aria-labelledby="comparison-title"
@@ -963,7 +975,7 @@ fieldset.wide .choices { grid-template-columns: 1fr; }
               </svg>
             </button>
           </div>
-          <div id="comparison-content">
+          <div id="comparison-content" class="panel-card">
             <div class="chart-toolbar comparison-actions">
               <button type="button" id="export-comparison">
                 Download table CSV
@@ -1111,7 +1123,7 @@ fieldset.wide .choices { grid-template-columns: 1fr; }
               </p>
             </details>
           </div>
-        </section>
+        </aside>
       </div>
       <footer>
         <p id="measurement-protocol">
@@ -1240,6 +1252,44 @@ const rankCandidates = (data, state) =>
   state.rank_source === "selected" ? state.rank_pool : data.algorithms;
 const fastestLabel = (state) =>
   rankedSelectionActive(state) ? "Fastest candidate" : "Fastest selected";
+
+export const confidenceMode = (state) => state.band_statistic === "confidence";
+function effectivePolicy(data, state) {
+  if (!confidenceMode(state)) return state;
+  const choices =
+    data.profiles[state.profile].sample_choices || data.sample_choices || [];
+  return {
+    ...state,
+    ...(choices.map(String).includes("all") ? { best: "all" } : {}),
+    smoothing: "off",
+  };
+}
+export const CONFIDENCE_T = {
+  90: 1.812461122811673,
+  95: 2.228138851986275,
+  99: 3.169272672616987,
+};
+export function intervalBounds(profile, state, point) {
+  if (!confidenceMode(state))
+    return state.metric === "cpu"
+      ? [point.cpu_min_ns, point.cpu_max_ns]
+      : [point.gib_min_per_second, point.gib_max_per_second];
+  if (profile.confidence_interval?.degrees_of_freedom !== 10)
+    return [undefined, undefined];
+  const cpu = state.metric === "cpu";
+  const mean = point[cpu ? "mean_cpu_ns" : "mean_gib_per_second"];
+  const error =
+    point[cpu ? "cpu_standard_error_ns" : "gib_standard_error_per_second"];
+  const rounding =
+    point[cpu ? "cpu_mean_rounding_ns" : "gib_mean_rounding_per_second"] || 0;
+  if (!(mean > 0) || !Number.isFinite(error) || error < 0)
+    return [undefined, undefined];
+  const radius =
+    CONFIDENCE_T[state.confidence_level || "95"] * error + rounding;
+  return [mean - radius, mean + radius];
+}
+const confidenceNote = (state) =>
+  `Pointwise ${state.confidence_level}% Student-t intervals for the all-repetition mean, calculated in the browser from the retained standard error. Best-N averaging and length smoothing are suspended; switching back restores their settings. Assumes independent, approximately normal repetitions. In relative mode the recorded reference mean is fixed; reference uncertainty is not propagated into a ratio interval.`;
 
 export function availableNames(data, state) {
   if (!matrixAnalysis(state)) return profileNames(data, state);
@@ -1453,6 +1503,18 @@ export function normalizeState(data, input = {}) {
       "off",
     ),
     bands,
+    band_statistic: choose(
+      input.band_statistic === "confidence95"
+        ? "confidence"
+        : input.band_statistic,
+      ["minmax", "confidence"],
+      "minmax",
+    ),
+    confidence_level: choose(
+      String(input.confidence_level),
+      ["90", "95", "99"],
+      "95",
+    ),
     relative_positive: choose(
       String(input.relative_positive),
       ["auto", "5", "10", "20", "50", "100"],
@@ -1555,7 +1617,7 @@ export function sampleValue(profile, best, point, metric) {
 }
 
 export function buildComparison(data, input) {
-  const state = normalizeState(data, input);
+  const state = effectivePolicy(data, normalizeState(data, input));
   if (rankedSelectionActive(state)) {
     const pool = buildComparison(data, {
       ...state,
@@ -1899,7 +1961,7 @@ export function rangeSeries(view, highlight = view.state.highlight) {
 
 // Project drawn series without narrowing the pointwise Fastest reference pool.
 export function buildView(data, input, displayed = null) {
-  const state = normalizeState(data, input);
+  const state = effectivePolicy(data, normalizeState(data, input));
   const profile = data.profiles[state.profile];
   if (profile.deferred || profile.external_data)
     throw new Error(
@@ -1927,17 +1989,18 @@ export function buildView(data, input, displayed = null) {
           (point) =>
             point.bytes >= state.minimum && point.bytes <= state.maximum,
         )
-        .map((point) => ({
-          ...point,
-          cpu_ns: value(point, "cpu_ns"),
-          gib_per_second: value(point, "gib_per_second"),
-          raw: value(point, metricKey),
-          value: value(point, metricKey),
-          lower:
-            point[state.metric === "cpu" ? "cpu_min_ns" : "gib_min_per_second"],
-          upper:
-            point[state.metric === "cpu" ? "cpu_max_ns" : "gib_max_per_second"],
-        })),
+        .map((point) => {
+          const [lower, upper] = intervalBounds(profile, state, point);
+          return {
+            ...point,
+            cpu_ns: value(point, "cpu_ns"),
+            gib_per_second: value(point, "gib_per_second"),
+            raw: value(point, metricKey),
+            value: value(point, metricKey),
+            lower,
+            upper,
+          };
+        }),
     }));
   const reference = new Map(
     (profile.algorithms[state.baseline]?.[state.workload] || []).map(
@@ -1971,24 +2034,15 @@ export function buildView(data, input, displayed = null) {
             .map((point) => ({ point, name: state.baseline }));
     const referencePoints = sources
       .map(({ point, name, raw }) => {
+        const [lower, upper] = intervalBounds(profile, state, point);
         const base =
           state.baseline === "fastest" ? raw : value(point, metricKey);
         return {
           ...point,
           value: 100,
           source_algorithm: name,
-          lower:
-            (100 *
-              point[
-                state.metric === "cpu" ? "cpu_min_ns" : "gib_min_per_second"
-              ]) /
-            base,
-          upper:
-            (100 *
-              point[
-                state.metric === "cpu" ? "cpu_max_ns" : "gib_max_per_second"
-              ]) /
-            base,
+          lower: (100 * lower) / base,
+          upper: (100 * upper) / base,
         };
       })
       .sort((a, b) => a.bytes - b.bytes);
@@ -2080,7 +2134,7 @@ export function buildConfigurationView(
   input,
   algorithm = input.chart_algorithm,
 ) {
-  const state = normalizeState(data, input),
+  const state = effectivePolicy(data, normalizeState(data, input)),
     cohort = comparisonConfigs(data, state.profile);
   const selected = state.configs,
     excluded = [],
@@ -2194,6 +2248,21 @@ function csvRows(rows) {
   return rows.map((row) => row.map(cell).join(",")).join("\n") + "\n";
 }
 
+function bandCsv(view, rows) {
+  if (confidenceMode(view.state)) {
+    rows[0].push("band_statistic", "interval_lower", "interval_upper");
+    let index = 1;
+    for (const line of view.series)
+      for (const point of line.points)
+        rows[index++].push(
+          `confidence${view.state.confidence_level}`,
+          Number.isFinite(point.lower) ? point.lower : "",
+          Number.isFinite(point.upper) ? point.upper : "",
+        );
+  }
+  return csvRows(rows);
+}
+
 export function csvText(view) {
   if (view.configAlgorithm) {
     const rows = [
@@ -2242,7 +2311,7 @@ export function csvText(view) {
           profile.measured,
         ]);
       }
-    return csvRows(rows);
+    return bandCsv(view, rows);
   }
   const rows = [
     [
@@ -2284,7 +2353,7 @@ export function csvText(view) {
       if (view.state.measurement_set) row.push(view.state.measurement_set);
       rows.push(row);
     }
-  return csvRows(rows);
+  return bandCsv(view, rows);
 }
 
 const escapeHtml = (value) =>
@@ -2347,19 +2416,21 @@ export function chartGeometry(view) {
   let xMin = Infinity,
     xMax = -Infinity,
     low = Infinity,
-    high = -Infinity;
+    high = -Infinity,
+    positiveLow = Infinity;
   for (const line of view.series) {
     const ranged =
       view.state.bands !== "off" &&
       (view.state.bands !== "reference" || line.name === view.state.baseline);
     for (const point of line.chartPoints) {
+      if (point.value > 0) positiveLow = Math.min(positiveLow, point.value);
       xMin = Math.min(xMin, point.bytes);
       xMax = Math.max(xMax, point.bytes);
       const values =
         ranged &&
         Number.isFinite(point.lower) &&
         Number.isFinite(point.upper) &&
-        point.lower > 0
+        (point.lower > 0 || confidenceMode(view.state))
           ? [point.value, point.lower, point.upper]
           : [point.value];
       low = Math.min(low, ...values);
@@ -2376,7 +2447,7 @@ export function chartGeometry(view) {
         if (
           point.bytes >= xMin &&
           point.bytes <= xMax &&
-          point.lower > 0 &&
+          (point.lower > 0 || confidenceMode(view.state)) &&
           Number.isFinite(point.lower) &&
           Number.isFinite(point.upper)
         ) {
@@ -2387,7 +2458,8 @@ export function chartGeometry(view) {
     view.state.scale === "log" ||
     (view.state.scale === "auto" &&
       view.state.metric === "cpu" &&
-      view.state.mode === "absolute");
+      view.state.mode === "absolute" &&
+      low > 0);
   const relative = view.state.mode === "relative";
   const lowerLimit =
     relative && view.state.relative_negative !== "auto"
@@ -2398,7 +2470,12 @@ export function chartGeometry(view) {
       ? 100 + Number(view.state.relative_positive)
       : null;
   const fixedLower = lowerLimit !== null && (!logarithmic || lowerLimit > 0);
-  let yMin = logarithmic ? low * 0.9 : 0;
+  const positiveFloor = positiveLow * 0.1;
+  let yMin = logarithmic
+    ? low > 0
+      ? low * 0.9
+      : positiveFloor
+    : Math.min(0, low * 1.05);
   let yMax = high * 1.05;
   if (relative) {
     const minimum = fixedLower ? lowerLimit : Math.min(low, 100);
@@ -2406,7 +2483,11 @@ export function chartGeometry(view) {
     const padding = maximum > minimum ? (maximum - minimum) * 0.05 : 1;
     yMin = fixedLower
       ? lowerLimit
-      : Math.max(Number.MIN_VALUE * 10, minimum / 2, minimum - padding);
+      : minimum > 0
+        ? Math.max(Number.MIN_VALUE * 10, minimum / 2, minimum - padding)
+        : logarithmic
+          ? positiveFloor
+          : minimum - padding;
     yMax = upperLimit ?? maximum + padding;
   }
   let ticks;
@@ -2524,6 +2605,7 @@ export function chartOptionsText(view, highlight = view.state.highlight) {
         ),
     ).length;
     return [
+      confidenceMode(state) ? confidenceNote(state) : "",
       state.mode === "relative"
         ? `Each configuration uses ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() + " at each point" : state.baseline} from its own capture.${state.bands === "reference" || state.bands === "focus" ? " Gray reference shading follows the focused configuration." : ""}`
         : "Absolute values retain each configuration's recorded timings.",
@@ -2534,7 +2616,7 @@ export function chartOptionsText(view, highlight = view.state.highlight) {
         ? "Bands are off; enable them with Draw or Measurement range."
         : "",
       missing && state.config_draw !== "lines"
-        ? `${missing} configurations have no recorded ranges; their lines remain available.`
+        ? `${missing} configurations have no recorded ${confidenceMode(state) ? "confidence intervals" : "ranges"}; their lines remain available.`
         : "",
       view.excluded.length
         ? `${view.excluded.length} configurations are excluded: ${view.excluded.map((item) => item.reason).join("; ")}.`
@@ -2556,6 +2638,7 @@ export function chartOptionsText(view, highlight = view.state.highlight) {
     )
     .map((line) => line.label || line.name);
   return [
+    confidenceMode(state) ? confidenceNote(state) : "",
     state.mode === "relative" &&
     (state.relative_positive !== "auto" || state.relative_negative !== "auto")
       ? `Relative plot limits: below ${state.relative_negative === "auto" ? "unrestricted" : state.relative_negative + "%"}, above ${state.relative_positive === "auto" ? "unrestricted" : state.relative_positive + "%"}. Curves and bands are clipped; tooltips, rankings and CSV retain all measurements.`
@@ -2565,8 +2648,8 @@ export function chartOptionsText(view, highlight = view.state.highlight) {
       : "",
     state.bands !== "off"
       ? bandNames.length
-        ? `Observed min–max over all repetitions: ${bandNames.join(", ")}. ${state.mode === "relative" ? "Bounds use the same reference mean as the curves. " : ""}${state.smoothing !== "off" ? "Bounds use the same smoothing. " : ""}${state.bands === "reference" ? "Axes include the reference range." : "Axes include all displayed ranges to keep hover stable."} Shading is not a confidence interval.`
-        : "No recorded sample ranges for this band selection. Historical means alone cannot supply a range."
+        ? `${confidenceMode(state) ? `${state.confidence_level}% confidence intervals for the all-repetition mean` : "Observed min–max over all repetitions"}: ${bandNames.join(", ")}. ${state.mode === "relative" ? "Bounds use the same reference mean as the curves. " : ""}${state.smoothing !== "off" ? "Bounds use the same smoothing. " : ""}${state.bands === "reference" ? "Axes include the reference range." : "Axes include all displayed ranges to keep hover stable."} ${confidenceMode(state) ? "Intervals describe means, not individual benchmark timings." : "Shading is not a confidence interval."}`
+        : `No recorded ${confidenceMode(state) ? "confidence intervals" : "sample ranges"} for this band selection. Historical means alone cannot supply a range.`
       : "",
   ]
     .filter(Boolean)
@@ -2580,6 +2663,8 @@ export function renderRangeBands(
 ) {
   if (!geometry) return "";
   const { x, y } = geometry;
+  const lowerY = (value) =>
+    y(geometry.logarithmic ? Math.max(value, geometry.yMin) : value);
   const fragments = [];
   for (const line of rangeSeries(view, highlight)) {
     const focused =
@@ -2603,7 +2688,7 @@ export function renderRangeBands(
       if (
         Number.isFinite(point.lower) &&
         Number.isFinite(point.upper) &&
-        point.lower > 0
+        (point.lower > 0 || confidenceMode(view.state))
       ) {
         segment.push(point);
       } else if (segment.length) {
@@ -2616,17 +2701,17 @@ export function renderRangeBands(
       if (points.length === 1) {
         const point = points[0];
         fragments.push(
-          `<rect data-band="${escapeHtml(line.name)}"${configuration}${line.reference ? ' data-reference-band=""' : ""} x="${x(point.bytes) - 2}" y="${y(point.upper)}" width="4" height="${y(point.lower) - y(point.upper)}" fill="${line.color}" opacity="${opacity}"/>`,
+          `<rect data-band="${escapeHtml(line.name)}" data-band-statistic="${view.state.band_statistic}"${configuration}${line.reference ? ' data-reference-band=""' : ""} x="${x(point.bytes) - 2}" y="${y(point.upper)}" width="4" height="${lowerY(point.lower) - y(point.upper)}" fill="${line.color}" opacity="${opacity}"/>`,
         );
       } else {
         const outline = [
           ...points.map((point) => `${x(point.bytes)},${y(point.upper)}`),
           ...points
             .toReversed()
-            .map((point) => `${x(point.bytes)},${y(point.lower)}`),
+            .map((point) => `${x(point.bytes)},${lowerY(point.lower)}`),
         ];
         fragments.push(
-          `<polygon data-band="${escapeHtml(line.name)}"${configuration}${line.reference ? ' data-reference-band=""' : ""} points="${outline.join(" ")}" fill="${line.color}" opacity="${opacity}"/>`,
+          `<polygon data-band="${escapeHtml(line.name)}" data-band-statistic="${view.state.band_statistic}"${configuration}${line.reference ? ' data-reference-band=""' : ""} points="${outline.join(" ")}" fill="${line.color}" opacity="${opacity}"/>`,
         );
       }
     }
@@ -2693,7 +2778,7 @@ export function renderSvg(view) {
     `<rect width="${width}" height="${height}" fill="white"/>`,
     `<defs><clipPath id="plot-clip"><rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}"/></clipPath></defs>`,
     `<text x="500" y="23" text-anchor="middle" font-size="14" font-weight="650" fill="#18263a">${escapeHtml(view.title || "Fambo comparisons")} / ${escapeHtml(view.profile.label)}</text>`,
-    `<text x="500" y="44" text-anchor="middle" font-size="11" fill="#607087">${escapeHtml(view.direction)} ${escapeHtml(view.state.workload)} workload; ${rounds}.${view.state.smoothing === "off" ? "" : ` ${view.state.smoothing}-point weighted smoothing.`}${hasRanges ? ` Shading: ${view.state.smoothing === "off" ? "observed" : "smoothed observed"} min–max.` : ""}</text>`,
+    `<text x="500" y="44" text-anchor="middle" font-size="11" fill="#607087">${escapeHtml(view.direction)} ${escapeHtml(view.state.workload)} workload; ${rounds}.${view.state.smoothing === "off" ? "" : ` ${view.state.smoothing}-point weighted smoothing.`}${hasRanges ? ` Shading: ${confidenceMode(view.state) ? `${view.state.confidence_level}% confidence interval for mean` : `${view.state.smoothing === "off" ? "observed" : "smoothed observed"} min–max`}.` : ""}</text>`,
   ];
   for (const tick of geometry.ticks) {
     svg.push(
@@ -3046,6 +3131,8 @@ function startVisualizer(data) {
     "relative_negative",
     "smoothing",
     "bands",
+    "band_statistic",
+    "confidence_level",
     "config_draw",
   ];
   const hasOptimization = Object.values(data.profiles).some(
@@ -3590,7 +3677,7 @@ function startVisualizer(data) {
     const matching = availableNames(data, state);
     const hidden = state.selected.filter((name) => !matching.includes(name));
     element("comparison-basis").textContent =
-      `${configs.length} configuration${configs.length === 1 ? "" : "s"} · ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() + " at each point" : "reference: " + state.baseline} · ${state.metric === "cpu" ? "CPU reduction" : "throughput gain"} (+ is better) · Exact ${state.minimum}–${state.maximum} B · ${state.best ? "average " + (state.best === "all" ? "all samples" : "best " + state.best) : "recorded mean"}.`;
+      `${configs.length} configuration${configs.length === 1 ? "" : "s"} · ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() + " at each point" : "reference: " + state.baseline} · ${state.metric === "cpu" ? "CPU reduction" : "throughput gain"} (+ is better) · Exact ${state.minimum}–${state.maximum} B · ${confidenceMode(state) ? `all-sample mean / ${state.confidence_level}% CI` : state.best ? "average " + (state.best === "all" ? "all samples" : "best " + state.best) : "recorded mean"}.`;
     if (data.numeric_precision)
       element("comparison-basis").textContent +=
         " Compact means use at most five significant digits, capped at four decimal places. Rounded ties are not wins.";
@@ -3789,12 +3876,33 @@ function startVisualizer(data) {
       control.value =
         field === "profile"
           ? view.profile.profile_family || state.profile
-          : state[field];
+          : confidenceMode(state) && ["best", "smoothing"].includes(field)
+            ? view.state[field]
+            : state[field];
+      if (["best", "smoothing"].includes(field))
+        control.disabled = confidenceMode(state);
       if (control.selectedOptions)
         control.title = control.selectedOptions[0]?.textContent || "";
     }
+    element("confidence-level-control").hidden = !confidenceMode(state);
+    for (const id of ["best", "smoothing"])
+      element(id).title = confidenceMode(state)
+        ? "Confidence intervals use the all-repetition mean at each measured length; best-N and smoothing preferences return in Min-max mode."
+        : element(id).selectedOptions[0]?.textContent || "";
     element("relative-positive-control").hidden = state.mode !== "relative";
     element("relative-negative-control").hidden = state.mode !== "relative";
+    const confidenceAvailable = (
+      matrixAnalysis(state) ? state.configs : [state.profile]
+    ).some(
+      (id) => data.profiles[id].confidence_interval?.degrees_of_freedom === 10,
+    );
+    const confidenceOption = element("band_statistic").querySelector(
+      'option[value="confidence"]',
+    );
+    confidenceOption.disabled = !confidenceAvailable;
+    confidenceOption.textContent = confidenceAvailable
+      ? "Confidence interval (mean)"
+      : "Confidence interval (not recorded)";
     element("baseline").disabled = false;
     for (const checkbox of element("algorithms").querySelectorAll(
       'input[name="algorithm"]',
@@ -3819,7 +3927,7 @@ function startVisualizer(data) {
     const protocol = element("measurement-protocol");
     if (protocol) {
       const policy = view.profile.aggregation || { repetitions: 9, kept: 3 };
-      const kept = state.best || policy.kept;
+      const kept = view.state.best || policy.kept;
       const average =
         kept === "all"
           ? `CPU and throughput use the mean of all ${policy.repetitions}.`
@@ -3885,7 +3993,9 @@ function startVisualizer(data) {
     const next = {
       ...state,
       ...Object.fromEntries(
-        fields.map((field) => [field, element(field).value]),
+        fields
+          .filter((field) => !element(field).disabled)
+          .map((field) => [field, element(field).value]),
       ),
       selected: [
         ...state.selected.filter(
@@ -4138,7 +4248,7 @@ function startVisualizer(data) {
       .filter(({ point }) => point)
       .map(
         ({ name, label, point, chart }) =>
-          `<tr><td>${escapeHtml(label || name)}</td><td>${format(point.value)} ${escapeHtml(view.unit)}${state.smoothing !== "off" ? `<small>Smoothed: ${format(chart.value)} ${escapeHtml(view.unit)}</small>` : ""}${bandNames.has(name) && Number.isFinite(point.lower) && Number.isFinite(point.upper) ? `<small>Range: ${format(point.lower)}–${format(point.upper)} ${escapeHtml(view.unit)}</small>` : ""}</td></tr>`,
+          `<tr><td>${escapeHtml(label || name)}</td><td>${format(point.value)} ${escapeHtml(view.unit)}${view.state.smoothing !== "off" ? `<small>Smoothed: ${format(chart.value)} ${escapeHtml(view.unit)}</small>` : ""}${bandNames.has(name) && Number.isFinite(point.lower) && Number.isFinite(point.upper) ? `<small>${confidenceMode(view.state) ? view.state.confidence_level + "% CI" : "Range"}: ${format(point.lower)}–${format(point.upper)} ${escapeHtml(view.unit)}</small>` : ""}</td></tr>`,
       )
       .join("")}</table>`;
     tooltip.hidden = false;
@@ -4157,7 +4267,9 @@ function startVisualizer(data) {
     const url = URL.createObjectURL(new Blob([contents], { type })),
       anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `fambo-${view.configAlgorithm && extension !== "comparison.csv" ? "configurations-" + view.configAlgorithm : state.profile}${state.best ? `-${state.best === "all" ? "all" : "best" + state.best}` : ""}-${state.metric}-${state.mode}-${state.workload}.${extension}`;
+    const exported =
+      extension === "comparison.csv" ? comparison.state : view.state;
+    anchor.download = `fambo-${view.configAlgorithm && extension !== "comparison.csv" ? "configurations-" + view.configAlgorithm : state.profile}${exported.best ? `-${exported.best === "all" ? "all" : "best" + exported.best}` : ""}-${state.metric}-${state.mode}-${state.workload}${confidenceMode(exported) ? "-ci" + exported.confidence_level : ""}.${extension}`;
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
@@ -4288,6 +4400,12 @@ export async function decodePayload(text, encoding) {
             gib_per_second: (speed[2] * rateUnit) / scale,
             gib_best9_per_second: (speed[3] * rateUnit) / scale,
             mean_gib_per_second: (speed[4] * rateUnit) / scale,
+            ...(profile.sample_statistics
+              ? {
+                  cpu_mean_rounding_ns: cpuUnit / scale / 2,
+                  gib_mean_rounding_per_second: rateUnit / scale / 2,
+                }
+              : {}),
           };
         });
       profile.algorithms[name] = decoded;
@@ -4297,67 +4415,106 @@ export async function decodePayload(text, encoding) {
     delete profile.rate_predictors;
   }
   for (const profile of Object.values(data.profiles)) {
-    if (!profile.sample_ranges) continue;
-    if (profile.range_encoding !== "min-max-v1")
-      throw new Error("Unknown observed range encoding.");
-    if (
-      Object.keys(profile.sample_ranges).some(
-        (name) => !profile.algorithms[name],
+    for (const interval of [
+      {
+        field: "sample_ranges",
+        encoding: "range_encoding",
+        expected: "min-max-v1",
+        statistics: false,
+        keys: [
+          "cpu_min_ns",
+          "cpu_max_ns",
+          "gib_min_per_second",
+          "gib_max_per_second",
+        ],
+      },
+      {
+        field: "sample_statistics",
+        encoding: "statistics_encoding",
+        expected: "standard-error-v1",
+        statistics: true,
+        keys: ["cpu_standard_error_ns", "gib_standard_error_per_second"],
+      },
+    ]) {
+      if (!profile[interval.field]) continue;
+      if (profile[interval.encoding] !== interval.expected)
+        throw new Error("Unknown observed range encoding.");
+      if (
+        Object.keys(profile[interval.field]).some(
+          (name) => !profile.algorithms[name],
+        )
       )
-    )
-      throw new Error("Observed ranges refer to an unknown algorithm.");
-    for (const [name, encoded] of Object.entries(profile.sample_ranges)) {
-      const points = ["exact", "short", "web"].flatMap(
-        (workload) => profile.algorithms[name][workload],
-      );
-      const bytes = Uint8Array.from(atob(encoded), (value) =>
-        value.charCodeAt(0),
-      );
-      let offset = 0;
-      const columns = Array.from({ length: 4 }, () => {
-        let previous = 0;
-        return points.map(() => {
-          let value = 0,
-            multiple = 1;
-          for (;;) {
-            if (offset >= bytes.length)
-              throw new Error("Truncated observed range data.");
-            const byte = bytes[offset++];
-            value += (byte & 127) * multiple;
-            if (!Number.isSafeInteger(value))
-              throw new Error("Observed range exceeds integer limits.");
-            if (!(byte & 128)) break;
-            multiple *= 128;
-            if (!Number.isSafeInteger(multiple))
-              throw new Error("Invalid observed range integer.");
-          }
-          previous += value % 2 ? -(value + 1) / 2 : value / 2;
-          return previous / 10000;
-        });
-      });
-      if (offset !== bytes.length)
-        throw new Error("Unexpected trailing observed range data.");
-      points.forEach((point, index) => {
-        const [lowCpu, highCpu, lowRate, highRate] = columns.map(
-          (column) => column[index],
+        throw new Error("Observed ranges refer to an unknown algorithm.");
+      for (const [name, encoded] of Object.entries(profile[interval.field])) {
+        const points = ["exact", "short", "web"].flatMap(
+          (workload) => profile.algorithms[name][workload],
         );
-        if (!(
-          lowCpu > 0 &&
-          lowCpu <= highCpu &&
-          lowRate > 0 &&
-          lowRate <= highRate
-        ))
-          throw new Error("Invalid observed range ordering.");
-        Object.assign(point, {
-          cpu_min_ns: lowCpu * point.cpu_ns,
-          cpu_max_ns: highCpu * point.cpu_ns,
-          gib_min_per_second: lowRate * point.gib_per_second,
-          gib_max_per_second: highRate * point.gib_per_second,
+        const bytes = Uint8Array.from(atob(encoded), (value) =>
+          value.charCodeAt(0),
+        );
+        let offset = 0;
+        const columns = Array.from(
+          { length: interval.statistics ? 2 : 4 },
+          () => {
+            let previous = 0;
+            return points.map(() => {
+              let value = 0,
+                multiple = 1;
+              for (;;) {
+                if (offset >= bytes.length)
+                  throw new Error("Truncated observed range data.");
+                const byte = bytes[offset++];
+                value += (byte & 127) * multiple;
+                if (!Number.isSafeInteger(value))
+                  throw new Error("Observed range exceeds integer limits.");
+                if (!(byte & 128)) break;
+                multiple *= 128;
+                if (!Number.isSafeInteger(multiple))
+                  throw new Error("Invalid observed range integer.");
+              }
+              previous += value % 2 ? -(value + 1) / 2 : value / 2;
+              return previous / (interval.statistics ? 1000000 : 10000);
+            });
+          },
+        );
+        if (offset !== bytes.length)
+          throw new Error("Unexpected trailing observed range data.");
+        points.forEach((point, index) => {
+          if (interval.statistics) {
+            const [cpuError, rateError] = columns.map(
+              (column) => column[index],
+            );
+            if (!(cpuError >= 0 && rateError >= 0))
+              throw new Error("Invalid standard error.");
+            Object.assign(point, {
+              cpu_standard_error_ns: cpuError * point.cpu_ns,
+              gib_standard_error_per_second: rateError * point.gib_per_second,
+            });
+            return;
+          }
+          const [lowCpu, highCpu, lowRate, highRate] = columns.map(
+            (column) => column[index],
+          );
+          if (!(
+            lowCpu > 0 &&
+            lowRate > 0 &&
+            lowCpu <= highCpu &&
+            highCpu > 0 &&
+            lowRate <= highRate &&
+            highRate > 0
+          ))
+            throw new Error("Invalid observed range ordering.");
+          Object.assign(point, {
+            [interval.keys[0]]: lowCpu * point.cpu_ns,
+            [interval.keys[1]]: highCpu * point.cpu_ns,
+            [interval.keys[2]]: lowRate * point.gib_per_second,
+            [interval.keys[3]]: highRate * point.gib_per_second,
+          });
         });
-      });
+      }
+      delete profile[interval.field];
+      delete profile[interval.encoding];
     }
-    delete profile.sample_ranges;
-    delete profile.range_encoding;
   }
   return data;
 }

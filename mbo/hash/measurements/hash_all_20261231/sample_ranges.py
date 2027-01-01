@@ -72,8 +72,8 @@ def unpack(encoded, count):
     return rows
 
 
-def capture_ranges(provenance, directory):
-    """Verify archived bytes and complete repetitions before computing extrema."""
+def capture_samples(provenance, directory):
+    """Verify archived bytes and retain every recorded repetition."""
     expected = provenance.get('measurement_protocol', {}).get('repetitions', 9)
     cases = {}
     for archive in provenance['archives']:
@@ -97,6 +97,12 @@ def capture_ranges(provenance, directory):
             samples[repetition] = values
     if not cases or any(set(samples) != set(range(expected)) for samples in cases.values()):
         raise ValueError('incomplete captured repetitions')
+    return cases
+
+
+def capture_ranges(provenance, directory):
+    """Compute extrema only after verifying all archived repetitions."""
+    cases = capture_samples(provenance, directory)
     return {key: (min(v[0] for v in values.values()), max(v[0] for v in values.values()),
                   min(v[1] for v in values.values()), max(v[1] for v in values.values()))
             for key, values in cases.items()}

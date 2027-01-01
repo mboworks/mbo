@@ -120,7 +120,7 @@ def focused(data, page):
         reference = profile.pop('reference')
         retained = data['catalog']['profiles'][reference]
         profile.update(numeric(retained))
-        profile.update({key: retained[key] for key in ('range_encoding', 'sample_ranges') if key in retained})
+        profile.update({key: retained[key] for key in ('range_encoding', 'sample_ranges', 'statistics_encoding', 'sample_statistics', 'confidence_interval') if key in retained})
     return result
 
 
@@ -137,6 +137,17 @@ def prepare(*, measurements=MEASUREMENTS, bundle_path=None, update_manifest=Fals
         for name, bounds in ranges['profiles'].items():
             if name not in data['catalog']['profiles']:
                 raise ValueError('observed ranges refer to an unknown profile')
+            data['catalog']['profiles'][name].update(bounds)
+    statistics_path = ROOT / 'statistics.json.gz'
+    if statistics_path.is_file():
+        if statistics_path.read_bytes().startswith(b'version https://git-lfs.github.com/spec/v1'):
+            raise ValueError('run git lfs pull for hash_all_20261231/statistics.json.gz')
+        statistics = json.loads(gzip.decompress(statistics_path.read_bytes()))
+        if statistics.get('format') != 'mbo-hash-statistics-v1':
+            raise ValueError('unknown sample statistics format')
+        for name, bounds in statistics['profiles'].items():
+            if name not in data['catalog']['profiles']:
+                raise ValueError('sample statistics refer to an unknown profile')
             data['catalog']['profiles'][name].update(bounds)
     central = measurements / 'hash_all_20261231'
     external.write(data['catalog'], central, viewer.html)

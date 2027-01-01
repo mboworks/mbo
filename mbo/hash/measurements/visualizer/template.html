@@ -222,6 +222,19 @@
                   <option value="both">Lines and bands</option>
                 </select></label
               >
+              <label
+                >Band statistic<select id="band_statistic">
+                  <option value="minmax">Observed min-max</option>
+                  <option value="confidence">Confidence interval (mean)</option>
+                </select></label
+              >
+              <label id="confidence-level-control" hidden
+                >Confidence level<select id="confidence_level">
+                  <option value="90">90%</option>
+                  <option value="95">95%</option>
+                  <option value="99">99%</option>
+                </select></label
+              >
               <label id="bands-control"
                 >Measurement range<select id="bands">
                   <option value="off">Off</option>
@@ -306,7 +319,7 @@
             </div>
           </section>
         </div>
-        <section
+        <aside
           id="comparison-panel"
           class="side-panel"
           aria-labelledby="comparison-title"
@@ -329,7 +342,7 @@
               </svg>
             </button>
           </div>
-          <div id="comparison-content">
+          <div id="comparison-content" class="panel-card">
             <div class="chart-toolbar comparison-actions">
               <button type="button" id="export-comparison">
                 Download table CSV
@@ -477,7 +490,7 @@
               </p>
             </details>
           </div>
-        </section>
+        </aside>
       </div>
       <footer>
         <p id="measurement-protocol">

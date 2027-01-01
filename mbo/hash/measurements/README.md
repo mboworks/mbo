@@ -29,7 +29,8 @@ and Short improvement, individual point-win percentages and configuration wins. 
 name for its configuration breakdown; download the table as CSV. Choose the ranking workload
 and rank by CPU improvement, individual point wins or configuration wins. Hover a table row
 to highlight its curve and legend temporarily. The focused configuration chart is optional. Bookmarks retain the selected configurations and averaging policy.
-Both desktop side panels scroll independently with their heading and fold button fixed at the top,
+Both desktop side panels place an opaque heading and fold button outside their control cards and
+scroll independently with the heading fixed at the top,
 below the View selector. Saved UI restores both panel scroll positions; narrow layouts use page scrolling.
 Chevron buttons collapse either side panel into an edge rail to give the chart more width;
 bookmarks also retain those panel states. Optional 3/5/9/17/33-point smoothing changes only the chart;
@@ -61,6 +62,15 @@ own reference; Fastest considers the eligible ranked candidate pool or selected 
 the focused configuration. Back restores the prior view and layout. Bookmarks and
 saved UI retain the pin, drawing mode and configuration focus. Chart CSV includes every displayed
 configuration and its provenance; the workload-table CSV remains available separately.
+
+Band statistic separately selects observed Min-max or a pointwise confidence interval for the
+all-repetition mean. Confidence level selects 90%, 95% or 99%; the browser calculates the endpoints
+from the existing mean, repetition count and retained standard error. Confidence mode temporarily
+uses all eleven repetitions and disables length smoothing; returning to Min-max restores those
+preferences. The Student-t interval is `mean +/- t(level,10) * standard_error` and assumes independent,
+approximately normal repetitions. Relative bounds use a fixed reference mean rather than a ratio
+confidence interval. Standard errors and provenance for 29 captures are retained in the compact
+Git LFS `statistics.json.gz` bundle. Captures without these data disable the option.
 
 ## Fambo/Tembo development candidates
 

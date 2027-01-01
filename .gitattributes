@@ -9,3 +9,4 @@ mbo/hash/measurements/data/*.tgz filter=lfs diff=lfs merge=lfs -text
 # Canonical compact measurements; browser assets are generated from this source.
 mbo/hash/measurements/hash_all_20261231/measurements.json.gz filter=lfs diff=lfs merge=lfs -text
 mbo/hash/measurements/hash_all_20261231/ranges.json.gz filter=lfs diff=lfs merge=lfs -text
+mbo/hash/measurements/hash_all_20261231/statistics.json.gz filter=lfs diff=lfs merge=lfs -text

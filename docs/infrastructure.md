@@ -291,7 +291,7 @@ evidence remains local. Measurement loading uses
 at most two concurrent configuration requests and discards stale comparison updates.
 Panel checks cover independent collapse/expansion, recovered chart width, keyboard operation,
 bookmarked panel states and mobile layout. Both desktop panels have bounded vertical scrolling
-and sticky headings/fold controls. Their viewport offset follows the View toolbar's measured height,
+and sticky headings/fold controls outside their control cards, with matching opaque backgrounds. Their viewport offset follows the View toolbar's measured height,
 including wrapping after a resize. Narrow layouts retain normal page scrolling. Panel scroll positions
 are appended to the saved scroll list so older entries keep their existing indices.
 The left controls use 336 px and dropdowns use 13 px text. Viewer preferences persist in a compact
@@ -344,6 +344,23 @@ matched references, empty/filtered choices and per-configuration CSV provenance.
 Historical self-contained pages use lossless gzip transport if template compaction alone exceeds
 the 500 KiB budget. Regeneration checks preserve all wrapper bytes and decompressed data while
 allowing compressor implementations to produce different deflate streams.
+Band statistic offers observed min/max and browser-calculated pointwise Student-t intervals at
+90%, 95% or 99% confidence. The separate statistics LFS bundle retains CPU/throughput standard
+errors and counts for 29 profiles. Extraction verifies original archive/provenance identities and
+every repetition before computing `sample_stddev / sqrt(11)`; it stores no raw repetitions or
+interval endpoints. Standard errors round upward at 0.0001% of the primary mean. The browser
+uses `mean +/- t(level,10) * standard_error` and adds half of the mean's encoded decimal unit to
+cover its display precision. Existing means and min/max sources are unchanged; scoped LFS fetching
+includes the new file. Confidence levels can change using the already-loaded statistics.
+Confidence display uses all-sample means and no length smoothing without changing stored
+preferences. Returning to min/max restores them. Controls, bookmarks and cookies retain the band
+statistic and confidence level; CSV/SVG exports include effective averaging and `ci90`/`ci95`/`ci99`.
+The model assumes independent, approximately normal repetitions. Relative intervals hold the
+recorded reference mean fixed and do not claim bounds for a performance ratio. Signed limits
+survive export; automatic axes use linear scale if needed and explicit log axes clip at their
+visible floor. Unsupported captures disable confidence selection. Tests cover known standard
+errors, full capture identities, upward coding, three confidence levels, mean policy, ranking,
+reference normalization, restored preferences, offline loading and opaque panel headers.
 The visualizer adds no client library dependency or separate browser provisioning step.
 
 ## Contributor rules

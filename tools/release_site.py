@@ -16,6 +16,7 @@ import tempfile
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
 from urllib.request import urlopen
 
+from generated_artifacts import content_digest
 import hash_viewers
 
 
@@ -308,7 +309,7 @@ def build(source, retained, repository, tag, renderer=render, config_path=None):
         if manifest not in tracked or not path.is_file() or path.resolve() != path.absolute():
             raise ValueError('Generated-file manifest must be tracked and must not be a symlink')
         generated = json.loads(path.read_text())
-        if not isinstance(generated, dict) or any(not isinstance(value, str) or not re.fullmatch('[a-f0-9]{64}', value)
+        if not isinstance(generated, dict) or any(not isinstance(value, str) or not re.fullmatch('(?:gzip-content:)?[a-f0-9]{64}', value)
                                                 for value in generated.values()):
             raise ValueError('Invalid generated-file checksum manifest')
         files = {name: name for name in generated} | dict(files)
@@ -319,7 +320,9 @@ def build(source, retained, repository, tag, renderer=render, config_path=None):
         if not path.is_file() or path.resolve() != path.absolute():
             raise ValueError(f"Missing, untracked, or symlinked document: {document}")
         if document in generated:
-            if hashlib.sha256(path.read_bytes()).hexdigest() != generated[document]:
+            expected = generated[document]
+            actual = content_digest(path) if expected.startswith('gzip-content:') else hashlib.sha256(path.read_bytes()).hexdigest()
+            if actual != expected:
                 raise ValueError(f'Generated-file checksum mismatch: {document}')
         elif document not in tracked:
             raise ValueError(f"Missing, untracked, or symlinked document: {document}")

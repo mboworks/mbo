@@ -94,6 +94,29 @@ class ReleaseSiteTest(unittest.TestCase):
         self.assertEqual((output / 'generated/data.js').read_text(), 'const measured = 1;')
         self.assertEqual(json.loads((output / 'release-site.json').read_text()).get('files', {}), {})
 
+    def test_generated_gzip_assets_validate_content_and_preserve_legacy_byte_checksums(self):
+        import base64
+        import gzip
+        self.config['generated_files'] = 'generated-manifest.json'
+        filename = 'generated/measured.data.js'
+        def asset(level):
+            payload = base64.b64encode(gzip.compress(b'{"measurement":123}', compresslevel=level, mtime=level)).decode()
+            return 'globalThis.MBO_HASH_CHUNKS["' + 'a' * 64 + '"] = "' + payload + '";'
+        self.write(filename, asset(1))
+        digest = site.content_digest(self.source / filename)
+        self.write('generated-manifest.json', json.dumps({filename: digest}))
+        self.write('release-site.json', json.dumps(self.config))
+        subprocess.run(['git', '-C', str(self.source), 'add', 'generated-manifest.json'], check=True)
+        self.write(filename, asset(9))
+        output = self.build()
+        self.assertEqual((output / filename).read_text(), asset(9))
+        self.write(filename, asset(9) + 'changed wrapper')
+        with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
+            self.build(tag='v1.2.4')
+        self.write(filename, asset(9))
+        self.write('generated-manifest.json', json.dumps({filename: hashlib.sha256(asset(9).encode()).hexdigest()}))
+        self.build(tag='v1.2.5')
+
     def test_generated_manifest_cannot_add_unsafe_or_reserved_destinations(self):
         self.config['generated_files'] = 'generated-manifest.json'
         self.write('release-site.json', json.dumps(self.config))

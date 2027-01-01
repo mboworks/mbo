@@ -33,7 +33,7 @@ jobs:
           python-version: "3.13"
       - name: Prepare hash measurement viewers
         run: |
-          git lfs pull --include="mbo/hash/measurements/hash_all_20261231/measurements.json.gz"
+          git lfs pull --include="mbo/hash/measurements/hash_all_20261231/*.json.gz"
           python3 mbo/hash/measurements/hash_all_20261231/bundle.py
       - run: python3 -m unittest discover -s tools -p release_site_test.py
       - run: python3 -m unittest discover -s tools -p release_notes_test.py
@@ -152,7 +152,7 @@ jobs:
           python-version: "3.13"
       - name: Prepare hash measurement viewers
         run: |
-          git lfs pull --include="mbo/hash/measurements/hash_all_20261231/measurements.json.gz"
+          git lfs pull --include="mbo/hash/measurements/hash_all_20261231/*.json.gz"
           python3 mbo/hash/measurements/hash_all_20261231/bundle.py
       - uses: ./.github/actions/prepare-llvm
       - uses: pre-commit/action@v3.0.1

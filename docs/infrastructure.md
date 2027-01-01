@@ -251,7 +251,9 @@ Every Pages refresh picks up the current measurements without a release. The rel
 resolves these live links to the standalone HTML files from the tag, so a release keeps its own
 measurements. The live paths and corresponding files are listed in `tools/hash_viewers.py`.
 The complete catalog stores all 195 profiles in one approximately 15 MiB Git LFS bundle,
-`mbo/hash/measurements/hash_all_20261231/measurements.json.gz`. It contains compact numerical
+`mbo/hash/measurements/hash_all_20261231/measurements.json.gz`. A separate approximately 6 MiB
+`ranges.json.gz` retains extrema for 29 exactly identified captures, including every dense configuration.
+The mean bundle contains compact numerical
 means, original view metadata, provenance and import/publication digests. Raw repetitions,
 runner/build logs, assembly and intermediate exports stay local. `bundle.py` generates ignored
 browser assets from this source without compiling C++. CI and both Pages publishers fetch only
@@ -263,7 +265,8 @@ rebase only the deployment copies' data paths. Architecture routes and bookmarks
 Tagged releases generate their own assets and retain their relative directory structure through
 `release-site.json`. Generated assets must match the tracked `generated-files.json` checksum
 manifest, which also supplies their publication mappings without listing hashed filenames in
-`release-site.json`. Missing files, mismatched bytes, arbitrary untracked inputs and symlinks remain errors. Offline use requires keeping the generated directory structure together.
+`release-site.json`. Gzip checksums cover decompressed content and all wrapper bytes, so zlib transport differences do not
+change content identities. Missing files, mismatched content, arbitrary untracked inputs and symlinks remain errors. Offline use requires keeping the generated directory structure together.
 
 Both full-site publishers add shared MBO Works favicons to the staged deployment copy only.
 Retained release snapshots remain unchanged. The README uses the shared logo at 64 by 64 pixels.
@@ -294,6 +297,11 @@ Tests cover all controls and selections, details/breakdown expansion, scrolling,
 Every generated HTML/data companion remains below 500 KiB. Data-only Bazel tests materialize
 viewers in temporary directories and verify all 1,626,574 points, metadata, recorded means,
 publication digests and deterministic regeneration directly from the LFS source.
+Optional centered weighted smoothing has 3/5/9/17/33-point scales and affects the chart/SVG only.
+Range bands cover the displayed reference and persistent highlight at 18% opacity. They retain all-sample
+min–max bounds, with the same reference normalization and smoothing as the curves. Historical profiles
+without raw-archive identities stay line-only. Tests verify source checksums, complete repetitions,
+outward bound rounding, raw rankings/CSV, curve hovering and saved smoothing/band settings.
 The visualizer adds no client library dependency or separate browser provisioning step.
 
 ## Contributor rules

@@ -19,7 +19,7 @@ benchmark generators or report regeneration. Captures and viewer data remain at 
 paths here; the retained catalog and browser checks continue to run in normal CI.
 Raw repetition captures, assembly dumps, runner logs and intermediate summaries for the
 2026-12-31 studies remain local research evidence. Published measurement data and provenance
-use the single compact Git LFS bundle in the [catalog](hash_all_20261231/README.md#data-and-offline-use).
+use the compact mean and observed-range Git LFS bundles in the [catalog](hash_all_20261231/README.md#data-and-offline-use).
 CI prepares viewer assets from that bundle; generated browser files and exports are ignored by Git.
 
 The [complete interactive viewer](hash_all_20261231/visualizer.html) includes a configuration comparison
@@ -30,7 +30,10 @@ name for its configuration breakdown; download the table as CSV. Choose the rank
 and rank by CPU improvement, individual point wins or configuration wins. Hover a table row
 to highlight its curve and legend temporarily. The focused configuration chart is optional. Bookmarks retain the selected configurations and averaging policy.
 Chevron buttons collapse either side panel into an edge rail to give the chart more width;
-bookmarks also retain those panel states.
+bookmarks also retain those panel states. Optional 3/5/9/17/33-point smoothing changes only the chart;
+rankings, tooltips and CSV retain measured values. Measurement-range shading shows observed min–max
+for the displayed reference and highlighted algorithm where raw repetitions are retained. Relative
+bounds use the same reference mean; smoothing applies equally to the line and bounds.
 
 ## Fambo/Tembo development candidates
 

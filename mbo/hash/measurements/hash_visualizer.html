@@ -454,7 +454,8 @@ fieldset input {
   fill: var(--series-color);
   font-weight: 700;
 }
-#message:empty {
+#message:empty,
+#chart-options-note:empty {
   display: none;
 }
 #message {
@@ -515,6 +516,9 @@ footer {
 }
 #tooltip table {
   font-size: 11px;
+}
+#tooltip small {
+  display: block;
 }
 #tooltip td {
   padding: 2px 7px;
@@ -731,6 +735,22 @@ fieldset.wide .choices { grid-template-columns: 1fr; }
                   required
               /></label>
               <label
+                >Line smoothing<select id="smoothing">
+                  <option value="off">Off — measured points</option>
+                  <option value="3">3 points</option>
+                  <option value="5">5 points</option>
+                  <option value="9">9 points</option>
+                  <option value="17">17 points</option>
+                  <option value="33">33 points</option>
+                </select></label
+              >
+              <label
+                >Measurement range<select id="bands">
+                  <option value="off">Off</option>
+                  <option value="focus">Reference + highlight</option>
+                </select></label
+              >
+              <label
                 >Y axis<select id="scale">
                   <option value="auto">Automatic</option>
                   <option value="linear">Linear</option>
@@ -763,6 +783,7 @@ fieldset.wide .choices { grid-template-columns: 1fr; }
               </div>
             </div>
             <p id="message" role="status" aria-live="polite"></p>
+            <p id="chart-options-note" class="muted" aria-live="polite"></p>
             <div
               id="chart"
               tabindex="0"
@@ -968,7 +989,7 @@ fieldset.wide .choices { grid-template-columns: 1fr; }
       report contains SVG charts and CSV tables.</noscript
     >
     <!-- prettier-ignore -->
-    <script id="measurement-data" data-encoding="gzip-base64" type="application/json">H4sIAAAAAAAC/+1dWY8jN5L+Kwk97WK6ZN6H5snu3dkdYLzjHXuAwXoMgUewKt26LKV6ut3wf9+gjlIeqmpVpapttwR02ZVkZpBBfoyDDEZ9GLjJ7XxZVnfT8RQqF13lBqMPg7ie+nn+xZfVajBS4tUgzGerCt4tloNRtVzDq8Htcr5eDEaD/OarwaQMMFsBPn+5cOEObtiQYPFsXmHFeAk/rcslxMEouckKP/5p7SZl9R5fX7jVanBfMJ44DxMs/ubLb78tqDFf4A9WrwBi/nzwHvLbq8otJ275Zt+XVbUENy1nt/cN3JeMtyzM1pNJvRQ7BtvSX14Nkvu9sNvmrge/lI39evLmRLZTOcMer6rV58G8GsdytXBVuLtU/tf0Mjk3F4z6sVuUJ3JeziblLLf2eTCeXHARxshutZxPLnMMNuzAZfI+g3eVOpH14GaxREsIVp8R8/qimR+7GC97AFbBTeACh2D2lroT2V5CgiXMQovtb9YeH4o4n7pydhLnyZWTI5z/6cs//6XQyLd6cYfmx6b/Rpl5hO+Zq8q3gO/8pma7NQ7jwwS2eR4ocYO1xXxdLdbVANmf/n7d19PZ3k31dL3Ef/xTY3w9ezOb/2t2hPW/39e88NrecT7OyO0F9fOucMr4p5FtS7Tm4xmsuq///N0xprdf/sbk+YbnO7e664f33xPLq3KRGWaiH8uvX5Mbehahptoq7A28x/+fS5zv2K4AJbO4UKdlw7y8ZOb1JTOPKm186nLffjBdT6pyMXn/GfE//seTRuDdfPn5MG8ufPLN5U6+uvCVry555asLX/nqglc+v+yFj+yP//KkAZjA7La6+4zYv1Tki8tGvrhs5IsLRr68bOTLy0a+/NTIf2zb+t/SPKxXEItVWALM/v1TDcKF+zuX7O7oy556fcFTby576s1FT7257Km/xC2Od+/ueoYofPXtf9ywm9cTh0bKKWe3jx7RK/Xp2O4fn3Be1tknY12J39CUG/qSMUgbppHr++s0+N73tWiFVrTG/spJKzS3ferdPghun402o1ub4Z7d+MdjAYGvdld99jFT+9CxfeTcfh53K7iG6HpgwiEKqRmVU9/arG/21N3fuh9QNwzrlkLjWLRxUlJXKo3zs8aWenOTrbnx0HTGmmZ501JrKu+mPG8dXLaOslqHG63t7uYOaHNXqOkp18P4H4hsr9/v6N51ad6BaF0E+uHVwK+raj7brpxVXry1lTkavL6PCy3+UDTW7KaTOa7mq79i1XebJ1wNEZJD7T32bgXbw/z2Mrh/Y7OyBhuk7cvuytu7Cf5Um6Vdx/n+jcVynsoc1jqYujBf3bjJpFaLbUKo8lL//oR1ct+lVg/362KH/x/vl0sd5ver4oedUMvL/0NLGjQG+8G5qc+cuZ+YMrZvo+yFW36v2NcUE/d+vq5WBc5Ukb8tarG8v7w62qMe0mPfsWbAcKNnj7a/lz17Ybgd6z3VXWTmjlyG1i7QM0udo/SOSYmWMBAPSoazSKgsh/b975qvO1Y266P455oQr4t9PS6ouA5VOZ89ylgf4fIyoq/J7s5YPcbpP/76txOY/LgUbDZ42BE81iZaG2hPIGa2rxXT8l3W7EeWwk7dHRRZXXnXVd1BEaK02velacHsevK3feFHgftxqbJppWEe7hr5n01ZgYWPN/G4lHue3fGIHtp3uR6Ytevxf+Ib728W83JWFfvqYvcd9hy/nLp3JcqCsX+f5caIEmGkVq8Gmza7XP36ZhT2ebaewrIMqJMglKuM8NHgLR8Vriqmc5TMKc/SqrydlalEoVgVsbxFpfcKJeRiATG/l+brZRHx86mbFIuJ26Jpp+TGNb1yXPiv9qCnRR64f64ZoZwWX5dfHahsB23/wc1Wbd7CLHc9c9aq+RmW8yPFy/WsKqdwrAbewnLVrMExXr+7uQ3haEOH2k5jh6pjDdZqH2w0TNzs9pFmt/UPNLytfLjpXf2u8R/ykttPzJeTSVEDanP467bKgYn685ZyLmlQbWvU/Xwf+Os2c6g7Ng3HRumkJl9/8/cbdJxuodpE/nbbncpGkz/DTLba2xSd1NhuCorsuR1t7DBHxyBzbDZ/yGLmQOjDR5AzakrTD60b9Fs/sXOxvFGc71vXCkz30+3t3HpB+9ZqvW4fHlsv291ybBfpfVHzxsC2rBVnXSuUjUI055EULHGYxts0Ed/nUdtY31npoGCejBlhijJOv5iCW62XMIUZjqgW0vpkwKTEmCEmEW2V9QBeAyEGQIskjfUhqEB0lD4ASnxvtFGEhMCGub3hj3kdvYHs6PcleABRNjNrXd1onz0c/w8BWnxRvM5IKBgf0qHGx80mRpbfGY2F5CZb6w8qrC3trAjz0NxQdsPJd1SOJMeXhtYQQe0fCBmRvJeHomSvORhLRGhODKGRBhI5J1pJwwLzjmrpUlJYiIR/+ZhcukK3D3S9joYRkWLQVitniQcaKEhrGYFgmYpeJedUVD7wJAnjTAFIAiSypKXuQLcvwT7QLWcRFoD/QfTu4BHxl1vEztJtjPInI1mNCBsJMjTacsVfCMk7mX1Fch8km4QS0EZlTeSBSM88lxlfXluiDQXGJAkeFNqMRkbCA1Z67o1TiVqvXAfJfQn2QfJ84X5aQx8RjMAlI2qGWllE58sAd2NXXlHbB7UksUiSsNpZjWPugwXiA1OMMko9s4JrnRg3WiVBteCINuYVl0QiLeljB7V9CZ7PdCDPshv0SMohpYLYs4O27hpcUdsHtTQSp3iImlJJjADuAqPCQBLcg4goDJkFE4RyDoRnUhtOoqGOEKklEV3U9iX4JNT+1+vXBZVDdjZjV9AR0UOJnTy/sVv3/6+g7QNaHObEpFfSO5wIQ1BnU+8T1YwJ/MUIkyyAlcQJGsEoLgKzLoZoAneSdg2EvgSfC9oXMHNR8JKR0ENUCFTRF8Hw1cg9A4ajNSqiSYr+U9AiaIcek5fSoiY3wkoFxMbsfLnIiAs2WuVSCAznxwqbuO1guC/B52K4v4GLYteMmBwaRKRSLwHZq3nbG69gdELP3mh0n5Ij3JDgEucuaeGEoDwAEyAE54ZZYjemKyJCJcIJojD4Dl77EjyPofAs01agS8aHRjLCz2glNHfBr2jt54wRZgKyoghqdpWUIV4xSGjWcfSmkk8yJIfWKKMoNym3jqugg3ABnEN79Ygz1o/gaWj9WhbfLOdNd0yezbjlZMTZkGluOT03bK+G7Tlgi4ONg47iTiSB+prpaC0N2iujgXMZTXKQIiiWrHckaJNAeUC5Cfkz2xWyfQn2g+2LmLeC5PMIw7WU6uwovpq253DPRNI0Wcq8zccFKAidZ8KjXtcqK/FgKOAMUeJZIIg3rQ1IjsZoIC5SDl33rCfBfig+h4HL9UjIIVrk+pxHD7XIhyti+yBWSZsQXwiWCExFxxnIxCSYCJYEq1CzJ+OTkyJJGyW6/CFadJ7Qk1ICMdlBbF+C5zQXnmXicjlidIi2ttG9bYV2pEgHq7u/4VBDRX8kdVLqdot3iWZ3Fdv0q9uHH+sdmjYfdjksG4/bixMPQ7iWC3AXqH/IlPc0kHdyjtUKd7m42iX5Dk+rzHRLOm+pDi11hJbq0FJdWrxNapdBo13U+ky0PxPdz0T3M9n+THY/k93POvweYVe339Hdd0z7HXPsHdMpOLyzvYF0+L2Ort1dlb7OfAJJlRRGCCvwRwkXOXU88JQEmoTcSset9zYCyi5PBFZK65iLGjWxlV1nvifBPmdVrh3B9oBQoyj2RlwNuWXY12NCzetAgZGgQCQOglIbWaABIjGg8laEFdEAEW2h9rjP/ull2UkiqJfE6YE9wYli3GnUfmACUJVSApoMF1Q5R23wqFeMlsJKhA+hCC009alWKiqjoBti1ZdgH+wd4hOPg47wkbAjbodZOyp7TtA97qtcQdfcD4rce2JwbK1kMe+JU4cGGL4pOcoiLgN4BkAJA540WCAopdB+Q5dZkRBSdz+oJ8E+oGsFmT6IPMk3yDOSirMibxMOe4XdKTF5qAG1jJBDNBL6q4kqpoOMOMJMmBB4tM7qqJkjTiiUSFJGGT2a0VxHVKHdmLyeBPvA7ufZW1jKRwFHR9wMjTHKmvMAbh9ufnUZri7D1WX4NV0GZrThzAGKmsiAWJrAS2OsRedf+UCpDkITR5iIYGPiwhBGhWTOJnBcdl2GvgSfe/53urtA2IjqITZFpDyfOLs6C08JT+Oekrx/po22iVIAdBtJkMrwSCkLmmYNyBMgSlAZgjcJgse3eGLEku7GXF+Cz0XdKY7CxlxD51nqM8Lt6iY86fqPpwgEpgQELpVSnMaESLBRRWI5gMhHYxqHPk8D0ZEEbmU0weI/CuLI9Z9+BJ8Lt1NdBKHzlQiUq0qQ82Hu6iCc7CDkK2E6eUiOWiMZQ+WG42mDMilJkhQzNAoOqBgj81EKLVVI0ktus2rsHvj2JfhcwH3cORAyizf0k6UQfaF2uJd6dQyujsHVMfg1HQODsgMNqmCCUzSbUExrB5Z5lCjMKcZIlCngqkfDK0ifeGBMScKTQanEj+jMvgT7nZ2e6h6QvLHL5BCNRUuOnulrG4A6I0j0nFkpveIuMWDBWplQ1loUzcikOQi0q2vwFFvN0Xz67L0WigHIgAY7EYRqdCMlEMe89gmVIRPOYb1BQ98zkxAjNnrGTddW60mwH+5OcBA4HTEzpIxyeXR7jenIWVTor4jorZCSyehYChz9mBAirhmrE5YdADe9mmmnyTiRjOfKeul8jlWWglOvqKW4ktGmB7SzgoGEogntFhQIPCrmHBrzmrmoRDdYvy/BnjJusZjANu/Fw2DjGWxaC/bAndMng+3qiT7p5EA7kwzz6CdGYTyqOyYMEToyrADCmE/gYpKoWpgJWCWJ9MIbrogPOhw5OehHsB/iTvVHeY5SHnJrjFD9UPfLIbvm7m/v5kw3m7xFneQtOe/sPsHssPjf7WcF8opztyrWKyiWEObLuIleXa0n1eqPxT4Hfc7kiaxs89ghl7CqsHT7B36Lf5WxulvhR/nPtd5n+BoW3+5zchZT977AcX1bRihcEcu0ycNVNQj8MQ/bwSgpIlTY6GpY/GmfS2+fHqbIcMN+wDsX9onEVkU1Lza5lbZ0qjvYZG7KI4o9W8yXOZ3TstiMVk74lANzN9xs+3CTk5i+xXUzu8/ZN8x5xsIdcjXOQb2bqaE5XWnOYohP9wmgmlkZP55l9NfMLvpAFtHjqUNfOLnlLkllO2nYOZOnXtOdvkC602dNd863XVYbufrfiLTaQg/z6cIty9V8hlL2/wFqZEpTAYsAAA==</script>
+    <script id="measurement-data" data-encoding="gzip-base64" type="application/json">H4sIAAAAAAAC/+1dWXMjtxH+K1N8SioSjftgnuzNWRUnTmxXueK4WDil8fIyZ7jWesv/PQ1yRpyD0lIaam0vWbWyNTgaaOBDoxtotN6NzOxmuc7L2/l0HkrjTWlGk3cjv5nbZfrF5mUxmgh2NXLLRVGGu9V6NCnXm3A1ulkvN6vRZJRKXo1muQuLIsD3pyvjbsM1GSNIXixLyJiuww+bfB38aBLNrIDKP2zMLC/fQvGVKYrRfcJ0ZmyYQfIXn375ZYaV+gR+ILsIwafqo7chlS5Ks56Z9eu6L0W5DmaeL27uG7hPme5YWGxms2YqdCzsUn++GkXzW2G3y90AfjGZ2s3s9ZFsx3wBPS7K4uNgXkx9XqxM6W7Plf8NPk/O1RmjfmpW+ZGc54tZvkitfRyMR+OMD1Ngt1wvZ+c5Blt2wnnyvgh3pTiSdWcWPgdNKBQfEfPyrJmfGu/PewAKZ2bhDIdg8QabI9lehxjWYeE6bH+xsfCR+eXc5IujOI8mnx3g/C+f/v0fmQS+xYsbNN+37TdM1CN8L0yZvwlQ5lc1251xmO4nsMvzSLBryM2Wm3K1KUfA/vy3a74ez3Y11fPNGv7RD43xzeL1Yvnj4gDrX9/nvPDarjifJuQOgvppVzgm9MPItjVo8/4EWt3nf//qENO7mr8yeb7l+dYUt8Pw/ltiuchXiWHChrH86hW6xicRaqK7hb0Ob+H/pxLnFdtlAMnMztRo2TLPz5l5ec7Mw5Y2PXa57yrMN7MyX83efkT8T7950gjcLdcfD/PqzCdfne/kizNf+eKcV74485Uvznjl0/Ne+MD+9B9PGoBZWNyUtx8R++eKfHbeyGfnjXx2xsjn5418ft7I5x8a+Y8dW/8uLt2mCD4r3DqExe8/1CCcub1zzuaOPO+pl2c89eq8p16d9dSr8576czziuLu7Heii8NmXf7om169mBpSUY+5uH72iF+LDsT3cP+G0rJMPxrpgv6IpV/glfZC2TAPX989poNy3DW+FjrdG/eSk45rbvfXuXgR370bb3q1td8++/+Mhh8Cr6qlP7TNVu47VnnP1PFYruIHopmPC3gup7ZXTPNpsHvY0zd+mHdBUDJuaQutatHVT0txUWvdnrSP19iFb++ChbYy11fK2ptbevNvyvHNx2bnK6lxudI672yeg7VOhtqXcdON/wLO9+b6j/9al/Qai8xDou6uR3ZTlcrFbOUVavI2VORm9uvcLzf6QtdbstpPJr+azf0HWV9svWA0+RAO799SaIuwu87vL4L7EdmWNtkir027zm9sZ/JTbpd3EeV1itV7GPLm1jubGLYtrM5s1cqHN4Mq01L89Yp3cd6nTw3pdVPj//n65NGF+vyq+q4RaWv7vOtKgNdgPzk1z5tT9xOS++xqlFm6pXFbnZDPzdrkpiwxmKkt1s4Yv789XB3s0QHrUHWs7DLd69mj7teypheFurGuqlWdmRS5Bq3L0TFLnIL1DUqIjDNiDkuEkEirJobr/ffW1YmW7PrL/bRCyMqvzYUH5jSvz5eJRxoYIl5cRfW12K2X1EKff/Os/RzD5finYbnB/InioTdA2QJ8AzOyKZfP8Lu3sB5ZCtd3tN7Lm5t3c6vYbIUirui9tDabqyX/qxPcC9/1SZdtKSz2sGvnnNi2DxMebeFzKPU/veGQfqrvcdMyqevxnKPH2erXMF2VWZ2dVPeg51JybuxxkwdS+TXJjghFTXIqr0bbNPle/vBoFfV5s5mGdO9iTgsuLhPDJ6A2dZKbM5kuQzDHNUpHfLPKYg1AsM5/fwKZ3BRJytQo+lYvLzTrzUH1uZtlqZnZoqja5aWNfOSz8ixr0OEsD978NQZji7PP8sz2V3aDVFa532+ZNWKSuJ846OT+F9fJA8nqzKPN5OJQT3oR10c6BMd7cXd84d7ChfW6vsX3WoQYbuQ826mZmcfNIs7v8BxreZT7cdJVfNf5dWnL1xHw6m2UNoLaHv6mr7Jlofu8op5QW1e6OWs/3nr9+M/u8Q9NwaJSOavLVF19fg+F0E8qt52+/3TlvNflTWPBOe9ukoxqrpiBLltvBxvZzdAgyh2bzuyRm9oTevQc5k7Y0fdd5Qb+zE3sPy1vJ6b11I0H1q+5e5zYTuq9Wm3m1e2wzrXrl2E2SdVL7xcAureNn3UjkrURQ54FUWMMwTXdhIr5No7bVvtOmA4J5NiWICEwo/mQeTLFZh3lYwIgqpjCLXhpNUfBcSxmYi4QKHoPiymDmdWTOcMopiZgRI6ikmBmNEPbCjFN74+/TOnodkqE/lOAeREnNbHR1u/vUcPwvADT7JHuVkJAROsZjCZ/bQ4wkvxMaM05V0tYf3LB2tNNGmIbmGpNrir7CfMIpFBprhRjWf0BogtJZHoiSeucgJCImKVLQX+yQpxRJwRVxxBosuYlRQCIQ/vl9cukC3SHQRcgFYkNEWmkUsQhca48lidxbZ7ALWltAIIomzaVi1sWgGfLCEi889z3oDiU4BLr5wodVgP8Aeit4ePjlBrCzNlul/MlIFhNEJgyNldRU0BdCciWzL0gegmTGAxLRoxBZAKx5iZ1xLGIjvNLSwjRo7o0QklEdgo2Q4g1VRjiMo/Syh+ShBIcgebkyP2zCEBEMwEUTrMZSaEDnywB3q1deUDsEtZxpHZQVMOgsCg+SMEgVOQw8soxohYk0TgoaqdYag7nDlA3cmGC0jCLoHmqHEjyd6oCepTfICedjjBnSJwdt0zS4oHYIaqmW1CjGkLHRRyQdJoprpCXIPqEU9oYLkJdYIc6pgTTNiJA46iBh7qjqoXYowSeh9q+vXmWYj8nJlF2GJ0iOOaLk9Mpu0/6/gHYQaEkA8FiwSALonVzbyKyy3BpJPSJKYkVU1MRo2O2RwZ4DEi3SDHb76EhAfdAOJPhc0L6AmguCF02YHIMugwV+EQxflNwTYNhIEdBWFw0aK4G0cw4ZwaAoBpGINAkeOE0GlsBcWo4lhtJcU7DKJO6ba0MJPhfDwxVcELtqQvhYASKFeAnIXtTb4ccLgnlNEBLUe2ZQVD4SniwkiRyPUWtFvZOIUaIIIDB4IrmCohgTC/PWV2+HEjyNovAs1ZaBSUbHihNET6gltE/BL2gdpCE4EgXBOIBVxAUXRintQOgZ5WBLJ6DgAbaYoghwRwIxYFMpzpFWgEcVKe1rCAMJHofWz3n2xXrZNsf4yZRbiiaUjImkmuJTw/ai2J7k5IsEpgnHGqxmbDzGljIXIwNp6BVHjoFcjAAyF0LkQRDHqFcSbCvLifWhb40NJTgMti+i3jKU7iMUlZyLk6P4otqeAMUeJCTBHBRNjLnxCBGupZJBO9BEsYNfaIgBEy8NCzZQy6jERNBouCHahh6KhxIchuJTKLhUThgfSy7lKa8eGp4PF8QOQSx2KjDYzAE0hlCrApgiyArgjgjERZSwvRvHVaDUaOlMVEYrozSm3DBpYg+xQwmeUl14lopL+YTgMQJEysG6QtdTpIfV6m84NFAxHEm9kLr95CrQbJWxC7+6+/i+2aF5+6OKYdn63D2ceBjCjViAlaP+PlLe00DeiznWSKxicXVT0hueTprqp/RKiR4tcYCW6NESfVq0S6qKoNFN6lRj3WqsX431q/FuNd6vxvvVevweYFd2y8h+GdUtow6VUb2EfZndC6T97010VW9VBso7i4gPwoMFw4zWzGnQCjGOIVjjogTRFWngNHKtDYctFPZQCkJLcLB2nLKC9OTdUIJD7qpM14PtAaGGQexNqBjTpBAfVB2tdDgQ5MS2vwxj7YnDLnikgmCM0nTiGxDrCrXHbfYPL8uOEkGDJM6QgyRGrefBcSecckYYMJw9ikiChcJYJIzAh2Vpk9QCtkOwWSIod8GAWcJB/esfJA0kOAR7e//Ew6BDdML0hOpx2h2FPiXoHrdVLqBrgU4gHD2FoQbBpCgNSBmOrGZBgzEcDE0XkJ6yaBlhoLq59KMAIWA0U7CFRQ90QwkOAV3HyfRB5HG6RZ7imJ0UeVt32AvsjpF1FmmqjOTeBPinWXQMjFJPbLDUEeVdtNJgq61FnCukEbZMCE0MVpYfsCuGEhwCu58Wb8KaPwo4PKFqrJQSWp0GcLW7+cVkuJgMF5PhlzQZhDVIOqO0wtQbHJFnVljvNJLIcK1ENCBtkJfKGBuZMdxQZ5jg2inuVf++eijB597/HW8uIDLBckw5B1F6OnF2MRaegDrY0QIy0VKJlJKKM4+0UEwwBOghUmgKwDGOewebDhYCEUyMMU5457EV/aPkoQSfi7pjDIWtusaY5vKEcLuYCU86Bw6eYAo6lcXOMa50JIADJ22QWFhMCbEERJDzNmgtvNESDEhFJUyFIkQdOAceRvC5cDvWRGAyPYkgOC2A02HuYiAcC7jICY7EwPAGmWxEG7kI3EfplPVMauEot0gxypDgijtnKCOAEQN4kdL0ATeU4HMB937jgPEk3iTDnLGhUNu/S70YBhfD4GIY/JKGAY7ScKHS+avVjHDFmE9OfBoJy4gyjkkecFSGaYMs4UZzQgPSNKTDCc/7e+ZAgsPuTo81D1A62CV8LAjV6OCdvtQuYKMY8pYSzbkV1EQSiNOag21DtI7BKaf2Au1iGjzFNBAROwpbBeZEK9glFHWwr2FirQxCWB4DaFjSUGIjTBESOihJpMGKeFC6+vcIQwkOw90RBgLFE1AxMeiT/ODxGpGeEi+Cs8zDyuGccG9IBJ5wcM5Hh7WMkLYH3Pyiph0n44ROyhFxSCqhjfbGc4mtljAXMqooJSAkKACKFMnrQzppdHRAK8CUSNyXcQMJDpRxq9Us7OJePAw2msAmJSMPvDl9MtguluhTbugdcpgqo8EYtIxFFGlUViQ/IiwZdYFLTbwzhkcXInPcMhk1ciRiq3DoH3wMJTgMccfaozR5KY+pVoqJYaj7eR9ds/rbuynSzTZuUS94S4o7WweYHWf/3lXLgFeYuyLbFCFbB7dc+633arGZlcUfszoGfYrkCazs4tgBl6EoIXX3B36zH3Nf3hZQKf251vsIX+PsyzomZzY3bzMY1ze5D5nJfB63cbjKFoE/pmHbKyWZDyU0Woyzv9Sx9OrwMFmCG/Qj3BlXBxIrsnKZbWMr7eiUt2EbuSmNKPRstVyncE7rbDtaKeBTcszdcrPrw3UKYvoG1s3iPmbfOMUZc7fA1TQ59W6nBqdwpSmKIXzdB4BqR2V8f5TRXzK66ANRRA+HDn3h4JZVkMpu0LBTBk+9hDt9gXCnz5ruFG87L7dy9W+AtMZCd8v5yqzzYrkAKft/LCvigQGLAAA=</script>
     <!-- prettier-ignore -->
     <script type="module">
       // SPDX-FileCopyrightText: Copyright (c) M. Boerger, the MBO Works authors
@@ -1229,6 +1250,12 @@ export function normalizeState(data, input = {}) {
     ),
     workload: choose(input.workload, ["exact", "short", "web"], "exact"),
     scale: choose(input.scale, ["auto", "linear", "log"], "auto"),
+    smoothing: choose(
+      String(input.smoothing),
+      ["off", "3", "5", "9", "17", "33"],
+      "off",
+    ),
+    bands: choose(input.bands, ["off", "focus"], "off"),
     baseline: choose(input.baseline, [...names, "fastest"], baseline),
     highlight: choose(input.highlight, [...visible, "none"], highlight),
     show_chart: choose(String(input.show_chart), ["yes", "no"], "no"),
@@ -1544,6 +1571,45 @@ export function comparisonCsv(comparison) {
   );
 }
 
+export function smoothPoints(points, span) {
+  const radius = Math.floor(Number(span) / 2);
+  if (!(radius > 0)) return points;
+  return points.map((point, index) => {
+    const neighbors = points.slice(
+      Math.max(0, index - radius),
+      index + radius + 1,
+    );
+    const start = Math.max(0, index - radius);
+    const average = (key) => {
+      let sum = 0,
+        weights = 0;
+      for (const [offset, peer] of neighbors.entries()) {
+        if (!Number.isFinite(peer[key])) return undefined;
+        const weight = radius + 1 - Math.abs(start + offset - index);
+        sum += weight * peer[key];
+        weights += weight;
+      }
+      return sum / weights;
+    };
+    return {
+      ...point,
+      value: average("value"),
+      lower: average("lower"),
+      upper: average("upper"),
+    };
+  });
+}
+
+export function rangeSeries(view) {
+  return view.state.bands === "focus"
+    ? view.series.filter(
+        (line) =>
+          line.name === view.state.baseline ||
+          line.name === view.state.highlight,
+      )
+    : [];
+}
+
 export function buildView(data, input) {
   const state = normalizeState(data, input);
   const profile = data.profiles[state.profile];
@@ -1572,6 +1638,10 @@ export function buildView(data, input) {
           gib_per_second: value(point, "gib_per_second"),
           raw: value(point, metricKey),
           value: value(point, metricKey),
+          lower:
+            point[state.metric === "cpu" ? "cpu_min_ns" : "gib_min_per_second"],
+          upper:
+            point[state.metric === "cpu" ? "cpu_max_ns" : "gib_max_per_second"],
         })),
     }));
   const reference = new Map(
@@ -1599,6 +1669,8 @@ export function buildView(data, input) {
             "The comparison requires positive matched measurements.",
           );
         point.value = (100 * point.raw) / base;
+        point.lower = (100 * point.lower) / base;
+        point.upper = (100 * point.upper) / base;
       }
     }
   }
@@ -1614,6 +1686,8 @@ export function buildView(data, input) {
     .sort((left, right) =>
       state.metric === "cpu" ? left.mean - right.mean : right.mean - left.mean,
     );
+  for (const line of series)
+    line.chartPoints = smoothPoints(line.points, state.smoothing);
   const unit = state.metric === "cpu" ? "CPU ns / hash" : "GiB / second";
   return {
     state,
@@ -1743,10 +1817,19 @@ function formatAxisTick(value, geometry, relative) {
 }
 
 export function chartGeometry(view) {
-  const points = view.series.flatMap((line) => line.points);
+  const points = view.series.flatMap((line) => line.chartPoints);
+  const bounds = rangeSeries(view).flatMap((line) =>
+    line.chartPoints.flatMap((point) =>
+      Number.isFinite(point.lower) &&
+      Number.isFinite(point.upper) &&
+      point.lower > 0
+        ? [point.lower, point.upper]
+        : [],
+    ),
+  );
   if (!points.length) return null;
   const xs = points.map((point) => point.bytes),
-    ys = points.map((point) => point.value);
+    ys = [...points.map((point) => point.value), ...bounds];
   const xMin = Math.min(...xs),
     xMax = Math.max(...xs);
   const logarithmic =
@@ -1830,7 +1913,7 @@ export function hoveredAlgorithm(view, position, tolerance = 8) {
   let nearest = null;
   let distance = tolerance * tolerance;
   for (const line of view.series) {
-    const points = line.points.map((point) => ({
+    const points = line.chartPoints.map((point) => ({
       x: geometry.x(point.bytes),
       y: geometry.y(point.value),
     }));
@@ -1886,6 +1969,12 @@ function highlightHoveredSeries(svg, name) {
 export function renderSvg(view) {
   const geometry = chartGeometry(view);
   if (!geometry) return "";
+  const bands = rangeSeries(view);
+  const hasRanges = bands.some((line) =>
+    line.chartPoints.some(
+      (point) => Number.isFinite(point.lower) && Number.isFinite(point.upper),
+    ),
+  );
   const policy = view.profile.aggregation;
   const rounds = policy
     ? `${policy.repetitions} randomized samples`
@@ -1901,7 +1990,7 @@ export function renderSvg(view) {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="system-ui,sans-serif" role="img" aria-label="${escapeHtml(view.yLabel)}">`,
     `<rect width="${width}" height="${height}" fill="white"/>`,
     `<text x="500" y="23" text-anchor="middle" font-size="14" font-weight="650" fill="#18263a">${escapeHtml(view.title || "Fambo comparisons")} / ${escapeHtml(view.profile.label)}</text>`,
-    `<text x="500" y="44" text-anchor="middle" font-size="11" fill="#607087">${escapeHtml(view.direction)} ${escapeHtml(view.state.workload)} workload; ${rounds}.</text>`,
+    `<text x="500" y="44" text-anchor="middle" font-size="11" fill="#607087">${escapeHtml(view.direction)} ${escapeHtml(view.state.workload)} workload; ${rounds}.${view.state.smoothing === "off" ? "" : ` ${view.state.smoothing}-point weighted smoothing.`}${hasRanges ? ` Shading: ${view.state.smoothing === "off" ? "observed" : "smoothed observed"} min–max.` : ""}</text>`,
   ];
   for (const tick of geometry.ticks) {
     svg.push(
@@ -1937,17 +2026,54 @@ export function renderSvg(view) {
       Number(a.name === view.state.highlight) -
       Number(b.name === view.state.highlight),
   );
+  svg.push('<g data-range-layer="" pointer-events="none">');
+  for (const line of bands) {
+    const segments = [];
+    let segment = [];
+    for (const point of line.chartPoints) {
+      if (
+        Number.isFinite(point.lower) &&
+        Number.isFinite(point.upper) &&
+        point.lower > 0
+      ) {
+        segment.push(point);
+      } else if (segment.length) {
+        segments.push(segment);
+        segment = [];
+      }
+    }
+    if (segment.length) segments.push(segment);
+    for (const points of segments) {
+      if (points.length === 1) {
+        const point = points[0];
+        svg.push(
+          `<rect data-band="${escapeHtml(line.name)}" x="${x(point.bytes) - 2}" y="${y(point.upper)}" width="4" height="${y(point.lower) - y(point.upper)}" fill="${line.color}" opacity="0.18"/>`,
+        );
+      } else {
+        const outline = [
+          ...points.map((point) => `${x(point.bytes)},${y(point.upper)}`),
+          ...points
+            .toReversed()
+            .map((point) => `${x(point.bytes)},${y(point.lower)}`),
+        ];
+        svg.push(
+          `<polygon data-band="${escapeHtml(line.name)}" points="${outline.join(" ")}" fill="${line.color}" opacity="0.18"/>`,
+        );
+      }
+    }
+  }
+  svg.push("</g>");
   svg.push('<g data-series-layer="">');
   for (const [order, line] of ordered.entries()) {
     const selected = line.name === view.state.highlight,
       muted = view.state.highlight !== "none" && !selected;
     svg.push(
       `<g data-series="${escapeHtml(line.name)}" data-series-order="${order}" style="--series-color:${line.color}">`,
-      `<polyline data-algorithm="${escapeHtml(line.name)}" points="${line.points.map((point) => `${x(point.bytes)},${y(point.value)}`).join(" ")}" fill="none" stroke="${muted ? "#94a3b8" : line.color}" opacity="${muted ? 0.3 : 1}" stroke-width="${selected ? 3.5 : 1.6}"/>`,
+      `<polyline data-algorithm="${escapeHtml(line.name)}" points="${line.chartPoints.map((point) => `${x(point.bytes)},${y(point.value)}`).join(" ")}" fill="none" stroke="${muted ? "#94a3b8" : line.color}" opacity="${muted ? 0.3 : 1}" stroke-width="${selected ? 3.5 : 1.6}"/>`,
     );
     if (line.points.length === 1)
       svg.push(
-        `<circle cx="${x(line.points[0].bytes)}" cy="${y(line.points[0].value)}" r="3" fill="${line.color}"/>`,
+        `<circle cx="${x(line.points[0].bytes)}" cy="${y(line.chartPoints[0].value)}" r="3" fill="${line.color}"/>`,
       );
     svg.push("</g>");
   }
@@ -2185,6 +2311,8 @@ function startVisualizer(data) {
     "minimum",
     "maximum",
     "scale",
+    "smoothing",
+    "bands",
   ];
   const hasOptimization = Object.values(data.profiles).some(
     (profile) => profile.optimization,
@@ -2763,6 +2891,26 @@ function startVisualizer(data) {
           ? "No measured sizes fall in this range."
           : "";
     element("chart").innerHTML = renderSvg(view);
+    const bandNames = rangeSeries(view)
+      .filter((line) =>
+        line.points.some(
+          (point) =>
+            Number.isFinite(point.lower) && Number.isFinite(point.upper),
+        ),
+      )
+      .map((line) => line.name);
+    element("chart-options-note").textContent = [
+      state.smoothing !== "off"
+        ? `Chart only: centered ${state.smoothing}-point weighted average. Tooltips, rankings and CSV retain measured values.`
+        : "",
+      state.bands === "focus"
+        ? bandNames.length
+          ? `Observed min–max over all repetitions: ${bandNames.join(", ")}. ${state.mode === "relative" ? "Bounds use the same reference mean as the curves. " : ""}${state.smoothing !== "off" ? "Bounds use the same smoothing. " : ""}Shading is not a confidence interval.`
+          : "No recorded sample ranges for the displayed reference/highlight. Historical means alone cannot supply a range."
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
     element("export-svg").disabled = !pointCount;
     element("export-csv").disabled = !pointCount;
     element("direction").textContent =
@@ -3043,8 +3191,9 @@ function startVisualizer(data) {
     const rows = view.series.map((line) => ({
       name: line.name,
       point: line.points.find((point) => point.bytes === closest.bytes),
+      chart: line.chartPoints.find((point) => point.bytes === closest.bytes),
     }));
-    tooltip.innerHTML = `<strong>${closest.bytes} bytes</strong><table>${rows.map(({ name, point }) => `<tr><td>${escapeHtml(name)}</td><td>${format(point.value)} ${escapeHtml(view.unit)}</td></tr>`).join("")}</table>`;
+    tooltip.innerHTML = `<strong>${closest.bytes} bytes · measured values</strong><table>${rows.map(({ name, point, chart }) => `<tr><td>${escapeHtml(name)}</td><td>${format(point.value)} ${escapeHtml(view.unit)}${state.smoothing !== "off" ? `<small>Smoothed: ${format(chart.value)} ${escapeHtml(view.unit)}</small>` : ""}${state.bands === "focus" && (name === state.baseline || name === state.highlight) && Number.isFinite(point.lower) && Number.isFinite(point.upper) ? `<small>Range: ${format(point.lower)}–${format(point.upper)} ${escapeHtml(view.unit)}</small>` : ""}</td></tr>`).join("")}</table>`;
     tooltip.hidden = false;
     tooltip.style.left = `${Math.min(event.clientX + 15, innerWidth - tooltip.offsetWidth - 12)}px`;
     tooltip.style.top = `${Math.min(event.clientY + 15, innerHeight - tooltip.offsetHeight - 12)}px`;
@@ -3199,6 +3348,69 @@ export async function decodePayload(text, encoding) {
     delete profile.sample_encoding;
     delete profile.point_sizes;
     delete profile.rate_predictors;
+  }
+  for (const profile of Object.values(data.profiles)) {
+    if (!profile.sample_ranges) continue;
+    if (profile.range_encoding !== "min-max-v1")
+      throw new Error("Unknown observed range encoding.");
+    if (
+      Object.keys(profile.sample_ranges).some(
+        (name) => !profile.algorithms[name],
+      )
+    )
+      throw new Error("Observed ranges refer to an unknown algorithm.");
+    for (const [name, encoded] of Object.entries(profile.sample_ranges)) {
+      const points = ["exact", "short", "web"].flatMap(
+        (workload) => profile.algorithms[name][workload],
+      );
+      const bytes = Uint8Array.from(atob(encoded), (value) =>
+        value.charCodeAt(0),
+      );
+      let offset = 0;
+      const columns = Array.from({ length: 4 }, () => {
+        let previous = 0;
+        return points.map(() => {
+          let value = 0,
+            multiple = 1;
+          for (;;) {
+            if (offset >= bytes.length)
+              throw new Error("Truncated observed range data.");
+            const byte = bytes[offset++];
+            value += (byte & 127) * multiple;
+            if (!Number.isSafeInteger(value))
+              throw new Error("Observed range exceeds integer limits.");
+            if (!(byte & 128)) break;
+            multiple *= 128;
+            if (!Number.isSafeInteger(multiple))
+              throw new Error("Invalid observed range integer.");
+          }
+          previous += value % 2 ? -(value + 1) / 2 : value / 2;
+          return previous / 10000;
+        });
+      });
+      if (offset !== bytes.length)
+        throw new Error("Unexpected trailing observed range data.");
+      points.forEach((point, index) => {
+        const [lowCpu, highCpu, lowRate, highRate] = columns.map(
+          (column) => column[index],
+        );
+        if (!(
+          lowCpu > 0 &&
+          lowCpu <= highCpu &&
+          lowRate > 0 &&
+          lowRate <= highRate
+        ))
+          throw new Error("Invalid observed range ordering.");
+        Object.assign(point, {
+          cpu_min_ns: lowCpu * point.cpu_ns,
+          cpu_max_ns: highCpu * point.cpu_ns,
+          gib_min_per_second: lowRate * point.gib_per_second,
+          gib_max_per_second: highRate * point.gib_per_second,
+        });
+      });
+    }
+    delete profile.sample_ranges;
+    delete profile.range_encoding;
   }
   return data;
 }

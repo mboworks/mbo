@@ -74,6 +74,70 @@ class CatalogTest(unittest.TestCase):
             if profile.get('sample_encoding') else sum(len(points) for works in profile['algorithms'].values()
                 for points in works.values()) for profile in self.data['profiles'].values()), 1626574)
 
+    def test_observed_bounds_keep_verified_capture_identities_and_all_dense_coordinates(self):
+        import gzip
+        ranges = CATALOG.module('tested_ranges', ROOT / 'sample_ranges.py')
+        source = json.loads(gzip.decompress((ROOT / 'ranges.json.gz').read_bytes()))
+        self.assertEqual(source['format'], 'mbo-hash-ranges-v1')
+        self.assertEqual(len(source['profiles']), 29)
+        for name, profile in source['profiles'].items():
+            original = self.source['catalog']['profiles'][name]
+            receipt = source['receipts'][name]
+            self.assertEqual(receipt['capture_provenance_sha256'], original['capture_provenance_sha256'])
+            self.assertEqual(receipt['repetitions'], 11)
+            self.assertEqual(hashlib.sha256(json.dumps(profile['sample_ranges'], sort_keys=True).encode()).hexdigest(),
+                             receipt['published_ranges_sha256'])
+            count = sum(map(len, original['point_sizes'].values()))
+            self.assertEqual(receipt['points'], count * len(original['algorithms']))
+            self.assertEqual(set(profile['sample_ranges']), set(original['algorithms']))
+            for encoded in profile['sample_ranges'].values():
+                self.assertEqual(len(ranges.unpack(encoded, count)), count)
+
+    def test_observed_bounds_round_outward_and_reject_corrupt_data(self):
+        ranges = CATALOG.module('tested_range_codec', ROOT / 'sample_ranges.py')
+        values = [(0.999999, 1.000001, 31.123456, 31.124567), (123456, 128999, .123456, .223456)]
+        centers = [(1, 31.124), (125000, .2)]
+        encoded = ranges.pack(values, centers)
+        decoded = ranges.unpack(encoded, len(values))
+        for raw, scale, bounds in zip(values, centers, decoded):
+            for index, (recorded, bound) in enumerate(zip(raw, bounds)):
+                shown = bound * scale[index // 2]
+                self.assertLessEqual(abs(shown - recorded), scale[index // 2] * .000100001)
+                if index % 2:
+                    self.assertGreaterEqual(shown + 1e-12, recorded)
+                else:
+                    self.assertLessEqual(shown - 1e-12, recorded)
+        with self.assertRaisesRegex(ValueError, 'truncated'):
+            ranges.unpack('', 1)
+        with self.assertRaisesRegex(ValueError, 'trailing'):
+            ranges.unpack(encoded, 1)
+        with self.assertRaisesRegex(ValueError, 'invalid observed'):
+            ranges.pack([(0, 1, 1, 1)], [(1, 1)])
+
+    def test_range_capture_requires_original_bytes_and_every_repetition(self):
+        import lzma
+        ranges = CATALOG.module('tested_range_capture', ROOT / 'sample_ranges.py')
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            path = directory / 'capture.json.xz'
+            rows = [{'run_name': 'BmHash64<fixture>/17', 'run_type': 'iteration',
+                     'repetition_index': index, 'cpu_time': cpu, 'bytes_per_second': rate * 1024**3,
+                     'time_unit': 'ns'} for index, (cpu, rate) in enumerate(((2, 4), (4, 2), (3, 3)))]
+            raw = lzma.compress(json.dumps({'benchmarks': rows}).encode())
+            path.write_bytes(raw)
+            provenance = {'measurement_protocol': {'repetitions': 3},
+                          'archives': [{'file': path.name, 'sha256': hashlib.sha256(raw).hexdigest()}]}
+            self.assertEqual(ranges.capture_ranges(provenance, directory),
+                             {('fixture', 'exact', 17): (2, 4, 2, 4)})
+            path.write_bytes(raw + b'changed')
+            with self.assertRaisesRegex(ValueError, 'differs from provenance'):
+                ranges.capture_ranges(provenance, directory)
+            raw = lzma.compress(json.dumps({'benchmarks': rows[:-1]}).encode())
+            path.write_bytes(raw)
+            provenance['archives'][0]['sha256'] = hashlib.sha256(raw).hexdigest()
+            with self.assertRaisesRegex(ValueError, 'incomplete'):
+                ranges.capture_ranges(provenance, directory)
+
     def test_source_validation_receipts_retain_their_original_bytes(self):
         self.assertGreater(len(self.source['validation']), 0)
         for path, receipt in self.source['validation'].items():
@@ -173,7 +237,7 @@ class CatalogTest(unittest.TestCase):
         for filename, digest in manifest.items():
             path = self.directory / filename
             self.assertLess(path.stat().st_size, 450 * 1024)
-            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
+            self.assertEqual(self.bundle.artifacts.content_digest(path), digest)
 
 
 if __name__ == '__main__':

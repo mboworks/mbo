@@ -17,6 +17,8 @@ import {
   comparisonCsv,
   decodePayload,
   chartGeometry,
+  smoothPoints,
+  rangeSeries,
   linearAxis,
   hoveredAlgorithm,
   completeViewerHref,
@@ -149,6 +151,130 @@ function sampleFixture() {
   return data;
 }
 
+test("smoothing and observed range bands change only chart geometry and preserve measured comparisons", () => {
+  const data = structuredClone(fixture);
+  for (const [name, workloads] of Object.entries(
+    data.profiles.test.algorithms,
+  )) {
+    const factor = name === "fambo" ? 1 : 2;
+    for (const points of Object.values(workloads))
+      points.forEach((point, index) => {
+        point.cpu_ns = [2, 20, 2][index] * factor;
+        point.cpu_min_ns = point.cpu_ns / 2;
+        point.cpu_max_ns = point.cpu_ns * 1.5;
+        point.gib_min_per_second = point.gib_per_second / 2;
+        point.gib_max_per_second = point.gib_per_second * 1.5;
+      });
+  }
+  const state = {
+    selected: data.algorithms,
+    baseline: "fambo",
+    highlight: "tembo_3_4",
+    mode: "absolute",
+    scale: "linear",
+  };
+  const raw = buildView(data, state);
+  const view = buildView(data, { ...state, smoothing: "3", bands: "focus" });
+  assert.deepEqual(
+    view.series[0].chartPoints.map((point) => point.value),
+    [8, 11, 8],
+  );
+  assert.deepEqual(
+    view.series.map((line) => line.points),
+    raw.series.map((line) => line.points),
+  );
+  assert.deepEqual(view.rankings, raw.rankings);
+  assert.equal(csvText(view), csvText(raw));
+  assert.deepEqual(
+    buildComparison(data, view.state).rows,
+    buildComparison(data, raw.state).rows,
+  );
+  assert.equal((renderSvg(view).match(/data-band=/g) || []).length, 2);
+  assert.equal((renderSvg(raw).match(/data-band=/g) || []).length, 0);
+  assert(renderSvg(view).includes("3-point weighted smoothing"));
+  assert(renderSvg(view).includes('opacity="0.18"'));
+  const geometry = chartGeometry(view);
+  assert.equal(
+    hoveredAlgorithm(view, { x: geometry.x(64), y: geometry.y(11) }),
+    "fambo",
+  );
+  const relative = buildView(data, {
+    ...state,
+    mode: "relative",
+    smoothing: "5",
+    bands: "focus",
+  });
+  assert(relative.series[0].chartPoints.every((point) => point.value === 100));
+  assert(
+    relative.series[0].chartPoints.every(
+      (point) => point.lower === 50 && point.upper === 150,
+    ),
+  );
+  assert.equal(
+    rangeSeries(
+      buildView(data, {
+        ...state,
+        baseline: "fambo",
+        highlight: "fambo",
+        bands: "focus",
+      }),
+    ).length,
+    1,
+  );
+  const rate = buildView(data, {
+    ...state,
+    metric: "throughput",
+    bands: "focus",
+  });
+  assert.equal(rate.series[0].points[0].lower, 2);
+  assert.equal(rate.series[0].points[0].upper, 6);
+  assert.equal(smoothPoints([], "33").length, 0);
+  assert.deepEqual(smoothPoints([{ bytes: 1, value: 7 }], "33")[0].value, 7);
+  assert.equal(
+    normalizeState(data, { smoothing: "999", bands: "invalid" }).smoothing,
+    "off",
+  );
+  const missing = buildView(fixture, { bands: "focus", smoothing: "33" });
+  assert.equal((renderSvg(missing).match(/data-band=/g) || []).length, 0);
+  assert(!renderSvg(missing).includes("Shading:"));
+});
+
+test("observed range payloads decode independently of sample means and reject corrupt encodings", async () => {
+  const data = structuredClone(fixture);
+  data.profiles.test.range_encoding = "min-max-v1";
+  data.profiles.test.sample_ranges = {
+    fambo: "kE4AAAAAAAAAALDqAQAAAAAAAAAAkE4AAAAAAAAAALDqAQAAAAAAAAAA",
+  };
+  const decoded = await decodePayload(JSON.stringify(data));
+  const point = decoded.profiles.test.algorithms.fambo.exact[0];
+  assert.equal(point.cpu_ns, 2);
+  assert.equal(point.cpu_min_ns, 1);
+  assert.equal(point.cpu_max_ns, 3);
+  assert.equal(point.gib_min_per_second, 2);
+  assert.equal(point.gib_max_per_second, 6);
+  assert.equal(
+    decoded.profiles.test.algorithms.tembo_3_4.exact[0].cpu_min_ns,
+    undefined,
+  );
+  const altered = structuredClone(data);
+  altered.profiles.test.range_encoding = "unknown";
+  await assert.rejects(
+    decodePayload(JSON.stringify(altered)),
+    /Unknown observed range/,
+  );
+  altered.profiles.test.range_encoding = "min-max-v1";
+  altered.profiles.test.sample_ranges.fambo = "";
+  await assert.rejects(
+    decodePayload(JSON.stringify(altered)),
+    /Truncated observed/,
+  );
+  altered.profiles.test.sample_ranges = { missing: "AA==" };
+  await assert.rejects(
+    decodePayload(JSON.stringify(altered)),
+    /unknown algorithm/,
+  );
+});
+
 test("saved UI round-trips all controls and selections within a cookie-sized payload", () => {
   const data = bundleData().catalog;
   const state = normalizeState(data, {
@@ -167,6 +293,8 @@ test("saved UI round-trips all controls and selections within a cookie-sized pay
     table_rank: "points",
     left_panel: "closed",
     right_panel: "open",
+    smoothing: "17",
+    bands: "focus",
   });
   const ui = {
     details: ["algorithm-details", "configuration-breakdown"],
@@ -227,6 +355,21 @@ test("viewer cookies restore controls, panels, disclosures and scroll while expl
     await page.waitForFunction(
       () => !document.querySelector("#export-comparison").disabled,
     );
+    const originalCurve = await page
+      .locator('#chart polyline[data-algorithm="fambo"]')
+      .getAttribute("points");
+    await page.selectOption("#smoothing", "5");
+    await page.selectOption("#bands", "focus");
+    assert.notEqual(
+      await page
+        .locator('#chart polyline[data-algorithm="fambo"]')
+        .getAttribute("points"),
+      originalCurve,
+    );
+    assert.match(
+      await page.locator("#chart-options-note").textContent(),
+      /No recorded sample ranges/,
+    );
     await page.locator("#algorithm-details summary").click();
     await page.locator('[data-breakdown="tembo_3_4"]').click();
     await page.locator("#toggle-left-panel").click();
@@ -259,6 +402,8 @@ test("viewer cookies restore controls, panels, disclosures and scroll while expl
       () => document.querySelector("#algorithm-details")?.open,
     );
     assert.equal(new URL(page.url()).hash, bookmark);
+    assert.equal(await page.locator("#smoothing").inputValue(), "5");
+    assert.equal(await page.locator("#bands").inputValue(), "focus");
     await page.goto("about:blank");
     await page.goto(base + "#profile=test&selected=fambo&workload=exact");
     await page.waitForSelector("#chart svg");
@@ -1533,6 +1678,38 @@ test("complete catalog loads all dense coordinates offline and keeps machine, ta
       ).split(" ").length,
       459,
     );
+    await page.selectOption("#baseline", "rapid_inline");
+    await page.selectOption("#highlight", "fambo_next6");
+    await page.selectOption("#bands", "focus");
+    assert.deepEqual(
+      (
+        await page
+          .locator("#chart [data-band]")
+          .evaluateAll((nodes) => nodes.map((node) => node.dataset.band))
+      ).sort(),
+      ["fambo_next6", "rapid_inline"],
+    );
+    const measuredCurve = await page
+      .locator('#chart polyline[data-algorithm="fambo_next6"]')
+      .getAttribute("points");
+    await page.selectOption("#smoothing", "5");
+    assert.notEqual(
+      await page
+        .locator('#chart polyline[data-algorithm="fambo_next6"]')
+        .getAttribute("points"),
+      measuredCurve,
+    );
+    assert.match(
+      await page.locator("#chart-options-note").textContent(),
+      /Observed min–max/,
+    );
+    assert.match(new URL(page.url()).hash, /smoothing=5/);
+    await page.reload();
+    await page.waitForSelector("#chart svg");
+    assert.equal(await page.locator("#smoothing").inputValue(), "5");
+    assert.equal(await page.locator("#chart [data-band]").count(), 2);
+    await page.selectOption("#smoothing", "off");
+    await page.selectOption("#bands", "off");
     await page.locator("#bits").selectOption("128");
     assert.equal(await page.locator("#chart polyline").count(), 1);
     await page.locator("#bits").selectOption("all");
@@ -2781,8 +2958,9 @@ test("Fambo viewer: offline controls, bookmarks, focus, tooltips and exports", a
       ).href,
     );
     await page.waitForSelector("#chart svg");
-    const data = JSON.parse(
+    const data = await decodePayload(
       await page.locator("#measurement-data").textContent(),
+      await page.locator("#measurement-data").getAttribute("data-encoding"),
     );
     assert.equal(data.algorithms.length, 16);
     assert.equal(

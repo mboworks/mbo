@@ -256,6 +256,12 @@ export function normalizeState(data, input = {}) {
     ),
     workload: choose(input.workload, ["exact", "short", "web"], "exact"),
     scale: choose(input.scale, ["auto", "linear", "log"], "auto"),
+    smoothing: choose(
+      String(input.smoothing),
+      ["off", "3", "5", "9", "17", "33"],
+      "off",
+    ),
+    bands: choose(input.bands, ["off", "focus"], "off"),
     baseline: choose(input.baseline, [...names, "fastest"], baseline),
     highlight: choose(input.highlight, [...visible, "none"], highlight),
     show_chart: choose(String(input.show_chart), ["yes", "no"], "no"),
@@ -571,6 +577,45 @@ export function comparisonCsv(comparison) {
   );
 }
 
+export function smoothPoints(points, span) {
+  const radius = Math.floor(Number(span) / 2);
+  if (!(radius > 0)) return points;
+  return points.map((point, index) => {
+    const neighbors = points.slice(
+      Math.max(0, index - radius),
+      index + radius + 1,
+    );
+    const start = Math.max(0, index - radius);
+    const average = (key) => {
+      let sum = 0,
+        weights = 0;
+      for (const [offset, peer] of neighbors.entries()) {
+        if (!Number.isFinite(peer[key])) return undefined;
+        const weight = radius + 1 - Math.abs(start + offset - index);
+        sum += weight * peer[key];
+        weights += weight;
+      }
+      return sum / weights;
+    };
+    return {
+      ...point,
+      value: average("value"),
+      lower: average("lower"),
+      upper: average("upper"),
+    };
+  });
+}
+
+export function rangeSeries(view) {
+  return view.state.bands === "focus"
+    ? view.series.filter(
+        (line) =>
+          line.name === view.state.baseline ||
+          line.name === view.state.highlight,
+      )
+    : [];
+}
+
 export function buildView(data, input) {
   const state = normalizeState(data, input);
   const profile = data.profiles[state.profile];
@@ -599,6 +644,10 @@ export function buildView(data, input) {
           gib_per_second: value(point, "gib_per_second"),
           raw: value(point, metricKey),
           value: value(point, metricKey),
+          lower:
+            point[state.metric === "cpu" ? "cpu_min_ns" : "gib_min_per_second"],
+          upper:
+            point[state.metric === "cpu" ? "cpu_max_ns" : "gib_max_per_second"],
         })),
     }));
   const reference = new Map(
@@ -626,6 +675,8 @@ export function buildView(data, input) {
             "The comparison requires positive matched measurements.",
           );
         point.value = (100 * point.raw) / base;
+        point.lower = (100 * point.lower) / base;
+        point.upper = (100 * point.upper) / base;
       }
     }
   }
@@ -641,6 +692,8 @@ export function buildView(data, input) {
     .sort((left, right) =>
       state.metric === "cpu" ? left.mean - right.mean : right.mean - left.mean,
     );
+  for (const line of series)
+    line.chartPoints = smoothPoints(line.points, state.smoothing);
   const unit = state.metric === "cpu" ? "CPU ns / hash" : "GiB / second";
   return {
     state,
@@ -770,10 +823,19 @@ function formatAxisTick(value, geometry, relative) {
 }
 
 export function chartGeometry(view) {
-  const points = view.series.flatMap((line) => line.points);
+  const points = view.series.flatMap((line) => line.chartPoints);
+  const bounds = rangeSeries(view).flatMap((line) =>
+    line.chartPoints.flatMap((point) =>
+      Number.isFinite(point.lower) &&
+      Number.isFinite(point.upper) &&
+      point.lower > 0
+        ? [point.lower, point.upper]
+        : [],
+    ),
+  );
   if (!points.length) return null;
   const xs = points.map((point) => point.bytes),
-    ys = points.map((point) => point.value);
+    ys = [...points.map((point) => point.value), ...bounds];
   const xMin = Math.min(...xs),
     xMax = Math.max(...xs);
   const logarithmic =
@@ -857,7 +919,7 @@ export function hoveredAlgorithm(view, position, tolerance = 8) {
   let nearest = null;
   let distance = tolerance * tolerance;
   for (const line of view.series) {
-    const points = line.points.map((point) => ({
+    const points = line.chartPoints.map((point) => ({
       x: geometry.x(point.bytes),
       y: geometry.y(point.value),
     }));
@@ -913,6 +975,12 @@ function highlightHoveredSeries(svg, name) {
 export function renderSvg(view) {
   const geometry = chartGeometry(view);
   if (!geometry) return "";
+  const bands = rangeSeries(view);
+  const hasRanges = bands.some((line) =>
+    line.chartPoints.some(
+      (point) => Number.isFinite(point.lower) && Number.isFinite(point.upper),
+    ),
+  );
   const policy = view.profile.aggregation;
   const rounds = policy
     ? `${policy.repetitions} randomized samples`
@@ -928,7 +996,7 @@ export function renderSvg(view) {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="system-ui,sans-serif" role="img" aria-label="${escapeHtml(view.yLabel)}">`,
     `<rect width="${width}" height="${height}" fill="white"/>`,
     `<text x="500" y="23" text-anchor="middle" font-size="14" font-weight="650" fill="#18263a">${escapeHtml(view.title || "Fambo comparisons")} / ${escapeHtml(view.profile.label)}</text>`,
-    `<text x="500" y="44" text-anchor="middle" font-size="11" fill="#607087">${escapeHtml(view.direction)} ${escapeHtml(view.state.workload)} workload; ${rounds}.</text>`,
+    `<text x="500" y="44" text-anchor="middle" font-size="11" fill="#607087">${escapeHtml(view.direction)} ${escapeHtml(view.state.workload)} workload; ${rounds}.${view.state.smoothing === "off" ? "" : ` ${view.state.smoothing}-point weighted smoothing.`}${hasRanges ? ` Shading: ${view.state.smoothing === "off" ? "observed" : "smoothed observed"} min–max.` : ""}</text>`,
   ];
   for (const tick of geometry.ticks) {
     svg.push(
@@ -964,17 +1032,54 @@ export function renderSvg(view) {
       Number(a.name === view.state.highlight) -
       Number(b.name === view.state.highlight),
   );
+  svg.push('<g data-range-layer="" pointer-events="none">');
+  for (const line of bands) {
+    const segments = [];
+    let segment = [];
+    for (const point of line.chartPoints) {
+      if (
+        Number.isFinite(point.lower) &&
+        Number.isFinite(point.upper) &&
+        point.lower > 0
+      ) {
+        segment.push(point);
+      } else if (segment.length) {
+        segments.push(segment);
+        segment = [];
+      }
+    }
+    if (segment.length) segments.push(segment);
+    for (const points of segments) {
+      if (points.length === 1) {
+        const point = points[0];
+        svg.push(
+          `<rect data-band="${escapeHtml(line.name)}" x="${x(point.bytes) - 2}" y="${y(point.upper)}" width="4" height="${y(point.lower) - y(point.upper)}" fill="${line.color}" opacity="0.18"/>`,
+        );
+      } else {
+        const outline = [
+          ...points.map((point) => `${x(point.bytes)},${y(point.upper)}`),
+          ...points
+            .toReversed()
+            .map((point) => `${x(point.bytes)},${y(point.lower)}`),
+        ];
+        svg.push(
+          `<polygon data-band="${escapeHtml(line.name)}" points="${outline.join(" ")}" fill="${line.color}" opacity="0.18"/>`,
+        );
+      }
+    }
+  }
+  svg.push("</g>");
   svg.push('<g data-series-layer="">');
   for (const [order, line] of ordered.entries()) {
     const selected = line.name === view.state.highlight,
       muted = view.state.highlight !== "none" && !selected;
     svg.push(
       `<g data-series="${escapeHtml(line.name)}" data-series-order="${order}" style="--series-color:${line.color}">`,
-      `<polyline data-algorithm="${escapeHtml(line.name)}" points="${line.points.map((point) => `${x(point.bytes)},${y(point.value)}`).join(" ")}" fill="none" stroke="${muted ? "#94a3b8" : line.color}" opacity="${muted ? 0.3 : 1}" stroke-width="${selected ? 3.5 : 1.6}"/>`,
+      `<polyline data-algorithm="${escapeHtml(line.name)}" points="${line.chartPoints.map((point) => `${x(point.bytes)},${y(point.value)}`).join(" ")}" fill="none" stroke="${muted ? "#94a3b8" : line.color}" opacity="${muted ? 0.3 : 1}" stroke-width="${selected ? 3.5 : 1.6}"/>`,
     );
     if (line.points.length === 1)
       svg.push(
-        `<circle cx="${x(line.points[0].bytes)}" cy="${y(line.points[0].value)}" r="3" fill="${line.color}"/>`,
+        `<circle cx="${x(line.points[0].bytes)}" cy="${y(line.chartPoints[0].value)}" r="3" fill="${line.color}"/>`,
       );
     svg.push("</g>");
   }
@@ -1212,6 +1317,8 @@ function startVisualizer(data) {
     "minimum",
     "maximum",
     "scale",
+    "smoothing",
+    "bands",
   ];
   const hasOptimization = Object.values(data.profiles).some(
     (profile) => profile.optimization,
@@ -1790,6 +1897,26 @@ function startVisualizer(data) {
           ? "No measured sizes fall in this range."
           : "";
     element("chart").innerHTML = renderSvg(view);
+    const bandNames = rangeSeries(view)
+      .filter((line) =>
+        line.points.some(
+          (point) =>
+            Number.isFinite(point.lower) && Number.isFinite(point.upper),
+        ),
+      )
+      .map((line) => line.name);
+    element("chart-options-note").textContent = [
+      state.smoothing !== "off"
+        ? `Chart only: centered ${state.smoothing}-point weighted average. Tooltips, rankings and CSV retain measured values.`
+        : "",
+      state.bands === "focus"
+        ? bandNames.length
+          ? `Observed min–max over all repetitions: ${bandNames.join(", ")}. ${state.mode === "relative" ? "Bounds use the same reference mean as the curves. " : ""}${state.smoothing !== "off" ? "Bounds use the same smoothing. " : ""}Shading is not a confidence interval.`
+          : "No recorded sample ranges for the displayed reference/highlight. Historical means alone cannot supply a range."
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
     element("export-svg").disabled = !pointCount;
     element("export-csv").disabled = !pointCount;
     element("direction").textContent =
@@ -2070,8 +2197,9 @@ function startVisualizer(data) {
     const rows = view.series.map((line) => ({
       name: line.name,
       point: line.points.find((point) => point.bytes === closest.bytes),
+      chart: line.chartPoints.find((point) => point.bytes === closest.bytes),
     }));
-    tooltip.innerHTML = `<strong>${closest.bytes} bytes</strong><table>${rows.map(({ name, point }) => `<tr><td>${escapeHtml(name)}</td><td>${format(point.value)} ${escapeHtml(view.unit)}</td></tr>`).join("")}</table>`;
+    tooltip.innerHTML = `<strong>${closest.bytes} bytes · measured values</strong><table>${rows.map(({ name, point, chart }) => `<tr><td>${escapeHtml(name)}</td><td>${format(point.value)} ${escapeHtml(view.unit)}${state.smoothing !== "off" ? `<small>Smoothed: ${format(chart.value)} ${escapeHtml(view.unit)}</small>` : ""}${state.bands === "focus" && (name === state.baseline || name === state.highlight) && Number.isFinite(point.lower) && Number.isFinite(point.upper) ? `<small>Range: ${format(point.lower)}–${format(point.upper)} ${escapeHtml(view.unit)}</small>` : ""}</td></tr>`).join("")}</table>`;
     tooltip.hidden = false;
     tooltip.style.left = `${Math.min(event.clientX + 15, innerWidth - tooltip.offsetWidth - 12)}px`;
     tooltip.style.top = `${Math.min(event.clientY + 15, innerHeight - tooltip.offsetHeight - 12)}px`;
@@ -2226,6 +2354,69 @@ export async function decodePayload(text, encoding) {
     delete profile.sample_encoding;
     delete profile.point_sizes;
     delete profile.rate_predictors;
+  }
+  for (const profile of Object.values(data.profiles)) {
+    if (!profile.sample_ranges) continue;
+    if (profile.range_encoding !== "min-max-v1")
+      throw new Error("Unknown observed range encoding.");
+    if (
+      Object.keys(profile.sample_ranges).some(
+        (name) => !profile.algorithms[name],
+      )
+    )
+      throw new Error("Observed ranges refer to an unknown algorithm.");
+    for (const [name, encoded] of Object.entries(profile.sample_ranges)) {
+      const points = ["exact", "short", "web"].flatMap(
+        (workload) => profile.algorithms[name][workload],
+      );
+      const bytes = Uint8Array.from(atob(encoded), (value) =>
+        value.charCodeAt(0),
+      );
+      let offset = 0;
+      const columns = Array.from({ length: 4 }, () => {
+        let previous = 0;
+        return points.map(() => {
+          let value = 0,
+            multiple = 1;
+          for (;;) {
+            if (offset >= bytes.length)
+              throw new Error("Truncated observed range data.");
+            const byte = bytes[offset++];
+            value += (byte & 127) * multiple;
+            if (!Number.isSafeInteger(value))
+              throw new Error("Observed range exceeds integer limits.");
+            if (!(byte & 128)) break;
+            multiple *= 128;
+            if (!Number.isSafeInteger(multiple))
+              throw new Error("Invalid observed range integer.");
+          }
+          previous += value % 2 ? -(value + 1) / 2 : value / 2;
+          return previous / 10000;
+        });
+      });
+      if (offset !== bytes.length)
+        throw new Error("Unexpected trailing observed range data.");
+      points.forEach((point, index) => {
+        const [lowCpu, highCpu, lowRate, highRate] = columns.map(
+          (column) => column[index],
+        );
+        if (!(
+          lowCpu > 0 &&
+          lowCpu <= highCpu &&
+          lowRate > 0 &&
+          lowRate <= highRate
+        ))
+          throw new Error("Invalid observed range ordering.");
+        Object.assign(point, {
+          cpu_min_ns: lowCpu * point.cpu_ns,
+          cpu_max_ns: highCpu * point.cpu_ns,
+          gib_min_per_second: lowRate * point.gib_per_second,
+          gib_max_per_second: highRate * point.gib_per_second,
+        });
+      });
+    }
+    delete profile.sample_ranges;
+    delete profile.range_encoding;
   }
   return data;
 }

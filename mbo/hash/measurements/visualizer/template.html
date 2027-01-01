@@ -173,6 +173,22 @@
                   required
               /></label>
               <label
+                >Line smoothing<select id="smoothing">
+                  <option value="off">Off — measured points</option>
+                  <option value="3">3 points</option>
+                  <option value="5">5 points</option>
+                  <option value="9">9 points</option>
+                  <option value="17">17 points</option>
+                  <option value="33">33 points</option>
+                </select></label
+              >
+              <label
+                >Measurement range<select id="bands">
+                  <option value="off">Off</option>
+                  <option value="focus">Reference + highlight</option>
+                </select></label
+              >
+              <label
                 >Y axis<select id="scale">
                   <option value="auto">Automatic</option>
                   <option value="linear">Linear</option>
@@ -205,6 +221,7 @@
               </div>
             </div>
             <p id="message" role="status" aria-live="polite"></p>
+            <p id="chart-options-note" class="muted" aria-live="polite"></p>
             <div
               id="chart"
               tabindex="0"

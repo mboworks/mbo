@@ -42,6 +42,7 @@ __pycache__/
 /mbo/hash/measurements/*_20261231/*regions.json.xz
 /mbo/hash/measurements/viewer-files.json
 !/mbo/hash/measurements/hash_all_20261231/measurements.json.gz
+!/mbo/hash/measurements/hash_all_20261231/ranges.json.gz
 /mbo/hash/measurements/*_20261231/*.xz
 /mbo/hash/measurements/*_20261231/data.json
 /mbo/hash/measurements/*_20261231/proofs/

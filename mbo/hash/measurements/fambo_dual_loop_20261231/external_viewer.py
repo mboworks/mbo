@@ -7,12 +7,16 @@ import copy
 import gzip
 import hashlib
 import io
+import importlib.util
 import json
 import os
 from pathlib import Path
 import re
 
 LIMIT = 450 * 1024
+_SPEC = importlib.util.spec_from_file_location('viewer_artifacts', Path(__file__).resolve().parents[4] / 'tools/generated_artifacts.py')
+_ARTIFACTS = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_ARTIFACTS)
 
 
 def encoded(value):
@@ -21,7 +25,7 @@ def encoded(value):
     with gzip.GzipFile(filename='', mode='wb', fileobj=output, mtime=0) as stream:
         stream.write(raw)
     compressed = output.getvalue()
-    return hashlib.sha256(compressed).hexdigest(), base64.b64encode(compressed).decode()
+    return hashlib.sha256(raw).hexdigest(), base64.b64encode(compressed).decode()
 
 
 def write(data, destination, render, *, shared_directory=None, filename='visualizer.html'):
@@ -38,7 +42,10 @@ def write(data, destination, render, *, shared_directory=None, filename='visuali
         parts = []
 
         def chunk(algorithms):
-            key, payload = encoded({'profiles': {'measurements': {**common, 'algorithms': dict(algorithms)}}})
+            ranges = ({'range_encoding': profile['range_encoding'],
+                      'sample_ranges': {name: profile['sample_ranges'][name] for name, _ in algorithms}}
+            if 'sample_ranges' in profile else {})
+            key, payload = encoded({'profiles': {'measurements': {**common, **ranges, 'algorithms': dict(algorithms)}}})
             text = ('// SPDX-FileCopyrightText: Copyright (c) M. Boerger, the MBO Works authors\n'
                     '// SPDX-License-Identifier: Apache-2.0\n'
                     'globalThis.MBO_HASH_CHUNKS ??= {};\n'
@@ -54,12 +61,12 @@ def write(data, destination, render, *, shared_directory=None, filename='visuali
             filename = 'measurements-' + key + '.data.js'
             (storage / filename).write_text(text)
             relative = Path(os.path.relpath(storage / filename, destination)).as_posix()
-            files[relative] = hashlib.sha256(text.encode()).hexdigest()
+            files[relative] = _ARTIFACTS.content_digest(storage / filename)
             parts.append({'file': relative, 'key': key, 'profile': 'measurements'})
 
         chunk(list(profile['algorithms'].items()))
         stub = {key: value for key, value in profile.items()
-                if key not in ('context', 'binary_sha256', 'sample_encoding', 'point_sizes', 'rate_predictors', 'algorithms')}
+                if key not in ('context', 'binary_sha256', 'sample_encoding', 'point_sizes', 'rate_predictors', 'range_encoding', 'sample_ranges', 'algorithms')}
         stub.update(algorithms={algorithm: True for algorithm in profile['algorithms']}, external_data=parts)
         catalog['profiles'][name] = stub
     document = render(catalog)
@@ -86,11 +93,13 @@ def read(path):
             continue
         profile = {}
         algorithms = {}
+        ranges = {}
         for part in stub['external_data']:
             text = (path.parent / part['file']).read_text()
             payload = re.search(r'MBO_HASH_CHUNKS\["' + re.escape(part['key']) + r'"\] = "(.*?)";', text)[1]
             value = json.loads(gzip.decompress(base64.b64decode(payload)))['profiles'][part.get('profile', name)]
-            current = {key: value for key, value in value.items() if key != 'algorithms'}
+            ranges.update(value.get('sample_ranges', {}))
+            current = {key: value for key, value in value.items() if key not in ('algorithms', 'sample_ranges')}
             if profile and current != profile:
                 raise ValueError('incompatible data-file headers')
             profile = current
@@ -99,6 +108,6 @@ def read(path):
             algorithms.update(value['algorithms'])
         if set(algorithms) != set(stub['algorithms']):
             raise ValueError('data files omit measured algorithms')
-        data['profiles'][name] = {**stub, **profile, 'algorithms': algorithms}
+        data['profiles'][name] = {**stub, **profile, 'algorithms': algorithms, **({'sample_ranges': ranges} if ranges else {})}
         del data['profiles'][name]['external_data']
     return data

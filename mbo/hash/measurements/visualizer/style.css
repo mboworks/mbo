@@ -444,7 +444,8 @@ fieldset input {
   fill: var(--series-color);
   font-weight: 700;
 }
-#message:empty {
+#message:empty,
+#chart-options-note:empty {
   display: none;
 }
 #message {
@@ -505,6 +506,9 @@ footer {
 }
 #tooltip table {
   font-size: 11px;
+}
+#tooltip small {
+  display: block;
 }
 #tooltip td {
   padding: 2px 7px;

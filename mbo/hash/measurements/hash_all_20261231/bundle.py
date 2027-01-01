@@ -25,6 +25,7 @@ def module(name, path):
 
 external = module('bundle_external', MEASUREMENTS / 'fambo_dual_loop_20261231/external_viewer.py')
 viewer = module('bundle_viewer', MEASUREMENTS / 'fambo_search_20261230/viewer_report.py')
+artifacts = module('generated_artifacts', MEASUREMENTS.parents[2] / 'tools/generated_artifacts.py')
 samples = module('bundle_samples', MEASUREMENTS / 'hash_remeasure_20261231/sample_payload.py')
 
 
@@ -117,13 +118,26 @@ def focused(data, page):
         if profile.get('deferred'):
             continue
         reference = profile.pop('reference')
-        profile.update(numeric(data['catalog']['profiles'][reference]))
+        retained = data['catalog']['profiles'][reference]
+        profile.update(numeric(retained))
+        profile.update({key: retained[key] for key in ('range_encoding', 'sample_ranges') if key in retained})
     return result
 
 
 def prepare(*, measurements=MEASUREMENTS, bundle_path=None, update_manifest=False):
     """Materialize browser files from the single LFS source, with no C++ builds."""
     data = read(bundle_path)
+    ranges_path = ROOT / 'ranges.json.gz'
+    if ranges_path.is_file():
+        if ranges_path.read_bytes().startswith(b'version https://git-lfs.github.com/spec/v1'):
+            raise ValueError('run git lfs pull for hash_all_20261231/ranges.json.gz')
+        ranges = json.loads(gzip.decompress(ranges_path.read_bytes()))
+        if ranges.get('format') != 'mbo-hash-ranges-v1':
+            raise ValueError('unknown observed range format')
+        for name, bounds in ranges['profiles'].items():
+            if name not in data['catalog']['profiles']:
+                raise ValueError('observed ranges refer to an unknown profile')
+            data['catalog']['profiles'][name].update(bounds)
     central = measurements / 'hash_all_20261231'
     external.write(data['catalog'], central, viewer.html)
     for directory in {Path(page).parent for page in data['views']}:
@@ -143,12 +157,16 @@ def prepare(*, measurements=MEASUREMENTS, bundle_path=None, update_manifest=Fals
     generated.update(measurements / Path(page).parent / 'viewer-files.json'
                      for page in data['views'] if page not in SELF_CONTAINED)
     manifest = {str(Path('mbo/hash/measurements') / path.relative_to(measurements)):
-                hashlib.sha256(path.read_bytes()).hexdigest()
+                artifacts.content_digest(path)
                 for path in generated if path.is_file()}
     manifest_path = central / 'generated-files.json'
     if manifest_path.exists() and not update_manifest:
-        if json.loads(manifest_path.read_text()) != manifest:
-            raise ValueError('generated viewer checksums changed; review the sources and run bundle.py --update-manifest')
+        expected = json.loads(manifest_path.read_text())
+        if expected != manifest:
+            changed = sorted(name for name in manifest.keys() | expected.keys()
+                             if manifest.get(name) != expected.get(name))
+            raise ValueError('generated viewer checksums changed: ' + ', '.join(changed[:5])
+                             + '; review the sources and run bundle.py --update-manifest')
     else:
         manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
     return data

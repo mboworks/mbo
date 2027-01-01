@@ -49,7 +49,7 @@ class ExternalViewerTest(unittest.TestCase):
                 for filename, digest in files.items():
                     path = directory / filename
                     self.assertLess(path.stat().st_size, 4096)
-                    self.assertEqual(external.hashlib.sha256(path.read_bytes()).hexdigest(), digest)
+                    self.assertEqual(external._ARTIFACTS.content_digest(path), digest)
                 obsolete = directory / ('measurements-' + '0' * 64 + '.data.js')
                 obsolete.write_text('obsolete generated data')
                 external.write(data, directory, viewer.html)

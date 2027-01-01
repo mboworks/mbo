@@ -31,6 +31,7 @@ filegroup(
     srcs = [
         "hash_benchmark_report.py",
         "hash_visualizer.html",
+        "//tools:generated_artifacts.py",
     ] + glob(
         [
             "*/*.py",

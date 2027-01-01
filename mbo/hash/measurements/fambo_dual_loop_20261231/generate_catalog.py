@@ -213,6 +213,14 @@ def render_catalog(data, index, destination):
         '- Exact displays every measured coordinate. Short mix and Web mix retain their original input distributions.',
         '- Relative CPU, absolute CPU and throughput use the selected capture and averaging policy. '
         'Hover highlights the curve and legend temporarily; bookmarks retain the chosen comparison.',
+        '- Line smoothing is off by default. Choose a centered, triangular weighted average over 3, 5, 9, 17 or 33 '
+        'neighboring measurement points. Only the chart and SVG change; tooltips, rankings and CSV retain measured values. '
+        'Edges renormalize the available weights; sparse captures therefore smooth over wider byte ranges.',
+        '- Measurement range optionally shades only the displayed reference and highlighted algorithm at 18% opacity. '
+        'Bands show observed min–max over all repetitions, not a confidence interval or a range of selectable means. '
+        'Relative bounds use the same reference mean as the lines. Smoothing applies the same weights to both bounds. '
+        'Fastest has no single reference band; historical captures without retained extrema stay line-only. '
+        'Tooltips show unsmoothed means and bounds; bookmarks and saved UI retain both chart options.',
         '- Output width, recorded quality, license, notice, seeding, Starlark, streaming and constexpr filters '
         'use metadata attached to the selected capture.',
         '- Earlier nine-sample viewers retain their recorded best-three mean. Eleven-sample profiles '
@@ -233,10 +241,14 @@ def render_catalog(data, index, destination):
         'Eleven-sample data uses the v3 display precision: at most five significant digits, capped at four decimal places. '
         'Point wins use the published values; rounding can turn very close results into ties.', '',
         '## Data and offline use', '',
-        '- `measurements.json.gz` is the single Git LFS source for all numerical profiles, original view metadata, '
+        '- `measurements.json.gz` is the Git LFS source for all numerical means, original view metadata, '
         'capture provenance, source-validation receipts and import/publication digests. Raw repetition JSON, logs, assembly, source snapshots '
         'and redundant CSV/SVG exports remain local research evidence.',
-        '- Run `git lfs pull --include="mbo/hash/measurements/hash_all_20261231/measurements.json.gz"`, then '
+        '- `ranges.json.gz` adds observed extrema for the 29 dense, finalist and repeat profiles with exact capture '
+        'provenance identities (all twenty CPU/compiler configurations in the dense set). Its receipts retain the raw '
+        'archive checksums and repetition count. Bounds round outward at 0.01% of the published primary mean and '
+        'use signed delta coding. Regenerate from retained archives with `sample_ranges.py --evidence PATH`.',
+        '- Run `git lfs pull --include="mbo/hash/measurements/hash_all_20261231/*.json.gz"`, then '
         '`python3 mbo/hash/measurements/hash_all_20261231/bundle.py` to prepare all viewers. '
         'The generated browser files are ignored by Git. No third-party Python packages are required.',
         '- Keep the generated measurement directory structure for offline use. Focused viewers share the catalog\'s '
@@ -245,7 +257,9 @@ def render_catalog(data, index, destination):
         'Native browser decompression reports a missing file explicitly. Each HTML/data file stays below 500 KiB.',
         '- After changing viewer sources, run `bundle.py --update-manifest` and commit the reviewed '
         '`generated-files.json` checksums. Normal preparation verifies that manifest. Publication accepts '
-        'generated files only when their bytes match it. The manifest supplies generated asset mappings '
+        'generated files only when their checksums match it. Gzip payloads are checked after decompression, while '
+        'all surrounding script/HTML bytes remain checked; different zlib implementations can emit different transport '
+        'bytes for the same data. Chunk filenames hash the uncompressed payload. The manifest supplies generated asset mappings '
         'automatically, so `release-site.json` does not list measurement-chunk filenames. '
         'Other untracked inputs and symlinks remain errors.',
         '- Export SVG and CSV from the viewer instead of retaining duplicated static representations. '

@@ -77,42 +77,6 @@ MBO_FORCE_INLINE constexpr uint64_t Load64(const char* ptr) noexcept {
   return result;
 }
 
-// Loads 4 bytes as a **big-endian** `uint32_t`. The message-digest
-// specifications (SHA-1/SHA-2, FIPS 180-4; see mbo/digest) are big-endian,
-// unlike the hash algorithms in this library; the primitive lives here so the
-// dual-path byte-load logic exists exactly once. The runtime path is `memcpy`
-// plus a byteswap on little-endian targets (same rationale as `Load64`).
-MBO_FORCE_INLINE constexpr uint32_t Load32BE(const char* ptr) noexcept {
-  if !consteval {
-    uint32_t result = 0;
-    std::memcpy(&result, ptr, 4);
-    if constexpr (std::endian::native == std::endian::little) {
-      result = std::byteswap(result);
-    }
-    return result;
-  } else {
-    return (static_cast<uint32_t>(static_cast<uint8_t>(ptr[0])) << 24U)
-           | (static_cast<uint32_t>(static_cast<uint8_t>(ptr[1])) << 16U)
-           | (static_cast<uint32_t>(static_cast<uint8_t>(ptr[2])) << 8U)
-           | static_cast<uint32_t>(static_cast<uint8_t>(ptr[3]));
-  }
-}
-
-// Loads 8 bytes as a **big-endian** `uint64_t` (same rationale as `Load32BE`;
-// used by the 64-bit-word digest specifications, e.g. SHA-512).
-MBO_FORCE_INLINE constexpr uint64_t Load64BE(const char* ptr) noexcept {
-  if !consteval {
-    uint64_t result = 0;
-    std::memcpy(&result, ptr, 8);
-    if constexpr (std::endian::native == std::endian::little) {
-      result = std::byteswap(result);
-    }
-    return result;
-  } else {
-    return (static_cast<uint64_t>(Load32BE(ptr)) << 32U) | static_cast<uint64_t>(Load32BE(ptr + 4));
-  }
-}
-
 // Loads 4 bytes as a **little-endian** `uint32_t` (same rationale as `Load64`).
 MBO_FORCE_INLINE constexpr uint32_t Load32(const char* ptr) noexcept {
   // See Load64: GCC duplicates these unreachable constexpr/big-endian branch
@@ -129,6 +93,18 @@ MBO_FORCE_INLINE constexpr uint32_t Load32(const char* ptr) noexcept {
     result |= static_cast<uint32_t>(static_cast<uint8_t>(ptr[i])) << (i * 8U);
   }
   return result;
+}
+
+// Loads 4 bytes as a **big-endian** uint32_t. Reuse the endian-independent
+// little-endian primitive so constant evaluation and runtime share the conversion.
+// On little-endian targets, the runtime path remains one memcpy load and byteswap.
+MBO_FORCE_INLINE constexpr uint32_t Load32BE(const char* ptr) noexcept {
+  return std::byteswap(Load32(ptr));
+}
+
+// Loads 8 bytes as a **big-endian** uint64_t (same rationale as Load32BE).
+MBO_FORCE_INLINE constexpr uint64_t Load64BE(const char* ptr) noexcept {
+  return std::byteswap(Load64(ptr));
 }
 
 // Loads the 1..8 remaining tail bytes as a little-endian `uint64_t` without any

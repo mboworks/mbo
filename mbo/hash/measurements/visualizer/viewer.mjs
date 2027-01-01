@@ -163,6 +163,67 @@ export function availableNames(data, state) {
   );
 }
 
+// Loaded captures are immutable; the loader replaces the algorithm object when data arrives.
+const comparisonCoordinateCache = new WeakMap();
+export function comparisonByteRange(data, state) {
+  const ids = matrixAnalysis(state)
+    ? state.configs?.length
+      ? state.configs
+      : comparisonConfigs(data, state.profile)
+    : [state.profile];
+  const sizes = new Set();
+  for (const id of ids) {
+    const profile = data.profiles[id];
+    let coordinates = comparisonCoordinateCache.get(profile.algorithms);
+    if (!coordinates) {
+      const measured = new Set();
+      if (profile.point_sizes) {
+        for (const points of Object.values(profile.point_sizes))
+          for (const bytes of points) measured.add(bytes);
+      } else if (!profile.external_data && !profile.deferred) {
+        for (const workloads of Object.values(profile.algorithms))
+          for (const points of Object.values(workloads))
+            if (Array.isArray(points))
+              for (const point of points) measured.add(point.bytes);
+      }
+      coordinates = [...measured];
+      if (coordinates.length)
+        comparisonCoordinateCache.set(profile.algorithms, coordinates);
+    }
+    if (!coordinates.length)
+      coordinates = [
+        profile.minimum_bytes || 1,
+        profile.maximum_bytes || data.maximum_bytes || 4096,
+      ];
+    for (const bytes of coordinates) sizes.add(bytes);
+  }
+  const coordinates = [...sizes]
+    .filter((bytes) => Number.isSafeInteger(bytes) && bytes > 0)
+    .sort((a, b) => a - b);
+  if (!coordinates.length) coordinates.push(1);
+  const absoluteMinimum = coordinates[0],
+    absoluteMaximum = coordinates.at(-1);
+  const limit = (value, fallback) =>
+    Number.isFinite(Number(value))
+      ? Math.max(
+          absoluteMinimum,
+          Math.min(absoluteMaximum, Math.round(Number(value))),
+        )
+      : fallback;
+  const maximum = limit(state.comparison_maximum, absoluteMaximum);
+  const minimum = Math.min(
+    maximum,
+    limit(state.comparison_minimum, absoluteMinimum),
+  );
+  return {
+    minimum,
+    maximum,
+    absoluteMinimum,
+    absoluteMaximum,
+    sizes: coordinates,
+  };
+}
+
 export function normalizeState(data, input = {}) {
   const choose = (value, choices, fallback) =>
     choices.includes(value) ? value : fallback;
@@ -343,6 +404,11 @@ export function normalizeState(data, input = {}) {
     : visible.includes("fambo")
       ? "fambo"
       : "none";
+  const comparisonRange = comparisonByteRange(data, {
+    ...filters,
+    comparison_minimum: input.comparison_minimum,
+    comparison_maximum: input.comparison_maximum,
+  });
   const rightPanel = choose(input.right_panel, ["open", "closed"], "open");
   const revealChart =
     view === "matrix" && rightPanel === "closed" && input.show_chart !== "yes";
@@ -351,6 +417,16 @@ export function normalizeState(data, input = {}) {
     selected,
     minimum,
     maximum,
+    comparison_minimum:
+      input.comparison_minimum === undefined ||
+      input.comparison_minimum === "min"
+        ? "min"
+        : comparisonRange.minimum,
+    comparison_maximum:
+      input.comparison_maximum === undefined ||
+      input.comparison_maximum === "max"
+        ? "max"
+        : comparisonRange.maximum,
     metric: choose(input.metric, ["cpu", "throughput"], "cpu"),
     mode: choose(
       input.mode,
@@ -359,6 +435,7 @@ export function normalizeState(data, input = {}) {
     ),
     workload: choose(input.workload, ["exact", "short", "web"], "exact"),
     scale: choose(input.scale, ["auto", "linear", "log"], "auto"),
+    x_scale: choose(input.x_scale, ["log", "linear"], "log"),
     smoothing: choose(
       String(input.smoothing),
       ["off", "3", "5", "9", "17", "33"],
@@ -494,23 +571,31 @@ export function buildComparison(data, input) {
       rank_top: "custom",
       selected: rankCandidates(data, state),
     });
+    const workload = rankingWorkload(state);
+    const candidates = ["overall", "name"].includes(workload)
+      ? pool.rows
+      : pool.rows.filter((row) => row.workloads[workload].points > 0);
     return {
       ...pool,
       state,
-      candidate_count: pool.rows.length,
+      empty_range:
+        pool.empty_range || (!candidates.length && pool.rows.length > 0),
+      candidate_count: candidates.length,
       rows:
         state.rank_top === "all"
-          ? pool.rows
-          : pool.rows.slice(0, Number(state.rank_top)),
+          ? candidates
+          : candidates.slice(0, Number(state.rank_top)),
     };
   }
   const configs = matrixAnalysis(state) ? state.configs : [state.profile];
   const names = availableNames(data, state).filter((name) =>
     state.selected.includes(name),
   );
+  const range = comparisonByteRange(data, state);
   const result = {
     state,
     configs,
+    range,
     rows: [],
     excluded: [],
     metric: state.metric,
@@ -534,8 +619,7 @@ export function buildComparison(data, input) {
     return Object.fromEntries(
       workloadNames.map((workload) => {
         const withinRange = (point) =>
-          workload !== "exact" ||
-          (point.bytes >= state.minimum && point.bytes <= state.maximum);
+          point.bytes >= range.minimum && point.bytes <= range.maximum;
         const peers = new Map(
           names.map((name) => [
             name,
@@ -578,6 +662,14 @@ export function buildComparison(data, input) {
       }),
     );
   });
+  if (
+    !tables.some((table) =>
+      Object.values(table).some((workload) => workload.reference.size),
+    )
+  ) {
+    result.empty_range = true;
+    return result;
+  }
   for (const name of names) {
     const workloads = {};
     let valid = true;
@@ -588,8 +680,16 @@ export function buildComparison(data, input) {
       for (let index = 0; index < configs.length; ++index) {
         const { peers, reference } = tables[index][workload];
         const values = peers.get(name);
+        if (!reference.size) {
+          profiles.push({
+            id: configs[index],
+            ratio: null,
+            wins: 0,
+            points: 0,
+          });
+          continue;
+        }
         if (
-          !reference.size ||
           values.size !== reference.size ||
           [...reference.keys()].some((size) => !values.has(size))
         ) {
@@ -612,16 +712,22 @@ export function buildComparison(data, input) {
         });
       }
       if (!valid) break;
-      const ratio = geometricMean(profiles.map((profile) => profile.ratio));
+      const available = profiles.filter((profile) => profile.points > 0);
+      const ratio = available.length
+        ? geometricMean(available.map((profile) => profile.ratio))
+        : null;
       workloads[workload] = {
         ratio,
-        change: 100 * (state.metric === "cpu" ? 1 - ratio : ratio - 1),
+        change: available.length
+          ? 100 * (state.metric === "cpu" ? 1 - ratio : ratio - 1)
+          : null,
         wins,
         points,
-        win_percent: (100 * wins) / points,
-        config_wins: profiles.filter((profile) =>
+        win_percent: points ? (100 * wins) / points : null,
+        config_wins: available.filter((profile) =>
           state.metric === "cpu" ? profile.ratio < 1 : profile.ratio > 1,
         ).length,
+        configurations: available.length,
         profiles,
       };
     }
@@ -629,27 +735,32 @@ export function buildComparison(data, input) {
       result.excluded.push(name);
       continue;
     }
-    const overall = geometricMean(
-      workloadNames.map((workload) => workloads[workload].ratio),
+    const available = Object.values(workloads).filter(
+      (workload) => workload.points > 0,
     );
+    if (!available.length) continue;
+    const overall = geometricMean(available.map((workload) => workload.ratio));
+    const perConfiguration = configs
+      .map((id, index) => {
+        const ratios = available
+          .map((workload) => workload.profiles[index])
+          .filter((profile) => profile.points > 0)
+          .map((profile) => profile.ratio);
+        return ratios.length ? geometricMean(ratios) : null;
+      })
+      .filter((ratio) => ratio !== null);
     result.rows.push({
       name,
       workloads,
       overall,
       change: 100 * (state.metric === "cpu" ? 1 - overall : overall - 1),
       overall_win_percent:
-        workloadNames.reduce(
-          (sum, workload) => sum + workloads[workload].win_percent,
-          0,
-        ) / workloadNames.length,
-      overall_config_wins: configs.filter((id, index) => {
-        const ratio = geometricMean(
-          workloadNames.map(
-            (workload) => workloads[workload].profiles[index].ratio,
-          ),
-        );
-        return state.metric === "cpu" ? ratio < 1 : ratio > 1;
-      }).length,
+        available.reduce((sum, workload) => sum + workload.win_percent, 0) /
+        available.length,
+      overall_config_wins: perConfiguration.filter((ratio) =>
+        state.metric === "cpu" ? ratio < 1 : ratio > 1,
+      ).length,
+      overall_configurations: perConfiguration.length,
     });
   }
   const score = (row, rank) => {
@@ -661,6 +772,7 @@ export function buildComparison(data, input) {
             config_wins: row.overall_config_wins,
           }
         : row.workloads[rankingWorkload(state)];
+    if (stats.change === null) return -Infinity;
     return rank === "points"
       ? stats.win_percent
       : rank === "configs"
@@ -687,8 +799,8 @@ export function comparisonCsv(comparison) {
       "metric",
       "baseline",
       "averaged_samples",
-      "minimum_exact_bytes",
-      "maximum_exact_bytes",
+      "minimum_comparison_bytes",
+      "maximum_comparison_bytes",
       "ratio",
       "improvement_percent",
       "point_wins",
@@ -709,8 +821,8 @@ export function comparisonCsv(comparison) {
         state.metric,
         state.baseline,
         state.best || "recorded",
-        state.minimum,
-        state.maximum,
+        comparison.range.minimum,
+        comparison.range.maximum,
       ];
       rows.push([
         ...common,
@@ -720,32 +832,38 @@ export function comparisonCsv(comparison) {
         stats.points,
         stats.win_percent,
         stats.config_wins,
-        comparison.configs.length,
+        stats.configurations,
         row.overall,
         row.change,
       ]);
       for (const [index, profile] of stats.profiles.entries()) {
-        const overall = geometricMean(
-          Object.values(row.workloads).map(
-            (workload) => workload.profiles[index].ratio,
-          ),
-        );
+        const ratios = Object.values(row.workloads)
+          .map((workload) => workload.profiles[index])
+          .filter((point) => point.points > 0)
+          .map((point) => point.ratio);
+        const overall = ratios.length ? geometricMean(ratios) : null;
         rows.push([
           row.name,
           profile.id,
           ...common.slice(2),
           profile.ratio,
-          100 *
-            (state.metric === "cpu" ? 1 - profile.ratio : profile.ratio - 1),
+          profile.points
+            ? 100 *
+              (state.metric === "cpu" ? 1 - profile.ratio : profile.ratio - 1)
+            : null,
           profile.wins,
           profile.points,
-          (100 * profile.wins) / profile.points,
-          state.metric === "cpu"
-            ? Number(profile.ratio < 1)
-            : Number(profile.ratio > 1),
-          1,
+          profile.points ? (100 * profile.wins) / profile.points : null,
+          profile.points
+            ? Number(
+                state.metric === "cpu" ? profile.ratio < 1 : profile.ratio > 1,
+              )
+            : 0,
+          profile.points ? 1 : 0,
           overall,
-          100 * (state.metric === "cpu" ? 1 - overall : overall - 1),
+          overall === null
+            ? null
+            : 100 * (state.metric === "cpu" ? 1 - overall : overall - 1),
         ]);
       }
     }
@@ -753,7 +871,7 @@ export function comparisonCsv(comparison) {
     rows
       .map((row) =>
         row
-          .map((value) => `"${String(value).replaceAll('"', '""')}"`)
+          .map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`)
           .join(","),
       )
       .join("\n") + "\n"
@@ -1424,8 +1542,33 @@ export function chartGeometry(view) {
     ticks = [...new Set(ticks)].sort((a, b) => a - b);
   }
   const transform = (value) => (logarithmic ? Math.log10(value) : value);
+  const xLogarithmic = view.state.x_scale !== "linear";
+  const transformX = (value) => (xLogarithmic ? Math.log10(value) : value);
   // Keep drawing coordinates stable across JS engines; data and CSV retain the measurements.
   const pixel = (value) => Number(value.toFixed(3));
+  const x = (value) =>
+    pixel(
+      76 +
+        ((transformX(value) - transformX(xMin)) /
+          (transformX(xMax) - transformX(xMin) || 1)) *
+          728,
+    );
+  const candidates = xLogarithmic
+    ? [1, 4, 16, 64, 256, 1024, 4096, 16384, 65536, 262144, 1048576]
+    : linearAxis(xMin, xMax).ticks.filter(Number.isInteger);
+  const xTicks = [
+    ...new Set([
+      xMin,
+      ...candidates.filter(
+        (value) =>
+          value > xMin &&
+          value < xMax &&
+          x(value) - x(xMin) > 35 &&
+          x(xMax) - x(value) > 35,
+      ),
+      xMax,
+    ]),
+  ];
   return {
     width: 1000,
     height: Math.max(540, 90 + view.series.length * 21),
@@ -1438,14 +1581,10 @@ export function chartGeometry(view) {
     yMin,
     yMax,
     logarithmic,
+    xLogarithmic,
+    xTicks,
     tickStep,
-    x: (value) =>
-      pixel(
-        76 +
-          ((Math.log10(value) - Math.log10(xMin)) /
-            (Math.log10(xMax) - Math.log10(xMin) || 1)) *
-            728,
-      ),
+    x,
     y: (value) =>
       pixel(
         470 -
@@ -1696,20 +1835,7 @@ export function renderSvg(view) {
       `<text x="${left - 8}" y="${y(tick) + 4}" text-anchor="end" font-size="10" fill="#607087">${formatAxisTick(tick, geometry, view.state.mode === "relative")}</text>`,
     );
   }
-  const xTicks = [
-    ...new Set([
-      geometry.xMin,
-      ...[1, 4, 16, 64, 256, 1024, 4096, 16384, 65536, 262144, 1048576].filter(
-        (value) =>
-          value > geometry.xMin &&
-          value < geometry.xMax &&
-          x(value) - x(geometry.xMin) > 35 &&
-          x(geometry.xMax) - x(value) > 35,
-      ),
-      geometry.xMax,
-    ]),
-  ];
-  for (const tick of xTicks) {
+  for (const tick of geometry.xTicks) {
     svg.push(
       `<line x1="${x(tick)}" y1="${top}" x2="${x(tick)}" y2="${bottom}" stroke="#f0f3f8"/>`,
       `<text x="${x(tick)}" y="${bottom + 20}" text-anchor="middle" font-size="10" fill="#607087">${Number(tick).toLocaleString("en")}</text>`,
@@ -1753,7 +1879,7 @@ export function renderSvg(view) {
     ),
   );
   svg.push(
-    `<text x="440" y="514" text-anchor="middle" font-size="11" fill="#18263a">${escapeHtml(view.xLabel)} / logarithmic scale</text>`,
+    `<text x="440" y="514" text-anchor="middle" font-size="11" fill="#18263a">${escapeHtml(view.xLabel)} / ${geometry.xLogarithmic ? "logarithmic" : "linear"} scale</text>`,
     `<text x="17" y="267" transform="rotate(-90 17 267)" text-anchor="middle" font-size="11" fill="#18263a">${escapeHtml(view.yLabel)} / ${geometry.logarithmic ? "logarithmic" : "linear"} scale</text>`,
     `<text x="76" y="535" font-size="9" fill="#607087">${escapeHtml(view.profile.revision.slice(0, 12))} / ${statistic}</text>`,
     "</svg>",
@@ -1880,6 +2006,9 @@ export function encodeSavedUi(data, state, ui = {}) {
     selected: state.selected.map((name) => data.algorithms.indexOf(name)),
     configs: state.configs.map((name) => profiles.indexOf(name)),
   };
+  if (state.comparison_minimum === "min") delete compact.comparison_minimum;
+  if (state.comparison_maximum === "max") delete compact.comparison_maximum;
+  if (state.x_scale === "log") delete compact.x_scale;
   if (state.rank_top === "custom") delete compact.rank_top;
   if (state.rank_source === "all") delete compact.rank_source;
   if (
@@ -2037,6 +2166,7 @@ function startVisualizer(data) {
     "minimum",
     "maximum",
     "scale",
+    "x_scale",
     "relative_positive",
     "relative_negative",
     "smoothing",
@@ -2291,8 +2421,10 @@ function startVisualizer(data) {
     });
   const tooltip = element("tooltip");
   const changeText = (value) => `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`;
-  const statCell = (stats, count) =>
-    `<strong class="${stats.change > 0 ? "gain" : stats.change < 0 ? "loss" : ""}">${changeText(stats.change)}</strong><small title="${stats.wins} of ${stats.points} measurement points won">${stats.win_percent.toFixed(1)}% points</small><small>${stats.config_wins}/${count} configs</small>`;
+  const statCell = (stats) =>
+    !stats.points
+      ? "—<small>No measurements</small>"
+      : `<strong class="${stats.change > 0 ? "gain" : stats.change < 0 ? "loss" : ""}">${changeText(stats.change)}</strong><small title="${stats.wins} of ${stats.points} measurement points won">${stats.win_percent.toFixed(1)}% points</small><small>${stats.config_wins}/${stats.configurations} configs</small>`;
   const renderBreakdown = (name) => {
     const row = comparison?.rows.find((row) => row.name === name);
     currentBreakdown = row ? name : undefined;
@@ -2311,6 +2443,8 @@ function startVisualizer(data) {
           ]
             .map((workload) => {
               const point = row.workloads[workload].profiles[index];
+              if (!point.points)
+                return "<td>—<small>No measurements in range</small></td>";
               const change =
                 100 *
                 (state.metric === "cpu" ? 1 - point.ratio : point.ratio - 1);
@@ -2343,7 +2477,44 @@ function startVisualizer(data) {
     workspace.classList.toggle("table-mode", !showChart);
     document.querySelector(".results").hidden = !showChart;
   };
+  let comparisonRangeTimer, pendingComparisonRange;
+  const renderComparisonRange = (input = state) => {
+    const range = comparisonByteRange(data, input);
+    for (const [end, value] of [
+      ["minimum", range.minimum],
+      ["maximum", range.maximum],
+    ]) {
+      const number = element("comparison-" + end),
+        slider = element("comparison-" + end + "-slider");
+      number.min = range.absoluteMinimum;
+      number.max = range.absoluteMaximum;
+      number.value = value;
+      slider.min = 0;
+      slider.max = range.sizes.length - 1;
+      slider.disabled = range.sizes.length < 2;
+      slider.value =
+        end === "minimum"
+          ? Math.max(
+              0,
+              range.sizes.findIndex((bytes) => bytes >= value),
+            )
+          : Math.max(
+              0,
+              range.sizes.findLastIndex((bytes) => bytes <= value),
+            );
+      slider.setAttribute(
+        "aria-valuetext",
+        value.toLocaleString("en") + " bytes",
+      );
+    }
+    element("comparison-byte-summary").textContent =
+      range.minimum.toLocaleString("en") +
+      "–" +
+      range.maximum.toLocaleString("en") +
+      " B";
+  };
   const renderConfigurations = () => {
+    renderComparisonRange();
     const cohort = comparisonConfigs(data, state.profile);
     element("configuration-controls").hidden = !matrixAnalysis(state);
     element("config-count").textContent =
@@ -2655,11 +2826,14 @@ function startVisualizer(data) {
     const configs = matrixAnalysis(state) ? state.configs : [state.profile];
     const matching = availableNames(data, state);
     const hidden = state.selected.filter((name) => !matching.includes(name));
-    element("comparison-basis").textContent =
-      `${configs.length} configuration${configs.length === 1 ? "" : "s"} · ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() + " at each point" : "reference: " + state.baseline} · ${state.metric === "cpu" ? "CPU reduction" : "throughput gain"} (+ is better) · Exact ${state.minimum}–${state.maximum} B · ${confidenceMode(state) ? `all-sample mean / ${state.confidence_level}% CI` : state.best ? "average " + (state.best === "all" ? "all samples" : "best " + state.best) : "recorded mean"}.`;
-    if (data.numeric_precision)
-      element("comparison-basis").textContent +=
-        " Compact means use at most five significant digits, capped at four decimal places. Rounded ties are not wins.";
+    const renderBasis = (range) => {
+      element("comparison-basis").textContent =
+        `${configs.length} configuration${configs.length === 1 ? "" : "s"} · ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() + " at each point" : "reference: " + state.baseline} · ${state.metric === "cpu" ? "CPU reduction" : "throughput gain"} (+ is better) · Comparison ${range.minimum.toLocaleString("en")}–${range.maximum.toLocaleString("en")} B (all workloads) · ${confidenceMode(state) ? `all-sample mean / ${state.confidence_level}% CI` : state.best ? "average " + (state.best === "all" ? "all samples" : "best " + state.best) : "recorded mean"}.`;
+      if (data.numeric_precision)
+        element("comparison-basis").textContent +=
+          " Compact means use at most five significant digits, capped at four decimal places. Rounded ties are not wins.";
+    };
+    renderBasis(comparisonByteRange(data, state));
     try {
       let completed = 0,
         next = 0;
@@ -2675,8 +2849,10 @@ function startVisualizer(data) {
       };
       await Promise.all([worker(), worker()]);
       if (number !== updateNumber) return;
+      renderComparisonRange();
       if (configurationChartActive(state)) paintConfigurationChart();
       comparison = preparedRanking || buildComparison(data, requested);
+      renderBasis(comparison.range);
       if (rankedSelectionActive(state)) {
         const selected = data.algorithms.filter((name) =>
           comparison.rows.some((row) => row.name === name),
@@ -2710,7 +2886,9 @@ function startVisualizer(data) {
       if (!configs.length) messages.push("Choose at least one configuration.");
       else if (!comparison.rows.length)
         messages.push(
-          "No selected algorithms have complete matched measurements for all three workloads.",
+          comparison.empty_range
+            ? "No matched measurements for the ranking workload in the comparison byte range."
+            : "No selected algorithms have complete matched measurements in the comparison byte range.",
         );
       if (hidden.length)
         messages.push(
@@ -2724,7 +2902,7 @@ function startVisualizer(data) {
       element("comparison-table").tBodies[0].innerHTML = comparison.rows
         .map(
           (row) =>
-            `<tr data-algorithm="${escapeHtml(row.name)}"${row.name === state.chart_algorithm ? ' class="selected"' : ""}><th scope="row"><button class="select-algorithm" type="button" data-chart-algorithm="${escapeHtml(row.name)}" aria-label="Select ${escapeHtml(row.name)} across configurations" aria-pressed="${row.name === state.chart_algorithm}" title="Select across configurations">${escapeHtml(row.name)}</button><button class="algorithm-breakdown" type="button" data-breakdown="${escapeHtml(row.name)}" aria-label="Configuration breakdown for ${escapeHtml(row.name)}" title="Configuration breakdown"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 8h14M8 3v14M3 12h14"/></svg></button></th><td><strong class="${row.change > 0 ? "gain" : row.change < 0 ? "loss" : ""}">${changeText(row.change)}</strong><small title="Equal-weight mean of the Exact, Web and Short point-win percentages">${row.overall_win_percent.toFixed(1)}% avg points</small><small>${row.overall_config_wins}/${configs.length} configs</small></td>${["exact", "web", "short"].map((workload) => `<td>${statCell(row.workloads[workload], configs.length)}</td>`).join("")}</tr>`,
+            `<tr data-algorithm="${escapeHtml(row.name)}"${row.name === state.chart_algorithm ? ' class="selected"' : ""}><th scope="row"><button class="select-algorithm" type="button" data-chart-algorithm="${escapeHtml(row.name)}" aria-label="Select ${escapeHtml(row.name)} across configurations" aria-pressed="${row.name === state.chart_algorithm}" title="Select across configurations">${escapeHtml(row.name)}</button><button class="algorithm-breakdown" type="button" data-breakdown="${escapeHtml(row.name)}" aria-label="Configuration breakdown for ${escapeHtml(row.name)}" title="Configuration breakdown"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 8h14M8 3v14M3 12h14"/></svg></button></th><td><strong class="${row.change > 0 ? "gain" : row.change < 0 ? "loss" : ""}">${changeText(row.change)}</strong><small title="Equal-weight mean of the Exact, Web and Short point-win percentages">${row.overall_win_percent.toFixed(1)}% avg points</small><small>${row.overall_config_wins}/${row.overall_configurations} configs</small></td>${["exact", "web", "short"].map((workload) => `<td>${statCell(row.workloads[workload])}</td>`).join("")}</tr>`,
         )
         .join("");
       comparisonSelection(view?.configAlgorithm || state.chart_algorithm);
@@ -2739,6 +2917,8 @@ function startVisualizer(data) {
   let preparedRanking;
   const update = (input, ranking = null, notice = "") => {
     selectionNotice = notice;
+    clearTimeout(comparisonRangeTimer);
+    pendingComparisonRange = null;
     const number = ++updateNumber;
     state = normalizeState(data, input);
     preparedRanking = ranking;
@@ -3080,6 +3260,57 @@ function startVisualizer(data) {
       ...state,
       show_chart: element("show-chart").checked ? "yes" : "no",
     }),
+  );
+  const applyComparisonRange = () => {
+    clearTimeout(comparisonRangeTimer);
+    if (!pendingComparisonRange) return;
+    const next = pendingComparisonRange;
+    pendingComparisonRange = null;
+    update({ ...state, ...next });
+  };
+  for (const end of ["minimum", "maximum"]) {
+    const adjust = (value) => {
+      const range = comparisonByteRange(data, {
+        ...state,
+        ...pendingComparisonRange,
+      });
+      if (!Number.isFinite(value)) return;
+      value = Math.max(
+        range.absoluteMinimum,
+        Math.min(range.absoluteMaximum, Math.round(value)),
+      );
+      const minimum =
+        end === "minimum" ? value : Math.min(range.minimum, value);
+      const maximum =
+        end === "maximum" ? value : Math.max(range.maximum, value);
+      pendingComparisonRange = {
+        comparison_minimum: minimum === range.absoluteMinimum ? "min" : minimum,
+        comparison_maximum: maximum === range.absoluteMaximum ? "max" : maximum,
+      };
+      renderComparisonRange({ ...state, ...pendingComparisonRange });
+      element("comparison-status").textContent =
+        "Updating comparison byte range…";
+      element("export-comparison").disabled = true;
+    };
+    const slider = element("comparison-" + end + "-slider");
+    slider.addEventListener("input", () => {
+      const range = comparisonByteRange(data, state);
+      adjust(range.sizes[Number(slider.value)]);
+      clearTimeout(comparisonRangeTimer);
+      comparisonRangeTimer = setTimeout(applyComparisonRange, 120);
+    });
+    slider.addEventListener("change", applyComparisonRange);
+    element("comparison-" + end).addEventListener("change", (event) => {
+      if (event.target.value === "") {
+        renderComparisonRange();
+        return;
+      }
+      adjust(Number(event.target.value));
+      applyComparisonRange();
+    });
+  }
+  element("comparison-full-range").addEventListener("click", () =>
+    update({ ...state, comparison_minimum: "min", comparison_maximum: "max" }),
   );
   element("table-sort").addEventListener("change", () =>
     update({ ...state, table_sort: element("table-sort").value }),

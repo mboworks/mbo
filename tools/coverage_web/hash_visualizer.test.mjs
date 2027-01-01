@@ -17,6 +17,7 @@ import {
   buildConfigurationView,
   changeView,
   buildComparison,
+  comparisonByteRange,
   comparisonConfigs,
   comparisonCsv,
   decodePayload,
@@ -220,6 +221,472 @@ async function fixturePage(data, hash, run) {
     await new Promise((resolve) => server.close(resolve));
   }
 }
+
+function comparisonRangeFixture() {
+  const data = structuredClone(fixture);
+  data.default_selected = data.algorithms;
+  data.groups = [
+    { id: "all", label: "Algorithms", algorithms: data.algorithms },
+  ];
+  const points = (sizes, times) =>
+    sizes.map((bytes, index) => ({
+      bytes,
+      cpu_ns: times[index],
+      gib_per_second: 100 / times[index],
+    }));
+  const workloads = {
+    exact: [
+      [1, 16, 64, 512],
+      [5, 20, 5, 20],
+    ],
+    short: [
+      [8, 16, 64],
+      [20, 5, 20],
+    ],
+    web: [
+      [15, 64, 512],
+      [5, 20, 5],
+    ],
+  };
+  for (const [name, [sizes, times]] of Object.entries(workloads)) {
+    data.profiles.test.algorithms.fambo[name] = points(
+      sizes,
+      sizes.map(() => 10),
+    );
+    data.profiles.test.algorithms.tembo_3_4[name] = points(sizes, times);
+  }
+  return data;
+}
+
+test("comparison byte bounds are independent, filter all workloads and omit unavailable coordinates", () => {
+  const data = comparisonRangeFixture();
+  const state = normalizeState(data, {
+    selected: data.algorithms,
+    baseline: "fambo",
+    minimum: 64,
+    maximum: 64,
+  });
+  const full = buildComparison(data, state);
+  assert.equal(state.comparison_minimum, "min");
+  assert.equal(state.comparison_maximum, "max");
+  assert.deepEqual(full.range.sizes, [1, 8, 15, 16, 64, 512]);
+  assert.equal(full.rows[0].workloads.exact.points, 4);
+  const boundedState = {
+    ...state,
+    comparison_minimum: 16,
+    comparison_maximum: 64,
+  };
+  const bounded = buildComparison(data, boundedState);
+  const row = bounded.rows.find((row) => row.name === "tembo_3_4");
+  assert.equal(row.workloads.exact.points, 2);
+  assert.equal(row.workloads.exact.wins, 1);
+  assert.equal(row.workloads.short.points, 2);
+  assert.equal(row.workloads.short.wins, 1);
+  assert.equal(row.workloads.web.points, 1);
+  assert.equal(row.workloads.web.wins, 0);
+  assert.equal(row.overall_win_percent, 100 / 3);
+  const large = buildComparison(data, {
+    ...state,
+    comparison_minimum: 512,
+    comparison_maximum: 512,
+  });
+  const largeRow = large.rows.find((row) => row.name === "tembo_3_4");
+  assert.equal(largeRow.workloads.short.points, 0);
+  assert.equal(largeRow.workloads.short.ratio, null);
+  assert.equal(largeRow.overall, 1);
+  assert.equal(largeRow.overall_win_percent, 50);
+  assert.match(comparisonCsv(large), /minimum_comparison_bytes/);
+  assert.match(comparisonCsv(large), /"512","512"/);
+  assert.ok(!/NaN|Infinity|"null"/.test(comparisonCsv(large)));
+  assert.equal(
+    buildComparison(data, {
+      ...state,
+      comparison_minimum: 65,
+      comparison_maximum: 100,
+    }).rows.length,
+    0,
+  );
+  const noShort = buildComparison(data, {
+    ...state,
+    comparison_minimum: 512,
+    rank_top: "1",
+    table_sort: "short",
+  });
+  assert.equal(noShort.rows.length, 0);
+  assert.equal(noShort.empty_range, true);
+  const rate = buildComparison(data, {
+    ...boundedState,
+    metric: "throughput",
+  }).rows.find((row) => row.name === "tembo_3_4");
+  assert.equal(rate.workloads.exact.wins, 1);
+  assert.equal(rate.workloads.short.wins, 1);
+  assert.equal(rate.workloads.web.wins, 0);
+  const roundtrip = normalizeState(data, boundedState);
+  assert.deepEqual(decodeState(data, "#" + encodeState(roundtrip)), roundtrip);
+  assert.deepEqual(
+    decodeSavedUi(data, encodeSavedUi(data, roundtrip)).state,
+    roundtrip,
+  );
+  data.profiles.other = structuredClone(data.profiles.test);
+  for (const workloads of Object.values(data.profiles.other.algorithms))
+    for (const [workload, points] of Object.entries(workloads))
+      workloads[workload] = points.filter((point) => point.bytes < 512);
+  for (const profile of Object.values(data.profiles))
+    profile.profile_family = "same";
+  const partial = buildComparison(data, {
+    ...state,
+    view: "matrix",
+    configs: ["test", "other"],
+    comparison_minimum: 512,
+  });
+  assert.equal(partial.rows[0].workloads.exact.configurations, 1);
+  assert.equal(partial.rows[0].overall_configurations, 1);
+  assert.ok(!/NaN|Infinity|"null"/.test(comparisonCsv(partial)));
+});
+
+test("comparison sliders cover the full measured range, remain separate from chart bounds and persist", async () => {
+  await fixturePage(
+    comparisonRangeFixture(),
+    "view=matrix&selected=fambo,tembo_3_4&baseline=fambo&minimum=64&maximum=64",
+    async (page) => {
+      assert.equal(await page.locator("#comparison-minimum").inputValue(), "1");
+      assert.equal(
+        await page.locator("#comparison-maximum").inputValue(),
+        "512",
+      );
+      const row = page.locator(
+        '#comparison-table tr[data-algorithm="tembo_3_4"]',
+      );
+      const slider = async (end, index) => {
+        await page
+          .locator("#comparison-" + end + "-slider")
+          .evaluate((item, value) => {
+            item.value = value;
+            item.dispatchEvent(new Event("input", { bubbles: true }));
+            item.dispatchEvent(new Event("change", { bubbles: true }));
+          }, String(index));
+        await page.waitForFunction(
+          () => !document.querySelector("#export-comparison").disabled,
+        );
+      };
+      await slider("minimum", 3);
+      await slider("maximum", 4);
+      assert.equal(
+        await page.locator("#comparison-minimum").inputValue(),
+        "16",
+      );
+      assert.equal(
+        await page.locator("#comparison-maximum").inputValue(),
+        "64",
+      );
+      assert.equal(
+        await row
+          .locator("td")
+          .nth(1)
+          .locator("small")
+          .first()
+          .getAttribute("title"),
+        "1 of 2 measurement points won",
+      );
+      assert.equal(
+        await row
+          .locator("td")
+          .nth(2)
+          .locator("small")
+          .first()
+          .getAttribute("title"),
+        "0 of 1 measurement points won",
+      );
+      assert.equal(
+        await row
+          .locator("td")
+          .nth(3)
+          .locator("small")
+          .first()
+          .getAttribute("title"),
+        "1 of 2 measurement points won",
+      );
+      await page.locator("#comparison-minimum").fill("512");
+      await page.locator("#comparison-minimum").press("Tab");
+      assert.equal(
+        await page.locator("#comparison-maximum").inputValue(),
+        "512",
+      );
+      assert.match(
+        await row.locator("td").nth(3).textContent(),
+        /No measurements/,
+      );
+      assert.equal(await page.locator("#minimum").inputValue(), "64");
+      assert.equal(await page.locator("#maximum").inputValue(), "64");
+      await page.locator("#comparison-maximum-slider").focus();
+      await page.keyboard.press("ArrowLeft");
+      await page.waitForFunction(
+        () => document.querySelector("#comparison-maximum").value === "64",
+      );
+      assert.equal(
+        await page.locator("#comparison-minimum").inputValue(),
+        "64",
+      );
+      await page.reload();
+      await page.waitForFunction(
+        () => !document.querySelector("#export-comparison").disabled,
+      );
+      assert.equal(
+        await page.locator("#comparison-minimum").inputValue(),
+        "64",
+      );
+      assert.equal(
+        await page.locator("#comparison-maximum").inputValue(),
+        "64",
+      );
+      assert.equal(
+        await page
+          .locator("#comparison-minimum-slider")
+          .getAttribute("aria-valuetext"),
+        "64 bytes",
+      );
+      await page.locator("#comparison-full-range").click();
+      await page.waitForFunction(
+        () => !document.querySelector("#export-comparison").disabled,
+      );
+      assert.equal(await page.locator("#comparison-minimum").inputValue(), "1");
+      assert.equal(
+        await page.locator("#comparison-maximum").inputValue(),
+        "512",
+      );
+      assert.equal(
+        await row
+          .locator("td")
+          .nth(1)
+          .locator("small")
+          .first()
+          .getAttribute("title"),
+        "2 of 4 measurement points won",
+      );
+      await page.locator("#comparison-minimum").fill("17");
+      await page.locator("#comparison-minimum").press("Tab");
+      await page.locator("#reset").click();
+      await page.waitForFunction(
+        () => document.querySelector("#comparison-minimum").value === "1",
+      );
+      assert.equal(
+        await page.locator("#comparison-maximum").inputValue(),
+        "512",
+      );
+    },
+  );
+});
+
+test("comparison byte ranges drive ranked selection and expose empty ranking workloads", async () => {
+  await fixturePage(
+    comparisonRangeFixture(),
+    "view=matrix&selected=fambo,tembo_3_4&baseline=fastest&rank_top=1&table_sort=overall&table_rank=points&comparison_minimum=1&comparison_maximum=1",
+    async (page) => {
+      assert.equal(
+        await page
+          .locator("#comparison-table tbody tr")
+          .getAttribute("data-algorithm"),
+        "tembo_3_4",
+      );
+      for (const end of ["maximum", "minimum"]) {
+        await page.locator("#comparison-" + end).fill("64");
+        await page.locator("#comparison-" + end).press("Tab");
+      }
+      await page.waitForFunction(
+        () =>
+          document.querySelector("#comparison-table tbody tr")?.dataset
+            .algorithm === "fambo",
+      );
+      await page.locator("#comparison-minimum").fill("512");
+      await page.locator("#comparison-minimum").press("Tab");
+      await page.selectOption("#table-sort", "short");
+      await page.waitForFunction(
+        () => document.querySelector("#comparison-table tbody tr") === null,
+      );
+      assert.match(
+        await page.locator("#comparison-status").textContent(),
+        /No matched measurements/,
+      );
+      await page.selectOption("#table-sort", "exact");
+      await page.waitForSelector("#comparison-table tbody tr");
+      assert.equal(
+        await page
+          .locator("#comparison-table tbody tr")
+          .getAttribute("data-algorithm"),
+        "fambo",
+      );
+    },
+  );
+});
+
+test("the View banner aligns controls and keeps explanations below them across responsive layouts", async () => {
+  await fixturePage(
+    confidenceFixture(),
+    "selected=fambo,tembo_3_4&view=single",
+    async (page) => {
+      const aligned = async (withAlgorithm) => {
+        const view = await page.locator("#analysis").boundingBox();
+        const reset = await page.locator("#reset").boundingBox();
+        assert.ok(Math.abs(view.y - reset.y) < 1);
+        assert.ok(Math.abs(view.height - reset.height) < 1);
+        const description = await page
+          .locator("#view-description")
+          .boundingBox();
+        assert.ok(description.y >= view.y + view.height);
+        if (withAlgorithm) {
+          const algorithm = await page
+            .locator("#chart_algorithm")
+            .boundingBox();
+          assert.ok(Math.abs(view.y - algorithm.y) < 1);
+          assert.ok(Math.abs(view.height - algorithm.height) < 1);
+          assert.ok(description.y >= algorithm.y + algorithm.height);
+        }
+      };
+      await aligned(false);
+      await page.selectOption("#analysis", "configurations");
+      await page.waitForFunction(
+        () => document.querySelectorAll("#chart [data-series]").length === 2,
+      );
+      for (const width of [1920, 1280, 900]) {
+        await page.setViewportSize({ width, height: 1080 });
+        await aligned(true);
+      }
+      const description = await page.locator("#view-description").textContent();
+      await page.locator("#view-description").evaluate((item) => {
+        item.textContent =
+          "A deliberately long explanation that wraps beneath the control row. ".repeat(
+            8,
+          );
+      });
+      await aligned(true);
+      const before = await page.locator(".view-toolbar").boundingBox();
+      await page.locator('[data-chart-algorithm="tembo_3_4"]').hover();
+      assert.equal(
+        (await page.locator(".view-toolbar").boundingBox()).height,
+        before.height,
+      );
+      await aligned(true);
+      await page.locator("h1").hover();
+      await page.locator("#view-description").evaluate((item, text) => {
+        item.textContent = text;
+      }, description);
+      for (const width of [680, 390]) {
+        await page.setViewportSize({ width, height: 1000 });
+        await aligned(false);
+        const view = await page.locator("#analysis").boundingBox();
+        const algorithm = await page.locator("#chart_algorithm").boundingBox();
+        const explanation = await page
+          .locator("#view-description")
+          .boundingBox();
+        assert.ok(algorithm.y > view.y + view.height);
+        assert.ok(explanation.y >= algorithm.y + algorithm.height);
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth + 1,
+          ),
+        );
+        await page.selectOption("#analysis", "single");
+        await aligned(false);
+        await page.selectOption("#analysis", "configurations");
+      }
+    },
+  );
+});
+
+test("linear X axes use proportional byte spacing, clean ticks and the same measured results", () => {
+  const input = {
+    selected: fixture.algorithms,
+    scale: "linear",
+    mode: "absolute",
+  };
+  const logarithmic = buildView(fixture, input);
+  const linear = buildView(fixture, { ...input, x_scale: "linear" });
+  const geometry = chartGeometry(linear),
+    logGeometry = chartGeometry(logarithmic);
+  assert.equal(logarithmic.state.x_scale, "log");
+  assert.equal(geometry.xLogarithmic, false);
+  assert.equal(logGeometry.xLogarithmic, true);
+  assert.equal(geometry.x((geometry.xMin + geometry.xMax) / 2), 440);
+  assert.equal(logGeometry.x(Math.sqrt(geometry.xMin * geometry.xMax)), 440);
+  assert.notEqual(geometry.x(64), logGeometry.x(64));
+  assert.deepEqual(linear.rankings, logarithmic.rankings);
+  assert.equal(csvText(linear), csvText(logarithmic));
+  assert.equal(geometry.logarithmic, logGeometry.logarithmic);
+  assert.equal(geometry.xTicks[0], geometry.xMin);
+  assert.equal(geometry.xTicks.at(-1), geometry.xMax);
+  assert.ok(geometry.xTicks.every(Number.isInteger));
+  assert.match(renderSvg(linear), /Key length \(bytes\) \/ linear scale/);
+  assert.match(
+    renderSvg(logarithmic),
+    /Key length \(bytes\) \/ logarithmic scale/,
+  );
+  const point = linear.series[0].points[1];
+  assert.equal(
+    hoveredAlgorithm(
+      linear,
+      { x: geometry.x(point.bytes), y: geometry.y(point.value) },
+      1,
+    ),
+    "fambo",
+  );
+  const single = buildView(fixture, {
+    ...input,
+    x_scale: "linear",
+    minimum: 64,
+    maximum: 64,
+  });
+  assert.deepEqual(chartGeometry(single).xTicks, [64]);
+  assert.ok(!/NaN|Infinity/.test(renderSvg(single)));
+  assert.equal(normalizeState(fixture, { x_scale: "invalid" }).x_scale, "log");
+  const saved = normalizeState(fixture, { ...input, x_scale: "linear" });
+  assert.deepEqual(
+    decodeSavedUi(fixture, encodeSavedUi(fixture, saved)).state,
+    saved,
+  );
+});
+
+test("X-axis selection survives view changes, reloads and SVG export independently of Y", async () => {
+  await fixturePage(
+    confidenceFixture(),
+    "selected=fambo,tembo_3_4&mode=relative&bands=focus",
+    async (page) => {
+      const line = page.locator('#chart polyline[data-algorithm="fambo"]');
+      const before = await line.getAttribute("points");
+      const rankings = await page.locator("#ranking").textContent();
+      assert.equal(await page.locator("#x_scale").inputValue(), "log");
+      await page.selectOption("#x_scale", "linear");
+      assert.notEqual(await line.getAttribute("points"), before);
+      assert.equal(await page.locator("#ranking").textContent(), rankings);
+      assert.equal(await page.locator("#scale").inputValue(), "auto");
+      assert.match(
+        await page.locator('#chart text[x="440"][y="514"]').textContent(),
+        /linear scale/,
+      );
+      const download = page.waitForEvent("download");
+      await page.locator("#export-svg").click();
+      assert.match(
+        readFileSync(await (await download).path(), "utf8"),
+        /Key length \(bytes\) \/ linear scale/,
+      );
+      await page.goto(page.url().split("#")[0]);
+      await page.waitForSelector("#chart svg");
+      assert.equal(await page.locator("#x_scale").inputValue(), "linear");
+      await page.selectOption("#analysis", "configurations");
+      await page.waitForFunction(
+        () => document.querySelectorAll("#chart [data-series]").length === 2,
+      );
+      assert.equal(await page.locator("#x_scale").inputValue(), "linear");
+      await page.selectOption("#scale", "log");
+      assert.equal(await page.locator("#x_scale").inputValue(), "linear");
+      await page.selectOption("#x_scale", "log");
+      assert.equal(await page.locator("#scale").inputValue(), "log");
+      await page.locator("#reset").click();
+      await page.waitForSelector("#chart svg");
+      assert.equal(await page.locator("#x_scale").inputValue(), "log");
+      assert.equal(await page.locator("#scale").inputValue(), "auto");
+    },
+  );
+});
 
 test("bands-only falls back to lines and confidence policy stops when bands are off", async () => {
   const data = confidenceFixture();
@@ -500,7 +967,7 @@ test("ranking workload can follow the chart and duplicate all-entry presets are 
       );
       assert.match(
         await page.locator("#range-scope").textContent(),
-        /Exact only/,
+        /own byte-range sliders/,
       );
       assert.equal(
         await page.locator('[data-group="references"]').isVisible(),
@@ -1916,6 +2383,7 @@ test("saved UI round-trips all controls and selections within a cookie-sized pay
     left_panel: "closed",
     right_panel: "open",
     smoothing: "17",
+    x_scale: "linear",
     bands: "focus",
     relative_positive: "20",
     relative_negative: "10",
@@ -2092,6 +2560,8 @@ test("configuration tables count point wins, equal-weight configuration means, r
     best: "7",
     minimum: 64,
     maximum: 64,
+    comparison_minimum: 64,
+    comparison_maximum: 64,
   });
   assert.deepEqual(state.configs, ["test", "test-o3"]);
   assert.deepEqual(decodeState(data, encodeState(state)), state);
@@ -2102,8 +2572,8 @@ test("configuration tables count point wins, equal-weight configuration means, r
   assert.equal(row.workloads.exact.points, 2);
   assert.equal(row.workloads.exact.win_percent, 50);
   assert.equal(row.workloads.exact.config_wins, 1);
-  assert.equal(row.workloads.web.points, 6);
-  assert.equal(row.workloads.short.points, 6);
+  assert.equal(row.workloads.web.points, 2);
+  assert.equal(row.workloads.short.points, 2);
   assert.equal(
     result.rows.find((row) => row.name === "fambo").workloads.exact.wins,
     0,
@@ -2151,7 +2621,7 @@ test("configuration tables count point wins, equal-weight configuration means, r
     availableNames(data, { ...filtered, configs: ["test"] }),
     data.algorithms,
   );
-  data.profiles["test-o3"].algorithms.tembo_3_4.web.pop();
+  data.profiles["test-o3"].algorithms.tembo_3_4.web.splice(1, 1);
   assert.deepEqual(buildComparison(data, state).excluded, ["tembo_3_4"]);
   const different = structuredClone(data.profiles.test);
   different.measurement_set = "another-experiment";
@@ -3705,6 +4175,8 @@ test("configuration comparison reproduces measured win counts, filters, subsets,
     best: "7",
     minimum: "1",
     maximum: "4096",
+    comparison_minimum: "1",
+    comparison_maximum: "4096",
   });
   const browser = await chromium.launch({ headless: true });
   try {

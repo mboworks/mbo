@@ -201,8 +201,8 @@
                   required
               /></label>
               <p id="range-scope" class="muted">
-                These bounds limit the chart workload. In the comparison table
-                they limit Exact only; Short and Web retain all mixture bounds.
+                These bounds limit the chart workload. The comparison table has
+                its own byte-range sliders.
               </p>
               <label id="relative-positive-control" hidden
                 >Max above 100%<select id="relative_positive">
@@ -260,6 +260,12 @@
                   <option value="highlight">Highlight only</option>
                   <option value="reference">Reference only</option>
                   <option value="focus">Both</option>
+                </select></label
+              >
+              <label
+                >X axis<select id="x_scale">
+                  <option value="log">Logarithmic</option>
+                  <option value="linear">Linear</option>
                 </select></label
               >
               <label
@@ -396,6 +402,56 @@
                 focused configuration</label
               >
             </div>
+            <fieldset
+              id="comparison-byte-range"
+              aria-describedby="comparison-range-scope"
+            >
+              <legend>Comparison byte range</legend>
+              <div class="toolbar">
+                <output id="comparison-byte-summary"></output>
+                <button id="comparison-full-range" type="button">
+                  Full range
+                </button>
+              </div>
+              <div class="comparison-byte-control">
+                <label for="comparison-minimum">Minimum bytes</label>
+                <input
+                  id="comparison-minimum"
+                  type="number"
+                  step="1"
+                  aria-describedby="comparison-range-scope"
+                />
+                <input
+                  id="comparison-minimum-slider"
+                  type="range"
+                  step="1"
+                  aria-label="Comparison minimum byte slider"
+                  aria-describedby="comparison-range-scope"
+                />
+              </div>
+              <div class="comparison-byte-control">
+                <label for="comparison-maximum">Maximum bytes</label>
+                <input
+                  id="comparison-maximum"
+                  type="number"
+                  step="1"
+                  aria-describedby="comparison-range-scope"
+                />
+                <input
+                  id="comparison-maximum-slider"
+                  type="range"
+                  step="1"
+                  aria-label="Comparison maximum byte slider"
+                  aria-describedby="comparison-range-scope"
+                />
+              </div>
+              <p id="comparison-range-scope" class="muted">
+                Limits table gains, point wins, configuration wins and ranking.
+                Sliders step through recorded sizes. Exact uses key lengths;
+                Short/Web use recorded maximum-length bounds and keep their
+                original input distributions. Chart bounds are separate.
+              </p>
+            </fieldset>
             <div class="comparison-options">
               <label
                 >Ranking workload<select id="table-sort">
@@ -447,14 +503,15 @@
             </div>
             <p class="muted">
               Each workload cell shows improvement, the percentage of individual
-              points won, and configurations whose geometric mean wins. Ties do
-              not count as wins. Overall gives equal weight to each workload and
-              each selected configuration; it does not balance physical
+              points won, and configurations whose geometric mean wins within
+              the comparison range. Ties do not count as wins. Workloads without
+              points show no measurements. Overall equally weights the available
+              workloads and configurations; it does not balance physical
               machines.
             </p>
             <p class="muted">
-              Exact follows the byte range. Short and Web retain every recorded
-              mixture bound. Click an algorithm name to select it in the View
+              The comparison range applies to all table workloads independently
+              of the chart. Click an algorithm name to select it in the View
               header and pin its chart across checked configurations. The
               adjacent details icon opens its configuration breakdown. Hover or
               focus another row to preview it; leaving restores the pinned

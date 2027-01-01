@@ -53,6 +53,10 @@ The View selector above the panels switches directly between algorithms on one c
 the workload comparison table, and one algorithm across configurations. The last view has an
 Algorithm selector. Draw, Measurement range and smoothing are shared across views; enabling bands
 once keeps them enabled when switching. Smoothing itself does not enable bands.
+X axis independently selects the existing logarithmic spacing or linear byte spacing. Linear
+views use clean integer ticks. Both axis choices persist across views, bookmarks and saved UI;
+SVG exports record the selected scales. Axis spacing does not change measured values, rankings,
+comparison wins, smoothing weights or CSV data.
 
 Ranked selection in the workload table chooses Top 1 through Top 20 or All candidates using the
 current ranking workload and metric. It updates checked algorithms and chart curves. Candidates
@@ -61,8 +65,19 @@ restores candidates; manual algorithm/group changes return to Custom selection. 
 saved UI preserve ranked selection and its pool.
 When ranking removes the pinned algorithm, Algorithm changes to the highest-ranked remaining entry
 with a visible message. Chart workload and Ranking workload have separate selectors; the latter can
-Follow chart workload. Chart byte bounds apply to the plotted workload and to Exact in the table;
-table Short and Web results keep all recorded mixture bounds.
+Follow chart workload. Chart byte bounds apply only to the plotted workload;
+the comparison table has its own independent range, described below.
+
+Comparison byte range provides minimum/maximum sliders and number fields. It defaults to the
+absolute measured minimum and maximum; Full range restores those endpoints. Sliders step through
+recorded sizes, while number fields accept any whole-byte bound. The range limits improvements,
+point wins, configuration wins and ranking across every table workload. Exact uses key lengths;
+Short and Web use recorded maximum-length bounds without changing their input distributions.
+Missing workloads show No measurements; overall statistics use only available workloads and
+configurations, with measured configuration counts shown explicitly. Bookmarks and saved UI retain
+the comparison bounds independently of chart bounds. Full-range endpoints follow the selected
+capture's limits. Table CSV exports the resolved `minimum_comparison_bytes` and
+`maximum_comparison_bytes` and leaves unavailable statistics blank.
 
 Click an algorithm name in the workload table to pin its chart across checked configurations
 and select it in the View header. Hover previews the chart and header selection temporarily. Choose Lines, Bands or Lines and bands; each configuration has its own color.

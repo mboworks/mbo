@@ -205,7 +205,8 @@ def render_catalog(data, index, destination):
         '- The View selector stays above the panels: Algorithms on one configuration, Workload comparison table, '
         'or One algorithm across configurations. The across-configurations view has an explicit Algorithm selector; '
         'switching views remembers the pin and does not reset smoothing or drawing choices. '
-        'Machine/compiler, CPU target, optimization, averaging and measurement set are independent selectors.',
+        'Machine/compiler, CPU target, optimization, averaging and measurement set are independent selectors. '
+        'The banner aligns selectors and Reset on shared grid rows, places explanations below, and stacks Algorithm on narrow screens.',
         '- Draw selects Lines, Bands or Lines and bands in every chart view. Measurement range stays visible in all '
         'views and controls which ranges appear. Choosing a drawing mode with bands enables ranges if they were off; '
         'turning Measurement range off selects Lines. Smoothing remains independent and never enables bands.',
@@ -227,6 +228,10 @@ def render_catalog(data, index, destination):
         '- Exact displays every measured coordinate. Short mix and Web mix retain their original input distributions.',
         '- Relative CPU, absolute CPU and throughput use the selected capture and averaging policy. '
         'Hover highlights the curve and legend temporarily; bookmarks retain the chosen comparison.',
+        '- X axis selects the existing logarithmic spacing or linear byte spacing independently of the Y axis. '
+        'Linear views use clean integer ticks. The transform applies equally to curves, bands and hover selection; '
+        'measurements, rankings, comparison wins, smoothing weights and CSV values stay unchanged. Both axis choices '
+        'persist across views, bookmarks and saved UI, and SVG labels record the selected scales.',
         '- Line smoothing is off by default. Choose a centered, triangular weighted average over 3, 5, 9, 17 or 33 '
         'neighboring measurement points. Only the chart and SVG change; tooltips, rankings and CSV retain measured values. '
         'Edges renormalize the available weights; sparse captures therefore smooth over wider byte ranges.',
@@ -271,16 +276,23 @@ def render_catalog(data, index, destination):
         'including any subset of the twenty dense runs. Algorithm/group selections and capability filters '
         'apply across every checked configuration. The focused chart remains optional.',
         '- The right-side table reports Exact, Web and Short improvement, point-win percentages and '
-        'configuration wins against the chosen reference. Exact follows the byte range; mixed workloads '
-        'keep all recorded bounds. Overall gives equal weight to each workload and configuration, '
+        'configuration wins against the chosen reference. The independent Comparison byte range filters every workload. '
+        'Overall gives equal weight to available workloads and configurations, '
         'rather than balancing physical hosts. Ties are not wins; incomplete measurements are excluded explicitly.',
         '- Chart workload and Ranking workload are separate selectors. Ranking workload can Follow chart workload '
         'or choose Overall, Exact, Web, Short or Algorithm name independently. Chart minimum/maximum bytes limit '
-        'the plotted workload; the table applies them to Exact only and keeps all mixed-workload bounds. '
+        'only the plotted workload. The table has independent comparison bounds. '
         'The ranking criterion independently chooses CPU improvement (or throughput gain), '
-        'point-win percentage or configuration wins. Overall point wins average the three workload percentages; '
-        'an overall configuration win uses the three-workload geometric mean. Hover or focus a table '
+        'point-win percentage or configuration wins. Overall point wins average the available workload percentages; '
+        'an overall configuration win uses the geometric mean of available workloads. Hover or focus a table '
         'algorithm to highlight its chart curve and legend temporarily without changing the bookmark.', '',
+        '- Comparison byte range has minimum/maximum sliders and number fields, initially at the absolute measured limits. '
+        'Full range restores those endpoints; full-range preferences follow new captures. Sliders step through recorded sizes, '
+        'and number fields accept any whole-byte bound. The range filters gains, point wins, configuration wins and ranking. '
+        'Exact uses key lengths; Short/Web use recorded maximum-length bounds without changing the input distributions. '
+        'Workloads without points show No measurements; overall statistics omit them and count only measured configurations. '
+        'Comparison bounds are independent of chart bounds and persist in bookmarks and saved UI. Table CSV exports '
+        '`minimum_comparison_bytes` and `maximum_comparison_bytes` with blank statistics for unavailable measurements.',
         '- Ranked selection chooses Top 1 through Top 20, All candidates or Custom selection. It changes checked '
         'algorithms and chart curves using the selected ranking workload and CPU/throughput, point-win or '
         'configuration-win criterion. All matching algorithms is the default candidate source; Checked algorithms '

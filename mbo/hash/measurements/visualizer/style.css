@@ -610,16 +610,21 @@ footer {
   border: 1px solid #dce3ee;
   border-radius: 8px;
   background: white;
-  display: flex;
-  align-items: end;
-  flex-wrap: wrap;
-  gap: 12px 20px;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 360px) minmax(0, 420px) minmax(0, 1fr)
+    max-content;
+  grid-template-rows: auto auto auto auto;
+  align-items: start;
+  gap: 6px 20px;
   margin: 20px 0;
 }
 .view-toolbar label {
   display: grid;
+  grid-template-rows: subgrid;
+  grid-row: 1 / span 3;
   gap: 6px;
-  min-width: 240px;
+  min-width: 0;
   max-width: 100%;
   font-size: 12px;
   font-weight: 650;
@@ -628,8 +633,47 @@ footer {
   max-width: 100%;
 }
 .view-toolbar p {
-  margin: 0 0 8px;
-  flex: 1 1 260px;
+  margin: 0;
+}
+#analysis-control {
+  grid-column: 1;
+}
+#pinned-algorithm-control {
+  grid-column: 2;
+}
+#reset {
+  grid-column: 4;
+  grid-row: 2;
+  align-self: stretch;
+}
+#view-description {
+  grid-column: 1 / -1;
+  grid-row: 4;
+}
+@media (max-width: 760px) {
+  .view-toolbar {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-rows: repeat(6, auto);
+  }
+  #analysis-control {
+    grid-row: 1 / span 2;
+  }
+  #pinned-algorithm-control {
+    grid-column: 1 / -1;
+    grid-row: 3 / span 3;
+  }
+  #reset {
+    grid-column: 2;
+  }
+  #view-description {
+    grid-row: 6;
+  }
+  .view-toolbar:has(#pinned-algorithm-control[hidden]) {
+    grid-template-rows: repeat(3, auto);
+  }
+  .view-toolbar:has(#pinned-algorithm-control[hidden]) #view-description {
+    grid-row: 3;
+  }
 }
 
 .preview-note {
@@ -656,4 +700,35 @@ footer {
 #chart [data-highlight]:focus-visible rect {
   stroke: #245bd6;
   stroke-width: 2;
+}
+
+#comparison-byte-range {
+  border: 1px solid #dce3ee;
+  border-radius: 6px;
+  padding: 12px;
+  margin: 16px 0;
+}
+#comparison-byte-range legend {
+  padding: 0 5px;
+}
+#comparison-byte-range .toolbar {
+  justify-content: space-between;
+}
+#comparison-byte-summary {
+  font-size: 13px;
+  font-weight: 650;
+}
+.comparison-byte-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(90px, 130px);
+  align-items: center;
+  gap: 5px 12px;
+  margin: 10px 0;
+}
+.comparison-byte-control input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  cursor: pointer;
 }

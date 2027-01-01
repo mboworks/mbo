@@ -357,12 +357,29 @@ saved-choice indicators. SVG legends are keyboard buttons; Enter/Space persists 
 restores focus after redraw. Other control edits cannot persist a temporary highlight.
 Ranked selection replaces an excluded pin with the highest-ranked remaining algorithm and a notice.
 Chart workload and Ranking workload are named separately; ranking may follow the chart workload.
-Byte bounds apply to the chart workload and table Exact, with mixed bounds retained in the table.
+Chart byte bounds apply only to the plotted workload. Comparison byte range has separate minimum/
+maximum sliders and number fields, defaulting to the capture's absolute measured limits. Sliders
+step through measured sizes; explicit fields accept arbitrary byte bounds. The comparison range
+filters every workload's coordinates before gains, point/configuration wins and ranking are
+computed. Mixed coordinates represent recorded maximum-length bounds; their input distributions
+are unchanged. Empty workloads show No measurements and do not enter overall statistics; counts
+include only configurations with measurements. Full range restores live capture endpoints.
+Bounds persist in bookmarks/cookies, and CSV reports the actual comparison limits with blank
+unavailable statistics. Model/browser tests cover all workloads, missing coordinates, inclusive
+boundaries, independent chart limits, ranking, keyboard/crossing handles, reset and reloads.
 Bands-only falls back to Lines with a message when bounds are missing, retaining saved drawing
 preferences. Confidence averaging/smoothing overrides apply while confidence bands are enabled;
 turning bands off restores stored preferences. Panel folding explicitly exposes a focused chart
 in table-only mode and restores the prior table state on reopening, including across reloads.
 Reset view restores controls, panels, details and scroll positions and persists the default state.
+The sticky View banner uses shared grid rows for labels, selectors and Reset, with its explanation
+on a separate full-width row. Narrow layouts stack Algorithm beneath View/Reset. Geometry tests
+verify aligned controls, wrapping explanations, stable preview heights and mobile widths.
+X axis separately selects logarithmic (default) or linear byte spacing. Linear ticks use clean
+integer intervals and measured endpoints. Curves, bands and hover geometry share the chosen
+transform; rankings, measured values and CSV stay unchanged. Bookmarks/cookies retain the X
+choice independently of Y scale. Model/browser tests cover proportional spacing, hover, degenerate
+single-point ranges, SVG labels, view switches, bare-URL restoration and reset.
 Duplicate all-entry presets are hidden. Focused model/browser tests cover these state transitions.
 The gray reference band follows the focused configuration. Sample choices unavailable in a capture
 are excluded explicitly. A bounded three-entry cache retains projected chart views; configuration

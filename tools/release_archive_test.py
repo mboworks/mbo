@@ -3,6 +3,7 @@
 """Reject archive-local references to content removed by release packaging."""
 
 from pathlib import Path
+import json
 import tempfile
 import unittest
 
@@ -158,6 +159,28 @@ class ReleaseArchiveTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot relocate missing source target"):
             archive.prepare(self.root, "0.16.1")
         self.assertEqual(path.read_text(), "[Missing tool](tools/missing.py)\n")
+
+    def test_manifested_generated_viewers_link_to_versioned_published_files(self):
+        self.write("release-site.json", json.dumps({
+            "generated_files": "mbo/hash/measurements/generated-files.json",
+            "files": {"mbo/hash/measurements/viewer.html": "hash/viewer.html"},
+        }))
+        self.write("mbo/hash/measurements/generated-files.json", json.dumps({
+            "mbo/hash/measurements/viewer.html": "a" * 64,
+            "mbo/hash/measurements/other.html": "b" * 64,
+        }))
+        path = self.write("mbo/hash/README.md", "[Viewer](measurements/viewer.html#config=m5)\n"
+                          "[Other](measurements/other.html)\n")
+        archive.prepare(self.root, "0.16.1")
+        self.assertIn("https://mboworks.github.io/mbo/site/tag/0.16.1/hash/viewer.html#config=m5", path.read_text())
+        self.assertIn("https://mboworks.github.io/mbo/site/tag/0.16.1/mbo/hash/measurements/other.html", path.read_text())
+        archive.verify_references(self.root)
+
+    def test_publication_manifest_does_not_allow_unknown_missing_source_files(self):
+        self.write("release-site.json", json.dumps({"files": {"tools/missing.py": "missing.py"}}))
+        self.write("README.md", "[Missing](tools/missing.py)\n")
+        with self.assertRaisesRegex(ValueError, "cannot relocate missing source target"):
+            archive.prepare(self.root, "0.16.1")
 
 
 if __name__ == "__main__":

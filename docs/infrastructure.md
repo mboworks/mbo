@@ -160,7 +160,10 @@ remain available from the repository and published website rather than the libra
 `tools/release_archive.py` owns the exclusion policy used by both packaging and extraction checks.
 During packaging, relative Markdown links and inline code paths to excluded content become links
 to the matching source tag; excluded chart images use tag-pinned raw URLs. Public links remain
-local. The root archive README explains that commands using omitted tooling require a checkout.
+local. Generated viewers recorded in the publication manifest use the matching versioned website
+snapshot, since those HTML files are absent from Git. Missing source targets without a generated-file
+entry fail packaging. The root archive README explains that commands using omitted tooling require
+a checkout.
 Before packaging and again after extraction, verification checks every retained Markdown link,
 including reference links and HTML resources, for a local target. It rejects local Bazel labels
 and input paths, C++ includes, known CMake source-directory paths and shell Bazel labels that

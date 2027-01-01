@@ -5,6 +5,7 @@
 import argparse
 import ast
 import io
+import json
 from pathlib import Path, PurePosixPath
 import posixpath
 import re
@@ -169,9 +170,29 @@ def verify_references(root):
         raise ValueError("release archive has dangling local references:\n" + "\n".join(errors))
 
 
+def published_generated_files(root):
+    configuration = root / "release-site.json"
+    if not configuration.is_file():
+        return {}
+    config = json.loads(configuration.read_text())
+    if not (manifest := config.get("generated_files")):
+        return {}
+    generated = json.loads((root / manifest).read_text())
+    mappings = config.get("files", {})
+    return {name: mappings.get(name, name) for name in generated}
+
+
 def prepare(root, revision):
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", revision):
         raise ValueError("release documentation requires a numeric version")
+    generated = published_generated_files(root)
+
+    def remote_target(target, image=False):
+        if target in generated:
+            return f"https://mboworks.github.io/mbo/site/tag/{revision}/{quote(generated[target], safe='/')}"
+        host = "raw.githubusercontent.com/mboworks/mbo" if image else "github.com/mboworks/mbo/blob"
+        return f"https://{host}/{revision}/{quote(target, safe='/')}"
+
     for path in retained_files(root):
         if path.suffix != ".md":
             continue
@@ -180,20 +201,20 @@ def prepare(root, revision):
         for start, end, destination in markdown_links(text):
             target = local_target(path.relative_to(root), destination)
             if target is not None and excluded(target):
-                if not (root / target).exists():
+                if not (root / target).exists() and target not in generated:
                     raise ValueError(f"cannot relocate missing source target: {path.relative_to(root)}: {destination}")
                 url = urlsplit(destination)
-                base = "raw.githubusercontent.com/mboworks/mbo" if re.search(
+                image = bool(re.search(
                     r"\.(?:png|svg|jpg|jpeg|gif|webp)$", url.path, re.IGNORECASE
-                ) else "github.com/mboworks/mbo/blob"
-                replacement = f"https://{base}/{revision}/{quote(target, safe='/')}"
+                ))
+                replacement = remote_target(target, image=image)
                 if url.query:
                     replacement += "?" + url.query
                 if url.fragment:
                     replacement += "#" + url.fragment
                 replacements.append((start, end, replacement))
         for start, end, target in excluded_code_paths(path.relative_to(root), text):
-            replacement = f"[{text[start:end]}](https://github.com/mboworks/mbo/blob/{revision}/{quote(target, safe='/')})"
+            replacement = f"[{text[start:end]}]({remote_target(target)})"
             replacements.append((start, end, replacement))
         if replacements:
             for start, end, replacement in sorted(replacements, reverse=True):
@@ -205,7 +226,7 @@ def prepare(root, revision):
         heading, separator, rest = text.partition("\n")
         notice = (
             f"\nThis source archive omits checkout-only tooling, hash research, and measurements. "
-            f"Documentation links to omitted files open the {revision} source tag. Commands using "
+            f"Documentation links to omitted files open the {revision} source tag or versioned website. Commands using "
             "those files require that source checkout.\n"
         )
         readme.write_text(heading + separator + notice + rest)

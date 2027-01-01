@@ -65,6 +65,8 @@ TEST_F(HashExtraTest, Xxh3Hash128LowLaneNotDegenerate) {
 // hash_internal_util: the load helpers must read exactly the documented bytes.
 
 TEST_F(HashExtraTest, LoadHelpersReadLittleEndian) {
+  static_assert(hash_internal::Load32BE("ABCDEFGH") == 0x41424344U);
+  static_assert(hash_internal::Load64BE("ABCDEFGH") == 0x4142434445464748ULL);
   const volatile std::size_t input_length = 8;
   const std::string input("ABCDEFGH", input_length);
 

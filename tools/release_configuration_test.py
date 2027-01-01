@@ -100,6 +100,28 @@ class ReleasePreparationTest(unittest.TestCase):
             destination = cls.checkout / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, destination)
+        cls.measurement_directories = (
+            "mbo/hash/measurements",
+            "mbo/container/measurements",
+            "mbo/container/experimental/measurements",
+            "mbo/memory/measurements",
+            "mbo/strings/measurements",
+            "mbo/future/deep/measurements",
+        )
+        for directory in cls.measurement_directories:
+            for name in ("README.md", "data/nested/raw.json.gz", "charts/viewer.html"):
+                destination = cls.checkout / directory / name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_text("measurement fixture\n")
+        cls.public_files = (
+            "mbo/hash/hash.h", "mbo/container/experimental/frozen_map.h",
+            "mbo/memory/arena.h", "mbo/strings/string_interner.h",
+        )
+        for name in cls.public_files:
+            destination = cls.checkout / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text("public header fixture\n")
+        (cls.checkout / "release-site.json").write_text("{}\n")
         for arguments in (
                 ["git", "init", "--quiet"],
                 ["git", "add", "--all"],
@@ -144,6 +166,17 @@ class ReleasePreparationTest(unittest.TestCase):
         self.assertIn("--cxxopt=-std=c++23 --host_cxxopt=-std=c++23", self.notes)
         self.assertNotIn('include("//:dev.MODULE.bazel")', self.notes)
         self.assertIn("not a standalone module", self.notes)
+
+    def test_real_packager_excludes_all_measurements_and_keeps_adjacent_libraries(self):
+        archive = self.checkout / f"mbo-{self.version}.tar.gz"
+        prefix = f"mbo-{self.version}/"
+        with tarfile.open(archive) as package:
+            names = set(package.getnames())
+            self.assertFalse(any("measurements" in Path(name).parts for name in names))
+            self.assertNotIn(prefix + "release-site.json", names)
+            for name in self.public_files:
+                with self.subTest(name=name):
+                    self.assertIn(prefix + name, names)
 
 
 if __name__ == "__main__":

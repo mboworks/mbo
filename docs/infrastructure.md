@@ -143,6 +143,17 @@ consumers run on both platforms. They exercise new public containers and string 
 inheriting mbo's `.bazelrc`, toolchain, or root overrides. The archive stores version metadata as
 `VERSION.txt`, never `VERSION`, which would shadow `<version>` on case-insensitive filesystems.
 The dev-only `bazelmod/BUILD.bazel` is excluded so recursive external queries do not load Hedron.
+Bazel verification traverses the dependency closure of every non-test target in the extracted
+archive, so references to excluded files or development repositories fail. The CMake consumer
+links the overall `mbo::mbo` target and executes its public-container/string checks.
+Every `measurements` directory is excluded recursively at any depth, including raw captures,
+LFS pointers, charts, viewers, generators and reports. Website-only `release-site.json`, tools
+and standalone hash research are also excluded. Archive validation rejects measurement files,
+even empty measurement directories, and website publication metadata before extraction. A fixture
+exercises the real packager against all five current measurement locations and a synthetic future
+location while checking that adjacent public headers survive. CMake generation ignores measurement
+packages, and the dependency guard covers measurement labels across all libraries. Measurements
+remain available from the repository and published website rather than the library source tarball.
 Run `python3 tools/release_artifact.py` locally on committed changes; use `--archive PATH` to
 validate an existing or downloaded release. These jobs do not tag, upload, or publish releases.
 `tools/trigger_release.sh`, including its dry run, requires the latest main-push CI run for the

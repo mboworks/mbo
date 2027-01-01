@@ -94,16 +94,16 @@ repos:
         entry: \s*#\s*include
         files: MODULE.bazel
       - id: no-deps-on-measurements
-        name: no deps on mbo/hash/measurements
+        name: no deps on measurement packages
         description: |
-          mbo/hash/measurements is dev-only tooling, stripped from release archives
-          (release_prep.sh EXCLUDES). Nothing outside it may load from or depend on
-          it (label `//mbo/hash/measurements`), or a release build would carry a
-          dangling reference. Dependency edges stay one-way: measurements -> library.
+          Measurement directories are development tooling and results, stripped
+          from release archives (release_prep.sh EXCLUDES). Nothing outside them
+          may load from or depend on their packages, or releases would carry
+          dangling references. Dependency edges stay one-way: measurements -> library.
         language: pygrep
-        entry: //mbo/hash/measurements
+        entry: "//mbo/(?:[^/:]+/)*measurements(?:[:/]|$)"
         files: \.(bazel|bzl)$
-        exclude: ^mbo/hash/measurements/
+        exclude: (^|/)measurements/
       - id: github-bazelmod-patch-applies
         name: github-bazelmod-patch-applies
         description: |

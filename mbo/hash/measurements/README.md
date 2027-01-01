@@ -9,6 +9,11 @@ any of it in (including any heavier plotting dependencies). It is an ordinary de
 package of the `mboworks_mbo` module - built and tested in dev/CI - and a
 pre-commit guard forbids anything outside it from depending on it, so the release
 strip can never leave a dangling reference.
+The same release exclusion applies to every measurement directory across the repository,
+including container, experimental-container, memory and strings results. Archive validation rejects
+measurement directories and files, including LFS pointers, before extraction. Independent Bazel
+and CMake consumers build and run from the real packaged archive on Linux and macOS; Bazel also
+traverses every non-test target's dependency closure and CMake links the overall `mbo::mbo` target.
 
 This is a living design doc - update it when the layout or policy changes.
 

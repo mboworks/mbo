@@ -65,6 +65,10 @@ def extract(archive, directory):
                 raise ValueError(f"unsafe archive member: {member.name}")
             if len(path.parts) == 2 and path.name.casefold() == "version":
                 raise ValueError("VERSION shadows the standard <version> header")
+            if "measurements" in path.parts[1:]:
+                raise ValueError(f"release archive exposes measurement data: {member.name}")
+            if len(path.parts) == 2 and path.name == "release-site.json":
+                raise ValueError("release archive exposes website publication metadata")
         # All paths, entry types, and the unique prefix were checked before extraction.
         package.extractall(directory)
     source = directory / prefix
@@ -115,7 +119,7 @@ def consumer(source, directory):
         'set(MBO_BUILD_BINARIES OFF CACHE BOOL "" FORCE)\n'
         f'add_subdirectory({json.dumps(str(source))} mbo)\n'
         'add_executable(consumer consumer.cc)\n'
-        'target_link_libraries(consumer PRIVATE mbo::container mbo::strings mbo::types)\n'
+        'target_link_libraries(consumer PRIVATE mbo::mbo)\n'
         'enable_testing()\n'
         'add_test(NAME release_consumer COMMAND consumer)\n'
     )
@@ -129,8 +133,9 @@ def build(source, directory, system, jobs, bazel_version):
         if sys.platform == "darwin":
             flags.extend(["--macos_minimum_os=11.0", "--host_macos_minimum_os=11.0"])
         run(["bazel", "--batch", "run", *flags, "//:consumer"], directory, env=environment)
-        # This must also load packages recursively without referencing absent dev repositories.
-        run(["bazel", "--batch", "query", "@mboworks_mbo//...", "--output=label"],
+        # Traverse every non-test target's dependencies, including input labels,
+        # so a dangling edge into excluded development data fails the check.
+        run(["bazel", "--batch", "query", "deps(attr(testonly, 0, @mboworks_mbo//...))", "--output=label"],
             directory, env=environment, stdout=subprocess.DEVNULL)
     if system in ("cmake", "all"):
         run(["cmake", "-S", ".", "-B", "build", "-DCMAKE_BUILD_TYPE=Release"], directory)

@@ -74,7 +74,9 @@ EXCLUDES=(
   ".trunk"
   "bazelmod/BUILD.bazel"
   "mbo/hash/experimental"
-  "mbo/hash/measurements"
+  "**/measurements"
+  "**/measurements/**"
+  "release-site.json"
   "tools"
 )
 {

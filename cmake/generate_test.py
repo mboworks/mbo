@@ -29,6 +29,19 @@ class GenerateTest(unittest.TestCase):
             (package / "BUILD.bazel").write_text('cc_library(name = "research_cc")\n')
             self.assertEqual(generate.declarations(root, "gcc", False), {})
 
+    def test_measurement_directories_have_no_cmake_targets(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for package in ("mbo/hash/measurements", "mbo/container/measurements",
+                            "mbo/container/experimental/measurements", "mbo/memory/measurements",
+                            "mbo/strings/measurements", "mbo/future/deep/measurements"):
+                build = root / package / "BUILD.bazel"
+                build.parent.mkdir(parents=True)
+                build.write_text('cc_library(name = "measurement_cc")\n')
+            public = root / "mbo/future/BUILD.bazel"
+            public.write_text('cc_library(name = "public_cc")\n')
+            self.assertEqual(set(generate.declarations(root, "gcc", False)), {"//mbo/future:public_cc"})
+
     def test_every_component_and_binary_is_represented(self):
         targets = generate.declarations(ROOT, "gcc", False)
         result = generate.manifest(ROOT, targets)

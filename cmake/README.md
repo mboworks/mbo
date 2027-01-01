@@ -199,6 +199,11 @@ existing data tests. Repeated runs reuse the build tree without retaining tempor
 on unsupported expressions or dependencies. Edits to those definitions trigger CMake regeneration.
 The adapter's tests check component and binary coverage, compiler and policy selects, dependency
 translation, and canonical hash header generation.
+Measurement directories and standalone hash research do not contribute CMake targets. Release
+verification extracts the real source archive, checks that it contains no measurement files or
+website publication metadata, and builds/runs an independent consumer of `mbo::mbo` on Linux
+and macOS. Run `python3 tools/release_artifact.py --build-system cmake` from a checkout to verify
+committed changes, or add `--archive PATH` to verify a packaged release.
 
 CMake does not provide installation/package-export rules, Bazel/Starlark tests, shell integration
 tests, fuzz targets, generated-source freshness checks, coverage, or sanitizer configurations.

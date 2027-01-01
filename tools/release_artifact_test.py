@@ -96,6 +96,35 @@ class ReleaseArtifactTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "standalone hash research"):
             artifact.extract(self.archive(), self.root / "extracted")
 
+    def test_reject_measurement_data_before_extraction(self):
+        original = self.files.copy()
+        for name in (
+                "mbo/hash/measurements/viewer.html",
+                "mbo/container/measurements/data/raw.json",
+                "mbo/container/experimental/measurements/data/raw.json.gz",
+                "mbo/memory/measurements/chart.svg",
+                "mbo/strings/measurements/result.csv",
+                "mbo/future/deep/measurements/data/results.json.gz"):
+            with self.subTest(name=name):
+                self.files = {**original, name: "version https://git-lfs.github.com/spec/v1\n"}
+                destination = self.root / "extracted"
+                with self.assertRaisesRegex(ValueError, "measurement data"):
+                    artifact.extract(self.archive(), destination)
+                self.assertFalse(destination.exists())
+
+    def test_reject_empty_measurement_directories_before_extraction(self):
+        member = tarfile.TarInfo("mbo-0.16.0/mbo/future/measurements")
+        member.type = tarfile.DIRTYPE
+        destination = self.root / "extracted"
+        with self.assertRaisesRegex(ValueError, "measurement data"):
+            artifact.extract(self.archive(member), destination)
+        self.assertFalse(destination.exists())
+
+    def test_reject_website_publication_metadata(self):
+        self.files["release-site.json"] = "{}"
+        with self.assertRaisesRegex(ValueError, "website publication metadata"):
+            artifact.extract(self.archive(), self.root / "extracted")
+
     def test_consumer_uses_the_archive_without_dependency_compatibility_overrides(self):
         source = artifact.extract(self.archive(), self.root / "extracted")
         consumer = self.root / "consumer"
@@ -109,6 +138,7 @@ class ReleaseArtifactTest(unittest.TestCase):
         self.assertNotIn("llvm", module)
         cmake = (consumer / "CMakeLists.txt").read_text()
         self.assertIn("add_subdirectory", cmake)
+        self.assertIn("target_link_libraries(consumer PRIVATE mbo::mbo)", cmake)
         self.assertNotIn("CMAKE_CXX_STANDARD", cmake)
 
     def test_build_runs_both_consumers_and_propagates_the_selected_bazel_version(self):
@@ -120,7 +150,7 @@ class ReleaseArtifactTest(unittest.TestCase):
         self.assertEqual(calls[0].kwargs["env"]["USE_BAZEL_VERSION"], "9.2.0")
         self.assertIn("--jobs=3", calls[0].args[0])
         self.assertIn("--cxxopt=-std=c++23", calls[0].args[0])
-        self.assertIn("@mboworks_mbo//...", calls[1].args[0])
+        self.assertIn("deps(attr(testonly, 0, @mboworks_mbo//...))", calls[1].args[0])
         self.assertEqual(calls[-1].args[0][0], "ctest")
 
     def test_build_failure_is_not_hidden(self):

@@ -397,11 +397,17 @@ transform; rankings, measured values and CSV stay unchanged. Bookmarks/cookies r
 choice independently of Y scale. Model/browser tests cover proportional spacing, hover, degenerate
 single-point ranges, SVG labels, view switches, bare-URL restoration and reset.
 Duplicate all-entry presets are hidden. Focused model/browser tests cover these state transitions.
-The gray reference band uses the saved configuration highlight, falling back to the focused capture
-or the first checked configuration. Its capture, bounds and 10% opacity stay fixed during curve,
-legend and algorithm-preview hover; fixed plot limits also keep its geometry unchanged. Target
-bands continue to follow temporary emphasis. Explicitly saving a different configuration highlight
-changes the reference capture. Sample choices unavailable in a capture
+Relative configuration charts normalize each capture against its own reference at each size.
+A faint gray reference envelope uses the smallest normalized lower bound and largest upper bound
+across checked configurations with recorded reference bounds, including captures with no target
+measurements in the current range. Raw bounds remain available in tooltips; the displayed envelope
+encloses each capture's smoothed bounds. Missing bounds create gaps and per-size contributor counts
+identify coverage. The envelope uses 6% opacity and remains present during hover. A hovered or saved
+configuration highlight adds its matching reference band at 18% opacity; leaving restores the saved
+highlight or the envelope alone. Reference-only mode also follows hover. The envelope describes
+configuration spread, including in confidence mode; it is not a pooled confidence interval.
+SVG and tooltips include both reference layers; measured CSV values and rankings stay unchanged.
+Sample choices unavailable in a capture
 are excluded explicitly. A bounded three-entry cache retains projected chart views; configuration
 loading continues to use the existing two-request limit. Browser tests cover pin/preview restoration,
 subsets, drawing modes, reloads and configuration emphasis; model tests check captured means,

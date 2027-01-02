@@ -913,16 +913,20 @@ export function rangeSeries(view, highlight = view.state.highlight) {
     const ordered = [...view.series].sort(
       (a, b) => Number(a.name === highlight) - Number(b.name === highlight),
     );
-    const reference =
-      (view.state.bands === "reference" || view.state.bands === "focus") &&
-      view.referenceBand;
+    const references =
+      view.state.bands === "reference" || view.state.bands === "focus"
+        ? [
+            view.referenceEnvelope,
+            view.series.find((line) => line.name === highlight)?.referenceBand,
+          ].filter(Boolean)
+        : [];
     const targets =
       view.state.bands === "focus"
         ? ordered
         : view.state.bands === "highlight"
           ? ordered.filter((line) => line.name === highlight)
           : [];
-    return [...(reference ? [reference] : []), ...targets];
+    return [...references, ...targets];
   }
   const reference =
     view.state.bands === "reference" || view.state.bands === "focus";
@@ -1141,6 +1145,77 @@ function configurationLabel(profile) {
     .join(" ");
 }
 
+function referenceEnvelope(bands, state) {
+  if (!bands.length) return undefined;
+  const valid = (point) =>
+    Number.isFinite(point?.lower) &&
+    Number.isFinite(point?.upper) &&
+    (point.lower > 0 || confidenceMode(state));
+  const combine = (key) => {
+    const points = new Map();
+    const include = (point) => {
+      let envelope = points.get(point.bytes);
+      if (!envelope) {
+        envelope = { bytes: point.bytes, value: 100, contributors: 0 };
+        points.set(point.bytes, envelope);
+      }
+      if (!valid(point)) return;
+      envelope.lower = Math.min(envelope.lower ?? Infinity, point.lower);
+      envelope.upper = Math.max(envelope.upper ?? -Infinity, point.upper);
+      ++envelope.contributors;
+    };
+    for (const band of bands) for (const point of band[key]) include(point);
+    const ordered = [...points.values()].sort((a, b) => a.bytes - b.bytes);
+    if (key === "chartPoints") {
+      const x = (value) =>
+        state.x_scale === "linear" ? value : Math.log(value);
+      for (const band of bands) {
+        const samples = band.chartPoints;
+        let index = 0;
+        for (const point of ordered) {
+          while (index < samples.length && samples[index].bytes < point.bytes)
+            ++index;
+          if (samples[index]?.bytes === point.bytes) continue;
+          const before = samples[index - 1],
+            after = samples[index];
+          if (!valid(before) || !valid(after)) continue;
+          const weight =
+            (x(point.bytes) - x(before.bytes)) /
+            (x(after.bytes) - x(before.bytes));
+          const interpolate = (bound) => {
+            const lower = before[bound],
+              upper = after[bound];
+            if (state.scale !== "log") return lower + weight * (upper - lower);
+            // Clipped nonpositive CI endpoints must still enclose the segment.
+            return lower > 0 && upper > 0
+              ? Math.exp(
+                  Math.log(lower) +
+                    weight * (Math.log(upper) - Math.log(lower)),
+                )
+              : Math.min(lower, upper);
+          };
+          include({
+            bytes: point.bytes,
+            lower: interpolate("lower"),
+            upper: interpolate("upper"),
+          });
+        }
+      }
+    }
+    return ordered;
+  };
+  return {
+    name: "reference:envelope",
+    label: "Reference envelope across checked configurations",
+    color: "#94a3b8",
+    reference: true,
+    envelope: true,
+    points: combine("points"),
+    // Enclose the actual displayed bands when their coordinate grids differ.
+    chartPoints: combine("chartPoints"),
+  };
+}
+
 export function buildConfigurationView(
   data,
   input,
@@ -1151,6 +1226,7 @@ export function buildConfigurationView(
     cohort = comparisonConfigs(data, state.profile);
   const selected = state.configs,
     excluded = [],
+    referenceBands = [],
     series = [];
   const eligible =
     state.selected.includes(algorithm) &&
@@ -1181,11 +1257,6 @@ export function buildConfigurationView(
         [algorithm],
       );
       template ||= local;
-      const measured = local.series[0];
-      if (!measured?.points.length) {
-        excluded.push({ id, reason: "No measured sizes in this range" });
-        continue;
-      }
       const referenceBand = local.referenceBand && {
         ...local.referenceBand,
         name: "reference:" + id,
@@ -1195,6 +1266,12 @@ export function buildConfigurationView(
           local.referenceBand.label,
         configuration: id,
       };
+      if (referenceBand) referenceBands.push(referenceBand);
+      const measured = local.series[0];
+      if (!measured?.points.length) {
+        excluded.push({ id, reason: "No measured sizes in this range" });
+        continue;
+      }
       series.push({
         ...measured,
         name: id,
@@ -1251,7 +1328,8 @@ export function buildConfigurationView(
       excluded,
       unavailable: !eligible,
       referenceBand: focus?.referenceBand,
-      referenceBands: series.map((line) => line.referenceBand).filter(Boolean),
+      referenceBands,
+      referenceEnvelope: referenceEnvelope(referenceBands, state),
     },
     () =>
       buildConfigurationView(
@@ -1461,7 +1539,7 @@ export function chartGeometry(view) {
   }
   if (xMin === Infinity) return null;
   const references = view.configAlgorithm
-    ? view.referenceBands
+    ? [view.referenceEnvelope, ...view.referenceBands]
     : [view.referenceBand];
   if (view.state.bands === "reference" || view.state.bands === "focus")
     for (const reference of references || [])
@@ -1651,7 +1729,7 @@ export function chartOptionsText(view, highlight = view.state.highlight) {
       view.bandFallback || "",
       confidenceMode(state) ? confidenceNote(state) : "",
       state.mode === "relative"
-        ? `Each configuration uses ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() + " at each point" : state.baseline} from its own capture.${state.bands === "reference" || state.bands === "focus" ? " Gray reference shading uses the saved configuration highlight (or the focused capture when no highlight is saved) and stays fixed during hover." : ""}`
+        ? `Each configuration uses ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() + " at each point" : state.baseline} from its own capture.${state.bands === "reference" || state.bands === "focus" ? " Faint gray reference shading encloses the smallest normalized lower bound and largest upper bound across checked configurations at each size. Hover or a saved configuration highlight overlays its matching reference band. The envelope describes configuration spread, not a pooled confidence interval." : ""}`
         : "Absolute values retain each configuration's recorded timings.",
       state.smoothing !== "off"
         ? `${state.smoothing}-point chart smoothing; tooltips, rankings and CSV retain measured values.`
@@ -1716,16 +1794,21 @@ export function renderRangeBands(
       highlight !== "none" &&
       (line.name === highlight || line.configuration === highlight);
     const opacity = view.configAlgorithm
-      ? line.reference
-        ? 0.1
-        : highlight !== "none"
-          ? focused
-            ? 0.22
-            : 0.035
-          : 0.12
+      ? line.envelope
+        ? 0.06
+        : line.reference
+          ? 0.18
+          : highlight !== "none"
+            ? focused
+              ? 0.22
+              : 0.035
+            : 0.12
       : 0.18;
     const configuration = line.configuration
       ? ` data-configuration="${escapeHtml(line.configuration)}"`
+      : "";
+    const reference = line.reference
+      ? ` data-reference-band=""${line.envelope ? ' data-reference-envelope=""' : ""}`
       : "";
     const segments = [];
     let segment = [];
@@ -1746,7 +1829,7 @@ export function renderRangeBands(
       if (points.length === 1) {
         const point = points[0];
         fragments.push(
-          `<rect data-band="${escapeHtml(line.name)}" data-band-statistic="${view.state.band_statistic}"${configuration}${line.reference ? ' data-reference-band=""' : ""} x="${x(point.bytes) - 2}" y="${y(point.upper)}" width="4" height="${lowerY(point.lower) - y(point.upper)}" fill="${line.color}" opacity="${opacity}"/>`,
+          `<rect data-band="${escapeHtml(line.name)}" data-band-statistic="${view.state.band_statistic}"${configuration}${reference} x="${x(point.bytes) - 2}" y="${y(point.upper)}" width="4" height="${lowerY(point.lower) - y(point.upper)}" fill="${line.color}" opacity="${opacity}"/>`,
         );
       } else {
         const outline = [
@@ -1756,7 +1839,7 @@ export function renderRangeBands(
             .map((point) => `${x(point.bytes)},${lowerY(point.lower)}`),
         ];
         fragments.push(
-          `<polygon data-band="${escapeHtml(line.name)}" data-band-statistic="${view.state.band_statistic}"${configuration}${line.reference ? ' data-reference-band=""' : ""} points="${outline.join(" ")}" fill="${line.color}" opacity="${opacity}"/>`,
+          `<polygon data-band="${escapeHtml(line.name)}" data-band-statistic="${view.state.band_statistic}"${configuration}${reference} points="${outline.join(" ")}" fill="${line.color}" opacity="${opacity}"/>`,
         );
       }
     }
@@ -1771,7 +1854,11 @@ function highlightHoveredSeries(svg, name, view) {
   const hovered = active ? name : null;
   if ((svg.dataset.hoveredAlgorithm || null) === hovered) return;
   svg.dataset.hoveredAlgorithm = hovered || "";
-  if (view.state.bands === "highlight" || view.state.bands === "focus") {
+  if (
+    view.state.bands === "highlight" ||
+    view.state.bands === "focus" ||
+    (view.configAlgorithm && view.state.bands === "reference")
+  ) {
     const focus = hovered || view.state.highlight;
     svg.querySelector("[data-range-layer]").innerHTML = renderRangeBands(
       view,
@@ -1803,6 +1890,13 @@ export function renderSvg(view) {
       (point) => Number.isFinite(point.lower) && Number.isFinite(point.upper),
     ),
   );
+  const hasEnvelope = bands.some(
+    (line) =>
+      line.envelope &&
+      line.chartPoints.some(
+        (point) => Number.isFinite(point.lower) && Number.isFinite(point.upper),
+      ),
+  );
   const policy = view.profile.aggregation;
   const rounds = view.configAlgorithm
     ? "per-configuration captures"
@@ -1811,7 +1905,7 @@ export function renderSvg(view) {
       : "nine rounds";
   const kept = view.state.best || policy?.kept;
   const statistic = view.configAlgorithm
-    ? "Recorded sample policies are retained in CSV."
+    ? `Recorded sample policies are retained in CSV.${hasEnvelope ? " Gray: reference envelope; darker gray: matching capture." : ""}`
     : policy
       ? kept === "all"
         ? `CPU and throughput: mean of all ${policy.repetitions} samples.`
@@ -1823,8 +1917,12 @@ export function renderSvg(view) {
     `<rect width="${width}" height="${height}" fill="white"/>`,
     `<defs><clipPath id="plot-clip"><rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}"/></clipPath></defs>`,
     `<text x="500" y="23" text-anchor="middle" font-size="14" font-weight="650" fill="#18263a">${escapeHtml(view.title || "Fambo comparisons")} / ${escapeHtml(view.profile.label)}</text>`,
-    `<text x="500" y="44" text-anchor="middle" font-size="11" fill="#607087">${escapeHtml(view.direction)} ${escapeHtml(view.state.workload)} workload; ${rounds}.${view.state.smoothing === "off" ? "" : ` ${view.state.smoothing}-point weighted smoothing.`}${hasRanges ? ` Shading: ${confidenceMode(view.state) ? `${view.state.confidence_level}% confidence interval for mean` : `${view.state.smoothing === "off" ? "observed" : "smoothed observed"} min–max`}.` : ""}</text>`,
+    `<text x="500" y="44" text-anchor="middle" font-size="11" fill="#607087">${escapeHtml(view.direction)} ${escapeHtml(view.state.workload)} workload; ${rounds}.${view.state.smoothing === "off" ? "" : ` ${view.state.smoothing}-point weighted smoothing.`}${hasRanges ? ` Shading: ${confidenceMode(view.state) ? `${view.state.confidence_level}% ${hasEnvelope ? "mean intervals" : "confidence interval for mean"}` : `${view.state.smoothing === "off" ? "observed" : "smoothed observed"} min–max`}${hasEnvelope ? "; reference envelope" : ""}.` : ""}</text>`,
   ];
+  if (hasEnvelope)
+    svg.push(
+      "<desc>Faint gray encloses the normalized reference bounds across checked configurations at each size. Darker gray shows the matching highlighted capture. The envelope describes configuration spread, not a pooled confidence interval.</desc>",
+    );
   for (const tick of geometry.ticks) {
     svg.push(
       `<line x1="${left}" y1="${y(tick)}" x2="${right}" y2="${y(tick)}" stroke="#e7ecf4"/>`,
@@ -3504,8 +3602,9 @@ function startVisualizer(data) {
       svg.dataset.hoveredAlgorithm || view.state.highlight,
     );
     const bandNames = new Set(activeBands.map((line) => line.name));
-    const reference = activeBands.find((line) => line.reference);
-    if (reference && !rows.some((row) => row.name === reference.name)) {
+    const references = [];
+    for (const reference of activeBands.filter((line) => line.reference)) {
+      if (rows.some((row) => row.name === reference.name)) continue;
       const point = reference.points.find(
         (item) => item.bytes === closest.bytes,
       );
@@ -3513,18 +3612,19 @@ function startVisualizer(data) {
         (item) => item.bytes === closest.bytes,
       );
       if (point && chart)
-        rows.unshift({
+        references.push({
           name: reference.name,
           label: `${reference.label} (reference)`,
           point,
           chart,
         });
     }
+    rows.unshift(...references);
     tooltip.innerHTML = `<strong>${closest.bytes} bytes · measured values</strong><table>${rows
       .filter(({ point }) => point)
       .map(
         ({ name, label, point, chart }) =>
-          `<tr><td>${escapeHtml(label || name)}</td><td>${format(point.value)} ${escapeHtml(view.unit)}${view.state.smoothing !== "off" ? `<small>Smoothed: ${format(chart.value)} ${escapeHtml(view.unit)}</small>` : ""}${bandNames.has(name) && Number.isFinite(point.lower) && Number.isFinite(point.upper) ? `<small>${confidenceMode(view.state) ? view.state.confidence_level + "% CI" : "Range"}: ${format(point.lower)}–${format(point.upper)} ${escapeHtml(view.unit)}</small>` : ""}</td></tr>`,
+          `<tr><td>${escapeHtml(label || name)}</td><td>${format(point.value)} ${escapeHtml(view.unit)}${view.state.smoothing !== "off" ? `<small>Smoothed: ${format(chart.value)} ${escapeHtml(view.unit)}</small>` : ""}${bandNames.has(name) && Number.isFinite(point.lower) && Number.isFinite(point.upper) ? `<small>${name === "reference:envelope" ? "Envelope" : confidenceMode(view.state) ? view.state.confidence_level + "% CI" : "Range"}: ${format(point.lower)}–${format(point.upper)} ${escapeHtml(view.unit)}${point.contributors !== undefined ? ` (${point.contributors} configurations)` : ""}</small>` : ""}</td></tr>`,
       )
       .join("")}</table>`;
     tooltip.hidden = false;

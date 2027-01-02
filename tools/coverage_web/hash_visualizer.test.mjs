@@ -1294,7 +1294,8 @@ test("configuration charts retain each capture, reference pool, samples and disp
   assert.equal(chartGeometry(view).yMin, 90);
   assert.equal(chartGeometry(view).yMax, 120);
   assert.equal(rangeSeries(view).length, 3);
-  assert.equal(rangeSeries(view, "test-o3")[0].configuration, "test");
+  assert.equal(rangeSeries(view)[0].envelope, true);
+  assert.equal(rangeSeries(view, "test-o3")[1].configuration, "test-o3");
   assert.match(csvText(view), /configuration,configuration_label,algorithm/);
   assert.match(csvText(view), /test-o3,Fixture \/ Clang \/ O3,tembo_3_4/);
   assert.match(csvText(view), /O3,5,11/);
@@ -1335,7 +1336,7 @@ test("configuration charts retain each capture, reference pool, samples and disp
   assert.deepEqual(decodeState(data, "#" + encodeState(state)), state);
 });
 
-test("configuration reference bands keep their capture and opacity during hover and algorithm previews", () => {
+function configurationRangeFixture() {
   const data = confidenceFixture();
   for (const workloads of Object.values(data.profiles["test-o3"].algorithms))
     for (const points of Object.values(workloads))
@@ -1347,11 +1348,12 @@ test("configuration reference bands keep their capture and opacity during hover 
         point.gib_max_per_second *= 0.9;
         point.gib_standard_error_per_second *= 0.3;
       }
+  return data;
+}
+
+test("configuration reference envelopes combine normalized bounds and overlay the matching capture", () => {
+  const data = configurationRangeFixture();
   const original = structuredClone(data);
-  const reference = (view, highlight) =>
-    renderRangeBands(view, highlight).match(
-      /<(?:rect|polygon) [^>]*data-reference-band[^>]*>/g,
-    );
   for (const metric of ["cpu", "throughput"])
     for (const statistic of ["minmax", "confidence"])
       for (const baseline of ["fambo", "fastest"])
@@ -1360,7 +1362,7 @@ test("configuration reference bands keep their capture and opacity during hover 
             view: "configurations",
             selected: data.algorithms,
             chart_algorithm: "tembo_3_4",
-            config_highlight: "test-o3",
+            config_highlight: "none",
             profile: "test",
             metric,
             baseline,
@@ -1374,61 +1376,169 @@ test("configuration reference bands keep their capture and opacity during hover 
             relative_negative: "20",
           };
           const view = buildConfigurationView(data, input);
-          const fixed = reference(view);
-          assert.equal(fixed.length, 1);
-          assert.match(fixed[0], /data-configuration="test-o3"/);
-          assert.match(fixed[0], /opacity="0.1"/);
-          for (const hover of ["test", "test-o3", "none"])
-            assert.deepEqual(reference(view, hover), fixed);
+          const envelope = view.referenceEnvelope;
+          assert(envelope.envelope);
+          for (const point of envelope.points) {
+            const lower =
+              statistic === "confidence"
+                ? 100 - CONFIDENCE_T[99] * 5
+                : metric === "cpu"
+                  ? 50
+                  : baseline === "fambo"
+                    ? 250 / 7
+                    : 350 / 13;
+            const upper =
+              statistic === "confidence"
+                ? 100 + CONFIDENCE_T[99] * 5
+                : metric === "cpu"
+                  ? 600
+                  : 200;
+            assert(Math.abs(point.lower - lower) < 1e-10);
+            assert(Math.abs(point.upper - upper) < 1e-10);
+            assert.equal(point.value, 100);
+            assert.equal(point.contributors, 2);
+          }
+          const reference = (focus) =>
+            rangeSeries(view, focus).filter((line) => line.reference);
+          assert.deepEqual(reference("none"), [envelope]);
+          for (const hover of ["test", "test-o3"]) {
+            assert.deepEqual(reference(hover), [
+              envelope,
+              view.series.find((line) => line.name === hover).referenceBand,
+            ]);
+            assert.equal(chartGeometry(view).yMin, 80);
+            assert.equal(chartGeometry(view).yMax, 110);
+          }
           assert.deepEqual(
-            reference(buildConfigurationView(data, input, "fambo")),
-            fixed,
+            buildConfigurationView(data, input, "fambo").referenceEnvelope,
+            envelope,
           );
-          assert.notDeepEqual(
-            reference(
-              buildConfigurationView(data, {
-                ...input,
-                config_highlight: "test",
-              }),
-            ),
-            fixed,
-          );
-          const withoutHighlight = buildConfigurationView(data, {
+          const saved = buildConfigurationView(data, {
             ...input,
-            config_highlight: "none",
+            config_highlight: "test-o3",
           });
-          assert.equal(
-            rangeSeries(withoutHighlight, "test-o3")[0].configuration,
-            "test",
-          );
-          const withoutFocusedCapture = buildConfigurationView(data, {
+          assert.deepEqual(saved.referenceEnvelope, envelope);
+          assert.equal(rangeSeries(saved)[1].configuration, "test-o3");
+          assert.equal(rangeSeries(saved, "test")[1].configuration, "test");
+          const subset = buildConfigurationView(data, {
             ...input,
-            config_highlight: "none",
             configs: ["test-o3"],
           });
-          assert.equal(
-            rangeSeries(withoutFocusedCapture, "test")[0].configuration,
-            "test-o3",
+          assert(
+            subset.referenceEnvelope.points.every(
+              (point) => point.contributors === 1,
+            ),
+          );
+          assert.notDeepEqual(subset.referenceEnvelope.points, envelope.points);
+          const noReference = buildConfigurationView(data, {
+            ...input,
+            bands: "highlight",
+          });
+          assert(
+            !rangeSeries(noReference, "test").some((line) => line.reference),
           );
         }
   assert.deepEqual(data, original);
 });
 
-test("configuration reference geometry and opacity stay fixed during legend and table previews", async () => {
-  const data = confidenceFixture();
+test("reference envelopes retain gaps, sparse grids and checked captures without target points", () => {
+  const data = configurationRangeFixture();
+  const input = {
+    view: "configurations",
+    selected: data.algorithms,
+    chart_algorithm: "tembo_3_4",
+    mode: "relative",
+    baseline: "fambo",
+    bands: "focus",
+    smoothing: "off",
+  };
+  for (const profile of Object.values(data.profiles)) {
+    profile.algorithms.fambo.exact[1].cpu_min_ns = undefined;
+    profile.algorithms.fambo.exact[1].cpu_max_ns = undefined;
+  }
+  const gaps = buildConfigurationView(data, input);
+  assert.deepEqual(
+    gaps.referenceEnvelope.points.map((point) => point.contributors),
+    [2, 0, 2],
+  );
+  assert.equal(
+    (renderRangeBands(gaps).match(/data-reference-envelope=/g) || []).length,
+    2,
+  );
+  data.profiles["test-o3"].algorithms.tembo_3_4.exact = [];
+  const absent = buildConfigurationView(data, input);
+  assert.equal(absent.series.length, 1);
+  assert.equal(absent.referenceBands.length, 2);
+  assert.deepEqual(absent.referenceEnvelope, gaps.referenceEnvelope);
+  const sparse = configurationRangeFixture();
+  for (const workloads of Object.values(sparse.profiles["test-o3"].algorithms))
+    workloads.exact.splice(1, 1);
+  sparse.profiles.test.algorithms.fambo.exact[1].cpu_max_ns = 6.6;
+  const interpolated = buildConfigurationView(sparse, input).referenceEnvelope;
+  assert(Math.abs(interpolated.points[1].upper - 110) < 1e-10);
+  assert(Math.abs(interpolated.chartPoints[1].upper - 540) < 1e-10);
+  assert.equal(interpolated.points[1].contributors, 1);
+  assert.equal(interpolated.chartPoints[1].contributors, 2);
+  const smoothed = buildConfigurationView(sparse, { ...input, smoothing: "3" });
+  for (const band of smoothed.referenceBands)
+    for (const point of band.chartPoints) {
+      const envelope = smoothed.referenceEnvelope.chartPoints.find(
+        (item) => item.bytes === point.bytes,
+      );
+      assert(envelope.lower <= point.lower);
+      assert(envelope.upper >= point.upper);
+    }
+  const extremes = sparse.profiles["test-o3"].algorithms.fambo.exact;
+  extremes[0].cpu_max_ns = extremes[0].cpu_ns * 2;
+  extremes[1].cpu_max_ns = extremes[1].cpu_ns * 8;
+  for (const x_scale of ["linear", "log"])
+    for (const scale of ["linear", "log"]) {
+      const view = buildConfigurationView(sparse, { ...input, x_scale, scale });
+      const weight = x_scale === "linear" ? 3 / 7 : 2 / 3;
+      const expected =
+        scale === "linear" ? 200 + weight * 600 : 200 * 4 ** weight;
+      assert(
+        Math.abs(view.referenceEnvelope.chartPoints[1].upper - expected) < 1e-9,
+      );
+    }
+  sparse.profiles.test.algorithms.tembo_3_4.exact.splice(2, 1);
+  sparse.profiles.test.algorithms.tembo_3_4.exact.splice(0, 1);
+  sparse.profiles["test-o3"].algorithms.tembo_3_4.exact = [];
+  const isolated = buildConfigurationView(sparse, input);
+  assert.equal(isolated.series[0].points.length, 1);
+  assert(
+    chartGeometry(isolated).yMax >=
+      isolated.referenceEnvelope.chartPoints[1].upper,
+  );
+});
+
+test("configuration reference hover overlays a matching band while the envelope stays fixed", async () => {
   await fixturePage(
-    data,
-    "profile=test&view=configurations&selected=fambo,tembo_3_4&chart_algorithm=tembo_3_4&baseline=fambo&mode=relative&bands=focus&config_draw=both&config_highlight=test-o3&smoothing=33&x_scale=linear&relative_positive=10&relative_negative=20",
+    configurationRangeFixture(),
+    "profile=test&view=configurations&selected=fambo,tembo_3_4&chart_algorithm=tembo_3_4&baseline=fambo&mode=relative&bands=focus&config_draw=both&config_highlight=none&smoothing=33&x_scale=linear&relative_positive=10&relative_negative=20",
     async (page) => {
-      const reference = () =>
+      const envelope = () =>
         page
-          .locator("#chart [data-reference-band]")
+          .locator("#chart [data-reference-envelope]")
           .evaluateAll((nodes) => nodes.map((node) => node.outerHTML));
+      const overlay = () =>
+        page.locator(
+          "#chart [data-reference-band]:not([data-reference-envelope])",
+        );
       for (const statistic of ["minmax", "confidence"]) {
         await page.selectOption("#band_statistic", statistic);
+        await page.selectOption("#config_highlight", "none");
+        await page.locator("h1").hover();
         const saved = page.url();
-        const fixed = await reference();
+        const fixed = await envelope();
         assert.equal(fixed.length, 1);
+        assert.equal(await overlay().count(), 0);
+        assert.equal(
+          await page
+            .locator("#chart [data-reference-envelope]")
+            .getAttribute("opacity"),
+          "0.06",
+        );
         for (const id of ["test", "test-o3"]) {
           const legend = page.locator(`#chart [data-highlight="${id}"]`);
           await legend.hover();
@@ -1444,14 +1554,29 @@ test("configuration reference geometry and opacity stay fixed during legend and 
               .getAttribute("opacity"),
             "0.22",
           );
-          assert.deepEqual(await reference(), fixed);
+          assert.deepEqual(await envelope(), fixed);
+          assert.equal(await overlay().getAttribute("data-configuration"), id);
+          assert.equal(await overlay().getAttribute("opacity"), "0.18");
           await legend.focus();
-          assert.deepEqual(await reference(), fixed);
+          assert.equal(await overlay().getAttribute("data-configuration"), id);
           await legend.evaluate((node) => node.blur());
           await page.locator("#chart").dispatchEvent("pointercancel");
-          assert.deepEqual(await reference(), fixed);
+          assert.deepEqual(await envelope(), fixed);
+          assert.equal(await overlay().count(), 0);
           assert.equal(page.url(), saved);
         }
+        await page.selectOption("#config_highlight", "test-o3");
+        const pinned = page.url();
+        await page.locator('#chart [data-highlight="test"]').hover();
+        assert.equal(
+          await overlay().getAttribute("data-configuration"),
+          "test",
+        );
+        await page.locator("h1").hover();
+        assert.equal(
+          await overlay().getAttribute("data-configuration"),
+          "test-o3",
+        );
         await page
           .locator('tr[data-algorithm="fambo"] [data-chart-algorithm]')
           .hover();
@@ -1459,37 +1584,57 @@ test("configuration reference geometry and opacity stay fixed during legend and 
           await page.locator("#chart_algorithm").inputValue(),
           "fambo",
         );
-        assert.deepEqual(await reference(), fixed);
+        assert.deepEqual(await envelope(), fixed);
+        assert.equal(
+          await overlay().getAttribute("data-configuration"),
+          "test-o3",
+        );
         await page.locator("h1").hover();
         assert.equal(
           await page.locator("#chart_algorithm").inputValue(),
           "tembo_3_4",
         );
-        assert.deepEqual(await reference(), fixed);
-        assert.equal(page.url(), saved);
+        assert.equal(page.url(), pinned);
+        const box = await page.locator("#chart svg").boundingBox();
+        await page.mouse.move(
+          box.x + box.width * 0.45,
+          box.y + box.height * 0.5,
+        );
+        const envelopeRow = page
+          .locator("#tooltip tr")
+          .filter({ hasText: "Reference envelope" });
+        assert.match(
+          await envelopeRow.textContent(),
+          /Envelope:.*2 configurations/,
+        );
+        assert.doesNotMatch(await envelopeRow.textContent(), /99% CI/);
+        assert.match(
+          await page.locator("#tooltip").textContent(),
+          /reference: fambo/,
+        );
         await page.selectOption("#bands", "reference");
         await page.locator('#chart [data-highlight="test"]').hover();
-        assert.deepEqual(await reference(), fixed);
+        assert.deepEqual(await envelope(), fixed);
+        assert.equal(
+          await overlay().getAttribute("data-configuration"),
+          "test",
+        );
+        await page.selectOption("#bands", "highlight");
+        assert.equal(
+          await page.locator("#chart [data-reference-band]").count(),
+          0,
+        );
+        await page.selectOption("#bands", "off");
+        assert.equal(await page.locator("#chart [data-band]").count(), 0);
         await page.selectOption("#bands", "focus");
       }
       await page.locator('#chart [data-highlight="test"]').click();
-      assert.equal(
-        await page.locator("#config_highlight").inputValue(),
-        "test",
-      );
-      assert.equal(
-        await page
-          .locator("#chart [data-reference-band]")
-          .getAttribute("data-configuration"),
-        "test",
-      );
       await page.reload();
       await settle(page);
+      assert.equal(await overlay().getAttribute("data-configuration"), "test");
       assert.equal(
-        await page
-          .locator("#chart [data-reference-band]")
-          .getAttribute("data-configuration"),
-        "test",
+        await page.locator("#chart [data-reference-envelope]").count(),
+        1,
       );
     },
   );

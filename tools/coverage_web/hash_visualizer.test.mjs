@@ -3395,6 +3395,57 @@ test("workload ranking independently selects CPU, point wins or configuration wi
   );
 });
 
+test("win-based rankings require a named reference for CPU and throughput", async () => {
+  const data = comparisonRangeFixture();
+  for (const metric of ["cpu", "throughput"]) {
+    for (const table_rank of ["points", "configs"]) {
+      const input = {
+        metric,
+        table_rank,
+        baseline: "fastest",
+        selected: ["fambo", "tembo_3_4"],
+        rank_top: "1",
+      };
+      const result = buildComparison(data, input);
+      assert.equal(result.state.table_rank, "metric");
+      assert.deepEqual(
+        result.rows,
+        buildComparison(data, { ...input, table_rank: "metric" }).rows,
+      );
+      assert.equal(
+        buildComparison(data, { ...input, baseline: "fambo" }).state.table_rank,
+        table_rank,
+      );
+    }
+  }
+
+  await fixturePage(
+    data,
+    "view=matrix&baseline=fastest&table_rank=configs",
+    async (page) => {
+      const rank = page.locator("#table-rank");
+      const criteria = rank.locator(
+        'option[value="points"], option[value="configs"]',
+      );
+      const disabled = () =>
+        criteria.evaluateAll((items) => items.map((item) => item.disabled));
+      assert.equal(await rank.inputValue(), "metric");
+      assert.deepEqual(await disabled(), [true, true]);
+      assert.match(
+        await page.locator("#comparison-basis").textContent(),
+        /Choose a named reference/,
+      );
+      await page.selectOption("#baseline", "fambo");
+      assert.deepEqual(await disabled(), [false, false]);
+      await rank.selectOption("points");
+      assert.equal(await rank.inputValue(), "points");
+      await page.selectOption("#baseline", "fastest");
+      assert.equal(await rank.inputValue(), "metric");
+      assert.deepEqual(await disabled(), [true, true]);
+    },
+  );
+});
+
 test("optimization and averaging choices change curves, matched baselines, rankings and exports", () => {
   const data = sampleFixture();
   for (const [best, cpu, speed] of [

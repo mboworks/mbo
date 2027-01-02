@@ -38,6 +38,20 @@ class PrepareTest(unittest.TestCase):
         hashes = json.loads((output / 'experimental-workspace.json').read_text())
         self.assertEqual(hashes['mbo/hash/hash.h'], hashlib.sha256(b'recorded header\n').hexdigest())
 
+    def test_git_metadata_is_omitted_from_checkouts_and_linked_worktrees(self):
+        git = self.repo / '.git'
+        git.mkdir()
+        (git / 'HEAD').write_text('ref: refs/heads/main\n')
+        checkout = prepare.prepare(self.repo, self.root / 'checkout')
+        self.assertFalse((checkout / '.git').exists())
+        self.assertFalse((checkout / '.git').is_symlink())
+
+        (git / 'HEAD').unlink()
+        git.rmdir()
+        git.write_text('gitdir: /another/checkout/.git/worktrees/research\n')
+        worktree = prepare.prepare(self.repo, self.root / 'worktree')
+        self.assertFalse((worktree / '.git').exists())
+
     def test_existing_outputs_and_checkout_paths_are_rejected(self):
         with self.assertRaisesRegex(ValueError, 'outside'):
             prepare.prepare(self.repo, self.experimental / 'workspace')

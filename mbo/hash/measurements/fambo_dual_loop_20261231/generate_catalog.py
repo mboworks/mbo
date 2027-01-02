@@ -287,7 +287,9 @@ def render_catalog(data, index, destination):
         'or choose Overall, Exact, Web, Short or Algorithm name independently. Chart minimum/maximum bytes limit '
         'only the plotted workload. The table has independent comparison bounds. '
         'The ranking criterion independently chooses CPU improvement (or throughput gain), '
-        'point-win percentage or configuration wins. Overall point wins average the available workload percentages; '
+        'point-win percentage or configuration wins. Choose a named reference for either win criterion. '
+        'Fastest uses improvement or gain because no candidate can beat the pointwise leader. '
+        'Overall point wins average the available workload percentages; '
         'an overall configuration win uses the geometric mean of available workloads. Hover or focus a table '
         'algorithm to highlight its chart curve and legend temporarily without changing the bookmark.', '',
         '- Comparison byte range has minimum/maximum sliders and number fields, initially at the absolute measured limits. '

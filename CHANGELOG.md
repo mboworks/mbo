@@ -1,5 +1,9 @@
 # 0.16.1
 
+- Move Tembo out of the public hash umbrella and release archives. In a source checkout,
+  include `mbo/hash/experimental/hash_tembo.h` and use `mbo::hash::experimental::tembo`.
+  See the [Tembo research workspace and API](mbo/hash/experimental/README.md#tembo-api).
+
 # 0.16.0
 
 - Select pinned Clang explicitly in the release build/test job and Clang/libc++ 23 in Linux registry

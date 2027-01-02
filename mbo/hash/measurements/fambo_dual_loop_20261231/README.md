@@ -65,13 +65,10 @@ Overall gives Exact (the fixed 72 core lengths), Short and Web equal weight. The
 - Machine/compiler, CPU target, optimization, averaging and measurement set are separate controls.
 - Chevron buttons independently collapse the left controls and right comparison panel into narrow rails, giving the middle chart the released width. Bookmarks preserve both panel states. Collapsing the comparison panel in table-only mode reveals the focused chart; reopening restores the table layout.
 - Configuration comparison mode selects any subset of the twenty broad configurations. The right-side table uses the existing algorithm/group and capability filters across every selected configuration; separate measurement sets are never pooled. The focused single-configuration chart is optional.
-- Tables report improvement, individual point-win percentages and configuration geometric-mean wins for Exact, Web and Short. Exact follows the byte range; mixed workloads keep every recorded bound. Overall equally weights the three workloads and each configuration, not physical machines. Algorithm names open per-configuration breakdowns; table CSV exports include those rows. Bookmarks retain configurations, filters, averaging and table ordering.
-- This study's browser payload retains all nine recorded decimal places so strict win counts agree with the high-precision summaries. Earlier captures retain their original display precision.
-- Prepare the viewers from the single LFS bundle and keep the generated directory structure for offline use. Data files use gzip and native browser decompression; no database or WebAssembly runtime is required.
-- CSV links point to complete XZ-compressed parts. Each part has a header and full rows; `csv-index.json` records row counts and both compressed and uncompressed checksums.
-- `summaries/index.json` binds high-precision analysis summaries to capture provenance. Raw captures remain available for full statistical regeneration.
-
-- `runners/*-logs.json` records complete log checksums and ordered XZ stream parts. Concatenate a log's parts before decompression; each part stays below the artifact limit.
+- Tables report improvement, individual point-win percentages and configuration geometric-mean wins for Exact, Web and Short. The comparison byte range filters Exact key lengths and recorded Short/Web maximum lengths without changing the input distributions. Overall equally weights the available workloads and each configuration within a workload. Select an algorithm to pin its chart across configurations or use the adjacent details button for the configuration breakdown. Table CSV exports include the breakdown rows.
+- The published viewer uses compact v3 means with at most five significant digits and four decimal places. Rounding can turn close results into ties, so exported win counts can differ from full-precision summaries.
+- Prepare the viewers from the [three compact LFS bundles](../hash_all_20261231/README.md#data-and-offline-use). Keep the generated directory structure for offline use. The browser decompresses the data files.
+- Published chart and CSV links open the viewer for export. Local regeneration from the original research evidence produces full-precision CSV parts and their checksums in `csv-index.json`. Local capture provenance and high-precision analysis are indexed by `summaries/index.json`. The original raw captures and runner logs remain local.
 
 ## Charts and complete CSVs
 

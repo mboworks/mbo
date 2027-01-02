@@ -394,11 +394,16 @@ export function normalizeState(data, input = {}) {
     minimum = 1;
     maximum = profileMaximum;
   }
-  const baseline = names.includes(data.default_baseline)
+  const defaultBaseline = names.includes(data.default_baseline)
     ? data.default_baseline
     : names.includes("fambo")
       ? "fambo"
       : names[0] || "fastest";
+  const baseline = choose(
+    input.baseline,
+    [...names, "fastest"],
+    defaultBaseline,
+  );
   const highlight = visible.includes(data.default_highlight)
     ? data.default_highlight
     : visible.includes("fambo")
@@ -464,7 +469,7 @@ export function normalizeState(data, input = {}) {
       ["auto", "5", "10", "20", "50", "100"],
       "auto",
     ),
-    baseline: choose(input.baseline, [...names, "fastest"], baseline),
+    baseline,
     highlight: choose(input.highlight, [...visible, "none"], highlight),
     config_draw: draw,
     rank_top: rankTop,
@@ -499,11 +504,10 @@ export function normalizeState(data, input = {}) {
       ["overall", "exact", "web", "short", "name", "chart"],
       "overall",
     ),
-    table_rank: choose(
-      input.table_rank,
-      ["metric", "points", "configs"],
-      "metric",
-    ),
+    table_rank:
+      baseline === "fastest"
+        ? "metric"
+        : choose(input.table_rank, ["metric", "points", "configs"], "metric"),
   };
 }
 
@@ -2729,8 +2733,12 @@ function startVisualizer(data) {
     }
     element("show-chart").checked = state.show_chart === "yes";
     element("table-sort").value = state.table_sort;
-    element("table-rank").value = state.table_rank;
-    element("table-rank").disabled = state.table_sort === "name";
+    const rank = element("table-rank");
+    rank.value = state.table_rank;
+    rank.disabled = state.table_sort === "name";
+    for (const option of rank.options)
+      option.disabled =
+        option.value !== "metric" && state.baseline === "fastest";
     options(element("rank-top"), [
       ["custom", "Custom selection"],
       ...Array.from({ length: 20 }, (_, i) => [
@@ -2741,7 +2749,7 @@ function startVisualizer(data) {
     ]);
     element("rank-top").value = state.rank_top;
     element("rank-source").value = state.rank_source;
-    element("table-rank").options[0].textContent =
+    rank.options[0].textContent =
       state.metric === "cpu" ? "CPU improvement" : "Throughput gain";
     renderPanels();
     const configChart = configurationChartActive(state);
@@ -2973,6 +2981,9 @@ function startVisualizer(data) {
     const renderBasis = (range) => {
       element("comparison-basis").textContent =
         `${configs.length} configuration${configs.length === 1 ? "" : "s"} · ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() + " at each point" : "reference: " + state.baseline} · ${state.metric === "cpu" ? "CPU reduction" : "throughput gain"} (+ is better) · Comparison ${range.minimum.toLocaleString("en")}–${range.maximum.toLocaleString("en")} B (all workloads) · ${state.best ? "average " + (state.best === "all" ? "all samples" : "best " + state.best) : "recorded mean"}.`;
+      if (state.baseline === "fastest")
+        element("comparison-basis").textContent +=
+          " Choose a named reference to rank by point or configuration wins. No candidate can beat Fastest.";
       if (data.numeric_precision)
         element("comparison-basis").textContent +=
           " Compact means use at most five significant digits, capped at four decimal places. Rounded ties are not wins.";

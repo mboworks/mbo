@@ -61,7 +61,7 @@ cd /tmp/mbo-hash-research
 
 Use an empty output directory outside the checkout. The helper copies `mbo/` so benchmark and
 report generators can write their outputs without modifying the checkout or retained evidence.
-Other repository directories are linked for tool/dependency configuration. Edit research sources
+Git metadata is omitted. Other repository directories are linked for tool/dependency configuration. Edit research sources
 in this directory, then prepare a fresh workspace. `experimental-workspace.json` records the
 actual source digests staged in that workspace.
 

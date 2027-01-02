@@ -39,7 +39,7 @@ def prepare(repo, output):
     for source in repo.iterdir():
         if source.name == 'mbo' or source.name.startswith('bazel-'):
             continue
-        if source.name in ('.agents', '.aws', '.codex', '.trunk'):
+        if source.name in ('.agents', '.aws', '.codex', '.git', '.trunk'):
             continue
         target = output / source.name
         if source.is_dir():

@@ -96,6 +96,7 @@ class ReleasePreparationTest(unittest.TestCase):
             "tools/release_notes.sh", ".github/release-notes.md.template",
             ".github/workflows/release_prep.sh", ".github/workflows/bazelmod.patch",
             "tools/release_archive.py", "tools/align_markdown_tables.py",
+            "mbo/hash/experimental/README.md",
         )
         for name in files:
             destination = cls.checkout / name

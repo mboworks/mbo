@@ -763,7 +763,7 @@ test("bands-only falls back to lines and confidence policy stops when bands are 
     data,
     "selected=fambo,tembo_3_4&best=7&smoothing=5&band_statistic=confidence&bands=focus",
     async (page) => {
-      assert.equal(await page.locator("#best").inputValue(), "all");
+      assert.equal(await page.locator("#best").inputValue(), "7");
       await page.selectOption("#bands", "off");
       assert.equal(await page.locator("#best").inputValue(), "7");
       assert.equal(await page.locator("#smoothing").inputValue(), "5");
@@ -773,7 +773,7 @@ test("bands-only falls back to lines and confidence policy stops when bands are 
       await page.waitForSelector("#chart svg");
       assert.equal(await page.locator("#best").inputValue(), "7");
       await page.selectOption("#config_draw", "both");
-      assert.equal(await page.locator("#best").inputValue(), "all");
+      assert.equal(await page.locator("#best").inputValue(), "7");
       assert.equal(await page.locator("#smoothing").inputValue(), "off");
     },
   );
@@ -1089,7 +1089,7 @@ test("confidence bands use all-sample means without smoothing and retain the ori
       rank_source: "all",
       table_sort: "exact",
     }).rows[0].name,
-    "tembo_3_4",
+    "fambo",
   );
   const minmax = buildView(data, { ...preferences, band_statistic: "minmax" });
   assert.equal(minmax.state.best, "7");
@@ -1111,6 +1111,157 @@ test("confidence bands use all-sample means without smoothing and retain the ori
   assert.deepEqual(
     decodeSavedUi(data, encodeSavedUi(data, preferences)).state,
     preferences,
+  );
+});
+
+test("workload averaging stays independent of chart confidence bands and level", () => {
+  const data = confidenceFixture();
+  const input = {
+    view: "matrix",
+    selected: data.algorithms,
+    baseline: "fambo",
+    bands: "focus",
+    band_statistic: "confidence",
+    smoothing: "5",
+  };
+  for (const metric of ["cpu", "throughput"])
+    for (const best of ["3", "5", "7", "9", "all"]) {
+      const normal = buildComparison(data, {
+        ...input,
+        metric,
+        best,
+        bands: "off",
+      });
+      for (const confidence_level of ["90", "95", "99"]) {
+        const state = { ...input, metric, best, confidence_level };
+        const comparison = buildComparison(data, state);
+        assert.equal(comparison.state.best, best);
+        assert.deepEqual(comparison.rows, normal.rows);
+        assert.equal(comparisonCsv(comparison), comparisonCsv(normal));
+        assert.equal(buildView(data, state).state.best, "all");
+      }
+      if (metric === "cpu")
+        assert.equal(
+          normal.rows[0].name,
+          best === "all" ? "tembo_3_4" : "fambo",
+        );
+    }
+});
+
+test("Average of selectors synchronize across panels while chart confidence stays explicit", async () => {
+  await fixturePage(
+    confidenceFixture(),
+    "view=matrix&show_chart=yes&selected=fambo,tembo_3_4&best=7&baseline=fambo&smoothing=5&bands=focus&band_statistic=confidence&confidence_level=99",
+    async (page) => {
+      const ready = () =>
+        page.waitForFunction(
+          () => !document.querySelector("#export-comparison").disabled,
+        );
+      const paired = async (best) => {
+        assert.equal(await page.locator("#best").inputValue(), best);
+        assert.equal(await page.locator("#comparison-best").inputValue(), best);
+        assert.equal(await page.locator("#best").isDisabled(), false);
+        assert.equal(
+          await page.locator("#comparison-best").isDisabled(),
+          false,
+        );
+        assert.match(
+          await page.locator("#comparison-basis").textContent(),
+          best === "all"
+            ? /average all samples/
+            : new RegExp("average best " + best),
+        );
+        assert.doesNotMatch(
+          await page.locator("#comparison-basis").textContent(),
+          /\d+% CI|confidence/i,
+        );
+      };
+      await paired("7");
+      assert.match(
+        await page.locator("#best-policy").textContent(),
+        /all 11 repetitions/,
+      );
+      assert.match(
+        await page.locator("#comparison-best-policy").textContent(),
+        /this table uses the average selected here/,
+      );
+      assert.equal(await page.locator("#smoothing").inputValue(), "off");
+      for (const [index, best] of ["3", "5", "7", "9", "all"].entries()) {
+        await page.selectOption(index % 2 ? "#best" : "#comparison-best", best);
+        await ready();
+        await paired(best);
+        assert.equal(
+          await page
+            .locator("#comparison-table tbody tr")
+            .first()
+            .getAttribute("data-algorithm"),
+          best === "all" ? "tembo_3_4" : "fambo",
+        );
+        assert.match(
+          await page.locator("#chart-options-note").textContent(),
+          /Pointwise 99%.*all-repetition mean/,
+        );
+      }
+      await page.selectOption("#comparison-best", "7");
+      await ready();
+      const rows = await page.locator("#comparison-table tbody").textContent();
+      for (const level of ["90", "95", "99"]) {
+        await page.selectOption("#confidence_level", level);
+        await ready();
+        await paired("7");
+        assert.equal(
+          await page.locator("#comparison-table tbody").textContent(),
+          rows,
+        );
+      }
+      const comparisonDownload = page.waitForEvent("download");
+      await page.locator("#export-comparison").click();
+      const file = await comparisonDownload;
+      assert.match(file.suggestedFilename(), /best7.*comparison\.csv$/);
+      assert.doesNotMatch(file.suggestedFilename(), /ci\d+/);
+      const csv = readFileSync(await file.path(), "utf8")
+        .trim()
+        .split("\n");
+      const column = csv[0]
+        .split(",")
+        .map((value) => value.replaceAll('"', ""))
+        .indexOf("averaged_samples");
+      assert(csv.slice(1).every((row) => row.split(",")[column] === '"7"'));
+      const chartDownload = page.waitForEvent("download");
+      await page.locator("#export-csv").click();
+      assert.match((await chartDownload).suggestedFilename(), /all.*ci99/);
+      await page.selectOption("#band_statistic", "minmax");
+      await ready();
+      await paired("7");
+      assert.equal(await page.locator("#best-policy").isVisible(), false);
+      assert.equal(await page.locator("#smoothing").inputValue(), "5");
+      await page.locator("#toggle-left-panel").click();
+      await page.selectOption("#comparison-best", "5");
+      await ready();
+      await page.locator("#toggle-left-panel").click();
+      await paired("5");
+      await page.selectOption("#analysis", "configurations");
+      await ready();
+      await paired("5");
+      await page.reload();
+      await ready();
+      await paired("5");
+    },
+  );
+  await fixturePage(
+    fixture,
+    "view=matrix&selected=fambo,tembo_3_4",
+    async (page) => {
+      assert.equal(await page.locator("#best-control").isVisible(), false);
+      assert.equal(
+        await page.locator("#comparison-best-control").isVisible(),
+        false,
+      );
+      assert.match(
+        await page.locator("#comparison-basis").textContent(),
+        /recorded mean/,
+      );
+    },
   );
 });
 
@@ -1143,9 +1294,9 @@ test("the Band statistic control restores best-N and smoothing settings after co
     );
     await page.waitForSelector("#chart svg");
     await page.selectOption("#band_statistic", "confidence");
-    assert.equal(await page.locator("#best").inputValue(), "all");
+    assert.equal(await page.locator("#best").inputValue(), "7");
     assert.equal(await page.locator("#smoothing").inputValue(), "off");
-    assert.equal(await page.locator("#best").isDisabled(), true);
+    assert.equal(await page.locator("#best").isDisabled(), false);
     assert.equal(await page.locator("#smoothing").isDisabled(), true);
     assert.equal(
       await page.locator('#chart [data-band-statistic="confidence"]').count(),
@@ -1185,7 +1336,11 @@ test("the Band statistic control restores best-N and smoothing settings after co
     );
     assert.match(
       await page.locator("#comparison-basis").textContent(),
-      /99% CI/,
+      /average best 7/,
+    );
+    assert.doesNotMatch(
+      await page.locator("#comparison-basis").textContent(),
+      /99%|CI/,
     );
     await page.reload();
     await page.waitForSelector("#chart svg");
@@ -1193,7 +1348,7 @@ test("the Band statistic control restores best-N and smoothing settings after co
       await page.locator("#band_statistic").inputValue(),
       "confidence",
     );
-    assert.equal(await page.locator("#best").inputValue(), "all");
+    assert.equal(await page.locator("#best").inputValue(), "7");
     assert.equal(await page.locator("#confidence_level").inputValue(), "99");
     assert.equal(
       new URLSearchParams(new URL(page.url()).hash.slice(1)).get("best"),

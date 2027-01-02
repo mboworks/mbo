@@ -113,7 +113,7 @@ export const confidenceMode = (state) =>
   state.config_draw !== "lines";
 const rankingWorkload = (state) =>
   state.table_sort === "chart" ? state.workload : state.table_sort;
-function effectivePolicy(data, state) {
+function chartPolicy(data, state) {
   if (!confidenceMode(state)) return state;
   const choices =
     data.profiles[state.profile].sample_choices || data.sample_choices || [];
@@ -148,7 +148,7 @@ export function intervalBounds(profile, state, point) {
   return [mean - radius, mean + radius];
 }
 const confidenceNote = (state) =>
-  `Pointwise ${state.confidence_level}% Student-t intervals for the all-repetition mean, calculated in the browser from the retained standard error. Best-N averaging and length smoothing are suspended while confidence bands are enabled; turning bands off or switching back restores their settings. Assumes independent, approximately normal repetitions. In relative mode the recorded reference mean is fixed; reference uncertainty is not propagated into a ratio interval.`;
+  `Pointwise ${state.confidence_level}% Student-t intervals for the all-repetition mean, calculated in the browser from the retained standard error. Confidence charts use all 11 repetitions without length smoothing. Average of still controls workload comparisons; other charts use that selection. Smoothing resumes when confidence bands are off. Assumes independent, approximately normal repetitions. In relative mode the recorded reference mean is fixed; reference uncertainty is not propagated into a ratio interval.`;
 
 export function availableNames(data, state) {
   if (!matrixAnalysis(state)) return profileNames(data, state);
@@ -564,7 +564,7 @@ export function sampleValue(profile, best, point, metric) {
 }
 
 export function buildComparison(data, input) {
-  const state = effectivePolicy(data, normalizeState(data, input));
+  const state = normalizeState(data, input);
   if (rankedSelectionActive(state)) {
     const pool = buildComparison(data, {
       ...state,
@@ -969,7 +969,7 @@ function bandFallback(view, rebuild) {
 // Project drawn series without narrowing the pointwise Fastest reference pool.
 export function buildView(data, input, displayed = null) {
   const preferences = normalizeState(data, input);
-  const state = effectivePolicy(data, preferences);
+  const state = chartPolicy(data, preferences);
   const profile = data.profiles[state.profile];
   if (profile.deferred || profile.external_data)
     throw new Error(
@@ -1222,7 +1222,7 @@ export function buildConfigurationView(
   algorithm = input.chart_algorithm,
 ) {
   const preferences = normalizeState(data, input),
-    state = effectivePolicy(data, preferences),
+    state = chartPolicy(data, preferences),
     cohort = comparisonConfigs(data, state.profile);
   const selected = state.configs,
     excluded = [],
@@ -2289,6 +2289,7 @@ function startVisualizer(data) {
   if (hasMeasurementSet) fields.push("measurement_set");
   if (element("best-control"))
     element("best-control").hidden = !data.sample_choices;
+  element("comparison-best-control").hidden = !data.sample_choices;
   if (data.sample_choices) fields.push("best");
   const options = (select, entries) =>
     select.replaceChildren(
@@ -2820,13 +2821,13 @@ function startVisualizer(data) {
       : `Preview; saved algorithm: ${state.chart_algorithm}`;
     comparisonSelection(view.configAlgorithm || state.chart_algorithm);
     previewHighlight(null);
-    for (const field of ["best", "smoothing", "config_draw", "bands"]) {
+    for (const field of ["smoothing", "config_draw", "bands"]) {
       if (view.state[field] !== undefined)
         element(field).value =
           view.bandFallback && ["config_draw", "bands"].includes(field)
             ? state[field]
             : view.state[field];
-      if (["best", "smoothing"].includes(field))
+      if (field === "smoothing")
         element(field).disabled = confidenceMode(view.state);
     }
     element("config_draw").querySelector('option[value="bands"]').textContent =
@@ -2922,7 +2923,7 @@ function startVisualizer(data) {
     const hidden = state.selected.filter((name) => !matching.includes(name));
     const renderBasis = (range) => {
       element("comparison-basis").textContent =
-        `${configs.length} configuration${configs.length === 1 ? "" : "s"} · ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() + " at each point" : "reference: " + state.baseline} · ${state.metric === "cpu" ? "CPU reduction" : "throughput gain"} (+ is better) · Comparison ${range.minimum.toLocaleString("en")}–${range.maximum.toLocaleString("en")} B (all workloads) · ${confidenceMode(state) ? `all-sample mean / ${state.confidence_level}% CI` : state.best ? "average " + (state.best === "all" ? "all samples" : "best " + state.best) : "recorded mean"}.`;
+        `${configs.length} configuration${configs.length === 1 ? "" : "s"} · ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() + " at each point" : "reference: " + state.baseline} · ${state.metric === "cpu" ? "CPU reduction" : "throughput gain"} (+ is better) · Comparison ${range.minimum.toLocaleString("en")}–${range.maximum.toLocaleString("en")} B (all workloads) · ${state.best ? "average " + (state.best === "all" ? "all samples" : "best " + state.best) : "recorded mean"}.`;
       if (data.numeric_precision)
         element("comparison-basis").textContent +=
           " Compact means use at most five significant digits, capped at four decimal places. Rounded ties are not wins.";
@@ -3140,24 +3141,35 @@ function startVisualizer(data) {
             : `Best ${count} of ${view.profile.aggregation.repetitions}`,
         ]),
       );
+    options(
+      element("comparison-best"),
+      [...element("best").options].map((option) => [
+        option.value,
+        option.textContent,
+      ]),
+    );
+    element("comparison-best").value = state.best || "";
+    for (const id of ["best-policy", "comparison-best-policy"])
+      element(id).hidden = !confidenceMode(state);
     for (const field of fields) {
       const control = element(field);
       control.value =
         field === "profile"
           ? view.profile.profile_family || state.profile
-          : confidenceMode(state) && ["best", "smoothing"].includes(field)
+          : confidenceMode(state) && field === "smoothing"
             ? view.state[field]
             : state[field];
-      if (["best", "smoothing"].includes(field))
-        control.disabled = confidenceMode(state);
+      if (field === "smoothing") control.disabled = confidenceMode(state);
       if (control.selectedOptions)
         control.title = control.selectedOptions[0]?.textContent || "";
     }
     element("confidence-level-control").hidden =
       state.band_statistic !== "confidence";
-    for (const id of ["best", "smoothing"])
+    for (const id of ["best", "comparison-best", "smoothing"])
       element(id).title = confidenceMode(state)
-        ? "Confidence intervals use the all-repetition mean at each measured length; best-N and smoothing preferences return when bands are off or in Min-max mode."
+        ? id === "smoothing"
+          ? "Confidence charts use all 11 repetitions without smoothing. This preference returns when confidence bands are off."
+          : "Average used for workload comparisons. Confidence charts always use all 11 repetitions."
         : element(id).selectedOptions[0]?.textContent || "";
     element("relative-positive-control").hidden = state.mode !== "relative";
     element("relative-negative-control").hidden = state.mode !== "relative";
@@ -3431,6 +3443,9 @@ function startVisualizer(data) {
       rank_pool: state.selected,
     }),
   );
+  element("comparison-best").addEventListener("change", () =>
+    update({ ...state, best: element("comparison-best").value }),
+  );
   element("analysis").addEventListener("change", () =>
     update(changeView(data, state, element("analysis").value)),
   );
@@ -3645,7 +3660,7 @@ function startVisualizer(data) {
     anchor.href = url;
     const exported =
       extension === "comparison.csv" ? comparison.state : view.state;
-    anchor.download = `fambo-${view.configAlgorithm && extension !== "comparison.csv" ? "configurations-" + view.configAlgorithm : state.profile}${exported.best ? `-${exported.best === "all" ? "all" : "best" + exported.best}` : ""}-${state.metric}-${state.mode}-${state.workload}${confidenceMode(exported) ? "-ci" + exported.confidence_level : ""}.${extension}`;
+    anchor.download = `fambo-${view.configAlgorithm && extension !== "comparison.csv" ? "configurations-" + view.configAlgorithm : state.profile}${exported.best ? `-${exported.best === "all" ? "all" : "best" + exported.best}` : ""}-${state.metric}-${state.mode}-${state.workload}${extension !== "comparison.csv" && confidenceMode(exported) ? "-ci" + exported.confidence_level : ""}.${extension}`;
     document.body.append(anchor);
     anchor.click();
     anchor.remove();

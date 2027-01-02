@@ -82,8 +82,12 @@
                 >Optimization<select id="optimization"></select
               ></label>
               <label id="best-control" hidden
-                >Average of<select id="best"></select
-              ></label>
+                >Average of<select id="best" aria-label="Average of"></select>
+                <small id="best-policy" class="muted" hidden>
+                  Confidence charts use all 11 repetitions. This selection still
+                  controls workload comparisons.
+                </small></label
+              >
               <label id="measurement-set-control" hidden
                 >Measurement set<select id="measurement_set"></select
               ></label>
@@ -452,6 +456,16 @@
                 original input distributions. Chart bounds are separate.
               </p>
             </fieldset>
+            <label id="comparison-best-control" hidden
+              >Average of<select
+                id="comparison-best"
+                aria-label="Average of"
+              ></select>
+              <small id="comparison-best-policy" class="muted" hidden>
+                Shared with Controls. Band statistic and Confidence level there
+                affect chart bands; this table uses the average selected here.
+              </small></label
+            >
             <div class="comparison-options">
               <label
                 >Ranking workload<select id="table-sort">

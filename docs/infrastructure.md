@@ -423,9 +423,14 @@ interval endpoints. Standard errors round upward at 0.0001% of the primary mean.
 uses `mean +/- t(level,10) * standard_error` and adds half of the mean's encoded decimal unit to
 cover its display precision. Existing means and min/max sources are unchanged; scoped LFS fetching
 includes the new file. Confidence levels can change using the already-loaded statistics.
-Confidence display uses all-sample means and no length smoothing without changing stored
-preferences. Returning to min/max restores them. Controls, bookmarks and cookies retain the band
-statistic and confidence level; CSV/SVG exports include effective averaging and `ci90`/`ci95`/`ci99`.
+Confidence charts use all-sample means and no length smoothing. Workload comparisons always use
+the selected Average of policy, independently of chart bands or confidence level. Controls and
+Workload comparison both expose synchronized Average of selectors; inline notes explain the chart
+exception. Table summaries and CSVs record their actual averaging choice without a CI label or
+filename suffix. Confidence level controls only pointwise chart intervals, not confidence in wins.
+Returning to min/max charts restores the selected average and stored smoothing preference.
+Controls, bookmarks and cookies retain all choices. Chart CSV/SVG exports record effective
+averaging and `ci90`/`ci95`/`ci99`.
 The model assumes independent, approximately normal repetitions. Relative intervals hold the
 recorded reference mean fixed and do not claim bounds for a performance ratio. Signed limits
 survive export; automatic axes use linear scale if needed and explicit log axes clip at their

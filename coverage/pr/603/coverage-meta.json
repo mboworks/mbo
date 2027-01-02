@@ -2,12 +2,12 @@
   "schema": 1,
   "target": "pr/603",
   "source": {
-    "created_at": "2027-01-02T00:31:38Z",
-    "started_at": "2027-01-02T00:31:38Z",
-    "completed_at": "2027-01-02T01:21:37Z",
-    "run_id": 53223357122,
+    "created_at": "2027-01-02T01:25:23Z",
+    "started_at": "2027-01-02T01:25:23Z",
+    "completed_at": "2027-01-02T02:37:25Z",
+    "run_id": 53229244245,
     "run_attempt": 1,
-    "head_sha": "c9ffaff280d062e118f4d58a4af30c3dd9bda876"
+    "head_sha": "63b4ad00cc72552f5895c2a368d2e85cbc10da4f"
   },
   "coverage": {
     "lines": {

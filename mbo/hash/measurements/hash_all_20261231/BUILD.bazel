@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) M. Boerger, the MBO Works authors
+# SPDX-License-Identifier: Apache-2.0
+load("@mboworks_bashtest//bashtest:bashtest.bzl", "bashtest")
+
+package(default_visibility = ["//visibility:private"])
+
+filegroup(
+    name = "report_data",
+    srcs = glob(
+        [
+            "*.py",
+            "*.json",
+            "*.json.gz",
+            "*.md",
+        ],
+        allow_empty = True,
+        exclude = ["viewer-files.json"],
+    ) + [
+        "//mbo/hash/measurements:catalog_inputs",
+    ],
+)
+
+[bashtest(
+    name = stem + "_test",
+    size = "medium",
+    srcs = [stem + "_test.sh"],
+    data = [":report_data"],
+    tags = ["lfs"],
+) for stem in [
+    "catalog",
+    "regeneration",
+]]

@@ -26,152 +26,317 @@
           >
         </nav>
         <p id="provenance" class="muted"></p>
+        <p id="measurement-note" class="muted" hidden></p>
       </header>
+      <div class="view-toolbar" aria-label="Viewer mode">
+        <label id="analysis-control"
+          >View<select id="analysis">
+            <option value="single">Algorithms on one configuration</option>
+            <option value="matrix">Workload comparison table</option>
+            <option value="configurations">
+              One algorithm across configurations
+            </option>
+          </select></label
+        >
+        <label id="pinned-algorithm-control" hidden
+          >Algorithm<select
+            id="chart_algorithm"
+            aria-describedby="algorithm-preview"
+          ></select
+          ><small id="algorithm-preview" class="preview-note" hidden></small
+        ></label>
+        <p id="view-description" class="muted"></p>
+        <button id="reset" type="button">Reset view</button>
+      </div>
       <div class="workspace">
-        <aside aria-label="Comparison controls">
-          <form id="controls" aria-label="Comparison settings">
-            <label>Machine and compiler<select id="profile"></select></label>
-            <label
-              >Output width<select id="bits">
-                <option value="64">64-bit only</option>
-                <option value="128">128-bit only</option>
-                <option value="all">Both</option>
-              </select></label
+        <aside
+          id="controls-panel"
+          class="side-panel"
+          aria-label="Comparison controls"
+        >
+          <div class="panel-header">
+            <strong class="panel-heading">Controls</strong>
+            <button
+              id="toggle-left-panel"
+              class="panel-toggle"
+              type="button"
+              aria-controls="controls-content"
+              aria-expanded="true"
+              aria-label="Collapse controls panel"
+              title="Collapse controls panel"
             >
-            <label
-              >SMHasher<select id="quality">
-                <option value="any">Any result</option>
-                <option value="pass">PASS only</option>
-                <option value="fail">FAIL only</option>
-                <option value="unknown">Unknown / untested</option>
-              </select></label
-            >
-            <label
-              >Starlark<select id="starlark">
-                <option value="any">Any</option>
-                <option value="yes">Supported</option>
-                <option value="no">Not supported</option>
-                <option value="unknown">Unknown</option>
-              </select></label
-            >
-            <label
-              >Streaming<select id="streaming">
-                <option value="any">Any</option>
-                <option value="yes">Available (any width)</option>
-                <option value="native">Matches output width</option>
-                <option value="no">Not supported</option>
-                <option value="unknown">Unknown</option>
-              </select></label
-            >
-            <label
-              >Constant evaluation<select id="constexpr">
-                <option value="any">Any</option>
-                <option value="yes">Supported</option>
-                <option value="no">Not supported</option>
-                <option value="unknown">Unknown</option>
-              </select></label
-            >
-            <label
-              >Algorithm license<select id="license">
-                <option value="any">Any</option>
-              </select></label
-            >
-            <label
-              >Additional notice<select id="notice">
-                <option value="any">Any</option>
-                <option value="yes">Required</option>
-                <option value="no">None additional</option>
-                <option value="unknown">Unknown</option>
-              </select></label
-            >
-            <label
-              >Seed / key<select id="seeded">
-                <option value="any">Any</option>
-                <option value="yes">Seeded</option>
-                <option value="keyed">Keyed</option>
-                <option value="no">Unseeded</option>
-                <option value="unknown">Unknown</option>
-              </select></label
-            >
-            <label
-              >Measure<select id="metric">
-                <option value="cpu">CPU time</option>
-                <option value="throughput">Throughput</option>
-              </select></label
-            >
-            <label
-              >Values<select id="mode">
-                <option value="absolute">Absolute</option>
-                <option value="relative">Relative</option>
-              </select></label
-            >
-            <label
-              >Workload<select id="workload">
-                <option value="exact">Exact</option>
-                <option value="short">Short mix</option>
-                <option value="web">Web mix</option>
-              </select></label
-            >
-            <label>Relative to<select id="baseline"></select></label>
-            <label>Highlight<select id="highlight"></select></label>
-            <label
-              >Minimum bytes<input
-                id="minimum"
-                type="number"
-                min="1"
-                max="4096"
-                value="1"
-                required
-            /></label>
-            <label
-              >Maximum bytes<input
-                id="maximum"
-                type="number"
-                min="1"
-                max="4096"
-                value="4096"
-                required
-            /></label>
-            <label
-              >Y axis<select id="scale">
-                <option value="auto">Automatic</option>
-                <option value="linear">Linear</option>
-                <option value="log">Logarithmic</option>
-              </select></label
-            >
-          </form>
-          <section class="algorithms" aria-label="Algorithm selection">
-            <div class="toolbar">
-              <strong>Algorithms</strong
-              ><button type="button" data-group="tembo">Fambo + Tembo</button
-              ><button type="button" data-group="references">
-                Fambo + references</button
-              ><button type="button" data-group="all">Select all</button
-              ><button type="button" data-group="none">Clear</button>
-            </div>
-            <div id="algorithms"></div>
-          </section>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4v16M14 6l-6 6 6 6" />
+              </svg>
+            </button>
+          </div>
+          <div id="controls-content">
+            <form id="controls" aria-label="Comparison settings">
+              <label id="profile-control"
+                >Machine and compiler<select id="profile"></select
+              ></label>
+              <label id="architecture-control" hidden
+                >CPU target<select id="architecture"></select
+              ></label>
+              <label id="optimization-control" hidden
+                >Optimization<select id="optimization"></select
+              ></label>
+              <label id="best-control" hidden
+                >Average of<select id="best" aria-label="Average of"></select>
+                <small id="best-policy" class="muted" hidden>
+                  Confidence charts use all 11 repetitions. This selection still
+                  controls workload comparisons.
+                </small></label
+              >
+              <label id="measurement-set-control" hidden
+                >Measurement set<select id="measurement_set"></select
+              ></label>
+              <label
+                >Output width<select id="bits">
+                  <option value="64">64-bit only</option>
+                  <option value="128">128-bit only</option>
+                  <option value="all">Both</option>
+                </select></label
+              >
+              <label
+                >SMHasher<select id="quality">
+                  <option value="any">Any result</option>
+                  <option value="pass">PASS only</option>
+                  <option value="fail">FAIL only</option>
+                  <option value="unknown">Unknown / untested</option>
+                </select></label
+              >
+              <label
+                >Starlark<select id="starlark">
+                  <option value="any">Any</option>
+                  <option value="yes">Supported</option>
+                  <option value="no">Not supported</option>
+                  <option value="unknown">Unknown</option>
+                </select></label
+              >
+              <label
+                >Streaming<select id="streaming">
+                  <option value="any">Any</option>
+                  <option value="yes">Available (any width)</option>
+                  <option value="native">Matches output width</option>
+                  <option value="no">Not supported</option>
+                  <option value="unknown">Unknown</option>
+                </select></label
+              >
+              <label
+                >Constant evaluation<select id="constexpr">
+                  <option value="any">Any</option>
+                  <option value="yes">Supported</option>
+                  <option value="no">Not supported</option>
+                  <option value="unknown">Unknown</option>
+                </select></label
+              >
+              <label
+                >Algorithm license<select id="license">
+                  <option value="any">Any</option>
+                </select></label
+              >
+              <label
+                >Additional notice<select id="notice">
+                  <option value="any">Any</option>
+                  <option value="yes">Required</option>
+                  <option value="no">None additional</option>
+                  <option value="unknown">Unknown</option>
+                </select></label
+              >
+              <label
+                >Seed / key<select id="seeded">
+                  <option value="any">Any</option>
+                  <option value="yes">Seeded</option>
+                  <option value="keyed">Keyed</option>
+                  <option value="no">Unseeded</option>
+                  <option value="unknown">Unknown</option>
+                </select></label
+              >
+              <label
+                >Measure<select id="metric">
+                  <option value="cpu">CPU time</option>
+                  <option value="throughput">Throughput</option>
+                </select></label
+              >
+              <label
+                >Values<select id="mode">
+                  <option value="absolute">Absolute</option>
+                  <option value="relative">Relative</option>
+                </select></label
+              >
+              <label
+                >Chart workload<select id="workload">
+                  <option value="exact">Exact</option>
+                  <option value="short">Short mix</option>
+                  <option value="web">Web mix</option>
+                </select></label
+              >
+              <label>Relative to<select id="baseline"></select></label>
+              <label id="highlight-control"
+                >Highlight<select
+                  id="highlight"
+                  aria-describedby="highlight-preview"
+                ></select
+                ><small
+                  id="highlight-preview"
+                  class="preview-note"
+                  hidden
+                ></small
+              ></label>
+              <label
+                >Chart minimum bytes<input
+                  id="minimum"
+                  aria-describedby="range-scope"
+                  type="number"
+                  min="1"
+                  max="4096"
+                  value="1"
+                  required
+              /></label>
+              <label
+                >Chart maximum bytes<input
+                  id="maximum"
+                  aria-describedby="range-scope"
+                  type="number"
+                  min="1"
+                  max="4096"
+                  value="4096"
+                  required
+              /></label>
+              <p id="range-scope" class="muted">
+                These bounds limit the chart workload. The comparison table has
+                its own byte-range sliders.
+              </p>
+              <label id="relative-positive-control" hidden
+                >Max above 100%<select id="relative_positive">
+                  <option value="auto">No restriction</option>
+                  <option value="5">5%</option>
+                  <option value="10">10%</option>
+                  <option value="20">20%</option>
+                  <option value="50">50%</option>
+                  <option value="100">100%</option>
+                </select></label
+              >
+              <label id="relative-negative-control" hidden
+                >Max below 100%<select id="relative_negative">
+                  <option value="auto">No restriction</option>
+                  <option value="5">5%</option>
+                  <option value="10">10%</option>
+                  <option value="20">20%</option>
+                  <option value="50">50%</option>
+                  <option value="100">100%</option>
+                </select></label
+              >
+              <label
+                >Line smoothing<select id="smoothing">
+                  <option value="off">Off (measured points)</option>
+                  <option value="3">3 points</option>
+                  <option value="5">5 points</option>
+                  <option value="9">9 points</option>
+                  <option value="17">17 points</option>
+                  <option value="33">33 points</option>
+                </select></label
+              >
+              <label
+                >Draw<select id="config_draw">
+                  <option value="lines">Lines</option>
+                  <option value="bands">Bands</option>
+                  <option value="both">Lines and bands</option>
+                </select></label
+              >
+              <label
+                >Band statistic<select id="band_statistic">
+                  <option value="minmax">Observed min-max</option>
+                  <option value="confidence">Confidence interval (mean)</option>
+                </select></label
+              >
+              <label id="confidence-level-control" hidden
+                >Confidence level<select id="confidence_level">
+                  <option value="90">90%</option>
+                  <option value="95">95%</option>
+                  <option value="99">99%</option>
+                </select></label
+              >
+              <label id="bands-control"
+                >Measurement range<select id="bands">
+                  <option value="off">Off</option>
+                  <option value="highlight">Highlight only</option>
+                  <option value="reference">Reference only</option>
+                  <option value="focus">Both</option>
+                </select></label
+              >
+              <label
+                >X axis<select id="x_scale">
+                  <option value="log">Logarithmic</option>
+                  <option value="linear">Linear</option>
+                </select></label
+              >
+              <label
+                >Y axis<select id="scale">
+                  <option value="auto">Automatic</option>
+                  <option value="linear">Linear</option>
+                  <option value="log">Logarithmic</option>
+                </select></label
+              >
+            </form>
+            <section class="algorithms" aria-label="Algorithm selection">
+              <div class="toolbar">
+                <strong>Algorithms</strong
+                ><button type="button" data-group="tembo">Fambo + Tembo</button
+                ><button type="button" data-group="references">
+                  Fambo + references</button
+                ><button type="button" data-group="all">Select all</button
+                ><button type="button" data-group="none">Clear</button>
+              </div>
+              <div id="algorithms"></div>
+            </section>
+          </div>
         </aside>
         <div class="results">
+          <p id="chart-focus" class="muted" hidden></p>
+          <div id="configuration-chart-controls" hidden>
+            <div class="chart-toolbar">
+              <strong id="configuration-chart-title"></strong
+              ><button id="back-to-algorithms" type="button">
+                Back to algorithm chart
+              </button>
+            </div>
+            <div class="configuration-chart-options">
+              <label
+                >Highlight configuration<select
+                  id="config_highlight"
+                  aria-describedby="configuration-highlight-preview"
+                ></select
+                ><small
+                  id="configuration-highlight-preview"
+                  class="preview-note"
+                  hidden
+                ></small
+              ></label>
+            </div>
+          </div>
           <section aria-label="Performance chart">
             <div class="chart-toolbar">
               <p id="direction"></p>
               <div>
-                <button id="reset" type="button">Reset</button
-                ><button id="export-svg" type="button">Download SVG</button
+                <button id="export-svg" type="button">Download SVG</button
                 ><button id="export-csv" type="button">Download CSV</button>
               </div>
             </div>
             <p id="message" role="status" aria-live="polite"></p>
+            <p id="chart-options-note" class="muted" aria-live="polite"></p>
             <div
               id="chart"
               tabindex="0"
               aria-label="Performance chart; use the Highlight menu or legend to focus one algorithm"
             ></div>
             <p class="muted">
-              Select a legend entry to bring its line forward. Hover over the
-              plot for measured values. The address bar records your selection
-              for bookmarks and shared links.
+              Click a legend entry or press Enter or Space to save its
+              highlight. Hover or keyboard focus previews it temporarily;
+              preview indicators identify the saved choice. Hover over the plot
+              for measured values. The address bar records your selection for
+              bookmarks and shared links.
             </p>
           </section>
           <section aria-labelledby="ranking-title">
@@ -191,49 +356,248 @@
               </table>
             </div>
           </section>
-          <details id="algorithm-details">
-            <summary>Algorithm capabilities, licenses, and notices</summary>
-            <p class="muted">
-              Metadata follows the repository's recorded results and
-              documentation. Unknown or untested results remain separate from
-              failures.
-            </p>
+        </div>
+        <aside
+          id="comparison-panel"
+          class="side-panel"
+          aria-labelledby="comparison-title"
+        >
+          <div class="panel-header">
+            <h2 id="comparison-title" class="panel-heading">
+              Workload comparison
+            </h2>
+            <button
+              id="toggle-right-panel"
+              class="panel-toggle"
+              type="button"
+              aria-controls="comparison-content"
+              aria-expanded="true"
+              aria-label="Collapse comparison panel"
+              title="Collapse comparison panel"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 4v16M10 6l6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+          <div id="comparison-content" class="panel-card">
+            <div class="chart-toolbar comparison-actions">
+              <button type="button" id="export-comparison">
+                Download table CSV
+              </button>
+            </div>
+            <div id="configuration-controls" hidden>
+              <div class="toolbar">
+                <strong id="config-count">Configurations</strong>
+                <button type="button" id="configs-all">Select all</button>
+                <button type="button" id="configs-none">Clear</button>
+              </div>
+              <p class="muted">
+                Choose runs from the current measurement set. CPU targets
+                describe compilation; Apple targets share the physical M5 Pro,
+                and x86 targets share the Zen5.
+              </p>
+              <div
+                id="configurations"
+                aria-label="Configuration selection"
+              ></div>
+              <label class="chart-toggle"
+                ><input id="show-chart" type="checkbox" />Show algorithms on the
+                focused configuration</label
+              >
+            </div>
+            <fieldset
+              id="comparison-byte-range"
+              aria-describedby="comparison-range-scope"
+            >
+              <legend>Comparison byte range</legend>
+              <div class="toolbar">
+                <output id="comparison-byte-summary"></output>
+                <button id="comparison-full-range" type="button">
+                  Full range
+                </button>
+              </div>
+              <div class="comparison-byte-control">
+                <label for="comparison-minimum">Minimum bytes</label>
+                <input
+                  id="comparison-minimum"
+                  type="number"
+                  step="1"
+                  aria-describedby="comparison-range-scope"
+                />
+                <input
+                  id="comparison-minimum-slider"
+                  type="range"
+                  step="1"
+                  aria-label="Comparison minimum byte slider"
+                  aria-describedby="comparison-range-scope"
+                />
+              </div>
+              <div class="comparison-byte-control">
+                <label for="comparison-maximum">Maximum bytes</label>
+                <input
+                  id="comparison-maximum"
+                  type="number"
+                  step="1"
+                  aria-describedby="comparison-range-scope"
+                />
+                <input
+                  id="comparison-maximum-slider"
+                  type="range"
+                  step="1"
+                  aria-label="Comparison maximum byte slider"
+                  aria-describedby="comparison-range-scope"
+                />
+              </div>
+              <p id="comparison-range-scope" class="muted">
+                Limits table gains, point wins, configuration wins and ranking.
+                Sliders step through recorded sizes. Exact uses key lengths;
+                Short/Web use recorded maximum-length bounds and keep their
+                original input distributions. Chart bounds are separate.
+              </p>
+            </fieldset>
+            <label id="comparison-best-control" hidden
+              >Average of<select
+                id="comparison-best"
+                aria-label="Average of"
+              ></select>
+              <small id="comparison-best-policy" class="muted" hidden>
+                Shared with Controls. Band statistic and Confidence level there
+                affect chart bands; this table uses the average selected here.
+              </small></label
+            >
+            <div class="comparison-options">
+              <label
+                >Ranking workload<select id="table-sort">
+                  <option value="chart">Follow chart workload</option>
+                  <option value="overall">Overall</option>
+                  <option value="exact">Exact</option>
+                  <option value="web">Web mix</option>
+                  <option value="short">Short mix</option>
+                  <option value="name">Algorithm name</option>
+                </select></label
+              >
+              <label
+                >Rank by<select
+                  id="table-rank"
+                  aria-describedby="comparison-basis"
+                >
+                  <option value="metric">CPU improvement</option>
+                  <option value="points">Point wins</option>
+                  <option value="configs">Configuration wins</option>
+                </select></label
+              >
+            </div>
+            <div class="comparison-options">
+              <label>Ranked selection<select id="rank-top"></select></label>
+              <label
+                >Candidates<select id="rank-source">
+                  <option value="all">All matching algorithms</option>
+                  <option value="selected">Checked algorithms</option>
+                </select></label
+              >
+            </div>
+            <p id="rank-selection-note" class="muted"></p>
+            <p id="comparison-status" role="status" aria-live="polite"></p>
+            <p id="comparison-basis" class="muted"></p>
             <div class="table-scroll">
-              <table>
+              <table id="comparison-table">
+                <caption>
+                  Improvement, measurement-point wins, and configuration wins
+                  relative to the selected reference
+                </caption>
                 <thead>
                   <tr>
-                    <th>Algorithm</th>
-                    <th>Bits</th>
-                    <th>SMHasher</th>
-                    <th>Starlark</th>
-                    <th>Streaming</th>
-                    <th>Constant evaluation</th>
-                    <th>Algorithm license</th>
-                    <th>Additional notice</th>
-                    <th>Seed / key</th>
+                    <th scope="col">Algorithm</th>
+                    <th scope="col">Overall</th>
+                    <th scope="col">Exact</th>
+                    <th scope="col">Web mix</th>
+                    <th scope="col">Short mix</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
               </table>
             </div>
             <p class="muted">
-              The license column records algorithm/reference provenance; MBO’s
-              project license applies separately. The notice column records
-              additional third-party notices. See the project's
-              <a href="https://github.com/mboworks/mbo/blob/main/LICENSE"
-                >LICENSE</a
-              >
-              and
-              <a href="https://github.com/mboworks/mbo/blob/main/NOTICE"
-                >NOTICE</a
-              >
-              for license and notice details.
+              Each workload cell shows improvement, the percentage of individual
+              points won, and configurations whose geometric mean wins within
+              the comparison range. Ties do not count as wins. Workloads without
+              points show no measurements. Overall equally weights the available
+              workloads and configurations; it does not balance physical
+              machines.
             </p>
-          </details>
-        </div>
+            <p class="muted">
+              The comparison range applies to all table workloads independently
+              of the chart. Click an algorithm name to select it in the View
+              header and pin its chart across checked configurations. The
+              adjacent details icon opens its configuration breakdown. Hover or
+              focus another row to preview it; leaving restores the pinned
+              algorithm. The selected row follows the Algorithm in the header.
+              Back restores the previous view. The existing algorithm, group,
+              and capability filters apply across every selected configuration;
+              missing or unmatched measurements are excluded explicitly.
+            </p>
+            <details id="configuration-breakdown" hidden>
+              <summary id="breakdown-title">Configuration breakdown</summary>
+              <div class="table-scroll">
+                <table id="breakdown-table">
+                  <thead>
+                    <tr>
+                      <th>Configuration</th>
+                      <th>Exact</th>
+                      <th>Web mix</th>
+                      <th>Short mix</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </details>
+            <details id="algorithm-details">
+              <summary>Algorithm capabilities, licenses, and notices</summary>
+              <p id="metadata-scope" class="muted"></p>
+              <p class="muted">
+                Metadata follows the repository's recorded results and
+                documentation. Unknown or untested results remain separate from
+                failures.
+              </p>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Algorithm</th>
+                      <th>Bits</th>
+                      <th>SMHasher</th>
+                      <th>Starlark</th>
+                      <th>Streaming</th>
+                      <th>Constant evaluation</th>
+                      <th>Algorithm license</th>
+                      <th>Additional notice</th>
+                      <th>Seed / key</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <p class="muted">
+                The license column records algorithm/reference provenance; MBO’s
+                project license applies separately. The notice column records
+                additional third-party notices. See the project's
+                <a href="https://github.com/mboworks/mbo/blob/main/LICENSE"
+                  >LICENSE</a
+                >
+                and
+                <a href="https://github.com/mboworks/mbo/blob/main/NOTICE"
+                  >NOTICE</a
+                >
+                for license and notice details.
+              </p>
+            </details>
+          </div>
+        </aside>
       </div>
       <footer>
-        <p>
+        <p id="measurement-protocol">
           Nine randomized rounds per machine; CPU time uses the mean fastest
           three samples, throughput the mean highest three. All algorithms in a
           profile use the same executable and input generator.

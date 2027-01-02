@@ -1,0 +1,699 @@
+// SPDX-FileCopyrightText: Copyright (c) M. Boerger, the MBO Works authors
+// SPDX-License-Identifier: Apache-2.0
+#include <array>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <string_view>
+#include <vector>
+
+#include "mbo/hash/measurements/fambo_dual_loop_20261231/bulk_loop.h"
+#include "mbo/hash/measurements/fambo_dual_loop_20261231/prepared_loop.h"
+#include "mbo/hash/measurements/fambo_dual_loop_20261231/split_fold.h"
+using Fn = std::uint64_t (*)(std::string_view, std::uint64_t) noexcept;
+
+template<typename Algo, typename Reference>
+consteval bool ConstantCheck() {
+  constexpr auto sizes =
+      std::to_array<std::size_t>({0,   1,   3,   8,   16,  17,  64,  65,  96,  97,    111,   112,   113,
+                                  287, 288, 384, 385, 447, 448, 449, 512, 896, 1'008, 1'009, 1'792, 4'096});
+  constexpr auto seeds = std::to_array<std::uint64_t>({0, 5'381, ~std::uint64_t{0}, 0xc991a});
+  std::array<char, 4'112> data{};
+  for (std::size_t i = 0; i < data.size(); ++i) {
+    data.at(i) = static_cast<char>((i * 71 + 29) % 256);
+  }
+  for (std::size_t i = 0; i < sizes.size(); ++i) {
+    const std::string_view key(data.data() + i % 16, sizes.at(i));
+    if (Algo::GetHash64(key, seeds.at(i % 4)) != Reference::GetHash64(key, seeds.at(i % 4))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_search::FamboNext6,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn0(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_search::FamboNext6::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_search::FamboNext7,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn1(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_search::FamboNext7::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<6, 2, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kLength>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn2(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      6, 2, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kLength>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<6, 3, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kLength>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn3(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      6, 3, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kLength>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<6, 4, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kLength>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn4(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      6, 4, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kLength>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<6, 2, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kPointer>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn5(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      6, 2, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kPointer>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<6, 3, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kPointer>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn6(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      6, 3, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kPointer>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<6, 4, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kPointer>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn7(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      6, 4, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kPointer>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<6, 2, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBiased>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn8(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      6, 2, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBiased>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<6, 3, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBiased>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn9(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      6, 3, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBiased>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<6, 4, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBiased>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn10(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      6, 4, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBiased>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<6, 2, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBorrow>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn11(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      6, 2, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBorrow>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<6, 3, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBorrow>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn12(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      6, 3, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBorrow>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<6, 4, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBorrow>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn13(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      6, 4, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBorrow>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 32, false>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn14(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 32, false>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 48, false>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn15(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 48, false>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 56, false>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn16(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 56, false>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 63, false>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn17(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 63, false>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 32, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn18(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 32, true>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 48, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn19(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 48, true>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 56, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn20(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 56, true>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 63, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn21(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 63, true>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 63, true, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn22(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<6, 63, true, true>::GetHash64(
+      key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 2, false>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn23(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 2, false>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 3, false>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn24(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 3, false>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 4, false>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn25(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 4, false>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 8, false>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn26(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 8, false>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 2, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn27(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 2, true>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 3, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn28(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 3, true>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 4, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn29(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 4, true>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 8, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn30(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 8, true>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 4, true, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext6>());
+
+static std::uint64_t Fn31(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<6, 4, true, true>::GetHash64(
+      key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<7, 2, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kLength>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn32(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      7, 2, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kLength>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<7, 3, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kLength>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn33(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      7, 3, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kLength>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<7, 4, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kLength>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn34(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      7, 4, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kLength>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<7, 2, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kPointer>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn35(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      7, 2, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kPointer>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<7, 3, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kPointer>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn36(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      7, 3, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kPointer>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<7, 4, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kPointer>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn37(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      7, 4, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kPointer>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<7, 2, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBiased>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn38(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      7, 2, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBiased>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<7, 3, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBiased>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn39(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      7, 3, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBiased>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<7, 4, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBiased>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn40(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      7, 4, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBiased>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<7, 2, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBorrow>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn41(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      7, 2, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBorrow>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<7, 3, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBorrow>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn42(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      7, 3, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBorrow>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::
+                  Algorithm<7, 4, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBorrow>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn43(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::Algorithm<
+      7, 4, ::mbo::hash::measurements::fambo_dual_loop::bulk_internal::LoopKind::kBorrow>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 64, false>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn44(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 64, false>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 96, false>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn45(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 96, false>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 112, false>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn46(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 112, false>::GetHash64(
+      key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 127, false>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn47(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 127, false>::GetHash64(
+      key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 64, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn48(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 64, true>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 96, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn49(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 96, true>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 112, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn50(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 112, true>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 127, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn51(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 127, true>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 127, true, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn52(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::split_fold_internal::Algorithm<7, 127, true, true>::GetHash64(
+      key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 2, false>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn53(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 2, false>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 3, false>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn54(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 3, false>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 4, false>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn55(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 4, false>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 8, false>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn56(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 8, false>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 2, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn57(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 2, true>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 3, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn58(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 3, true>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 4, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn59(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 4, true>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 8, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn60(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 8, true>::GetHash64(key, seed);
+}
+
+static_assert(ConstantCheck<
+              ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 4, true, true>,
+              ::mbo::hash::measurements::fambo_search::FamboNext7>());
+
+static std::uint64_t Fn61(std::string_view key, std::uint64_t seed) noexcept {
+  return ::mbo::hash::measurements::fambo_dual_loop::prepared_internal::Algorithm<7, 4, true, true>::GetHash64(
+      key, seed);
+}
+
+int main() {
+  constexpr auto kSeeds = std::to_array<std::uint64_t>({0, 5'381, ~std::uint64_t{0}, 0xc991a});
+  constexpr auto kOffsets = std::to_array<std::size_t>({0, 1, 7, 15});
+  const auto functions =
+      std::to_array<Fn>({Fn0,  Fn1,  Fn2,  Fn3,  Fn4,  Fn5,  Fn6,  Fn7,  Fn8,  Fn9,  Fn10, Fn11, Fn12, Fn13, Fn14, Fn15,
+                         Fn16, Fn17, Fn18, Fn19, Fn20, Fn21, Fn22, Fn23, Fn24, Fn25, Fn26, Fn27, Fn28, Fn29, Fn30, Fn31,
+                         Fn32, Fn33, Fn34, Fn35, Fn36, Fn37, Fn38, Fn39, Fn40, Fn41, Fn42, Fn43, Fn44, Fn45, Fn46, Fn47,
+                         Fn48, Fn49, Fn50, Fn51, Fn52, Fn53, Fn54, Fn55, Fn56, Fn57, Fn58, Fn59, Fn60, Fn61});
+  const auto names = std::to_array<const char*>(
+      {"f6_base",
+       "f7_base",
+       "f6_loop_u2",
+       "f6_loop_u3",
+       "f6_loop_u4",
+       "f6_ptr_u2",
+       "f6_ptr_u3",
+       "f6_ptr_u4",
+       "f6_bias_u2",
+       "f6_bias_u3",
+       "f6_bias_u4",
+       "f6_borrow_u2",
+       "f6_borrow_u3",
+       "f6_borrow_u4",
+       "f6_split_c1",
+       "f6_split_c2",
+       "f6_split_c3",
+       "f6_split_c6",
+       "f6_split_e1",
+       "f6_split_e2",
+       "f6_split_e3",
+       "f6_split_e6",
+       "f6_split_e6_borrow",
+       "f6_ready_c2",
+       "f6_ready_c3",
+       "f6_ready_c4",
+       "f6_ready_c8",
+       "f6_ready_e2",
+       "f6_ready_e3",
+       "f6_ready_e4",
+       "f6_ready_e8",
+       "f6_ready_e4_borrow",
+       "f7_loop_u2",
+       "f7_loop_u3",
+       "f7_loop_u4",
+       "f7_ptr_u2",
+       "f7_ptr_u3",
+       "f7_ptr_u4",
+       "f7_bias_u2",
+       "f7_bias_u3",
+       "f7_bias_u4",
+       "f7_borrow_u2",
+       "f7_borrow_u3",
+       "f7_borrow_u4",
+       "f7_split_c1",
+       "f7_split_c2",
+       "f7_split_c3",
+       "f7_split_c7",
+       "f7_split_e1",
+       "f7_split_e2",
+       "f7_split_e3",
+       "f7_split_e7",
+       "f7_split_e7_borrow",
+       "f7_ready_c2",
+       "f7_ready_c3",
+       "f7_ready_c4",
+       "f7_ready_c8",
+       "f7_ready_e2",
+       "f7_ready_e3",
+       "f7_ready_e4",
+       "f7_ready_e8",
+       "f7_ready_e4_borrow"});
+  const auto references = std::to_array<std::size_t>({0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                                      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+                                                      1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1});
+  std::array<std::uint64_t, functions.size()> sums{};
+  std::uint64_t inputs = 0;
+  const auto check = [&](std::string_view key, std::uint64_t seed) {
+    std::array<std::uint64_t, functions.size()> values{};
+    for (std::size_t i = 0; i < functions.size(); ++i) {
+      const auto v = functions.at(i)(key, seed);
+      values.at(i) = v;
+      sums.at(i) ^= v + 0x9e3779b97f4a7c15ULL + (sums.at(i) << 6) + (sums.at(i) >> 2);
+    }
+    for (std::size_t i = 0; i < values.size(); ++i) {
+      if (values.at(i) != values.at(references.at(i))) {
+        std::abort();
+      }
+    }
+    ++inputs;
+  };
+  for (std::size_t pattern = 0; pattern < 3; ++pattern) {
+    std::vector<char> data(1'048'592);
+    for (std::size_t i = 0; i < data.size(); ++i) {
+      data.at(i) = pattern == 0 ? 0 : pattern == 1 ? static_cast<char>(i) : static_cast<char>((i * 71 + 29) % 256);
+    }
+    for (std::size_t size = 0; size <= 4'096; ++size) {
+      for (std::size_t offset = 0; offset < 16; ++offset) {
+        for (std::uint64_t seed : kSeeds) {
+          check({data.data() + offset, size}, seed);
+        }
+      }
+    }
+    for (std::size_t size = 8'192; size <= 1'048'576; size *= 2) {
+      for (std::size_t offset : kOffsets) {
+        for (std::uint64_t seed : kSeeds) {
+          check({data.data() + offset, size}, seed);
+        }
+      }
+    }
+  }
+  std::printf("{\"inputs\":%llu,\"checksums\":{", static_cast<unsigned long long>(inputs));
+  for (std::size_t i = 0; i < names.size(); ++i) {
+    std::printf("%s\"%s\":\"%016llx\"", i ? "," : "", names.at(i), static_cast<unsigned long long>(sums.at(i)));
+  }
+  std::puts("}}");
+}

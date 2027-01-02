@@ -91,7 +91,9 @@ jobs:
         # The `//mbo/hash/measurements:quality_sh_test` bazel test reads the
         # committed data bundles for the SMHasher3 quality tables; actions/checkout
         # leaves them as LFS pointers, so materialize just those (each is small).
-        run: git lfs pull --include="mbo/hash/measurements/data/*.tgz"
+        run: |
+          git lfs pull --include="mbo/hash/measurements/data/*.tgz,mbo/hash/measurements/hash_all_20261231/*.json.gz"
+          python3 mbo/hash/measurements/hash_all_20261231/bundle.py
       - uses: ./.github/actions/prepare-llvm
       - uses: bazel-contrib/setup-bazel@0.19.2
         with:

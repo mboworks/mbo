@@ -23,6 +23,14 @@ class ClangTidyScopeTest(unittest.TestCase):
             ["mbo/a/a.cc"],
         )
 
+    def test_standalone_hash_experiments_are_outside_the_compilation_scope(self) -> None:
+        experimental = "mbo/hash/experimental/fambo_search_20261230/fambo_candidate_test.cc"
+        database = [*self.database, {"file": experimental}]
+        self.assertEqual(clang_tidy_scope.select_sources(database, [experimental]), [])
+        self.assertEqual(clang_tidy_scope.select_sources(database, ["mbo/hash/experimental/hash_tembo.h"]), [])
+        self.assertEqual(clang_tidy_scope.select_sources(database, ["mbo/a/a.h"]),
+                         ["mbo/a/a.cc", "mbo/b/b_test.cc"])
+
     def test_header_change_selects_all_first_party_sources(self) -> None:
         self.assertEqual(
             clang_tidy_scope.select_sources(self.database, ["mbo/a/a.h"]),

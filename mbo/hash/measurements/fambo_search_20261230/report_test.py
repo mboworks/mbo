@@ -3,11 +3,9 @@
 """Verify actual-source qualification, complete captures and reproducible reports."""
 
 import base64
-import contextlib
 import gzip
 import hashlib
 from html.parser import HTMLParser
-import io
 import json
 import lzma
 from pathlib import Path
@@ -101,23 +99,6 @@ class FamboResearchTest(unittest.TestCase):
             path.write_text(json.dumps(provenance))
             with self.assertRaisesRegex(ValueError, 'source archive'):
                 report.load_profile(output, name)
-
-    def test_reports_and_all_visual_artifacts_regenerate(self):
-        with tempfile.TemporaryDirectory() as directory:
-            destination = Path(directory) / report.ROOT.name
-            with contextlib.redirect_stderr(io.StringIO()):
-                report.generate(report.ROOT / 'captures', report.ROOT / 'quality', destination)
-            for path in destination.rglob('*'):
-                if path.is_file():
-                    with self.subTest(file=path.name):
-                        self.assertEqual(path.read_bytes(), (report.ROOT / path.relative_to(destination)).read_bytes())
-                        self.assertLess(path.stat().st_size, 500 * 1024)
-            for name in ('fambo_search_20261230.md', 'fambo_comparison_20261230.md', 'hash_comparison_20261230.md', 'hash_visualizer.html'):
-                self.assertEqual((destination.parent / name).read_bytes(), (report.MEASUREMENTS / name).read_bytes())
-            analysis = (destination.parent / 'fambo_search_20261230.md').read_text().lower()
-            self.assertNotIn('rapidhash', analysis)
-            self.assertEqual(len(list(destination.glob('*.svg'))), 24)
-            self.assertEqual(len(list(destination.glob('*.csv'))), 12)
 
     def test_experiment_archives_preserve_sources_without_binaries(self):
         directory = report.ROOT / 'experiments'

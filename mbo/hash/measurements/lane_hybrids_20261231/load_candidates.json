@@ -1,0 +1,50 @@
+[
+  {
+    "name": "f6_load_last1",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=6,.table_lanes=32}>",
+    "lanes": 6,
+    "table_lanes": 1
+  },
+  {
+    "name": "f6_load_last2",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=6,.table_lanes=48}>",
+    "lanes": 6,
+    "table_lanes": 2
+  },
+  {
+    "name": "f6_load_last3",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=6,.table_lanes=56}>",
+    "lanes": 6,
+    "table_lanes": 3
+  },
+  {
+    "name": "f6_load_last6",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=6,.table_lanes=63}>",
+    "lanes": 6,
+    "table_lanes": 6
+  },
+  {
+    "name": "t5_load_last1",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=5,.table_lanes=16}>",
+    "lanes": 5,
+    "table_lanes": 1
+  },
+  {
+    "name": "t5_load_last2",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=5,.table_lanes=24}>",
+    "lanes": 5,
+    "table_lanes": 2
+  },
+  {
+    "name": "t5_load_last3",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=5,.table_lanes=28}>",
+    "lanes": 5,
+    "table_lanes": 3
+  },
+  {
+    "name": "t5_load_last5",
+    "cpp_type": "::mbo::hash::measurements::lane_hybrids::lane_internal::Algorithm<::mbo::hash::measurements::lane_hybrids::lane_internal::LaneOptions{.lanes=5,.table_lanes=31}>",
+    "lanes": 5,
+    "table_lanes": 5
+  }
+]

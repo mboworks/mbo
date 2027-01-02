@@ -60,6 +60,9 @@ an AI assistant) can follow them without reverse-engineering the tooling.
 - Header guards: `{PATH}_{FILE}_` (path + filename, uppercased, non-alphanumerics ->
   `_`, trailing `_`). A file may not start with a sibling directory's basename + `_`:
   `foo/bar.h` and `foo_bar.h` would both yield `FOO_BAR_H_`.
+  Recorded hash research sources use their original include paths from
+  `mbo/hash/experimental/sources.json`; the guard checker validates those logical paths.
+  Live experimental headers use their physical paths.
 - Forward-declared symbols must be fully implemented in the same source file (except
   the `Impl`-in-header / implementation-in-`.cc` pattern).
 - Macros: avoid them. An **exported** macro (defined in a header for other code to use) is

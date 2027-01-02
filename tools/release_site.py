@@ -16,6 +16,7 @@ import tempfile
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
 from urllib.request import urlopen
 
+from generated_artifacts import content_digest
 import hash_viewers
 
 
@@ -52,7 +53,10 @@ def version(tag):
 
 def configuration(source, override=None):
     data = (override if override is not None else source / "release-site.json").read_bytes()
-    config = json.loads(data)
+    return validate_configuration(json.loads(data)), data
+
+
+def validate_configuration(config):
     pages = config["pages"]
     if not pages or pages.get("README.md") != "index.html":
         raise ValueError("README.md must map to index.html")
@@ -85,7 +89,12 @@ def configuration(source, override=None):
         if any(part.startswith(".") for part in Path(dst).parts):
             raise ValueError(f"Pages excludes hidden destinations: {dst}")
         destinations.add(dst)
-    return config, data
+    manifest = config.get("generated_files")
+    if manifest is not None and (not isinstance(manifest, str) or manifest.startswith('/')
+            or '..' in Path(manifest).parts or str(Path(manifest)) != manifest
+            or any(char in manifest for char in '\\?#')):
+        raise ValueError('Unsafe generated-file manifest path')
+    return config
 
 
 def headings(body):
@@ -294,9 +303,28 @@ def build(source, retained, repository, tag, renderer=render, config_path=None):
     documents = config["pages"]
     files = config.get("files", {})
     tracked = set(git(source, "ls-files", "-z").split("\0"))
+    generated = {}
+    if manifest := config.get('generated_files'):
+        path = source / manifest
+        if manifest not in tracked or not path.is_file() or path.resolve() != path.absolute():
+            raise ValueError('Generated-file manifest must be tracked and must not be a symlink')
+        generated = json.loads(path.read_text())
+        if not isinstance(generated, dict) or any(not isinstance(value, str) or not re.fullmatch('(?:gzip-content:)?[a-f0-9]{64}', value)
+                                                for value in generated.values()):
+            raise ValueError('Invalid generated-file checksum manifest')
+        files = {name: name for name in generated} | dict(files)
+        files.setdefault(manifest, manifest)
+        validate_configuration({**config, 'files': files})
     for document in [*documents, *files]:
         path = source / document
-        if document not in tracked or not path.is_file() or path.resolve() != path.absolute():
+        if not path.is_file() or path.resolve() != path.absolute():
+            raise ValueError(f"Missing, untracked, or symlinked document: {document}")
+        if document in generated:
+            expected = generated[document]
+            actual = content_digest(path) if expected.startswith('gzip-content:') else hashlib.sha256(path.read_bytes()).hexdigest()
+            if actual != expected:
+                raise ValueError(f'Generated-file checksum mismatch: {document}')
+        elif document not in tracked:
             raise ValueError(f"Missing, untracked, or symlinked document: {document}")
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as temporary:
@@ -339,8 +367,10 @@ def build(source, retained, repository, tag, renderer=render, config_path=None):
             "configuration": {"origin": "override" if config_path is not None else "tag",
                               "sha256": hashlib.sha256(config_data).hexdigest()},
         }) + "\n")
-        validate_site(output, repository, tag,
-                      stateful_viewers={files[name] for name in hash_viewers.VIEWERS.values() if name in files})
+        stateful = {files[name] for name in hash_viewers.VIEWERS.values() if name in files}
+        stateful.update(files[name] for name in generated if name in files and name.endswith('.html')
+                        and 'measurement-data' in PageReferences((source / name).read_text()).anchors)
+        validate_site(output, repository, tag, stateful_viewers=stateful)
         # Rename only after every document and image has been converted successfully.
         output.rename(destination)
 

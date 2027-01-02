@@ -443,22 +443,6 @@ int main(int argc, char** argv) {
 #endif  // __linux__
 
   mbo::hash::RegisterAll(mbo::hash::algo::AllAlgorithms{});
-  // Optional paired modes for defaults that do not mix length initially.
-  const char* const tembo_length = std::getenv("MBO_HASH_BENCHMARK_TEMBO_LENGTH");  // NOLINT(concurrency-mt-unsafe)
-  if (tembo_length != nullptr && std::string_view(tembo_length) == "1") {
-    using mbo::hash::algo::TemboHash;
-    using enum mbo::hash::tembo::SeedLengthMixing;
-    mbo::hash::RegisterAll(
-        std::tuple<
-            TemboHash<3, 4, false, kEnabled>, TemboHash<4, 4, false, kEnabled>, TemboHash<5, 4, false, kEnabled>>{});
-    benchmark::AddCustomContext("tembo_length_variants", "tembo_3_4_L, tembo_4_4_L, tembo_5_4_L");
-  }
-  const char* const tembo_reduction =
-      std::getenv("MBO_HASH_BENCHMARK_TEMBO_REDUCTION");  // NOLINT(concurrency-mt-unsafe): startup only
-  if (tembo_reduction != nullptr && std::string_view(tembo_reduction) == "1") {
-    mbo::hash::RegisterAll(mbo::hash::algo::TemboXorAlgorithms{});
-    benchmark::AddCustomContext("tembo_reduction_variants", "_X selects XOR; unsuffixed Tembo uses multiply reduction");
-  }
   benchmark::Initialize(&argc, argv);
   benchmark::AddCustomContext("algos", absl::StrJoin(mbo::hash::algo::GetAlgoNames(), ", "));
   // Record the toolchain that built THIS executable. Compiler choice affects

@@ -2,16 +2,23 @@
 # SPDX-License-Identifier: Apache-2.0
 """Checks matched measurements, source provenance, and reproducible artifacts."""
 
+import base64
 import contextlib
 import copy
+import gzip
 from html.parser import HTMLParser
 import io
 import json
 from pathlib import Path
+import re
+import sys
 import tempfile
 import unittest
 
 import generate
+
+sys.path.insert(0, str(generate.ROOT.parents[3] / "tools"))
+from generated_artifacts import content_digest
 
 
 def rounds():
@@ -79,7 +86,7 @@ class ComparisonTest(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()):
                 generate.generate(output, document, viewer)
             self.assertEqual(document.read_bytes(), generate.ROOT.with_suffix(".md").read_bytes())
-            self.assertEqual(viewer.read_bytes(), (generate.ROOT / "visualizer.html").read_bytes())
+            self.assertEqual(content_digest(viewer), content_digest(generate.ROOT / "visualizer.html"))
             files = list(output.iterdir())
             self.assertEqual(sum(path.suffix == ".svg" for path in files), 12)
             self.assertEqual(sum(path.suffix == ".csv" for path in files), 3)
@@ -90,6 +97,14 @@ class ComparisonTest(unittest.TestCase):
                     self.assertLess(path.stat().st_size, 500 * 1024)
             self.assertLess(viewer.stat().st_size, 500 * 1024)
 
+    def test_large_embedded_payload_uses_lossless_transport_compression(self):
+        data = {"padding": "x" * (500 * 1024), "literal": "<script>\\n"}
+        html = generate.visualizer_html(data)
+        payload = re.search(r'<script[^>]*id="measurement-data"[^>]*data-encoding="gzip-base64"[^>]*>(.*?)</script>', html)
+        self.assertIsNotNone(payload)
+        self.assertEqual(json.loads(gzip.decompress(base64.b64decode(payload[1]))), data)
+        self.assertLess(len(html.encode()), 500 * 1024)
+
     def test_html_contains_the_complete_dataset_and_no_external_assets(self):
         class Assets(HTMLParser):
             def __init__(self):
@@ -97,6 +112,7 @@ class ComparisonTest(unittest.TestCase):
                 self.assets = []
                 self.payload = []
                 self.in_payload = False
+                self.encoding = None
 
             def handle_starttag(self, tag, attrs):
                 attrs = dict(attrs)
@@ -104,6 +120,7 @@ class ComparisonTest(unittest.TestCase):
                     self.assets += [attrs[key] for key in ("src", "href") if key in attrs]
                 if tag == "script" and attrs.get("id") == "measurement-data":
                     self.in_payload = True
+                    self.encoding = attrs.get("data-encoding")
 
             def handle_endtag(self, tag):
                 if tag == "script":
@@ -116,7 +133,10 @@ class ComparisonTest(unittest.TestCase):
         parser = Assets()
         parser.feed((generate.ROOT / "visualizer.html").read_text())
         self.assertEqual(parser.assets, [])
-        self.assertEqual(json.loads("".join(parser.payload)), generate.payload())
+        payload = "".join(parser.payload)
+        if parser.encoding == "gzip-base64":
+            payload = gzip.decompress(base64.b64decode(payload)).decode()
+        self.assertEqual(json.loads(payload), generate.payload())
 
 
 if __name__ == "__main__":

@@ -94,16 +94,16 @@ repos:
         entry: \s*#\s*include
         files: MODULE.bazel
       - id: no-deps-on-measurements
-        name: no deps on mbo/hash/measurements
+        name: no deps on measurement packages
         description: |
-          mbo/hash/measurements is dev-only tooling, stripped from release archives
-          (release_prep.sh EXCLUDES). Nothing outside it may load from or depend on
-          it (label `//mbo/hash/measurements`), or a release build would carry a
-          dangling reference. Dependency edges stay one-way: measurements -> library.
+          Measurement directories are development tooling and results, stripped
+          from release archives (release_prep.sh EXCLUDES). Nothing outside them
+          may load from or depend on their packages, or releases would carry
+          dangling references. Dependency edges stay one-way: measurements -> library.
         language: pygrep
-        entry: //mbo/hash/measurements
+        entry: "//mbo/(?:[^/:]+/)*measurements(?:[:/]|$)"
         files: \.(bazel|bzl)$
-        exclude: ^mbo/hash/measurements/
+        exclude: (^|/)measurements/
       - id: github-bazelmod-patch-applies
         name: github-bazelmod-patch-applies
         description: |
@@ -169,7 +169,8 @@ repos:
           clang-tidy gate, which reaches headers only through an including translation unit. Found
           a real one on first run: hash_tembo.h, orphaned since #306. Textual and package-scoped,
           mirroring bazel's package-relative labels; exceptions live in the tool's _ALLOWLIST with
-          reasons. No bazel needed.
+          reasons. Standalone hash research under mbo/hash/experimental intentionally has no build
+          targets and is excluded. No bazel needed.
         language: system
         entry: tools/check_headers_claimed.py
         files: ^(mbo/.*\.h|.*/BUILD\.bazel)$
@@ -183,6 +184,7 @@ repos:
           exempted from it there. llvm-header-guard is likewise disabled, deriving the guard from
           the absolute checkout path. This enforces the actual rule, including that the closing
           `#endif` comment names the guard.
+          Recorded research headers use the original include paths in experimental/sources.json.
         language: python
         entry: .pre-commit/check_header_guards.py
         files: \.h$
@@ -276,7 +278,13 @@ repos:
         name: Test release compiler and module templates
         language: system
         entry: python3 -m unittest discover -s tools -p release_configuration_test.py
-        files: ^(\.bcr/|\.github/workflows/(release\.yml|release_prep\.sh|bazelmod\.patch)|\.github/release-notes\.md\.template|MODULE\.bazel|bazelmod/llvm\.MODULE\.bazel|\.bazelrc$|tools/release_configuration_test\.py)
+        files: ^(\.bcr/|\.github/workflows/(release\.yml|release_prep\.sh|bazelmod\.patch)|\.github/release-notes\.md\.template|MODULE\.bazel|bazelmod/llvm\.MODULE\.bazel|\.bazelrc$|tools/(release_(archive|artifact|configuration)(_test)?|align_markdown_tables)\.py)
+        pass_filenames: false
+      - id: release-archive-tests
+        name: Test release archive exclusions and local references
+        language: system
+        entry: python3 -m unittest discover -s tools -p 'release_a*test.py'
+        files: ^(\.github/workflows/(release_prep\.sh|bazelmod\.patch)|tools/(release_(archive|artifact)(_test)?|align_markdown_tables)\.py)
         pass_filenames: false
       - id: coverage-policy-tests
         name: coverage policy tests
@@ -338,14 +346,15 @@ repos:
           * To run `pre-commit` without this hook, run `SKIP="clang-tidy" pre-commit`.
         language: script
         entry: tools/clang_tidy.sh
+        exclude: ^mbo/hash/experimental/
         require_serial: true
         types: [file]
         files: (\.(cc|cpp|cxx|h|hh|hpp|hxx|inc|ipp|bzl)$|\.h\.in$)
       - id: clang-tidy-scope-test
         name: Test clang-tidy orchestration
         language: system
-        entry: python3 -m unittest tools/clang_tidy_compdb_test.py tools/clang_tidy_scope_test.py tools/clang_tidy_runner_test.py
-        files: ^tools/clang_tidy_(compdb|scope|runner)(_test)?\.py$
+        entry: python3 -m unittest tools/clang_tidy_compdb_test.py tools/clang_tidy_scope_test.py tools/clang_tidy_runner_test.py tools/hash_research_isolation_test.py
+        files: ^(tools/(clang_tidy_(compdb|scope|runner)(_test)?|check_headers_claimed|hash_research_isolation_test)\.py|\.pre-commit/check_header_guards\.py|mbo/hash/experimental/sources\.json)$
         pass_filenames: false
       - id: trunk-fmt
         name: trunk fmt

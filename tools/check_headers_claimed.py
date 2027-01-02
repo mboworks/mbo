@@ -48,6 +48,10 @@ _ALLOWLIST: dict[str, str] = {
     ),
 }
 
+# Source-only research is deliberately outside both Bazel and CMake. Its
+# recorded include layout is restored only in a standalone workspace.
+_UNBUILT_SUBTREES = ("mbo/hash/experimental/",)
+
 
 def repo_root() -> Path:
     out = subprocess.run(
@@ -79,7 +83,7 @@ def owning_build_file(root: Path, header: str) -> Path | None:
 def check(headers: list[str], root: Path) -> list[str]:
     errors: list[str] = []
     for header in sorted(headers):
-        if header in _ALLOWLIST:
+        if header in _ALLOWLIST or header.startswith(_UNBUILT_SUBTREES):
             continue
         build = owning_build_file(root, header)
         if build is None:

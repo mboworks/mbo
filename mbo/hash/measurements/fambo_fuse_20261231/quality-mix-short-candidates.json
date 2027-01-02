@@ -1,0 +1,38 @@
+[
+  {
+    "name": "fambo_fuse_m158s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::MixAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::MixOptions{.mode=4,.left_secret=32,.right_secret=33,.first_rotation=32,.second_rotation=19,.preserve_short=true}>",
+    "options": {
+      "mode": 4,
+      "left_secret": 32,
+      "right_secret": 33,
+      "first_rotation": 32,
+      "second_rotation": 19,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_m211s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::MixAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::MixOptions{.mode=6,.left_secret=10,.right_secret=11,.first_rotation=13,.second_rotation=37,.preserve_short=true}>",
+    "options": {
+      "mode": 6,
+      "left_secret": 10,
+      "right_secret": 11,
+      "first_rotation": 13,
+      "second_rotation": 37,
+      "preserve_short": true
+    }
+  },
+  {
+    "name": "fambo_fuse_m201s",
+    "cpp_type": "::mbo::hash::measurements::fambo_fuse::fuse_internal::MixAlgorithm<::mbo::hash::measurements::fambo_fuse::fuse_internal::MixOptions{.mode=6,.left_secret=4,.right_secret=5,.first_rotation=23,.second_rotation=41,.preserve_short=true}>",
+    "options": {
+      "mode": 6,
+      "left_secret": 4,
+      "right_secret": 5,
+      "first_rotation": 23,
+      "second_rotation": 41,
+      "preserve_short": true
+    }
+  }
+]

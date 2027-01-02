@@ -62,6 +62,10 @@ The digest unit-test target uses four shards so its million-byte vectors retain 
 small-test timeout under MSan. Every test case still runs; the timeout and sanitizer checks
 are unchanged.
 
+The standalone hash research workspace retains capture/source/quality validation and complete report
+regeneration. Normal CI validates the retained catalog and viewer; experimental algorithm binaries
+and their C++ tests are outside the standard build graph.
+
 `bazel test --config=tsan //mbo/container/experimental/hamt:hamt_shared_node_test
 //mbo/container/experimental/hamt:hamt_node_value_test
 //mbo/container/experimental/hamt:hamt_source_domain_test` checks the three threaded ownership/refcount
@@ -94,12 +98,24 @@ version, build configuration, dependency hash, run, and attempt. Only main saves
 PRs and releases restore main caches. Legacy main prefixes provide a migration fallback.
 Do not upload extracted LLVM distributions or downloaded module repositories.
 
-The development Fambo candidate test uses twenty representative length/seed/alignment
-inputs across the four fixed candidates in normal CI. These cover dispatch and bulk
-boundaries, constexpr/runtime agreement, and unaligned loads. Full SMHasher3 and the
-2,097,664-case differential campaign remain offline measurement evidence; they are
-not repeated in routine CI. The existing sanitizer configurations and test timeout
-remain unchanged.
+Hash research implementations, including Tembo and Fambo candidates, live under
+[`mbo/hash/experimental`](../mbo/hash/experimental/README.md). They have no normal Bazel or CMake
+C++ build/test targets. Bazel ignores the directory; CMake discovery and clang-tidy scope selection
+also exclude it. The supported hash umbrella and its test/benchmark registry do not include Tembo.
+Release archives exclude these research sources.
+Raw 2026-12-31 repetition captures, assembly dumps, runner logs and intermediate summaries
+remain local research evidence. Normal CI and Pages publishing use the published measurement
+data and provenance without those raw archives.
+
+The standalone workspace helper restores the recorded include layout and original registry without
+changing the checkout. Full SMHasher3, differential campaigns, experimental C++ tests, benchmark
+compilation, timing sweeps and study-specific source/regeneration checks run there. Existing
+qualification, captured source bytes, logs and measurements remain retained evidence.
+
+Normal CI keeps data-only catalog validation/regeneration, the viewer's model/browser tests and the
+supported library checks. Catalog/viewer tests do not compile research variants or execute timing
+campaigns. Matched compiler/optimization measurements and all selectable sample means remain
+available from the recorded data; no measurements are discarded by the build separation.
 
 The default Bazel version is 9.3.2; the minimum supported release and compatibility rung is
 Bazel 9.2.0. Bazel 8's dependency-metadata patches and root-only compatibility overrides are
@@ -127,6 +143,33 @@ consumers run on both platforms. They exercise new public containers and string 
 inheriting mbo's `.bazelrc`, toolchain, or root overrides. The archive stores version metadata as
 `VERSION.txt`, never `VERSION`, which would shadow `<version>` on case-insensitive filesystems.
 The dev-only `bazelmod/BUILD.bazel` is excluded so recursive external queries do not load Hedron.
+Checkout-only `.bazelrc`, `.bazelignore`, the compilation-database launcher and its target list
+are excluded. The reusable LLVM and development module declarations remain available; the latter
+also provides CMake's test-only xxHash reference URL. Patching does not retain `.orig` backups.
+Bazel verification traverses the dependency closure of every non-test target in the extracted
+archive, so dangling dependencies in that closure fail. The CMake consumer
+links the overall `mbo::mbo` target and executes its public-container/string checks.
+Every `measurements` directory is excluded recursively at any depth, including raw captures,
+LFS pointers, charts, viewers, generators and reports. Website-only `release-site.json`, tools
+and standalone hash research are also excluded. Archive validation rejects measurement files,
+even empty measurement directories, and website publication metadata before extraction. A fixture
+exercises the real packager against all five current measurement locations and a synthetic future
+location while checking that adjacent public headers survive. CMake generation ignores measurement
+packages, and the dependency guard covers measurement labels across all libraries. Measurements
+remain available from the repository and published website rather than the library source tarball.
+`tools/release_archive.py` owns the exclusion policy used by both packaging and extraction checks.
+During packaging, relative Markdown links and inline code paths to excluded content become links
+to the matching source tag; excluded chart images use tag-pinned raw URLs. Public links remain
+local. Generated viewers recorded in the publication manifest use the matching versioned website
+snapshot, since those HTML files are absent from Git. Missing source targets without a generated-file
+entry fail packaging. The root archive README explains that commands using omitted tooling require
+a checkout.
+Before packaging and again after extraction, verification checks every retained Markdown link,
+including reference links and HTML resources, for a local target. It rejects local Bazel labels
+and input paths, C++ includes, known CMake source-directory paths and shell Bazel labels that
+resolve into excluded content. Fenced documentation examples, external repositories and test
+fixture strings are not local dependencies. These static checks complement the native consumer
+builds; they do not execute every documented development command or validate remote URLs/anchors.
 Run `python3 tools/release_artifact.py` locally on committed changes; use `--archive PATH` to
 validate an existing or downloaded release. These jobs do not tag, upload, or publish releases.
 `tools/trigger_release.sh`, including its dry run, requires the latest main-push CI run for the
@@ -234,6 +277,23 @@ earlier Fambo and Tembo comparisons from their trusted `main` checkout into the 
 Every Pages refresh picks up the current measurements without a release. The release builder
 resolves these live links to the standalone HTML files from the tag, so a release keeps its own
 measurements. The live paths and corresponding files are listed in `tools/hash_viewers.py`.
+The complete catalog stores all 195 profiles in one approximately 15 MiB Git LFS bundle,
+`mbo/hash/measurements/hash_all_20261231/measurements.json.gz`. A separate approximately 6 MiB
+`ranges.json.gz` retains extrema for 29 exactly identified captures, including every dense configuration.
+The mean bundle contains compact numerical
+means, original view metadata, provenance and import/publication digests. Raw repetitions,
+runner/build logs, assembly and intermediate exports stay local. `bundle.py` generates ignored
+browser assets from this source without compiling C++. CI and both Pages publishers fetch only
+this measurement bundle in addition to the existing quality bundles where required.
+
+CPU-target comparisons use adjacent HTML pages. Generated views share gzip data files through
+native browser decompression. Both publishers stage one shared copy under `hash/data/` and
+rebase only the deployment copies' data paths. Architecture routes and bookmarks are preserved.
+Tagged releases generate their own assets and retain their relative directory structure through
+`release-site.json`. Generated assets must match the tracked `generated-files.json` checksum
+manifest, which also supplies their publication mappings without listing hashed filenames in
+`release-site.json`. Gzip checksums cover decompressed content and all wrapper bytes, so zlib transport differences do not
+change content identities. Missing files, mismatched content, arbitrary untracked inputs and symlinks remain errors. Offline use requires keeping the generated directory structure together.
 
 Both full-site publishers add shared MBO Works favicons to the staged deployment copy only.
 Retained release snapshots remain unchanged. The README uses the shared logo at 64 by 64 pixels.
@@ -247,7 +307,144 @@ The release-site test job provisions Node 22 and the Playwright version pinned i
 coverage viewer and the Fambo comparison visualizer. `npm test` checks the hash viewer's
 model, offline operation, hosted URLs, algorithm and metric controls, bookmarks, line
 highlighting, tooltips, and SVG/CSV exports. The Bazel measurement test independently checks
-raw capture completeness, source hashes, and regeneration of the report and standalone HTML.
+the retained catalog's data, provenance, metadata and reproducible viewer files. Study-specific
+source checks and report regeneration run in the standalone research workspace.
+Configuration comparison tests verify the twenty-run cohort, strict point-win counts,
+per-capture filters, subset/group selection, sample means, empty selections, breakdowns,
+table exports, independent CPU/point-win/configuration-win ranking and bookmarks. Compact
+payloads use at most five significant digits, capped at four decimal places. Point wins use the
+published values; rounding can turn very close measurements into ties. Original full-precision
+evidence remains local. Measurement loading uses
+at most two concurrent configuration requests and discards stale comparison updates.
+Panel checks cover independent collapse/expansion, recovered chart width, keyboard operation,
+bookmarked panel states and mobile layout. Both desktop panels have bounded vertical scrolling
+and sticky headings/fold controls outside their control cards, with matching opaque backgrounds. Their viewport offset follows the View toolbar's measured height,
+including wrapping after a resize. Narrow layouts retain normal page scrolling. Panel scroll positions
+are appended to the saved scroll list so older entries keep their existing indices.
+The left controls use 336 px and dropdowns use 13 px text. Viewer preferences persist in a compact
+one-year cookie, with browser-storage fallback for direct files. Explicit URL state takes precedence.
+Tests cover all controls and selections, details/breakdown expansion, scrolling, reloads and return visits.
+Every generated HTML/data companion remains below 500 KiB. Data-only Bazel tests materialize
+viewers in temporary directories and verify all 1,626,574 points, metadata, recorded means,
+publication digests and deterministic regeneration directly from the LFS source. The complete
+catalog and regeneration targets have medium size; regeneration renders the entire catalog twice
+and compares every output, which exceeds the small-test 60-second budget on hosted macOS runners.
+Optional centered weighted smoothing has 3/5/9/17/33-point scales and affects the chart/SVG only.
+The Measurement range selector independently chooses Off, Highlight only, Reference only or Both;
+line smoothing does not enable or disable bands. Bands use 18% opacity. Curve, legend and table
+hover/focus move the temporary highlight and band together; leaving or cancelling restores the saved choice.
+Highlight/Both axes include all displayed ranges and stay fixed during hover; Reference-only uses
+reference bounds. This also covers large displays that exceed
+JavaScript argument-count limits. They retain all-sample
+min–max bounds, with the same reference normalization and smoothing as the curves. Historical profiles
+without raw-archive identities stay line-only. Tests verify source checksums, complete repetitions,
+outward bound rounding, raw rankings/CSV, curve hovering, hover/focus band replacement/restoration and saved smoothing/band settings.
+Relative reference bands are gray around 100%, including hidden reference curves. Fastest uses
+the winning algorithm at each coordinate. Independent upper/lower limits offer 5/10/20/50/100 percent
+or unrestricted; clipping changes only the plot. Logarithmic axes keep a positive floor at a
+100-percent lower limit. Tests cover both metrics/scales, asymmetric caps, gray hidden/fastest
+references, saved limits, tooltip values and complete CSV data.
+A View selector above both panels directly switches between algorithms on one configuration,
+the workload table and one algorithm across configurations. Draw and Measurement range are shared
+across chart modes, while smoothing remains independent. The pinned algorithm is remembered even
+when the algorithm chart or table is active. Older URLs and cookies retain their displayed drawing
+behavior. Tests switch all modes with panels collapsed, verify smoothed lines and bands, and check
+reloads and pin restoration.
+The workload table selects Top 1 through Top 20, All candidates or Custom selection. The candidate
+source is either all matching algorithms or a captured pool of checked algorithms. Selecting fewer
+entries retains that pool for later expansion. Ranking workload/criterion, filters, configurations
+and sample means recompute the selection; manual algorithm/group changes restore Custom selection.
+Fastest uses the same eligible candidate pool for chart and table references. Ranked results are
+reused when updating the checked selection; saved UI encodes restricted candidate names by index.
+Tests cover growth/shrinkage, CPU and throughput, all ranking criteria, mixtures, restricted pools,
+manual overrides, chart/checkbox synchronization and persistent state.
+The workload table also opens a pinned, single-algorithm chart across checked configurations.
+Table algorithm-name clicks pin the algorithm and update the View header selector; the adjacent
+details icon opens the configuration breakdown. Hover/focus previews another algorithm and header
+selection without persisting it. Algorithm legend clicks save the highlight; hover previews it and
+leaving restores the saved choice. Tests verify pointer/keyboard activation, highlight persistence,
+hover restoration, reloads and the separate details action. Lines/Bands/Both and a
+configuration focus are saved in the URL and compact cookie; Back restores the prior chart/layout.
+Per-configuration references preserve the full selected algorithm pool for Fastest. Curves use
+stable cohort colors, and hover focuses curves, bands and legends together with stationary axes.
+The table's selected row follows the header Algorithm and its temporary preview, independently of
+the algorithm Highlight selector. Algorithm/configuration Highlight selectors expose previews with
+saved-choice indicators. SVG legends are keyboard buttons; Enter/Space persists the selection and
+restores focus after redraw. Other control edits cannot persist a temporary highlight.
+Ranked selection replaces an excluded pin with the highest-ranked remaining algorithm and a notice.
+Chart workload and Ranking workload are named separately; ranking may follow the chart workload.
+Chart byte bounds apply only to the plotted workload. Comparison byte range has separate minimum/
+maximum sliders and number fields, defaulting to the capture's absolute measured limits. Sliders
+step through measured sizes; explicit fields accept arbitrary byte bounds. The comparison range
+filters every workload's coordinates before gains, point/configuration wins and ranking are
+computed. Mixed coordinates represent recorded maximum-length bounds; their input distributions
+are unchanged. Empty workloads show No measurements and do not enter overall statistics; counts
+include only configurations with measurements. Full range restores live capture endpoints.
+Bounds persist in bookmarks/cookies, and CSV reports the actual comparison limits with blank
+unavailable statistics. Model/browser tests cover all workloads, missing coordinates, inclusive
+boundaries, independent chart limits, ranking, keyboard/crossing handles, reset and reloads.
+Bands-only falls back to Lines with a message when bounds are missing, retaining saved drawing
+preferences. Confidence averaging/smoothing overrides apply while confidence bands are enabled;
+turning bands off restores stored preferences. Panel folding explicitly exposes a focused chart
+in table-only mode and restores the prior table state on reopening, including across reloads.
+Reset view restores controls, panels, details and scroll positions and persists the default state.
+The sticky View banner uses shared grid rows for labels, selectors and Reset, with its explanation
+on a separate full-width row. Narrow layouts stack Algorithm beneath View/Reset. Geometry tests
+verify aligned controls, wrapping explanations, stable preview heights and mobile widths.
+X axis separately selects logarithmic (default) or linear byte spacing. Linear ticks use clean
+integer intervals and measured endpoints. Curves, bands and hover geometry share the chosen
+transform; rankings, measured values and CSV stay unchanged. Bookmarks/cookies retain the X
+choice independently of Y scale. Model/browser tests cover proportional spacing, hover, degenerate
+single-point ranges, SVG labels, view switches, bare-URL restoration and reset.
+Duplicate all-entry presets are hidden. Focused model/browser tests cover these state transitions.
+Relative configuration charts normalize each capture against its own reference at each size.
+Lines and Lines and bands show a gray reference curve for every checked capture. In relative mode
+they coincide at 100%; absolute mode retains captured CPU/throughput means. Reference curves use
+the same averaging, smoothing, byte limits and axes as target curves. Hovering a target curve, band
+or configuration legend, or saving a configuration highlight, emphasizes its matching reference
+in darker gray. The shared 100% line does not arbitrarily pick a capture. Leaving restores the
+saved emphasis or all-gray references. Bands-only hides both target and reference curves.
+Reference curves contribute to absolute axis bounds and matching tooltips, while rankings and
+measurement CSVs continue to contain only target algorithm rows. SVG exports include the curves.
+A faint gray reference envelope uses the smallest normalized lower bound and largest upper bound
+across checked configurations with recorded reference bounds, including captures with no target
+measurements in the current range. Raw bounds remain available in tooltips; the displayed envelope
+encloses each capture's smoothed bounds. Missing bounds create gaps and per-size contributor counts
+identify coverage. The envelope uses 6% opacity and remains present during hover. A hovered or saved
+configuration highlight adds its matching reference band at 18% opacity; leaving restores the saved
+highlight or the envelope alone. Reference-only mode also follows hover. The envelope describes
+configuration spread, including in confidence mode; it is not a pooled confidence interval.
+SVG and tooltips include both reference layers; measured CSV values and rankings stay unchanged.
+Sample choices unavailable in a capture
+are excluded explicitly. A bounded three-entry cache retains projected chart views; configuration
+loading continues to use the existing two-request limit. Browser tests cover pin/preview restoration,
+subsets, drawing modes, reloads and configuration emphasis; model tests check captured means,
+matched references, empty/filtered choices and per-configuration CSV provenance.
+Historical self-contained pages use lossless gzip transport if template compaction alone exceeds
+the 500 KiB budget. Regeneration checks preserve all wrapper bytes and decompressed data while
+allowing compressor implementations to produce different deflate streams.
+Band statistic offers observed min/max and browser-calculated pointwise Student-t intervals at
+90%, 95% or 99% confidence. The separate statistics LFS bundle retains CPU/throughput standard
+errors and counts for 29 profiles. Extraction verifies original archive/provenance identities and
+every repetition before computing `sample_stddev / sqrt(11)`; it stores no raw repetitions or
+interval endpoints. Standard errors round upward at 0.0001% of the primary mean. The browser
+uses `mean +/- t(level,10) * standard_error` and adds half of the mean's encoded decimal unit to
+cover its display precision. Existing means and min/max sources are unchanged; scoped LFS fetching
+includes the new file. Confidence levels can change using the already-loaded statistics.
+Confidence charts use all-sample means and no length smoothing. Workload comparisons always use
+the selected Average of policy, independently of chart bands or confidence level. Controls and
+Workload comparison both expose synchronized Average of selectors; inline notes explain the chart
+exception. Table summaries and CSVs record their actual averaging choice without a CI label or
+filename suffix. Confidence level controls only pointwise chart intervals, not confidence in wins.
+Returning to min/max charts restores the selected average and stored smoothing preference.
+Controls, bookmarks and cookies retain all choices. Chart CSV/SVG exports record effective
+averaging and `ci90`/`ci95`/`ci99`.
+The model assumes independent, approximately normal repetitions. Relative intervals hold the
+recorded reference mean fixed and do not claim bounds for a performance ratio. Signed limits
+survive export; automatic axes use linear scale if needed and explicit log axes clip at their
+visible floor. Unsupported captures disable confidence selection. Tests cover known standard
+errors, full capture identities, upward coding, three confidence levels, mean policy, ranking,
+reference normalization, restored preferences, offline loading and opaque panel headers.
 The visualizer adds no client library dependency or separate browser provisioning step.
 
 ## Contributor rules

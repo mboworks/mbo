@@ -1,0 +1,102 @@
+[
+  {
+    "stem": "screen",
+    "label": "Loop controls",
+    "profiles": [
+      {
+        "name": "screen-macos-apple-m1-o2",
+        "architecture": "apple-m1",
+        "optimization": "O2"
+      },
+      {
+        "name": "screen-macos-apple-m1-o3",
+        "architecture": "apple-m1",
+        "optimization": "O3"
+      },
+      {
+        "name": "screen-macos-apple-m5-o2",
+        "architecture": "apple-m5",
+        "optimization": "O2"
+      },
+      {
+        "name": "screen-macos-apple-m5-o3",
+        "architecture": "apple-m5",
+        "optimization": "O3"
+      }
+    ]
+  },
+  {
+    "stem": "split",
+    "label": "Deferred folds",
+    "profiles": [
+      {
+        "name": "split-macos-apple-m5-o2",
+        "architecture": "apple-m5",
+        "optimization": "O2"
+      },
+      {
+        "name": "split-macos-apple-m5-o3",
+        "architecture": "apple-m5",
+        "optimization": "O3"
+      }
+    ]
+  },
+  {
+    "stem": "prepared",
+    "label": "Prepared operands",
+    "profiles": [
+      {
+        "name": "prepared-macos-apple-m5-o2",
+        "architecture": "apple-m5",
+        "optimization": "O2"
+      },
+      {
+        "name": "prepared-macos-apple-m5-o3",
+        "architecture": "apple-m5",
+        "optimization": "O3"
+      }
+    ]
+  },
+  {
+    "stem": "confirmation",
+    "label": "Dense confirmation",
+    "profiles": [
+      {
+        "name": "confirmation-macos-apple-m1-o2",
+        "architecture": "apple-m1",
+        "optimization": "O2"
+      },
+      {
+        "name": "confirmation-macos-apple-m1-o3",
+        "architecture": "apple-m1",
+        "optimization": "O3"
+      },
+      {
+        "name": "confirmation-macos-apple-m5-o2",
+        "architecture": "apple-m5",
+        "optimization": "O2"
+      },
+      {
+        "name": "confirmation-macos-apple-m5-o3",
+        "architecture": "apple-m5",
+        "optimization": "O3"
+      }
+    ]
+  },
+  {
+    "stem": "reverse",
+    "label": "Reversed registration",
+    "profiles": [
+      {
+        "name": "reverse-macos-apple-m5-o2",
+        "architecture": "apple-m5",
+        "optimization": "O2"
+      },
+      {
+        "name": "reverse-macos-apple-m5-o3",
+        "architecture": "apple-m5",
+        "optimization": "O3"
+      }
+    ]
+  }
+]

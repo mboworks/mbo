@@ -22,12 +22,15 @@ def requires_full_sweep(path: str) -> bool:
 
 
 def select_sources(database: list[dict[str, object]], changed: list[str]) -> list[str]:
+    changed = [path for path in changed if not path.startswith("mbo/hash/experimental/")]
     if not any(requires_full_sweep(path) for path in changed):
         return sorted({path for path in changed if is_source(path)})
 
     sources: set[str] = set()
     for entry in database:
         path = str(entry.get("file", ""))
+        if path.startswith("mbo/hash/experimental/"):
+            continue
         candidate = pathlib.PurePath(path)
         if candidate.is_absolute() or not is_source(path):
             continue

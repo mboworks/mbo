@@ -106,7 +106,6 @@ cc_library(
         "hash_mumbo.h",
         "hash_murmur3.h",
         "hash_siphash.h",
-        "hash_tembo.h",
     ],
     hdrs = ["hash.h"],
     visibility = ["//visibility:public"],

@@ -1,0 +1,264 @@
+{
+  "mbo/hash/hash.h": {
+    "recorded_sha256": "56348ea404b64f40da7b43f7f3cab552e17cdc8e1a1ec329ae8cc033c7bf0530",
+    "source": "mbo/hash/experimental/recorded/hash.h"
+  },
+  "mbo/hash/hash_benchmark.cc": {
+    "recorded_sha256": "1637ae2d306fb7cda782a62afbd6016766b1f86d42d375f7d704e3fb2ac3b67b",
+    "source": "mbo/hash/experimental/recorded/hash_benchmark.cc"
+  },
+  "mbo/hash/hash_internal_util.h": {
+    "compression": "xz",
+    "recorded_sha256": "a6d25e1c4d1f9e608e60d396cefefbcb73176fe7d1b09346b3ff9b26cc638306",
+    "source": "mbo/hash/experimental/recorded/hash_internal_util.h.xz"
+  },
+  "mbo/hash/hash_tembo.h": {
+    "recorded_sha256": "e02a244ac8ad5d716581cc00fa6a0ce73980a48ff5db2b747d57dd2e0a6dcb67",
+    "source": "mbo/hash/experimental/recorded/hash_tembo.h"
+  },
+  "mbo/hash/hash_test.cc": {
+    "recorded_sha256": "c4ff2d7d785d65b1514cd0f893831997000df5e09704f8d1d6927063c4afe1f8",
+    "source": "mbo/hash/experimental/recorded/hash_test.cc"
+  },
+  "mbo/hash/hash_test_util.h": {
+    "recorded_sha256": "dc78b1ac130437711f010f92427bfaea0bc2f10e1a6bfaf1a5453ee1e731afc7",
+    "source": "mbo/hash/experimental/recorded/hash_test_util.h"
+  },
+  "mbo/hash/measurements/fambo_bulk_loop_20261231/bulk_loop.h": {
+    "recorded_sha256": "668c09c87862bff58d22524959fbf3505ef1ef9c0bf9782448f416b50c3f1a06",
+    "source": "mbo/hash/experimental/fambo_bulk_loop_20261231/bulk_loop.h"
+  },
+  "mbo/hash/measurements/fambo_bulk_loop_20261231/bulk_loop_test.cc": {
+    "recorded_sha256": "03ad430cd93a533e64a459e2613d2f227f450e9be93b7efdd8e2736776a4418c",
+    "source": "mbo/hash/experimental/fambo_bulk_loop_20261231/bulk_loop_test.cc"
+  },
+  "mbo/hash/measurements/fambo_bulk_loop_20261231/confirmation_benchmark.cc": {
+    "recorded_sha256": "73d16cd8371308b5f47d0e5b46c70145b65d059b593e13838e191d5f79ef1c42",
+    "source": "mbo/hash/experimental/fambo_bulk_loop_20261231/confirmation_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_bulk_loop_20261231/prepared_benchmark.cc": {
+    "recorded_sha256": "97cb7498fad61bf02ada870c1dc8b9f588a8ee8ce217443af4d020222868e363",
+    "source": "mbo/hash/experimental/fambo_bulk_loop_20261231/prepared_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_bulk_loop_20261231/prepared_loop.h": {
+    "recorded_sha256": "6ddd04b6126067bedf9a91ebda6179ef33910bbd3187ea4d85347be3bc2f77a5",
+    "source": "mbo/hash/experimental/fambo_bulk_loop_20261231/prepared_loop.h"
+  },
+  "mbo/hash/measurements/fambo_bulk_loop_20261231/reverse_benchmark.cc": {
+    "recorded_sha256": "5357c817779c30df5b528b78ddd097be37fc014d33e0b9761811cd68fcd909e7",
+    "source": "mbo/hash/experimental/fambo_bulk_loop_20261231/reverse_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_bulk_loop_20261231/screen_benchmark.cc": {
+    "recorded_sha256": "541f182836088cefb57256321e1518e71c3b4b145bd40081706d4539ad8471c5",
+    "source": "mbo/hash/experimental/fambo_bulk_loop_20261231/screen_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_bulk_loop_20261231/split_benchmark.cc": {
+    "recorded_sha256": "015adaef2f379ddb02e1fc4b8637522b0e45cff2120ec1b1de6a9bd3468a373d",
+    "source": "mbo/hash/experimental/fambo_bulk_loop_20261231/split_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_bulk_loop_20261231/split_fold.h": {
+    "recorded_sha256": "f30ec1070fbbb06ec76739446b7628f62b257bccace88c3b260522f035745dad",
+    "source": "mbo/hash/experimental/fambo_bulk_loop_20261231/split_fold.h"
+  },
+  "mbo/hash/measurements/fambo_dual_loop_20261231/bulk_loop.h": {
+    "recorded_sha256": "172103e85f1aef5bfd3558752343e2d1dc7eec4c12d0e4507bf4b85f8e9f1cec",
+    "source": "mbo/hash/experimental/fambo_dual_loop_20261231/bulk_loop.h"
+  },
+  "mbo/hash/measurements/fambo_dual_loop_20261231/dense_benchmark.cc": {
+    "recorded_sha256": "bd75a7c01ab91eb6e915c460263b145509ca0f7f71ffba7b8687f06811ef9f6d",
+    "source": "mbo/hash/experimental/fambo_dual_loop_20261231/dense_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_dual_loop_20261231/dual_loop_test.cc": {
+    "recorded_sha256": "dfba7656bc7ba356233b59e7525ed5259d45360f9e10cd7b2ae2c50bd2823b82",
+    "source": "mbo/hash/experimental/fambo_dual_loop_20261231/dual_loop_test.cc"
+  },
+  "mbo/hash/measurements/fambo_dual_loop_20261231/prepared_loop.h": {
+    "recorded_sha256": "215a5286936c6755044974148637a5bdf1d6237f268a7d79eda1d3ce4ab51ef0",
+    "source": "mbo/hash/experimental/fambo_dual_loop_20261231/prepared_loop.h"
+  },
+  "mbo/hash/measurements/fambo_dual_loop_20261231/split_fold.h": {
+    "recorded_sha256": "e6177c808acf4acb1c884db1860b2f7da03b2c471c56fade5386a4750dd19259",
+    "source": "mbo/hash/experimental/fambo_dual_loop_20261231/split_fold.h"
+  },
+  "mbo/hash/measurements/fambo_dual_loop_20261231/verify-all.cc.in": {
+    "recorded_sha256": "fd7dc470c408f0431267eacd4d10faaf36f227704f182ae57afe9eb94186a8a2",
+    "source": "mbo/hash/experimental/fambo_dual_loop_20261231/verify-all.cc.in"
+  },
+  "mbo/hash/measurements/fambo_finalists_20261230/confirmation_benchmark.cc": {
+    "recorded_sha256": "3bc923dd8fa2405ed79e9c40aee0e00f79093bc022fdac30d42ee8d5395f6dd7",
+    "source": "mbo/hash/experimental/fambo_finalists_20261230/confirmation_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_finalists_20261230/fambo_finalist.h": {
+    "recorded_sha256": "55f0b28c3eaa772b063353fe353eecf803117543473aee7807204b864d3911c1",
+    "source": "mbo/hash/experimental/fambo_finalists_20261230/fambo_finalist.h"
+  },
+  "mbo/hash/measurements/fambo_finalists_20261230/fambo_finalist_test.cc": {
+    "recorded_sha256": "1f45a45f203ad082f06a431969099cad3c35851cbdbd0a0af8ed34db6a1f4ded",
+    "source": "mbo/hash/experimental/fambo_finalists_20261230/fambo_finalist_test.cc"
+  },
+  "mbo/hash/measurements/fambo_finalists_20261230/fambo_split.h": {
+    "recorded_sha256": "045baba3785c94fc8d2a3d30b7f582f091cff128ea9bb2f52d6e78ba1d65e9de",
+    "source": "mbo/hash/experimental/fambo_finalists_20261230/fambo_split.h"
+  },
+  "mbo/hash/measurements/fambo_finalists_20261230/reverse_benchmark.cc": {
+    "recorded_sha256": "0a13fc9c55c1f3575b9dd9698f7e328766d9f539d7f66b93d72cb760f3f68acc",
+    "source": "mbo/hash/experimental/fambo_finalists_20261230/reverse_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_fuse_20261231/domain_benchmark.cc": {
+    "recorded_sha256": "97ffc34bfc3c51d1e59f083997b439c5cf187ca0727a03239724a89201ff70cc",
+    "source": "mbo/hash/experimental/fambo_fuse_20261231/domain_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_fuse_20261231/fambo_fuse.h": {
+    "recorded_sha256": "eff917a12664f71293183c3047d83cc3587f21b44445eb1d60bf634bfad8d52e",
+    "source": "mbo/hash/experimental/fambo_fuse_20261231/fambo_fuse.h"
+  },
+  "mbo/hash/measurements/fambo_fuse_20261231/fambo_fuse_domain.h": {
+    "recorded_sha256": "b4453dd41fce22f84d6adaf664378e1fd6a1153f8490b3813823ce081e9adea2",
+    "source": "mbo/hash/experimental/fambo_fuse_20261231/fambo_fuse_domain.h"
+  },
+  "mbo/hash/measurements/fambo_fuse_20261231/fambo_fuse_lean.h": {
+    "recorded_sha256": "30bce66f17f4cabea8e48f7187645ab9d273c1147a1a39d76b3d105b68a019cd",
+    "source": "mbo/hash/experimental/fambo_fuse_20261231/fambo_fuse_lean.h"
+  },
+  "mbo/hash/measurements/fambo_fuse_20261231/fambo_fuse_mix.h": {
+    "recorded_sha256": "493cfa4e1c6389f9ff608f12969ffc1c9f6bd84293700a47769887e45fb8b83d",
+    "source": "mbo/hash/experimental/fambo_fuse_20261231/fambo_fuse_mix.h"
+  },
+  "mbo/hash/measurements/fambo_fuse_20261231/fambo_fuse_post.h": {
+    "recorded_sha256": "a85cd3a1237a8d5c5f15e03e33df14840373eee4a9fb6b5cbf6f8a28c904961a",
+    "source": "mbo/hash/experimental/fambo_fuse_20261231/fambo_fuse_post.h"
+  },
+  "mbo/hash/measurements/fambo_fuse_20261231/fambo_fuse_rounds.h": {
+    "recorded_sha256": "9afe006eda774ed2ba5d4325d37d4e77396b6e5c3bc71db4750d8498388c9742",
+    "source": "mbo/hash/experimental/fambo_fuse_20261231/fambo_fuse_rounds.h"
+  },
+  "mbo/hash/measurements/fambo_fuse_20261231/fambo_fuse_test.cc": {
+    "formatted_sha256": "2b118353e9244f01d25a1f8ec1b1dc9464fcf595938f1439d990a9f07967e932",
+    "recorded_sha256": "8d171750f8c6e3d74bb72b2a80507efcc995cb7bd1ae40c765a9afbeaffb4058",
+    "source": "mbo/hash/experimental/fambo_fuse_20261231/fambo_fuse_test.cc"
+  },
+  "mbo/hash/measurements/fambo_fuse_20261231/fambo_fuse_tune.h": {
+    "recorded_sha256": "5dec875c66784549f9b5d0a3d672352b1027fa8fa8a61bfa622c0f9bace8eb3f",
+    "source": "mbo/hash/experimental/fambo_fuse_20261231/fambo_fuse_tune.h"
+  },
+  "mbo/hash/measurements/fambo_fuse_20261231/lean_benchmark.cc": {
+    "recorded_sha256": "15a3baf10314f4c105e0102e0d6208b43921a6440c7a2ba2923efe92c2aec605",
+    "source": "mbo/hash/experimental/fambo_fuse_20261231/lean_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_fuse_20261231/mix_benchmark.cc": {
+    "recorded_sha256": "ab6937b343f19a95e65895badd81c1ffcc634615c7e1a939ff550435f48a88cd",
+    "source": "mbo/hash/experimental/fambo_fuse_20261231/mix_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_fuse_20261231/post_benchmark.cc": {
+    "recorded_sha256": "b45ffff4fc7bf8e1160bd8f48fd18f7c6b01e2e7689759cb78bf517c024839a4",
+    "source": "mbo/hash/experimental/fambo_fuse_20261231/post_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_fuse_20261231/rounds_benchmark.cc": {
+    "recorded_sha256": "cdad4ec083014d8fad1d33032d8ee645adda409472f966c491e06819847f10df",
+    "source": "mbo/hash/experimental/fambo_fuse_20261231/rounds_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_fuse_20261231/screen_benchmark.cc": {
+    "recorded_sha256": "757b38e5d11556e7768e94e00fdb7c33e685549f536ae38e7c17463809a26eb7",
+    "source": "mbo/hash/experimental/fambo_fuse_20261231/screen_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_search_20261230/all_benchmark.cc": {
+    "recorded_sha256": "a4a119134d1cd6a2263dd34292016999e0d8ee131c7d5ffb015c0cc8762e89d0",
+    "source": "mbo/hash/experimental/fambo_search_20261230/all_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_search_20261230/benchmark.cc.in": {
+    "recorded_sha256": "9687568a63b9d07135180c49fcaf4736b89cb482ebd1cd387fcddbeb1253e35a",
+    "source": "mbo/hash/experimental/fambo_search_20261230/benchmark.cc.in"
+  },
+  "mbo/hash/measurements/fambo_search_20261230/confirmation_benchmark.cc": {
+    "recorded_sha256": "6c2f09008adf7fea3e60a5e776f6ad4eadb87d4a2bab9f8c786bf2a854c61ec5",
+    "source": "mbo/hash/experimental/fambo_search_20261230/confirmation_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_search_20261230/fambo_candidate.h": {
+    "recorded_sha256": "8ac944a0d6f1af2314338e16bb8596548cd6c8fe23c5213b5dc92e73f98368de",
+    "source": "mbo/hash/experimental/fambo_search_20261230/fambo_candidate.h"
+  },
+  "mbo/hash/measurements/fambo_search_20261230/fambo_candidate_test.cc": {
+    "recorded_sha256": "29395d172a855bc7d872bdbd3a96011cae2a99d9177055c29e466adb69b2629f",
+    "source": "mbo/hash/experimental/fambo_search_20261230/fambo_candidate_test.cc"
+  },
+  "mbo/hash/measurements/fambo_search_20261230/workloads.h": {
+    "recorded_sha256": "abe3d0f5080785e0e159fe4c674405b3ccd1a106e94fd1a0164da43934d36c03",
+    "source": "mbo/hash/experimental/fambo_search_20261230/workloads.h"
+  },
+  "mbo/hash/measurements/fambo_tembo_layout_20261231/confirmation_benchmark.cc": {
+    "recorded_sha256": "aacd2c6baee5bffd9277f3e6117ec1e02e3e10341155d51cdb8fa169e65eca3b",
+    "source": "mbo/hash/experimental/fambo_tembo_layout_20261231/confirmation_benchmark.cc"
+  },
+  "mbo/hash/measurements/fambo_tembo_layout_20261231/layout.h": {
+    "recorded_sha256": "6a9561ad100f21e6ea6cf7a19bffdc7764128454c36ec0243ec31d836feb74ab",
+    "source": "mbo/hash/experimental/fambo_tembo_layout_20261231/layout.h"
+  },
+  "mbo/hash/measurements/fambo_tembo_layout_20261231/layout_test.cc": {
+    "recorded_sha256": "5baffed76250aee9f7bc19cdd15d6aa86331db00290c3582fd85f050c0e5760d",
+    "source": "mbo/hash/experimental/fambo_tembo_layout_20261231/layout_test.cc"
+  },
+  "mbo/hash/measurements/fambo_tembo_layout_20261231/masked_medium.h": {
+    "recorded_sha256": "8f27105c799a7af1e8b4494a03d58ed44179b3c739ef9eb715868bf8399d2f57",
+    "source": "mbo/hash/experimental/fambo_tembo_layout_20261231/masked_medium.h"
+  },
+  "mbo/hash/measurements/fambo_tembo_layout_20261231/reverse_benchmark.cc": {
+    "recorded_sha256": "719d7968b1600e88f8283f942b8480906fe5bd00e01ebb20e9bad2665990b40b",
+    "source": "mbo/hash/experimental/fambo_tembo_layout_20261231/reverse_benchmark.cc"
+  },
+  "mbo/hash/measurements/hash_remeasure_20261231/constants.cc": {
+    "recorded_sha256": "a7f6dbd74df87e3ae981c76197f0bb82098d9306b374d13ce72de9155ae9c9ef",
+    "source": "mbo/hash/experimental/hash_remeasure_20261231/constants.cc"
+  },
+  "mbo/hash/measurements/hash_remeasure_20261231/constants.h": {
+    "recorded_sha256": "b5e50f5ab8334c429eb0a89dbd7fb9a1cc41af4d817f6f478de3de03d5857879",
+    "source": "mbo/hash/experimental/hash_remeasure_20261231/constants.h"
+  },
+  "mbo/hash/measurements/hash_remeasure_20261231/constants_benchmark.cc": {
+    "recorded_sha256": "af7de025a09b1b05c6ebba0f9ca4482da08ef0554163908de480f27d6ad1a9e6",
+    "source": "mbo/hash/experimental/hash_remeasure_20261231/constants_benchmark.cc"
+  },
+  "mbo/hash/measurements/hash_remeasure_20261231/constants_test.cc": {
+    "recorded_sha256": "7a2b68a3f2395da832239d3a8b1a068a2cd6e80e8ce265cc632a6238306cd8f2",
+    "source": "mbo/hash/experimental/hash_remeasure_20261231/constants_test.cc"
+  },
+  "mbo/hash/measurements/hash_remeasure_20261231/registry_benchmark.cc": {
+    "recorded_sha256": "63373636d6ef33bd1e987f3486da752d8fc991c2f10d2c37b5c7a2f09314d511",
+    "source": "mbo/hash/experimental/hash_remeasure_20261231/registry_benchmark.cc"
+  },
+  "mbo/hash/measurements/hash_remeasure_20261231/views_benchmark.cc": {
+    "recorded_sha256": "85660df8d87e8cb54dee72386af6b708340072dcd54ae74de3e80e0dd957970c",
+    "source": "mbo/hash/experimental/hash_remeasure_20261231/views_benchmark.cc"
+  },
+  "mbo/hash/measurements/lane_hybrids_20261231/confirmation_benchmark.cc": {
+    "recorded_sha256": "a19eacd9d8ae7fd778a9add9612af3f76319f013196488c9e2bd385bfb57bd6c",
+    "source": "mbo/hash/experimental/lane_hybrids_20261231/confirmation_benchmark.cc"
+  },
+  "mbo/hash/measurements/lane_hybrids_20261231/lane_experiments.h": {
+    "recorded_sha256": "cfd2de931d20e775ec80d2c6124b3deaf1e82d29bd3906f24c078e964d9c3042",
+    "source": "mbo/hash/experimental/lane_hybrids_20261231/lane_experiments.h"
+  },
+  "mbo/hash/measurements/lane_hybrids_20261231/lane_experiments_test.cc": {
+    "recorded_sha256": "e45643b33bead5259b907b0698f16285d710bbc104aac6ac19f80267dad3d90a",
+    "source": "mbo/hash/experimental/lane_hybrids_20261231/lane_experiments_test.cc"
+  },
+  "mbo/hash/measurements/lane_hybrids_20261231/screen_benchmark.cc": {
+    "recorded_sha256": "9ae72fc599e4e665d313f5c504fce19767d26db7e32b66e09220e96d4d51f0e6",
+    "source": "mbo/hash/experimental/lane_hybrids_20261231/screen_benchmark.cc"
+  },
+  "mbo/hash/measurements/tembo5_optimization_20261231/reverse_benchmark.cc": {
+    "recorded_sha256": "cd87bfb358c0aa8fa3f86a18269448323d53d6bd9e77314cc89de73adcb84a0e",
+    "source": "mbo/hash/experimental/tembo5_optimization_20261231/reverse_benchmark.cc"
+  },
+  "mbo/hash/measurements/tembo5_optimization_20261231/screen_benchmark.cc": {
+    "recorded_sha256": "817efbe8b31ec83f7d89ba7b24114c5d3cd555d259b3d152565b203f3b3a22a6",
+    "source": "mbo/hash/experimental/tembo5_optimization_20261231/screen_benchmark.cc"
+  },
+  "mbo/hash/measurements/tembo5_optimization_20261231/tembo5_layout.h": {
+    "recorded_sha256": "b6eded5ced844888f44376832671f780737f23c12a6d919f3a93adcd8241d0e5",
+    "source": "mbo/hash/experimental/tembo5_optimization_20261231/tembo5_layout.h"
+  },
+  "mbo/hash/measurements/tembo5_optimization_20261231/tembo5_layout_test.cc": {
+    "recorded_sha256": "f679877221b29e191ac0cc4d80abab216a98a69a1582e30c0732fd0ef205430f",
+    "source": "mbo/hash/experimental/tembo5_optimization_20261231/tembo5_layout_test.cc"
+  }
+}

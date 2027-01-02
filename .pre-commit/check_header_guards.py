@@ -29,6 +29,10 @@ leaving it to review.
 checkout path.
 """
 
+from __future__ import annotations
+
+import json
+from pathlib import Path
 import re
 import sys
 
@@ -37,14 +41,22 @@ def expected_guard(path: str) -> str:
     return re.sub(r"[^A-Za-z0-9]", "_", path).upper() + "_"
 
 
-def check(path: str) -> list[str]:
+def recorded_paths(manifest: Path) -> dict[str, str]:
+    if not manifest.exists():
+        return {}
+    records = json.loads(manifest.read_text())
+    return {entry["source"]: original for original, entry in records.items()
+            if entry["source"].startswith("mbo/hash/experimental/")}
+
+
+def check(path: str, logical_path: str | None = None) -> list[str]:
     errors: list[str] = []
     try:
-        text = open(path, encoding="utf-8", errors="replace").read()
+        text = Path(path).read_text(encoding="utf-8", errors="replace")
     except OSError as err:
         return [f"{path}: cannot read: {err}"]
 
-    want = expected_guard(path)
+    want = expected_guard(logical_path or path)
     match = re.search(r"^#ifndef\s+(\S+)", text, re.M)
     if not match:
         return [f"{path}: no `#ifndef` header guard found; expected `{want}`"]
@@ -71,9 +83,12 @@ def check(path: str) -> list[str]:
 
 def main(argv: list[str]) -> int:
     errors: list[str] = []
+    # Recorded research sources retain the guards for the include paths used
+    # by their measured executables. Live headers use their physical path.
+    recorded = recorded_paths(Path(__file__).resolve().parents[1] / "mbo/hash/experimental/sources.json")
     for path in argv[1:]:
         if path.endswith(".h"):
-            errors.extend(check(path))
+            errors.extend(check(path, recorded.get(path)))
     for error in errors:
         print(error, file=sys.stderr)
     if errors:

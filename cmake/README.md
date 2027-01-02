@@ -67,6 +67,9 @@ Each `cc_binary` declared under `mbo/` has a CMake target named `mbo_bin_<name>`
 Command-line programs and developer tools require `MBO_BUILD_BINARIES`; benchmarks require
 `MBO_BUILD_BENCHMARKS` independently.
 
+Hash research sources under [`mbo/hash/experimental`](../mbo/hash/experimental/README.md) are
+outside the generated build graph. Experimental algorithm tests and benchmark drivers are standalone.
+
 | Binary name                                | Source library               | Option                 |
 | :----------------------------------------- | :--------------------------- | :--------------------- |
 | `arena_benchmark`                          | `mbo/memory`                 | `MBO_BUILD_BENCHMARKS` |
@@ -74,10 +77,6 @@ Command-line programs and developer tools require `MBO_BUILD_BINARIES`; benchmar
 | `diff`                                     | `mbo/diff`                   | `MBO_BUILD_BINARIES`   |
 | `diff_benchmark`                           | `mbo/diff`                   | `MBO_BUILD_BENCHMARKS` |
 | `digest`                                   | `mbo/digest`                 | `MBO_BUILD_BINARIES`   |
-| `fambo_finalist_fixed_benchmark`           | `mbo/hash`                   | `MBO_BUILD_BENCHMARKS` |
-| `fambo_finalist_reverse_benchmark`         | `mbo/hash`                   | `MBO_BUILD_BENCHMARKS` |
-| `fambo_finalist_runtime_benchmark`         | `mbo/hash`                   | `MBO_BUILD_BENCHMARKS` |
-| `fambo_finalist_zero_benchmark`            | `mbo/hash`                   | `MBO_BUILD_BENCHMARKS` |
 | `frozen_benchmark`                         | `mbo/container/experimental` | `MBO_BUILD_BENCHMARKS` |
 | `frozen_probe`                             | `mbo/container/experimental` | `MBO_BUILD_BINARIES`   |
 | `glob`                                     | `mbo/file`                   | `MBO_BUILD_BINARIES`   |
@@ -200,6 +199,13 @@ existing data tests. Repeated runs reuse the build tree without retaining tempor
 on unsupported expressions or dependencies. Edits to those definitions trigger CMake regeneration.
 The adapter's tests check component and binary coverage, compiler and policy selects, dependency
 translation, and canonical hash header generation.
+Measurement directories and standalone hash research do not contribute CMake targets. Release
+verification extracts the real source archive, checks that it contains no measurement files or
+website publication metadata, verifies retained local documentation/build references, and
+builds/runs an independent consumer of `mbo::mbo` on Linux and macOS. Archive documentation links
+to omitted files use the matching source tag; checkout-only Bazel configuration is excluded.
+Run `python3 tools/release_artifact.py --build-system cmake` from a checkout to verify
+committed changes, or add `--archive PATH` to verify a packaged release.
 
 CMake does not provide installation/package-export rules, Bazel/Starlark tests, shell integration
 tests, fuzz targets, generated-source freshness checks, coverage, or sanitizer configurations.

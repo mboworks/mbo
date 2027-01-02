@@ -45,6 +45,11 @@ jobs:
         with:
           ref: main
           path: source
+      - name: Prepare current hash viewers
+        working-directory: source
+        run: |
+          git lfs pull --include="mbo/hash/measurements/hash_all_20261231/*.json.gz"
+          python3 mbo/hash/measurements/hash_all_20261231/bundle.py
       - name: Resolve published release
         id: release
         env:
@@ -74,6 +79,13 @@ jobs:
           ref: refs/tags/${{ steps.release.outputs.tag }}
           path: release
           persist-credentials: false
+      - name: Prepare tagged hash viewers when available
+        working-directory: release
+        run: |
+          if [[ -f mbo/hash/measurements/hash_all_20261231/bundle.py ]]; then
+            git lfs pull --include="mbo/hash/measurements/hash_all_20261231/*.json.gz"
+            python3 mbo/hash/measurements/hash_all_20261231/bundle.py
+          fi
       - name: Restore retained Pages tree
         working-directory: source
         run: |

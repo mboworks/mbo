@@ -398,6 +398,14 @@ choice independently of Y scale. Model/browser tests cover proportional spacing,
 single-point ranges, SVG labels, view switches, bare-URL restoration and reset.
 Duplicate all-entry presets are hidden. Focused model/browser tests cover these state transitions.
 Relative configuration charts normalize each capture against its own reference at each size.
+Lines and Lines and bands show a gray reference curve for every checked capture. In relative mode
+they coincide at 100%; absolute mode retains captured CPU/throughput means. Reference curves use
+the same averaging, smoothing, byte limits and axes as target curves. Hovering a target curve, band
+or configuration legend, or saving a configuration highlight, emphasizes its matching reference
+in darker gray. The shared 100% line does not arbitrarily pick a capture. Leaving restores the
+saved emphasis or all-gray references. Bands-only hides both target and reference curves.
+Reference curves contribute to absolute axis bounds and matching tooltips, while rankings and
+measurement CSVs continue to contain only target algorithm rows. SVG exports include the curves.
 A faint gray reference envelope uses the smallest normalized lower bound and largest upper bound
 across checked configurations with recorded reference bounds, including captures with no target
 measurements in the current range. Raw bounds remain available in tooltips; the displayed envelope

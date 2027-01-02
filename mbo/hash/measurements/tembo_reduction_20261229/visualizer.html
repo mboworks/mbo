@@ -2361,9 +2361,8 @@ export function buildView(data, input, displayed = null) {
       (point) => [point.bytes, value(point, metricKey)],
     ),
   );
-  let referenceBand;
-  if (state.mode === "relative") {
-    const fastest = new Map();
+  const fastest = new Map();
+  if (state.mode === "relative" || state.baseline === "fastest")
     for (const name of referenceNames)
       for (const point of profile.algorithms[name][state.workload]) {
         if (point.bytes < state.minimum || point.bytes > state.maximum)
@@ -2377,38 +2376,41 @@ export function buildView(data, input, displayed = null) {
         )
           fastest.set(point.bytes, { point, name, raw });
       }
-    const sources =
-      state.baseline === "fastest"
-        ? [...fastest.values()]
-        : (profile.algorithms[state.baseline]?.[state.workload] || [])
-            .filter(
-              (point) =>
-                point.bytes >= state.minimum && point.bytes <= state.maximum,
-            )
-            .map((point) => ({ point, name: state.baseline }));
-    const referencePoints = sources
-      .map(({ point, name, raw }) => {
-        const [lower, upper] = intervalBounds(profile, state, point);
-        const base =
-          state.baseline === "fastest" ? raw : value(point, metricKey);
-        return {
-          ...point,
-          value: 100,
-          source_algorithm: name,
-          lower: (100 * lower) / base,
-          upper: (100 * upper) / base,
-        };
-      })
-      .sort((a, b) => a.bytes - b.bytes);
-    referenceBand = {
-      name: state.baseline,
-      label:
-        state.baseline === "fastest" ? fastestLabel(state) : state.baseline,
-      color: "#64748b",
-      reference: true,
-      points: referencePoints,
-      chartPoints: smoothPoints(referencePoints, state.smoothing),
-    };
+  const sources =
+    state.baseline === "fastest"
+      ? [...fastest.values()]
+      : (profile.algorithms[state.baseline]?.[state.workload] || [])
+          .filter(
+            (point) =>
+              point.bytes >= state.minimum && point.bytes <= state.maximum,
+          )
+          .map((point) => ({ point, name: state.baseline }));
+  const referencePoints = sources
+    .map(({ point, name, raw }) => {
+      const [lower, upper] = intervalBounds(profile, state, point);
+      const base = state.baseline === "fastest" ? raw : value(point, metricKey);
+      return {
+        ...point,
+        cpu_ns: value(point, "cpu_ns"),
+        gib_per_second: value(point, "gib_per_second"),
+        raw: base,
+        value: state.mode === "relative" ? 100 : base,
+        source_algorithm: name,
+        lower: state.mode === "relative" ? (100 * lower) / base : lower,
+        upper: state.mode === "relative" ? (100 * upper) / base : upper,
+      };
+    })
+    .sort((a, b) => a.bytes - b.bytes);
+  const referenceCurve = {
+    name: state.baseline,
+    label: state.baseline === "fastest" ? fastestLabel(state) : state.baseline,
+    color: "#64748b",
+    reference: true,
+    points: referencePoints,
+    chartPoints: smoothPoints(referencePoints, state.smoothing),
+  };
+  const referenceBand = state.mode === "relative" ? referenceCurve : undefined;
+  if (state.mode === "relative")
     for (const line of series)
       for (const point of line.points) {
         const base =
@@ -2423,7 +2425,6 @@ export function buildView(data, input, displayed = null) {
         point.lower = (100 * point.lower) / base;
         point.upper = (100 * point.upper) / base;
       }
-  }
   const rankings = series
     .filter((line) => line.points.length)
     .map((line) => ({
@@ -2447,6 +2448,7 @@ export function buildView(data, input, displayed = null) {
       profile,
       series,
       referenceBand,
+      referenceCurve,
       rankings,
       unit: state.mode === "absolute" ? unit : "%",
       yLabel:
@@ -2573,6 +2575,7 @@ export function buildConfigurationView(
   const selected = state.configs,
     excluded = [],
     referenceBands = [],
+    referenceCurves = [],
     series = [];
   const eligible =
     state.selected.includes(algorithm) &&
@@ -2603,15 +2606,17 @@ export function buildConfigurationView(
         [algorithm],
       );
       template ||= local;
-      const referenceBand = local.referenceBand && {
-        ...local.referenceBand,
+      const referenceCurve = {
+        ...local.referenceCurve,
         name: "reference:" + id,
         label:
           configurationLabel(profile) +
           " reference: " +
-          local.referenceBand.label,
+          local.referenceCurve.label,
         configuration: id,
       };
+      referenceCurves.push(referenceCurve);
+      const referenceBand = local.referenceBand && referenceCurve;
       if (referenceBand) referenceBands.push(referenceBand);
       const measured = local.series[0];
       if (!measured?.points.length) {
@@ -2675,6 +2680,7 @@ export function buildConfigurationView(
       unavailable: !eligible,
       referenceBand: focus?.referenceBand,
       referenceBands,
+      referenceCurves,
       referenceEnvelope: referenceEnvelope(referenceBands, state),
     },
     () =>
@@ -2859,13 +2865,19 @@ function formatAxisTick(value, geometry, relative) {
 }
 
 export function chartGeometry(view) {
+  if (!view.series.some((line) => line.chartPoints.length)) return null;
   let xMin = Infinity,
     xMax = -Infinity,
     low = Infinity,
     high = -Infinity,
     positiveLow = Infinity;
-  for (const line of view.series) {
+  const curves =
+    view.configAlgorithm && view.state.config_draw !== "bands"
+      ? [...view.series, ...view.referenceCurves]
+      : view.series;
+  for (const line of curves) {
     const ranged =
+      !line.reference &&
       view.state.bands !== "off" &&
       (view.state.bands !== "reference" || line.name === view.state.baseline);
     for (const point of line.chartPoints) {
@@ -3077,6 +3089,9 @@ export function chartOptionsText(view, highlight = view.state.highlight) {
       state.mode === "relative"
         ? `Each configuration uses ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() + " at each point" : state.baseline} from its own capture.${state.bands === "reference" || state.bands === "focus" ? " Faint gray reference shading encloses the smallest normalized lower bound and largest upper bound across checked configurations at each size. Hover or a saved configuration highlight overlays its matching reference band. The envelope describes configuration spread, not a pooled confidence interval." : ""}`
         : "Absolute values retain each configuration's recorded timings.",
+      state.config_draw !== "bands"
+        ? `Gray reference curves show ${state.baseline === "fastest" ? fastestLabel(state).toLowerCase() : state.baseline} for every checked capture.${state.mode === "relative" ? " They coincide at 100%; hover a configuration curve, band or legend, or save a configuration highlight to emphasize its reference." : " Configuration hover or selection emphasizes the matching reference timings."}`
+        : "",
       state.smoothing !== "off"
         ? `${state.smoothing}-point chart smoothing; tooltips, rankings and CSV retain measured values.`
         : "",
@@ -3193,6 +3208,23 @@ export function renderRangeBands(
   return fragments.join("\n");
 }
 
+function renderReferenceCurves(view, geometry) {
+  if (!view.configAlgorithm || view.state.config_draw === "bands") return "";
+  const { x, y } = geometry;
+  const curve = (line) =>
+    `<g data-reference-curve="${escapeHtml(line.configuration)}"><title>${escapeHtml(line.label)}</title><polyline points="${line.chartPoints.map((point) => `${x(point.bytes)},${y(point.value)}`).join(" ")}"/>${line.chartPoints.length === 1 ? `<circle cx="${x(line.chartPoints[0].bytes)}" cy="${y(line.chartPoints[0].value)}" r="3" fill="currentColor"/>` : ""}</g>`;
+  const focus = view.state.highlight;
+  return `<g data-reference-curves="${escapeHtml(view.state.baseline)}" pointer-events="none" clip-path="url(#plot-clip)" fill="none"><g data-reference-background="" stroke="#94a3b8" color="#94a3b8" stroke-width="1.2" opacity="0.45">${view.referenceCurves
+    .filter((line) => line.configuration !== focus)
+    .map(curve)
+    .join(
+      "",
+    )}</g><g data-reference-foreground="" stroke="#475569" color="#475569" stroke-width="3">${view.referenceCurves
+    .filter((line) => line.configuration === focus)
+    .map(curve)
+    .join("")}</g></g>`;
+}
+
 function highlightHoveredSeries(svg, name, view) {
   if (!svg) return;
   const lines = [...svg.querySelectorAll("[data-series]")];
@@ -3200,6 +3232,22 @@ function highlightHoveredSeries(svg, name, view) {
   const hovered = active ? name : null;
   if ((svg.dataset.hoveredAlgorithm || null) === hovered) return;
   svg.dataset.hoveredAlgorithm = hovered || "";
+  const referenceLayer = svg.querySelector("[data-reference-curves]");
+  if (referenceLayer) {
+    const focus = hovered || view.state.highlight;
+    const background = referenceLayer.querySelector(
+      "[data-reference-background]",
+    );
+    const foreground = referenceLayer.querySelector(
+      "[data-reference-foreground]",
+    );
+    for (const curve of referenceLayer.querySelectorAll(
+      "[data-reference-curve]",
+    ))
+      (curve.dataset.referenceCurve === focus ? foreground : background).append(
+        curve,
+      );
+  }
   if (
     view.state.bands === "highlight" ||
     view.state.bands === "focus" ||
@@ -3210,9 +3258,9 @@ function highlightHoveredSeries(svg, name, view) {
       view,
       focus,
     );
-    svg.ownerDocument.getElementById("chart-options-note").textContent =
-      chartOptionsText(view, focus);
   }
+  svg.ownerDocument.getElementById("chart-options-note").textContent =
+    chartOptionsText(view, hovered || view.state.highlight);
   svg.classList.toggle("has-hover", Boolean(active));
   for (const line of lines) line.classList.toggle("hovered", line === active);
   for (const legend of svg.querySelectorAll("[data-highlight]"))
@@ -3251,7 +3299,7 @@ export function renderSvg(view) {
       : "nine rounds";
   const kept = view.state.best || policy?.kept;
   const statistic = view.configAlgorithm
-    ? `Recorded sample policies are retained in CSV.${hasEnvelope ? " Gray: reference envelope; darker gray: matching capture." : ""}`
+    ? `Recorded sample policies are retained in CSV.${view.state.config_draw !== "bands" ? " Gray curves: reference per capture." : ""}${hasEnvelope ? " Gray shading: reference envelope and matching capture." : ""}`
     : policy
       ? kept === "all"
         ? `CPU and throughput: mean of all ${policy.repetitions} samples.`
@@ -3295,6 +3343,7 @@ export function renderSvg(view) {
   );
   svg.push(renderRangeBands(view, view.state.highlight, geometry));
   svg.push("</g>");
+  svg.push(renderReferenceCurves(view, geometry));
   svg.push('<g data-series-layer="" clip-path="url(#plot-clip)">');
   for (const [order, line] of ordered.entries()) {
     const selected = line.name === view.state.highlight,
@@ -4964,8 +5013,17 @@ function startVisualizer(data) {
     );
     const bandNames = new Set(activeBands.map((line) => line.name));
     const references = [];
-    for (const reference of activeBands.filter((line) => line.reference)) {
-      if (rows.some((row) => row.name === reference.name)) continue;
+    const focus = svg.dataset.hoveredAlgorithm || view.state.highlight;
+    const referenceCurves =
+      view.configAlgorithm && view.state.config_draw !== "bands"
+        ? view.referenceCurves.filter((line) => line.configuration === focus)
+        : [];
+    for (const reference of [
+      ...activeBands.filter((line) => line.reference),
+      ...referenceCurves,
+    ]) {
+      if ([...rows, ...references].some((row) => row.name === reference.name))
+        continue;
       const point = reference.points.find(
         (item) => item.bytes === closest.bytes,
       );

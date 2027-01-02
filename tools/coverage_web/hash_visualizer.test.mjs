@@ -650,7 +650,9 @@ test("X-axis selection survives view changes, reloads and SVG export independent
     confidenceFixture(),
     "selected=fambo,tembo_3_4&mode=relative&bands=focus",
     async (page) => {
-      const line = page.locator('#chart polyline[data-algorithm="fambo"]');
+      const line = page.locator(
+        '#chart [data-series] polyline[data-algorithm="fambo"]',
+      );
       const before = await line.getAttribute("points");
       const rankings = await page.locator("#ranking").textContent();
       assert.equal(await page.locator("#x_scale").inputValue(), "log");
@@ -733,7 +735,10 @@ test("bands-only falls back to lines and confidence policy stops when bands are 
     missing,
     "selected=fambo,tembo_3_4&view=single&config_draw=bands&bands=focus",
     async (page) => {
-      assert.equal(await page.locator("#chart polyline").count(), 2);
+      assert.equal(
+        await page.locator("#chart [data-series] polyline").count(),
+        2,
+      );
       assert.equal(await page.locator("#config_draw").inputValue(), "bands");
       assert.match(
         await page.locator("#config_draw option:checked").textContent(),
@@ -1454,7 +1459,11 @@ test("configuration charts retain each capture, reference pool, samples and disp
   assert.match(csvText(view), /configuration,configuration_label,algorithm/);
   assert.match(csvText(view), /test-o3,Fixture \/ Clang \/ O3,tembo_3_4/);
   assert.match(csvText(view), /O3,5,11/);
-  assert.equal((renderSvg(view).match(/<polyline /g) || []).length, 2);
+  assert.equal((renderSvg(view).match(/data-series=/g) || []).length, 2);
+  assert.equal(
+    (renderSvg(view).match(/data-reference-curve=/g) || []).length,
+    2,
+  );
   const bands = buildConfigurationView(data, {
     ...input,
     config_draw: "bands",
@@ -1489,6 +1498,191 @@ test("configuration charts retain each capture, reference pool, samples and disp
     state,
   );
   assert.deepEqual(decodeState(data, "#" + encodeState(state)), state);
+});
+
+test("configuration reference curves retain captured means without adding ranking or CSV rows", () => {
+  const data = confidenceFixture();
+  const original = structuredClone(data);
+  for (const metric of ["cpu", "throughput"])
+    for (const mode of ["relative", "absolute"])
+      for (const baseline of ["fambo", "fastest"])
+        for (const best of ["5", "all"]) {
+          const input = {
+            view: "configurations",
+            profile: "test",
+            selected: data.algorithms,
+            chart_algorithm: "tembo_3_4",
+            metric,
+            mode,
+            baseline,
+            best,
+            smoothing: "3",
+            bands: "off",
+            config_draw: "lines",
+            config_highlight: "test-o3",
+          };
+          const view = buildConfigurationView(data, input);
+          assert.equal(view.referenceCurves.length, 2);
+          assert.equal(view.rankings.length, 2);
+          assert.equal(csvText(view).trim().split("\n").length, 7);
+          for (const line of view.referenceCurves) {
+            const profile = data.profiles[line.configuration];
+            const key =
+              metric === "cpu"
+                ? best === "all"
+                  ? "mean_cpu_ns"
+                  : "cpu_best5_ns"
+                : best === "all"
+                  ? "mean_gib_per_second"
+                  : "gib_best5_per_second";
+            for (const [index, point] of line.points.entries()) {
+              const values = data.algorithms.map(
+                (name) => profile.algorithms[name].exact[index][key],
+              );
+              const expected =
+                baseline === "fambo"
+                  ? profile.algorithms.fambo.exact[index][key]
+                  : metric === "cpu"
+                    ? Math.min(...values)
+                    : Math.max(...values);
+              assert.equal(point.raw, expected);
+              assert.equal(point.value, mode === "relative" ? 100 : expected);
+            }
+            if (mode === "absolute") {
+              const geometry = chartGeometry(view);
+              for (const point of line.chartPoints)
+                assert(
+                  geometry.yMin <= point.value && geometry.yMax >= point.value,
+                );
+            }
+          }
+          const svg = renderSvg(view);
+          assert.equal((svg.match(/data-reference-curve=/g) || []).length, 2);
+          assert.match(
+            svg,
+            /data-reference-foreground[^>]*><g data-reference-curve="test-o3"/,
+          );
+          assert.equal((svg.match(/data-series=/g) || []).length, 2);
+          const bandsOnly = buildConfigurationView(data, {
+            ...input,
+            bands: "focus",
+            config_draw: "bands",
+          });
+          assert.doesNotMatch(renderSvg(bandsOnly), /data-reference-curve=/);
+        }
+  assert.deepEqual(data, original);
+});
+
+test("gray configuration references emphasize matching hover or selection without choosing an overlapping capture", async () => {
+  await fixturePage(
+    confidenceFixture(),
+    "view=configurations&chart_algorithm=tembo_3_4&selected=tembo_3_4&baseline=fambo&mode=relative&best=5&smoothing=3&bands=off&config_draw=lines&config_highlight=none",
+    async (page) => {
+      const background = () =>
+        page.locator(
+          "#chart [data-reference-background] [data-reference-curve]",
+        );
+      const foreground = () =>
+        page.locator(
+          "#chart [data-reference-foreground] [data-reference-curve]",
+        );
+      const referenceYs = await page
+        .locator("#chart [data-reference-curve] polyline")
+        .evaluateAll((nodes) =>
+          nodes.map((node) =>
+            node
+              .getAttribute("points")
+              .split(" ")
+              .map((point) => point.split(",")[1]),
+          ),
+        );
+      assert.equal(new Set(referenceYs.flat()).size, 1);
+      assert.equal(await background().count(), 2);
+      assert.equal(await foreground().count(), 0);
+      const onCurve = async (selector) => {
+        const position = await page.locator(selector).evaluate((node) => {
+          const source = node.points.getItem(1);
+          const point = node.ownerSVGElement.createSVGPoint();
+          point.x = source.x;
+          point.y = source.y;
+          const screen = point.matrixTransform(node.getScreenCTM());
+          return { x: screen.x, y: screen.y };
+        });
+        await page.mouse.move(position.x, position.y);
+      };
+      await onCurve("#chart [data-reference-curve] polyline >> nth=0");
+      assert.equal(await foreground().count(), 0);
+      const originalUrl = page.url();
+      for (const id of ["test", "test-o3"]) {
+        const legend = page.locator(`#chart [data-highlight="${id}"]`);
+        await legend.hover();
+        assert.equal(
+          await foreground().getAttribute("data-reference-curve"),
+          id,
+        );
+        assert.equal(await background().count(), 1);
+        assert.equal(
+          await foreground()
+            .locator("polyline")
+            .evaluate((node) => getComputedStyle(node).stroke),
+          "rgb(71, 85, 105)",
+        );
+        await legend.focus();
+        assert.equal(
+          await foreground().getAttribute("data-reference-curve"),
+          id,
+        );
+        await legend.evaluate((node) => node.blur());
+        await page.locator("#chart").dispatchEvent("pointercancel");
+        assert.equal(await foreground().count(), 0);
+        assert.equal(page.url(), originalUrl);
+      }
+      await page.locator('#chart [data-highlight="test-o3"]').click();
+      await page.locator('#chart [data-highlight="test"]').hover();
+      assert.equal(
+        await foreground().getAttribute("data-reference-curve"),
+        "test",
+      );
+      await page.locator("h1").hover();
+      assert.equal(
+        await foreground().getAttribute("data-reference-curve"),
+        "test-o3",
+      );
+      await page.selectOption("#mode", "absolute");
+      const points = await page
+        .locator("#chart [data-reference-curve] polyline")
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute("points")),
+        );
+      assert.notEqual(points[0], points[1]);
+      await onCurve('#chart [data-series="test"] polyline');
+      assert.equal(
+        await foreground().getAttribute("data-reference-curve"),
+        "test",
+      );
+      assert.match(
+        await page.locator("#tooltip").textContent(),
+        /reference: fambo/,
+      );
+      await page.locator("h1").hover();
+      await page.selectOption("#config_draw", "bands");
+      assert.equal(
+        await page.locator("#chart [data-reference-curve]").count(),
+        0,
+      );
+      await page.selectOption("#config_draw", "both");
+      await page.reload();
+      await settle(page);
+      assert.equal(
+        await foreground().getAttribute("data-reference-curve"),
+        "test-o3",
+      );
+      assert.equal(
+        await page.locator("#chart [data-reference-curve]").count(),
+        2,
+      );
+    },
+  );
 });
 
 function configurationRangeFixture() {
@@ -1869,7 +2063,7 @@ test("configuration chart pins, previews, bands, subsets and Back preserve the p
     );
     await page.locator("#config_draw").selectOption("bands");
     await page.waitForFunction(
-      () => !document.querySelector("#chart polyline"),
+      () => !document.querySelector("#chart [data-series] polyline"),
     );
     assert.ok((await page.locator("#chart [data-band]").count()) > 0);
     await page.locator('#chart [data-highlight="test-o3"]').hover();
@@ -2204,7 +2398,10 @@ test("Top 1 through Top 20 changes checked algorithms and charts, restores candi
           .length === 20,
     );
     assert.equal(await page.locator("#comparison-table tbody tr").count(), 20);
-    assert.equal(await page.locator("#chart polyline").count(), 20);
+    assert.equal(
+      await page.locator("#chart [data-series] polyline").count(),
+      20,
+    );
     assert.match(
       await page.locator("#rank-selection-note").textContent(),
       /20 of 26/,
@@ -2215,7 +2412,10 @@ test("Top 1 through Top 20 changes checked algorithms and charts, restores candi
         document.querySelectorAll('#algorithms input[name="algorithm"]:checked')
           .length === 1,
     );
-    assert.equal(await page.locator("#chart polyline").count(), 1);
+    assert.equal(
+      await page.locator("#chart [data-series] polyline").count(),
+      1,
+    );
     await page.selectOption("#rank-top", "20");
     await page.waitForFunction(
       () =>
@@ -2361,7 +2561,7 @@ test("the always-visible View selector preserves smoothing and bands across all 
     );
     await page.waitForSelector("#chart svg");
     const curve = await page
-      .locator('#chart polyline[data-algorithm="fambo"]')
+      .locator('#chart [data-series] polyline[data-algorithm="fambo"]')
       .getAttribute("points");
     const band = await page
       .locator('#chart [data-band="fambo"]')
@@ -2369,7 +2569,7 @@ test("the always-visible View selector preserves smoothing and bands across all 
     await page.selectOption("#smoothing", "5");
     assert.notEqual(
       await page
-        .locator('#chart polyline[data-algorithm="fambo"]')
+        .locator('#chart [data-series] polyline[data-algorithm="fambo"]')
         .getAttribute("points"),
       curve,
     );
@@ -2392,7 +2592,7 @@ test("the always-visible View selector preserves smoothing and bands across all 
         .textContent.startsWith("tembo_3_4"),
     );
     const smoothed = await page
-      .locator("#chart polyline")
+      .locator("#chart [data-series] polyline")
       .first()
       .getAttribute("points");
     await page.selectOption("#smoothing", "off");
@@ -2406,20 +2606,29 @@ test("the always-visible View selector preserves smoothing and bands across all 
           .textContent.includes("chart smoothing"),
     );
     assert.notEqual(
-      await page.locator("#chart polyline").first().getAttribute("points"),
+      await page
+        .locator("#chart [data-series] polyline")
+        .first()
+        .getAttribute("points"),
       smoothed,
     );
     await page.selectOption("#smoothing", "3");
     await page.selectOption("#config_draw", "bands");
     await page.waitForFunction(
-      () => !document.querySelector("#chart polyline"),
+      () => !document.querySelector("#chart [data-series] polyline"),
     );
     await page.selectOption("#analysis", "single");
-    assert.equal(await page.locator("#chart polyline").count(), 0);
+    assert.equal(
+      await page.locator("#chart [data-series] polyline").count(),
+      0,
+    );
     assert.equal(await page.locator("#chart [data-band]").count(), 1);
     assert.equal(await page.locator("#config_draw").inputValue(), "bands");
     await page.selectOption("#config_draw", "both");
-    assert.equal(await page.locator("#chart polyline").count(), 2);
+    assert.equal(
+      await page.locator("#chart [data-series] polyline").count(),
+      2,
+    );
     await page.selectOption("#analysis", "matrix");
     assert.equal(await page.locator(".results").isVisible(), false);
     assert.equal(await page.locator("#analysis-control").isVisible(), true);
@@ -2918,13 +3127,13 @@ test("viewer cookies restore controls, panels, disclosures and scroll while expl
       () => !document.querySelector("#export-comparison").disabled,
     );
     const originalCurve = await page
-      .locator('#chart polyline[data-algorithm="fambo"]')
+      .locator('#chart [data-series] polyline[data-algorithm="fambo"]')
       .getAttribute("points");
     await page.selectOption("#smoothing", "5");
     await page.selectOption("#bands", "focus");
     assert.notEqual(
       await page
-        .locator('#chart polyline[data-algorithm="fambo"]')
+        .locator('#chart [data-series] polyline[data-algorithm="fambo"]')
         .getAttribute("points"),
       originalCurve,
     );
@@ -2975,7 +3184,10 @@ test("viewer cookies restore controls, panels, disclosures and scroll while expl
       await page.locator("#algorithm-details").evaluate((node) => node.open),
       false,
     );
-    assert.equal(await page.locator("#chart polyline").count(), 1);
+    assert.equal(
+      await page.locator("#chart [data-series] polyline").count(),
+      1,
+    );
     const file = join(directory, "viewer.html");
     writeFileSync(file, html);
     const offline = new URL("file://" + file);
@@ -4233,11 +4445,16 @@ test("complete catalog loads all dense coordinates offline and keeps machine, ta
     await page.waitForSelector("#chart svg");
     assert.equal(await page.locator("#profile option").count(), 3);
     assert.equal(await page.locator("#architecture option").count(), 2);
-    assert.equal(await page.locator("#chart polyline").count(), 4);
+    assert.equal(
+      await page.locator("#chart [data-series] polyline").count(),
+      4,
+    );
     assert.equal(
       (
         await page
-          .locator('#chart polyline[data-algorithm="fambo_next6"]')
+          .locator(
+            '#chart [data-series] polyline[data-algorithm="fambo_next6"]',
+          )
           .getAttribute("points")
       ).split(" ").length,
       459,
@@ -4254,12 +4471,12 @@ test("complete catalog loads all dense coordinates offline and keeps machine, ta
       ["fambo_next6", "rapid_inline"],
     );
     const measuredCurve = await page
-      .locator('#chart polyline[data-algorithm="fambo_next6"]')
+      .locator('#chart [data-series] polyline[data-algorithm="fambo_next6"]')
       .getAttribute("points");
     await page.selectOption("#smoothing", "5");
     assert.notEqual(
       await page
-        .locator('#chart polyline[data-algorithm="fambo_next6"]')
+        .locator('#chart [data-series] polyline[data-algorithm="fambo_next6"]')
         .getAttribute("points"),
       measuredCurve,
     );
@@ -4275,7 +4492,10 @@ test("complete catalog loads all dense coordinates offline and keeps machine, ta
     await page.selectOption("#smoothing", "off");
     await page.selectOption("#bands", "off");
     await page.locator("#bits").selectOption("128");
-    assert.equal(await page.locator("#chart polyline").count(), 1);
+    assert.equal(
+      await page.locator("#chart [data-series] polyline").count(),
+      1,
+    );
     await page.locator("#bits").selectOption("all");
     await page.locator("#optimization").selectOption("O3");
     await settle(page);
@@ -4311,7 +4531,10 @@ test("complete catalog loads all dense coordinates offline and keeps machine, ta
     assert.equal(await page.locator("#architecture option").count(), 1);
     assert.equal(await page.locator("#optimization").inputValue(), "O3");
     assert.equal(await page.locator("#best").inputValue(), "all");
-    assert.equal(await page.locator("#chart polyline").count(), 3);
+    assert.equal(
+      await page.locator("#chart [data-series] polyline").count(),
+      3,
+    );
     await page.setViewportSize({ width: 390, height: 844 });
     assert(
       await page.evaluate(

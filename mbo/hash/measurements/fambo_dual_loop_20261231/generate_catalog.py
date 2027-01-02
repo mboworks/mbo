@@ -314,7 +314,12 @@ def render_catalog(data, index, destination):
         'Highlight configuration saves a persistent focus. Back restores the previous view and layout.',
         '- Configuration charts use the same workload, byte range, smoothing and relative limits as the algorithm chart. '
         'Relative values use the chosen reference within each configuration; Fastest considers the eligible ranked '
-        'candidate pool or selected algorithms, independently of the pinned or previewed algorithm. A 6%-opacity gray reference '
+        'candidate pool or selected algorithms, independently of the pinned or previewed algorithm. Lines and Lines and bands '
+        'also show every checked capture\'s reference curve in gray. They overlap at 100% in relative mode; absolute mode '
+        'uses recorded reference timings. Configuration hover or a saved highlight emphasizes the matching reference in darker gray. '
+        'The coincident 100% curves do not pick an arbitrary capture. Leaving restores the saved emphasis or all-gray curves; '
+        'Bands-only hides reference curves. Reference lines use the same averaging, smoothing, limits and axes as targets, '
+        'appear in SVG and matching tooltips, and do not add ranking or measurement CSV rows. A 6%-opacity gray reference '
         'envelope encloses the smallest normalized lower bound and largest upper bound across checked configurations at each size. '
         'Normalize each capture first; with smoothing, the envelope encloses the displayed smoothed reference bounds. '
         'Missing bounds are not filled; tooltips show per-size contributor counts. Hover or a saved configuration highlight '

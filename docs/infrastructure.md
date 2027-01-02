@@ -397,7 +397,11 @@ transform; rankings, measured values and CSV stay unchanged. Bookmarks/cookies r
 choice independently of Y scale. Model/browser tests cover proportional spacing, hover, degenerate
 single-point ranges, SVG labels, view switches, bare-URL restoration and reset.
 Duplicate all-entry presets are hidden. Focused model/browser tests cover these state transitions.
-The gray reference band follows the focused configuration. Sample choices unavailable in a capture
+The gray reference band uses the saved configuration highlight, falling back to the focused capture
+or the first checked configuration. Its capture, bounds and 10% opacity stay fixed during curve,
+legend and algorithm-preview hover; fixed plot limits also keep its geometry unchanged. Target
+bands continue to follow temporary emphasis. Explicitly saving a different configuration highlight
+changes the reference capture. Sample choices unavailable in a capture
 are excluded explicitly. A bounded three-entry cache retains projected chart views; configuration
 loading continues to use the existing two-request limit. Browser tests cover pin/preview restoration,
 subsets, drawing modes, reloads and configuration emphasis; model tests check captured means,

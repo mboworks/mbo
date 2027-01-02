@@ -310,8 +310,10 @@ def render_catalog(data, index, destination):
         'Highlight configuration saves a persistent focus. Back restores the previous view and layout.',
         '- Configuration charts use the same workload, byte range, smoothing and relative limits as the algorithm chart. '
         'Relative values use the chosen reference within each configuration; Fastest considers the eligible ranked '
-        'candidate pool or selected algorithms, independently of the pinned or previewed algorithm. Gray reference shading follows '
-        'the focused configuration. Axes include all checked ranges and stay stationary during hover. '
+        'candidate pool or selected algorithms, independently of the pinned or previewed algorithm. Gray reference shading uses '
+        'the saved configuration highlight, falling back to the focused capture or first checked configuration. Its capture, '
+        'bounds and 10% opacity stay fixed during hover and algorithm previews; fixed axes also preserve its geometry. Saving another configuration highlight changes '
+        'the reference capture. Axes include all checked ranges and stay stationary during hover. '
         'Target bands use 12% opacity, rising to 22% for the focused configuration while others dim to 3.5%. '
         'Missing recorded ranges remain line-only; unavailable means are excluded explicitly. '
         'SVG and CSV export the displayed algorithm and configurations, including per-capture provenance. '

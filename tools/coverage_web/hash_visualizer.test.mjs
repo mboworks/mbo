@@ -1294,7 +1294,7 @@ test("configuration charts retain each capture, reference pool, samples and disp
   assert.equal(chartGeometry(view).yMin, 90);
   assert.equal(chartGeometry(view).yMax, 120);
   assert.equal(rangeSeries(view).length, 3);
-  assert.equal(rangeSeries(view, "test-o3")[0].configuration, "test-o3");
+  assert.equal(rangeSeries(view, "test-o3")[0].configuration, "test");
   assert.match(csvText(view), /configuration,configuration_label,algorithm/);
   assert.match(csvText(view), /test-o3,Fixture \/ Clang \/ O3,tembo_3_4/);
   assert.match(csvText(view), /O3,5,11/);
@@ -1333,6 +1333,166 @@ test("configuration charts retain each capture, reference pool, samples and disp
     state,
   );
   assert.deepEqual(decodeState(data, "#" + encodeState(state)), state);
+});
+
+test("configuration reference bands keep their capture and opacity during hover and algorithm previews", () => {
+  const data = confidenceFixture();
+  for (const workloads of Object.values(data.profiles["test-o3"].algorithms))
+    for (const points of Object.values(workloads))
+      for (const point of points) {
+        point.cpu_min_ns *= 1.5;
+        point.cpu_max_ns *= 0.9;
+        point.cpu_standard_error_ns *= 0.3;
+        point.gib_min_per_second *= 1.5;
+        point.gib_max_per_second *= 0.9;
+        point.gib_standard_error_per_second *= 0.3;
+      }
+  const original = structuredClone(data);
+  const reference = (view, highlight) =>
+    renderRangeBands(view, highlight).match(
+      /<(?:rect|polygon) [^>]*data-reference-band[^>]*>/g,
+    );
+  for (const metric of ["cpu", "throughput"])
+    for (const statistic of ["minmax", "confidence"])
+      for (const baseline of ["fambo", "fastest"])
+        for (const bands of ["reference", "focus"]) {
+          const input = {
+            view: "configurations",
+            selected: data.algorithms,
+            chart_algorithm: "tembo_3_4",
+            config_highlight: "test-o3",
+            profile: "test",
+            metric,
+            baseline,
+            bands,
+            mode: "relative",
+            band_statistic: statistic,
+            confidence_level: "99",
+            smoothing: "33",
+            x_scale: "linear",
+            relative_positive: "10",
+            relative_negative: "20",
+          };
+          const view = buildConfigurationView(data, input);
+          const fixed = reference(view);
+          assert.equal(fixed.length, 1);
+          assert.match(fixed[0], /data-configuration="test-o3"/);
+          assert.match(fixed[0], /opacity="0.1"/);
+          for (const hover of ["test", "test-o3", "none"])
+            assert.deepEqual(reference(view, hover), fixed);
+          assert.deepEqual(
+            reference(buildConfigurationView(data, input, "fambo")),
+            fixed,
+          );
+          assert.notDeepEqual(
+            reference(
+              buildConfigurationView(data, {
+                ...input,
+                config_highlight: "test",
+              }),
+            ),
+            fixed,
+          );
+          const withoutHighlight = buildConfigurationView(data, {
+            ...input,
+            config_highlight: "none",
+          });
+          assert.equal(
+            rangeSeries(withoutHighlight, "test-o3")[0].configuration,
+            "test",
+          );
+          const withoutFocusedCapture = buildConfigurationView(data, {
+            ...input,
+            config_highlight: "none",
+            configs: ["test-o3"],
+          });
+          assert.equal(
+            rangeSeries(withoutFocusedCapture, "test")[0].configuration,
+            "test-o3",
+          );
+        }
+  assert.deepEqual(data, original);
+});
+
+test("configuration reference geometry and opacity stay fixed during legend and table previews", async () => {
+  const data = confidenceFixture();
+  await fixturePage(
+    data,
+    "profile=test&view=configurations&selected=fambo,tembo_3_4&chart_algorithm=tembo_3_4&baseline=fambo&mode=relative&bands=focus&config_draw=both&config_highlight=test-o3&smoothing=33&x_scale=linear&relative_positive=10&relative_negative=20",
+    async (page) => {
+      const reference = () =>
+        page
+          .locator("#chart [data-reference-band]")
+          .evaluateAll((nodes) => nodes.map((node) => node.outerHTML));
+      for (const statistic of ["minmax", "confidence"]) {
+        await page.selectOption("#band_statistic", statistic);
+        const saved = page.url();
+        const fixed = await reference();
+        assert.equal(fixed.length, 1);
+        for (const id of ["test", "test-o3"]) {
+          const legend = page.locator(`#chart [data-highlight="${id}"]`);
+          await legend.hover();
+          assert.equal(
+            await page
+              .locator("#chart svg")
+              .getAttribute("data-hovered-algorithm"),
+            id,
+          );
+          assert.equal(
+            await page
+              .locator(`#chart [data-band="${id}"]`)
+              .getAttribute("opacity"),
+            "0.22",
+          );
+          assert.deepEqual(await reference(), fixed);
+          await legend.focus();
+          assert.deepEqual(await reference(), fixed);
+          await legend.evaluate((node) => node.blur());
+          await page.locator("#chart").dispatchEvent("pointercancel");
+          assert.deepEqual(await reference(), fixed);
+          assert.equal(page.url(), saved);
+        }
+        await page
+          .locator('tr[data-algorithm="fambo"] [data-chart-algorithm]')
+          .hover();
+        assert.equal(
+          await page.locator("#chart_algorithm").inputValue(),
+          "fambo",
+        );
+        assert.deepEqual(await reference(), fixed);
+        await page.locator("h1").hover();
+        assert.equal(
+          await page.locator("#chart_algorithm").inputValue(),
+          "tembo_3_4",
+        );
+        assert.deepEqual(await reference(), fixed);
+        assert.equal(page.url(), saved);
+        await page.selectOption("#bands", "reference");
+        await page.locator('#chart [data-highlight="test"]').hover();
+        assert.deepEqual(await reference(), fixed);
+        await page.selectOption("#bands", "focus");
+      }
+      await page.locator('#chart [data-highlight="test"]').click();
+      assert.equal(
+        await page.locator("#config_highlight").inputValue(),
+        "test",
+      );
+      assert.equal(
+        await page
+          .locator("#chart [data-reference-band]")
+          .getAttribute("data-configuration"),
+        "test",
+      );
+      await page.reload();
+      await settle(page);
+      assert.equal(
+        await page
+          .locator("#chart [data-reference-band]")
+          .getAttribute("data-configuration"),
+        "test",
+      );
+    },
+  );
 });
 
 test("configuration chart pins, previews, bands, subsets and Back preserve the prior UI", async () => {
